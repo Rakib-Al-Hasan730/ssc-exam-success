@@ -131,10 +131,10 @@ function Admin() {
       if (duplicates.length) throw new Error(`${duplicates.length}টি প্রশ্ন এই Subject-এ আগে থেকেই আছে। Duplicate বাদ দিয়ে Import করো।`);
       const { data: inserted, error: insertError } = await supabase.from("mcq_questions")
         .insert(parsedBulk.map(q => ({ subject, question: q.question, options: q.options })))
-        .select("id");
+        .select("id, question");
       if (insertError) throw insertError;
       if (!inserted || inserted.length !== parsedBulk.length) throw new Error("সব প্রশ্ন Save হয়েছে কি না নিশ্চিত হওয়া যায়নি।");
-      const answerRows = inserted.map((row, i) => ({ question_id: row.id, correct: parsedBulk[i].correct }));
+      const answerRows = inserted.map(row => ({ question_id: row.id, correct: parsedBulk.find(q => q.question === row.question)!.correct }));
       const { error: answerError } = await supabase.from("mcq_answers").insert(answerRows);
       if (answerError) {
         await supabase.from("mcq_questions").delete().in("id", inserted.map(row => row.id));
