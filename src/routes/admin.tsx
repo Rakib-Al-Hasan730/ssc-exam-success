@@ -40,7 +40,8 @@ function Admin() {
   const refresh = () => qc.invalidateQueries({ queryKey: ["admin-overview"] });
   const addMcq = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const f = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const f = new FormData(form);
     const question = String(f.get("question") ?? "").trim();
     const options = [1,2,3,4].map((n) => String(f.get("o"+n) ?? "").trim());
     if (!question || options.some((x) => !x)) return toast.error(t("Fill in the question and all four options.", "প্রশ্ন ও চারটি অপশন পূরণ করো।"));
@@ -55,11 +56,12 @@ function Admin() {
     }
     setBusy(false);
     if (error) return toast.error(error.message);
-    e.currentTarget.reset(); setCorrect("0"); toast.success(t("MCQ question added.", "MCQ প্রশ্ন যোগ হয়েছে।")); refresh();
+    form.reset(); setCorrect("0"); toast.success(t("MCQ question added.", "MCQ প্রশ্ন যোগ হয়েছে।")); refresh();
   };
   const addCq = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const f = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const f = new FormData(form);
     const stem = String(f.get("stem") ?? "").trim();
     const parts = [1,2,3,4].map((n) => String(f.get("p"+n) ?? "").trim()).filter(Boolean);
     if (!stem || !parts.length) return toast.error(t("Enter a question and at least one part.", "প্রশ্ন ও অন্তত একটি অংশ লিখো।"));
@@ -67,7 +69,7 @@ function Admin() {
     const { error } = await supabase.from("cq_questions").insert({ subject, stem, parts });
     setBusy(false);
     if (error) return toast.error(error.message);
-    e.currentTarget.reset(); toast.success(t("CQ question added.", "CQ প্রশ্ন যোগ হয়েছে।")); refresh();
+    form.reset(); toast.success(t("CQ question added.", "CQ প্রশ্ন যোগ হয়েছে।")); refresh();
   };
   const gradeSubmission = async (id: string, form: HTMLFormElement) => {
     const fd = new FormData(form);
