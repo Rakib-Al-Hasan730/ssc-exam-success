@@ -1,11 +1,11 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowRight, GraduationCap, ShieldCheck, Sparkles } from "lucide-react";
+import { GraduationCap, ShieldCheck, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import { normalizeBangladeshPhone } from "@/lib/student-auth";
-import { btn, card, input, meta } from "@/components/site-shell";
+import { btn, input, meta } from "@/components/site-shell";
 
 export const Route = createFileRoute("/register")({
   head: () => meta("Student Registration", "Create your free SSC Exam Portal student account."),
