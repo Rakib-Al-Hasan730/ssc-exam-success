@@ -67,7 +67,7 @@ function Admin() {
   const { t, lang } = useLang();
   const qc = useQueryClient();
   const [tab, setTab] = useState<"mcq" | "cq" | "students" | "submissions" | "chapters" | "live">("mcq");
-  const [subject, setSubject] = useState("physics");
+  const [subject, setSubject] = useState("chemistry");
   const [busy, setBusy] = useState(false);
   const [correct, setCorrect] = useState("0");
   const [chapterId, setChapterId] = useState("");
