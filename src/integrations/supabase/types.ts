@@ -45,6 +45,9 @@ export type Database = {
           id: string
           subject: string
           user_id: string
+          status: string
+          marks: number | null
+          feedback: string
         }
         Insert: {
           created_at?: string
@@ -52,6 +55,9 @@ export type Database = {
           id?: string
           subject: string
           user_id: string
+          status?: string
+          marks?: number | null
+          feedback?: string
         }
         Update: {
           created_at?: string
@@ -59,6 +65,9 @@ export type Database = {
           id?: string
           subject?: string
           user_id?: string
+          status?: string
+          marks?: number | null
+          feedback?: string
         }
         Relationships: []
       }
