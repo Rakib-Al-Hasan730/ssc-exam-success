@@ -1,4 +1,7 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/use-auth";
 import { useState } from "react";
 import { GraduationCap, Menu, X } from "lucide-react";
 import { useLang } from "@/lib/i18n";
@@ -6,6 +9,10 @@ import { useLang } from "@/lib/i18n";
 export function SiteHeader() {
   const { t, lang, setLang } = useLang();
   const [open, setOpen] = useState(false);
+  const { user } = useAuth();
+  const nav = useNavigate();
+  const qc = useQueryClient();
+  const logout = async () => { await qc.cancelQueries(); qc.clear(); await supabase.auth.signOut(); setOpen(false); nav({ to: "/login", replace: true }); };
   const links = [
     { to: "/", l: t("Home", "হোম") },
     { to: "/subjects", l: t("Subjects", "বিষয়সমূহ"), search: { s: undefined } },
@@ -26,15 +33,16 @@ export function SiteHeader() {
         </nav>
         <div className="flex items-center gap-2">
           <button onClick={() => setLang(lang === "en" ? "bn" : "en")} className="rounded-md border px-2.5 py-1 text-xs font-semibold text-primary hover:bg-secondary">{lang === "en" ? "বাংলা" : "English"}</button>
-          <Link to="/login" className="hidden rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 sm:inline-flex">{t("Login", "লগইন")}</Link>
+          {user ? <button onClick={logout} className="hidden rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 sm:inline-flex">{t("Logout", "লগআউট")}</button> : <Link to="/login" className="hidden rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 sm:inline-flex">{t("Login", "লগইন")}</Link>}
           <button className="md:hidden" onClick={() => setOpen(!open)} aria-label="Menu">{open ? <X /> : <Menu />}</button>
         </div>
       </div>
       {open && (
         <nav className="flex flex-col gap-1 border-t px-4 py-3 md:hidden">
-          {[...links, { to: "/login", l: t("Login", "লগইন") } as const].map((x) => (
+          {[...links, ...(user ? [] : [{ to: "/login", l: t("Login", "লগইন") } as const])].map((x) => (
             <Link key={x.to} to={x.to} search={"search" in x ? x.search : {}} onClick={() => setOpen(false)} className="rounded-md px-2 py-2 text-sm font-semibold hover:bg-secondary">{x.l}</Link>
           ))}
+          {user && <button onClick={logout} className="rounded-md px-2 py-2 text-left text-sm font-semibold hover:bg-secondary">{t("Logout", "লগআউট")}</button>}
         </nav>
       )}
     </header>

@@ -31,7 +31,7 @@ function Dashboard() {
               {exams.map((e) => (
                 <li key={e.id} className="flex items-center justify-between gap-3 py-3 text-sm">
                   <div><div className="font-medium">{lang === "bn" ? e.bn : e.en}</div><div className="text-xs text-muted-foreground">{e.type} · {e.date}</div></div>
-                  <Link to={e.type === "MCQ" ? "/exam/mcq" : "/exam/cq"} className="font-semibold text-accent">{t("Start", "শুরু")} →</Link>
+                  <Link to={e.type === "MCQ" ? "/exam/mcq" : "/exam/cq"} search={{ s: e.subject }} className="font-semibold text-accent">{t("Start", "শুরু")} →</Link>
                 </li>
               ))}
             </ul>

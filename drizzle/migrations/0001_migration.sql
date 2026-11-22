@@ -1,0 +1,2 @@
+create policy "students upload own cq" on storage.objects for insert to authenticated with check (bucket_id = 'cq-answers' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy "read own or admin cq" on storage.objects for select to authenticated using (bucket_id = 'cq-answers' and ((storage.foldername(name))[1] = auth.uid()::text or public.has_role(auth.uid(), 'admin')));

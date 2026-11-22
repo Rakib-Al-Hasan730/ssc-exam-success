@@ -32,8 +32,8 @@ function Subjects() {
             <div className="font-display text-xl font-bold text-primary">{(() => { const s = subjects.find((x) => x.id === sel); return s ? (lang === "bn" ? s.bn : s.en) : ""; })()}</div>
           </div>
           <div className="flex flex-wrap gap-3">
-            <Link to="/exam/mcq" className={btn}>{t("Start MCQ Exam", "এমসিকিউ পরীক্ষা শুরু")}</Link>
-            <Link to="/exam/cq" className={btn}>{t("Start CQ Exam", "সিকিউ পরীক্ষা শুরু")}</Link>
+            <Link to="/exam/mcq" search={{ s: sel }} className={btn}>{t("Start MCQ Exam", "এমসিকিউ পরীক্ষা শুরু")}</Link>
+            <Link to="/exam/cq" search={{ s: sel }} className={btn}>{t("Start CQ Exam", "সিকিউ পরীক্ষা শুরু")}</Link>
           </div>
         </div>
       </div>

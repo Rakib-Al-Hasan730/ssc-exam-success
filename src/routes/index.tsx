@@ -52,7 +52,7 @@ function Home() {
                 <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{e.min} {t("min", "মিনিট")}</span>
                 <span>{e.date}</span>
               </div>
-              <Link to={e.type === "MCQ" ? "/exam/mcq" : "/exam/cq"} className={`${btn} self-start`}>{t("Start Exam", "পরীক্ষা শুরু")}</Link>
+              <Link to={e.type === "MCQ" ? "/exam/mcq" : "/exam/cq"} search={{ s: e.subject }} className={`${btn} self-start`}>{t("Start Exam", "পরীক্ষা শুরু")}</Link>
             </div>
           ))}
         </div>
