@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
@@ -13,13 +13,61 @@ export const Route = createFileRoute("/admin")({
   component: () => <RequireAuth admin><Admin /></RequireAuth>,
 });
 
-function Admin() {
+
+type ParsedMcq = { number: number; question: string; options: string[]; correct: number; error?: string };
+
+function parseBulkMcq(source: string): ParsedMcq[] {
+  const lines = source.replace(/\\r/g, "").split("\\n");
+  const starts: number[] = [];
+  lines.forEach((line, index) => {
+    if (/^\\s*(?:Q(?:uestion)?\\s*)?\\d+\\s*[.)।:-]\\s*\\S/i.test(line)) starts.push(index);
+  });
+  if (!starts.length) return [];
+  const blocks = starts.map((start, i) => lines.slice(start, starts[i + 1] ?? lines.length));
+  return blocks.map((block, index) => {
+    const first = block[0].match(/^\\s*(?:Q(?:uestion)?\\s*)?(\\d+)\\s*[.)।:-]\\s*(.*)$/i);
+    const number = Number(first?.[1] ?? index + 1);
+    const questionLines = first?.[2] ? [first[2]] : [];
+    const optionMap = new Map<string, string>();
+    let answerToken = "";
+    let readingOptions = false;
+    for (const raw of block.slice(1).concat(block[0].includes("\\n") ? [] : [])) {
+      const line = raw.trim();
+      if (!line) continue;
+      const answer = line.match(/^(?:answer|ans|correct(?:\\s+answer)?|সঠিক\\s*উত্তর|উত্তর)\\s*[:：-]?\\s*([A-Dকখগঘ1-4])\\s*$/i);
+      if (answer) { answerToken = answer[1].toUpperCase(); continue; }
+      const option = line.match(/^([A-Dকখগঘ])\\s*[).:：-]\\s*(.+)$/i);
+      if (option) {
+        readingOptions = true;
+        optionMap.set(option[1].toUpperCase(), option[2].trim());
+      } else if (!readingOptions && !/^(?:answer|ans|correct|সঠিক|উত্তর)/i.test(line)) {
+        questionLines.push(line);
+      } else if (readingOptions && optionMap.size) {
+        const last = Array.from(optionMap.keys()).pop()!;
+        optionMap.set(last, optionMap.get(last) + " " + line);
+      }
+    }
+    const labels = ["A","B","C","D"];
+    const bnLabels = ["ক","খ","গ","ঘ"];
+    const keys = labels.every(k => optionMap.has(k)) ? labels : bnLabels;
+    const options = keys.map(k => optionMap.get(k) ?? "");
+    const answerIndex = [...labels, ...bnLabels, "1","2","3","4"].indexOf(answerToken);
+    const correct = answerIndex < 4 ? answerIndex : answerIndex < 8 ? answerIndex - 4 : answerIndex - 8;
+    const question = questionLines.join(" ").trim();
+    let error = "";
+    if (!question) error = "প্রশ্ন পাওয়া যায়নি";
+    else if (optionMap.size !== 4 || options.some(x => !x)) error = "A-D / ক-ঘ চারটি Option পাওয়া যায়নি";
+    else if (!answerToken || answerIndex < 0) error = "সঠিক Answer পাওয়া যায়নি";
+    return { number, question, options, correct, error: error || undefined };
+  });
+}
+\nfunction Admin() {
   const { t, lang } = useLang();
   const qc = useQueryClient();
   const [tab, setTab] = useState<"mcq" | "cq" | "students" | "submissions">("mcq");
   const [subject, setSubject] = useState("physics");
   const [busy, setBusy] = useState(false);
-  const [correct, setCorrect] = useState("0");
+  const [correct, setCorrect] = useState("0");\n  const [bulkText, setBulkText] = useState("");\n  const [bulkChecked, setBulkChecked] = useState(false);\n  const parsedBulk = useMemo(() => parseBulkMcq(bulkText), [bulkText]);\n  const validBulk = parsedBulk.filter(q => !q.error);\n  const bulkErrors = parsedBulk.filter(q => q.error);
   const { data, isLoading, error } = useQuery({
     queryKey: ["admin-overview"],
     queryFn: async () => {
@@ -58,7 +106,40 @@ function Admin() {
     if (error) return toast.error(error.message);
     form.reset(); setCorrect("0"); toast.success(t("MCQ question added.", "MCQ প্রশ্ন যোগ হয়েছে।")); refresh();
   };
-  const addCq = async (e: FormEvent<HTMLFormElement>) => {
+
+  const importBulkMcq = async () => {
+    if (!bulkText.trim()) return toast.error("আগে MCQ text paste করো।");
+    if (!bulkChecked) return toast.error("আগে Preview করে প্রশ্নগুলো যাচাই করো।");
+    if (!parsedBulk.length) return toast.error("প্রশ্নের নম্বরসহ format পাওয়া যায়নি।");
+    if (bulkErrors.length) return toast.error(`${bulkErrors.length}টি প্রশ্নে ভুল আছে। সেগুলো ঠিক করে আবার Preview করো।`);
+    if (parsedBulk.length > 500) return toast.error("একবারে সর্বোচ্চ ৫০০টি প্রশ্ন Import করা যাবে।");
+    const normalized = parsedBulk.map(q => q.question.toLocaleLowerCase().replace(/\\s+/g, " ").trim());
+    if (new Set(normalized).size !== normalized.length) return toast.error("Paste করা তালিকায় duplicate প্রশ্ন আছে।");
+    setBusy(true);
+    try {
+      const { data: existing, error: readError } = await supabase.from("mcq_questions").select("question").eq("subject", subject);
+      if (readError) throw readError;
+      const existingSet = new Set((existing ?? []).map(q => q.question.toLocaleLowerCase().replace(/\\s+/g, " ").trim()));
+      const duplicates = parsedBulk.filter(q => existingSet.has(q.question.toLocaleLowerCase().replace(/\\s+/g, " ").trim()));
+      if (duplicates.length) throw new Error(`${duplicates.length}টি প্রশ্ন এই Subject-এ আগে থেকেই আছে। Duplicate বাদ দিয়ে Import করো।`);
+      const { data: inserted, error: insertError } = await supabase.from("mcq_questions")
+        .insert(parsedBulk.map(q => ({ subject, question: q.question, options: q.options })))
+        .select("id");
+      if (insertError) throw insertError;
+      if (!inserted || inserted.length !== parsedBulk.length) throw new Error("সব প্রশ্ন Save হয়েছে কি না নিশ্চিত হওয়া যায়নি।");
+      const answerRows = inserted.map((row, i) => ({ question_id: row.id, correct: parsedBulk[i].correct }));
+      const { error: answerError } = await supabase.from("mcq_answers").insert(answerRows);
+      if (answerError) {
+        await supabase.from("mcq_questions").delete().in("id", inserted.map(row => row.id));
+        throw answerError;
+      }
+      toast.success(`${inserted.length}টি MCQ সফলভাবে Import হয়েছে।`);
+      setBulkText(""); setBulkChecked(false); refresh();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Import করা যায়নি।");
+    } finally { setBusy(false); }
+  };
+\n  const addCq = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
     const f = new FormData(form);
@@ -101,6 +182,22 @@ function Admin() {
         <select className={input} value={subject} onChange={(e)=>setSubject(e.target.value)}>{subjects.map(s=><option key={s.id} value={s.id}>{lang==="bn"?s.bn:s.en}</option>)}</select>
       </div>
       {tab==="mcq" && <>
+
+        <section className={card+" grid gap-3"}>
+          <div><h2 className="font-semibold text-primary">Bulk Add MCQ</h2><p className="mt-1 text-sm text-muted-foreground">একবারে অনেক প্রশ্ন, Option ও Answer Paste করে Import করো। প্রতি প্রশ্নের শুরুতে নম্বর, Option আলাদা লাইনে এবং Answer লিখবে।</p></div>
+          <div className="rounded-md bg-muted p-3 text-xs leading-6 whitespace-pre-wrap">{`1. What is the unit of force?\nA) Joule\nB) Newton\nC) Watt\nD) Pascal\nAnswer: B\n\n2. What is the speed of light?\nA) 3×10⁸ m/s\nB) 3×10⁶ m/s\nC) 300 m/s\nD) 1500 m/s\nAnswer: A`}</div>
+          <textarea value={bulkText} onChange={e=>{setBulkText(e.target.value);setBulkChecked(false);}} rows={12} className={input+" font-mono text-sm"} placeholder="এখানে ৪০/১০০/৫০০টি MCQ paste করো..." />
+          <div className="flex flex-wrap items-center gap-3 text-sm"><span>{parsedBulk.length}টি প্রশ্ন শনাক্ত</span><span className="text-emerald-600">{validBulk.length}টি ঠিক</span>{bulkErrors.length>0&&<span className="text-destructive">{bulkErrors.length}টিতে ভুল</span>}</div>
+          <button type="button" className={btnLight} onClick={()=>{if(!bulkText.trim())return toast.error("আগে প্রশ্ন Paste করো।");setBulkChecked(true);toast.success("Preview তৈরি হয়েছে। নিচে যাচাই করো।");}}>Preview & Validate</button>
+          {bulkChecked && <div className="max-h-96 space-y-3 overflow-auto rounded-md border p-3">
+            {parsedBulk.map((q,i)=><div key={i} className="border-b pb-3 text-sm last:border-0">
+              <div className="flex items-start justify-between gap-2"><b>{q.number}. {q.question || "(প্রশ্ন পাওয়া যায়নি)"}</b>{q.error?<span className="text-xs text-destructive">{q.error}</span>:<span className="text-xs text-emerald-600">Answer: {["A","B","C","D"][q.correct]}</span>}</div>
+              <ol className="mt-1 list-inside list-[upper-alpha]">{q.options.map((o,j)=><li key={j}>{o || "—"}</li>)}</ol>
+            </div>)}
+          </div>}
+          <button type="button" disabled={busy||!bulkChecked||!parsedBulk.length||!!bulkErrors.length} className={btn} onClick={()=>void importBulkMcq()}>{busy?"Import হচ্ছে…":`Import ${parsedBulk.length}টি MCQ`}</button>
+          <p className="text-xs text-muted-foreground">সতর্কতা: Answer তোমার দেওয়া Text থেকে নেওয়া হবে; AI নিজে উত্তর অনুমান করবে না। Import-এর আগে Preview যাচাই করো। প্রতি প্রশ্নের জন্য A-D বা ক-ঘ চারটি Option আবশ্যক।</p>
+        </section>
         <form onSubmit={addMcq} className={card+" grid gap-3"}>
           <h2 className="font-semibold text-primary">{t("Add MCQ Question","MCQ প্রশ্ন যোগ করো")}</h2>
           <textarea name="question" required rows={3} className={input} placeholder={t("Question text","প্রশ্ন লিখো")} />
