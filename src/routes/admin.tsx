@@ -17,26 +17,26 @@ export const Route = createFileRoute("/admin")({
 type ParsedMcq = { number: number; question: string; options: string[]; correct: number; error?: string };
 
 function parseBulkMcq(source: string): ParsedMcq[] {
-  const lines = source.replace(/\\r/g, "").split("\\n");
+  const lines = source.replace(/\r/g, "").split("\n");
   const starts: number[] = [];
   lines.forEach((line, index) => {
-    if (/^\\s*(?:Q(?:uestion)?\\s*)?\\d+\\s*[.)।:-]\\s*\\S/i.test(line)) starts.push(index);
+    if (/^\s*(?:Q(?:uestion)?\s*)?\d+\s*[.)।:-]\s*\S/i.test(line)) starts.push(index);
   });
   if (!starts.length) return [];
   const blocks = starts.map((start, i) => lines.slice(start, starts[i + 1] ?? lines.length));
   return blocks.map((block, index) => {
-    const first = block[0].match(/^\\s*(?:Q(?:uestion)?\\s*)?(\\d+)\\s*[.)।:-]\\s*(.*)$/i);
+    const first = block[0].match(/^\s*(?:Q(?:uestion)?\s*)?(\d+)\s*[.)।:-]\s*(.*)$/i);
     const number = Number(first?.[1] ?? index + 1);
     const questionLines = first?.[2] ? [first[2]] : [];
     const optionMap = new Map<string, string>();
     let answerToken = "";
     let readingOptions = false;
-    for (const raw of block.slice(1).concat(block[0].includes("\\n") ? [] : [])) {
+    for (const raw of block.slice(1).concat(block[0].includes("\n") ? [] : [])) {
       const line = raw.trim();
       if (!line) continue;
-      const answer = line.match(/^(?:answer|ans|correct(?:\\s+answer)?|সঠিক\\s*উত্তর|উত্তর)\\s*[:：-]?\\s*([A-Dকখগঘ1-4])\\s*$/i);
+      const answer = line.match(/^(?:answer|ans|correct(?:\s+answer)?|সঠিক\s*উত্তর|উত্তর)\s*[:：-]?\s*([A-Dকখগঘ1-4])\s*$/i);
       if (answer) { answerToken = answer[1].toUpperCase(); continue; }
-      const option = line.match(/^([A-Dকখগঘ])\\s*[).:：-]\\s*(.+)$/i);
+      const option = line.match(/^([A-Dকখগঘ])\s*[).:：-]\s*(.+)$/i);
       if (option) {
         readingOptions = true;
         optionMap.set(option[1].toUpperCase(), option[2].trim());
@@ -61,13 +61,20 @@ function parseBulkMcq(source: string): ParsedMcq[] {
     return { number, question, options, correct, error: error || undefined };
   });
 }
-\nfunction Admin() {
+
+
+function Admin() {
   const { t, lang } = useLang();
   const qc = useQueryClient();
   const [tab, setTab] = useState<"mcq" | "cq" | "students" | "submissions">("mcq");
   const [subject, setSubject] = useState("physics");
   const [busy, setBusy] = useState(false);
-  const [correct, setCorrect] = useState("0");\n  const [bulkText, setBulkText] = useState("");\n  const [bulkChecked, setBulkChecked] = useState(false);\n  const parsedBulk = useMemo(() => parseBulkMcq(bulkText), [bulkText]);\n  const validBulk = parsedBulk.filter(q => !q.error);\n  const bulkErrors = parsedBulk.filter(q => q.error);
+  const [correct, setCorrect] = useState("0");
+  const [bulkText, setBulkText] = useState("");
+  const [bulkChecked, setBulkChecked] = useState(false);
+  const parsedBulk = useMemo(() => parseBulkMcq(bulkText), [bulkText]);
+  const validBulk = parsedBulk.filter(q => !q.error);
+  const bulkErrors = parsedBulk.filter(q => q.error);
   const { data, isLoading, error } = useQuery({
     queryKey: ["admin-overview"],
     queryFn: async () => {
@@ -139,7 +146,8 @@ function parseBulkMcq(source: string): ParsedMcq[] {
       toast.error(err instanceof Error ? err.message : "Import করা যায়নি।");
     } finally { setBusy(false); }
   };
-\n  const addCq = async (e: FormEvent<HTMLFormElement>) => {
+
+  const addCq = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
     const f = new FormData(form);
