@@ -14,6 +14,31 @@ export type Database = {
   }
   public: {
     Tables: {
+      chapters: {
+        Row: { id: string; subject: string; chapter_no: number; title: string; title_bn: string; created_at: string }
+        Insert: { id?: string; subject: string; chapter_no: number; title: string; title_bn?: string; created_at?: string }
+        Update: { id?: string; subject?: string; chapter_no?: number; title?: string; title_bn?: string; created_at?: string }
+        Relationships: []
+      }
+      live_exams: {
+        Row: { id: string; title: string; subject: string; duration_minutes: number; starts_at: string; ends_at: string; negative_mark: number; status: string; show_result: boolean; created_by: string; created_at: string }
+        Insert: { id?: string; title: string; subject: string; duration_minutes: number; starts_at: string; ends_at: string; negative_mark?: number; status?: string; show_result?: boolean; created_by: string; created_at?: string }
+        Update: { id?: string; title?: string; subject?: string; duration_minutes?: number; starts_at?: string; ends_at?: string; negative_mark?: number; status?: string; show_result?: boolean; created_by?: string; created_at?: string }
+        Relationships: []
+      }
+      live_exam_questions: {
+        Row: { id: string; exam_id: string; question_id: string; position: number; points: number }
+        Insert: { id?: string; exam_id: string; question_id: string; position: number; points?: number }
+        Update: { id?: string; exam_id?: string; question_id?: string; position?: number; points?: number }
+        Relationships: []
+      }
+      live_exam_attempts: {
+        Row: { id: string; exam_id: string; user_id: string; started_at: string; submitted_at: string | null; correct: number; incorrect: number; unanswered: number; score: number; total: number; details: Json }
+        Insert: { id?: string; exam_id: string; user_id: string; started_at?: string; submitted_at?: string | null; correct?: number; incorrect?: number; unanswered?: number; score?: number; total?: number; details?: Json }
+        Update: { id?: string; exam_id?: string; user_id?: string; started_at?: string; submitted_at?: string | null; correct?: number; incorrect?: number; unanswered?: number; score?: number; total?: number; details?: Json }
+        Relationships: []
+      }
+
       cq_questions: {
         Row: {
           created_at: string
@@ -137,6 +162,9 @@ export type Database = {
           options: string[]
           question: string
           subject: string
+          chapter_id: string | null
+          explanation: string
+          difficulty: string
         }
         Insert: {
           created_at?: string
@@ -144,6 +172,9 @@ export type Database = {
           options: string[]
           question: string
           subject: string
+          chapter_id?: string | null
+          explanation?: string
+          difficulty?: string
         }
         Update: {
           created_at?: string
@@ -151,6 +182,9 @@ export type Database = {
           options?: string[]
           question?: string
           subject?: string
+          chapter_id?: string | null
+          explanation?: string
+          difficulty?: string
         }
         Relationships: []
       }
