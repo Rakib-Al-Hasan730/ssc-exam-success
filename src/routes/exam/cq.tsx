@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { BookOpen, FileText, Upload, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import { subjectName } from "@/lib/data";
@@ -23,21 +24,21 @@ function Cq() {
       return data;
     },
   });
-  if (isLoading) return <div className="py-20 text-center text-sm text-muted-foreground">{t("Loading…", "লোড হচ্ছে…")}</div>;
+  if (isLoading) return <div className="mx-auto max-w-5xl px-4 py-20"><div className="mx-auto max-w-3xl animate-pulse space-y-4"><div className="h-28 rounded-3xl bg-muted"/>{[1,2,3].map(i=><div key={i} className="h-48 rounded-2xl bg-muted"/>)}</div></div>;
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8">
+    <div className="min-h-[80vh] bg-[radial-gradient(ellipse_at_top,_rgba(29,78,216,0.08),_transparent_45%)] px-4 py-8 sm:py-12">\n    <div className="mx-auto max-w-4xl">
       <div className={card}>
         <div className="font-semibold text-primary">{subjectName(s, lang)} · {t("Creative Questions", "সৃজনশীল প্রশ্ন")}</div>
         <div className="text-xs text-muted-foreground">{cqs?.length ?? 0} {t("questions", "প্রশ্ন")}</div>
       </div>
       {!cqs?.length ? (
-        <div className={`${card} mt-6 text-center`}>
-          <p className="font-semibold text-primary">{t("No CQ questions for this subject yet.", "এই বিষয়ে এখনো কোনো সিকিউ প্রশ্ন নেই।")}</p>
+        <div className={`${card} mt-6 rounded-3xl border-dashed py-12 text-center`}>
+          <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-primary/8 text-primary"><BookOpen className="h-7 w-7"/></div><p className="font-semibold text-primary">{t("No CQ questions for this subject yet.", "এই বিষয়ে এখনো কোনো সিকিউ প্রশ্ন নেই।")}</p>
           <Link to="/subjects" search={{ s }} className={`${btn} mt-4`}>{t("Choose another subject", "অন্য বিষয় বেছে নাও")}</Link>
         </div>
       ) : (
         <>
-          <div className="mt-6 space-y-4">
+          <div className="mt-6 space-y-5">
             {cqs.map((c, i) => (
               <div key={c.id} className={card}>
                 <p className="font-semibold">{t("Question", "প্রশ্ন")} {i + 1}</p>
