@@ -37,7 +37,7 @@ function Result() {
   const la = liveQuery.data;
   if (loading) return <div className="py-20 text-center text-sm text-muted-foreground">{t("Loading…", "লোড হচ্ছে…")}</div>;
   if ((!live && !a) || (live && !la)) return <div className="mx-auto max-w-md px-4 py-16"><div className={card+" text-center"}><p className="font-semibold text-primary">{t("Result not found", "ফলাফল পাওয়া যায়নি")}</p><Link to="/dashboard" className={btn+" mt-4"}>{t("Go to Dashboard", "ড্যাশবোর্ডে যাও")}</Link></div></div>;
-  const subject = live ? (la?.exam_id ?? "") : a!.subject;
+  const subject = live ? (la?.subject ?? "") : a!.subject;
   const correct = live ? la!.correct : a!.correct;
   const incorrect = live ? la!.incorrect : a!.incorrect;
   const unanswered = live ? la!.unanswered : a!.unanswered;
