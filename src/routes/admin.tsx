@@ -71,6 +71,7 @@ function Admin() {
   const [busy, setBusy] = useState(false);
   const [correct, setCorrect] = useState("0");
   const [chapterId, setChapterId] = useState("");
+  const [chapterBulkText, setChapterBulkText] = useState("");
   const [examTitle, setExamTitle] = useState("");
   const [examStart, setExamStart] = useState("");
   const [examEnd, setExamEnd] = useState("");
@@ -171,6 +172,19 @@ function Admin() {
     setBusy(false);
     if (error) return toast.error(error.message);
     form.reset(); toast.success("Chapter তৈরি হয়েছে।"); refresh();
+  };
+
+  const importChapters = async () => {
+    const rows = chapterBulkText.split("\n").map(line => line.trim()).filter(Boolean).map(line => line.split("|").map(part => part.trim()));
+    if (!rows.length) return toast.error("Chapter list paste করো।");
+    if (rows.some(row => row.length < 2 || !/^\d+$/.test(row[0]) || !row[1])) return toast.error("প্রতি লাইনে এই format দাও: Number | English Title | বাংলা নাম");
+    const payload = rows.map(row => ({ subject, chapter_no: Number(row[0]), title: row[1], title_bn: row[2] ?? "" }));
+    if (new Set(payload.map(row => row.chapter_no)).size !== payload.length) return toast.error("একই Chapter number একাধিকবার আছে।");
+    setBusy(true);
+    const { error } = await supabase.from("chapters").insert(payload);
+    setBusy(false);
+    if (error) return toast.error(error.message);
+    setChapterBulkText(""); toast.success(`${payload.length}টি Chapter যোগ হয়েছে।`); refresh();
   };
 
   const createLiveExam = async (e: FormEvent<HTMLFormElement>) => {
@@ -294,6 +308,12 @@ function Admin() {
           </div>
           <button disabled={busy} className={btn}>{busy?"Saving…":"Add Chapter"}</button>
         </form>
+        <div className={card+" grid gap-3"}>
+          <h2 className="font-semibold text-primary">Bulk Chapter Import</h2>
+          <p className="text-xs text-muted-foreground">প্রতি লাইনে লিখো: Chapter Number | English Title | বাংলা নাম</p>
+          <textarea value={chapterBulkText} onChange={e=>setChapterBulkText(e.target.value)} rows={6} className={input+" font-mono text-sm"} placeholder={"1 | Chemistry and its Importance | রসায়ন ও এর গুরুত্ব\n2 | States of Matter | পদার্থের অবস্থা"}/>
+          <button type="button" disabled={busy} onClick={()=>void importChapters()} className={btnLight}>Import Chapters</button>
+        </div>
         <div className={card}><h2 className="font-semibold text-primary">Existing Chapters</h2>
           {(data?.chapters.filter(ch=>ch.subject===subject) ?? []).map(ch=><div key={ch.id} className="flex items-center justify-between border-b py-3 text-sm"><div><b>Chapter {ch.chapter_no}: {ch.title_bn || ch.title}</b><div className="text-xs text-muted-foreground">{ch.title}</div></div><span className="text-xs text-muted-foreground">{data?.questions.filter(q=>q.chapter_id===ch.id).length ?? 0} MCQ</span></div>)}
           {!data?.chapters.some(ch=>ch.subject===subject)&&<p className="mt-3 text-sm text-muted-foreground">এখনো কোনো Chapter তৈরি হয়নি।</p>}
