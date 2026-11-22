@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import { subjects, subjectName } from "@/lib/data";
 import { RequireAuth } from "@/hooks/use-auth";
-import { PageTitle, card, input, btn, btnLight, meta } from "@/components/site-shell";
+import { card as baseCard, input, btn, btnLight, meta } from "@/components/site-shell";
 
 export const Route = createFileRoute("/admin")({
   head: () => meta("Admin Dashboard", "Manage students, MCQ and CQ questions and submissions."),
@@ -64,6 +64,7 @@ function parseBulkMcq(source: string): ParsedMcq[] {
 
 
 function Admin() {
+  const card = baseCard + " rounded-2xl border border-border/70 bg-card shadow-sm transition-shadow hover:shadow-md";
   const { t, lang } = useLang();
   const qc = useQueryClient();
   const [tab, setTab] = useState<"mcq" | "cq" | "students" | "submissions" | "chapters" | "live">("mcq");
@@ -268,21 +269,33 @@ function Admin() {
   };
   const stats = [[t("Students", "শিক্ষার্থী"), data?.students], [t("MCQ Questions", "MCQ প্রশ্ন"), data?.mcq], [t("CQ Questions", "CQ প্রশ্ন"), data?.cq], [t("Exam Attempts", "পরীক্ষা"), data?.attempts]] as const;
   return <>
-    <PageTitle title={t("Admin Dashboard", "অ্যাডমিন ড্যাশবোর্ড")} sub={t("Manage your exam portal", "পরীক্ষার পোর্টাল পরিচালনা করো")} />
-    <div className="mx-auto max-w-6xl space-y-6 px-4 py-8">
+    <div className="min-h-screen bg-slate-50/80 dark:bg-slate-950">
+    <div className="mx-auto max-w-7xl space-y-7 px-4 py-7 sm:px-6 lg:px-8">
+      <header className="relative isolate overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#081B3F] via-[#12306E] to-[#1D4ED8] px-6 py-8 text-white shadow-xl shadow-blue-950/15 sm:px-9 sm:py-10">
+        <div className="pointer-events-none absolute -right-16 -top-28 -z-10 h-80 w-80 rounded-full border-[36px] border-white/5" />
+        <div className="pointer-events-none absolute -bottom-32 right-1/3 -z-10 h-64 w-64 rounded-full bg-cyan-300/10 blur-3xl" />
+        <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+          <div>
+            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold tracking-wide text-cyan-100"><span className="h-2 w-2 rounded-full bg-emerald-400" /> ADMIN CONTROL CENTER</div>
+            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t("Admin Dashboard", "অ্যাডমিন ড্যাশবোর্ড")}</h1>
+            <p className="mt-2 max-w-xl text-sm leading-6 text-blue-100 sm:text-base">{t("Manage students, question banks and examinations from one workspace.", "এক জায়গা থেকেই শিক্ষার্থী, প্রশ্নভান্ডার ও পরীক্ষা পরিচালনা করো।")}</p>
+          </div>
+          <div className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur"><div className="text-xs text-blue-100">WORKSPACE</div><div className="mt-1 font-semibold">SSC Exam Success</div></div>
+        </div>
+      </header>
       {error && <p className="rounded-md border border-destructive p-3 text-sm text-destructive">{t("Could not load admin data: ", "অ্যাডমিন তথ্য আনা যায়নি: ")}{error.message}</p>}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">{stats.map(([label,value]) => <div key={label} className={card}><div className="text-xs text-muted-foreground">{label}</div><div className="mt-1 text-3xl font-bold text-primary">{isLoading ? "…" : value ?? "—"}</div></div>)}</div>
-      <div className="flex flex-wrap gap-2">
-        {(["mcq","chapters","live","cq","students","submissions"] as const).map((x) => <button key={x} onClick={() => { if (x !== "live" && chapterId === "__all__") setChapterId(""); setTab(x); }} className={tab===x ? btn : btnLight}>{x==="mcq"?"MCQ":x==="chapters"?"Chapters":x==="live"?"Live Exams":x==="cq"?"CQ":x==="students"?t("Students","শিক্ষার্থী"):t("CQ Submissions","CQ জমা")}</button>)}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{stats.map(([label,value],i) => <div key={label} className={card+" relative overflow-hidden p-5"}><div className="flex items-center justify-between gap-2"><div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{label}</div><span className="grid h-9 w-9 place-items-center rounded-xl bg-blue-50 text-lg text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">{["♙","▦","✎","◷"][i]}</span></div><div className="mt-3 text-3xl font-extrabold tracking-tight text-foreground tabular-nums">{isLoading ? "…" : value ?? "—"}</div><div className="mt-1 text-xs text-muted-foreground">Live portal overview</div></div>)}</div>
+      <div className="flex gap-2 overflow-x-auto rounded-2xl border border-border/70 bg-card p-2 shadow-sm">
+        {(["mcq","chapters","live","cq","students","submissions"] as const).map((x) => <button key={x} onClick={() => { if (x !== "live" && chapterId === "__all__") setChapterId(""); setTab(x); }} className={(tab===x ? btn : btnLight)+" shrink-0 rounded-xl px-4 py-2.5"}>{x==="mcq"?"MCQ":x==="chapters"?"Chapters":x==="live"?"Live Exams":x==="cq"?"CQ":x==="students"?t("Students","শিক্ষার্থী"):t("CQ Submissions","CQ জমা")}</button>)}
       </div>
-      <div className={card}>
-        <label className="mb-2 block text-sm font-semibold">{t("Subject", "বিষয়")}</label>
+      <div className={card+" grid gap-2 p-5 sm:grid-cols-[180px_1fr] sm:items-center"}>
+        <label className="block text-sm font-bold">{t("Subject", "বিষয়")}</label>
         <select className={input} value={subject} onChange={(e)=>{setSubject(e.target.value);setChapterId("");}}>{subjects.map(s=><option key={s.id} value={s.id}>{lang==="bn"?s.bn:s.en}</option>)}</select>
       </div>
-      {(tab==="mcq" || tab==="live") && <div className={card+" grid gap-2"}><label className="text-sm font-semibold">Chapter নির্বাচন</label><select className={input} value={chapterId} onChange={e=>setChapterId(e.target.value)}><option value="">Chapter নির্বাচন করো</option>{tab==="live" && <option value="__all__">সব Chapter · Mixed Exam</option>}{data?.chapters.filter(ch=>ch.subject===subject).map(ch=><option key={ch.id} value={ch.id}>Chapter {ch.chapter_no} · {ch.title_bn || ch.title}</option>)}</select><p className="text-xs text-muted-foreground">প্রথমে Chapters ট্যাব থেকে Chapter তৈরি করো। MCQ Import ও Live Exam এই Chapter-এ যুক্ত হবে।</p></div>}
+      {(tab==="mcq" || tab==="live") && <div className={card+" grid gap-3 p-5"}><label className="text-sm font-bold">Chapter নির্বাচন</label><select className={input} value={chapterId} onChange={e=>setChapterId(e.target.value)}><option value="">Chapter নির্বাচন করো</option>{tab==="live" && <option value="__all__">সব Chapter · Mixed Exam</option>}{data?.chapters.filter(ch=>ch.subject===subject).map(ch=><option key={ch.id} value={ch.id}>Chapter {ch.chapter_no} · {ch.title_bn || ch.title}</option>)}</select><p className="text-xs text-muted-foreground">প্রথমে Chapters ট্যাব থেকে Chapter তৈরি করো। MCQ Import ও Live Exam এই Chapter-এ যুক্ত হবে।</p></div>}
       {tab==="mcq" && <>
 
-        <section className={card+" grid gap-3"}>
+        <section className={card+" grid gap-4 p-5 sm:p-6"}>
           <div><h2 className="font-semibold text-primary">Bulk Add MCQ</h2><p className="mt-1 text-sm text-muted-foreground">একবারে অনেক প্রশ্ন, Option ও Answer Paste করে Import করো। প্রতি প্রশ্নের শুরুতে নম্বর, Option আলাদা লাইনে এবং Answer লিখবে।</p></div>
           <div className="rounded-md bg-muted p-3 text-xs leading-6 whitespace-pre-wrap">{`1. What is the unit of force?\nA) Joule\nB) Newton\nC) Watt\nD) Pascal\nAnswer: B\n\n2. What is the speed of light?\nA) 3×10⁸ m/s\nB) 3×10⁶ m/s\nC) 300 m/s\nD) 1500 m/s\nAnswer: A`}</div>
           <textarea value={bulkText} onChange={e=>{setBulkText(e.target.value);setBulkChecked(false);}} rows={12} className={input+" font-mono text-sm"} placeholder="এখানে ৪০/১০০/৫০০টি MCQ paste করো..." />
@@ -305,7 +318,7 @@ function Admin() {
           <select className={input} value={correct} onChange={e=>setCorrect(e.target.value)}>{[0,1,2,3].map((n)=><option key={n} value={n}>{t("Option ","অপশন ")+(n+1)}</option>)}</select>
           <button disabled={busy} className={btn}>{busy?t("Saving…","সংরক্ষণ হচ্ছে…"):t("Save MCQ","MCQ সংরক্ষণ")}</button>
         </form>
-        <div className={card}><h2 className="font-semibold text-primary">{t("MCQ Question Bank","MCQ প্রশ্নভান্ডার")}</h2>{data?.questions.filter(q=>q.subject===subject).map((q,i)=><div key={q.id} className="flex items-start justify-between gap-3 border-b py-3 text-sm"><div><b>{i+1}. {q.question}</b><ol className="mt-1 list-inside list-[upper-alpha]">{q.options.map((o,j)=><li key={j}>{o}</li>)}</ol></div><button className="text-destructive underline" onClick={()=>void removeMcq(q.id)}>{t("Delete","মুছুন")}</button></div>)}{!data?.questions.some(q=>q.subject===subject)&&<p className="mt-3 text-sm text-muted-foreground">{t("No questions for this subject.","এই বিষয়ে প্রশ্ন নেই।")}</p>}</div>
+        <div className={card+" p-5 sm:p-6"}><h2 className="font-semibold text-primary">{t("MCQ Question Bank","MCQ প্রশ্নভান্ডার")}</h2>{data?.questions.filter(q=>q.subject===subject).map((q,i)=><div key={q.id} className="flex items-start justify-between gap-3 border-b py-3 text-sm"><div><b>{i+1}. {q.question}</b><ol className="mt-1 list-inside list-[upper-alpha]">{q.options.map((o,j)=><li key={j}>{o}</li>)}</ol></div><button className="text-destructive underline" onClick={()=>void removeMcq(q.id)}>{t("Delete","মুছুন")}</button></div>)}{!data?.questions.some(q=>q.subject===subject)&&<p className="mt-3 text-sm text-muted-foreground">{t("No questions for this subject.","এই বিষয়ে প্রশ্ন নেই।")}</p>}</div>
       </>}
       {tab==="chapters" && <>
         <form onSubmit={addChapter} className={card+" grid gap-3"}>
@@ -350,6 +363,7 @@ function Admin() {
       {tab==="cq" && <form onSubmit={addCq} className={card+" grid gap-3"}><h2 className="font-semibold text-primary">{t("Add Creative Question","সৃজনশীল প্রশ্ন যোগ করো")}</h2><textarea name="stem" required rows={4} className={input} placeholder={t("Question stem / stimulus","উদ্দীপক লিখো")}/>{[1,2,3,4].map(n=><input key={n} name={"p"+n} className={input} placeholder={"("+String.fromCharCode(96+n)+") "+t("Question part","প্রশ্নের অংশ")}/>) }<button disabled={busy} className={btn}>{busy?t("Saving…","সংরক্ষণ হচ্ছে…"):t("Save CQ","CQ সংরক্ষণ")}</button></form>}
       {tab==="students" && <div className={card}><h2 className="font-semibold text-primary">{t("Registered Students","নিবন্ধিত শিক্ষার্থী")}</h2>{data?.profiles.map(p=><div key={p.id} className="border-b py-3 text-sm"><div className="font-semibold">{p.full_name||t("Name not provided","নাম নেই")}</div><div>{p.mobile}</div><div className="text-xs text-muted-foreground">{[p.school,p.student_group].filter(Boolean).join(" · ")||p.id}</div></div>)}{!data?.profiles.length&&<p className="mt-3 text-sm text-muted-foreground">{t("No student profiles found.","কোনো শিক্ষার্থী পাওয়া যায়নি।")}</p>}</div>}
       {tab==="submissions" && <div className={card}><h2 className="font-semibold text-primary">{t("Recent CQ Submissions","সাম্প্রতিক CQ জমা")}</h2>{data?.submissions.map(s=><div key={s.id} className="border-b py-4 text-sm"><b>{subjectName(s.subject,lang)}</b><div className="break-all text-xs text-muted-foreground">{s.user_id}</div><div className="text-xs text-muted-foreground">{new Date(s.created_at).toLocaleString()}</div><div className="mt-1">{s.file_paths.length} {t("file(s)","টি ফাইল")} · {s.status==="graded"?t("Graded","মূল্যায়িত"):t("Pending","অপেক্ষমাণ")}</div>{s.file_paths.map(path=><button key={path} className="mr-3 mt-2 text-accent underline" onClick={async()=>{const {data,error}=await supabase.storage.from("cq-answers").createSignedUrl(path,300);if(error)toast.error(error.message);else if(data?.signedUrl)window.open(data.signedUrl,"_blank","noopener,noreferrer");}}>{t("Open file","ফাইল খুলুন")}</button>)}<form className="mt-3 grid gap-2 sm:grid-cols-2" onSubmit={e=>{e.preventDefault();void gradeSubmission(s.id,e.currentTarget);}}><input name="marks" type="number" min="0" max="100" step="0.5" defaultValue={s.marks ?? ""} className={input} placeholder={t("Marks / 100","নম্বর / ১০০")}/><input name="feedback" defaultValue={s.feedback} className={input} placeholder={t("Teacher feedback","শিক্ষকের মন্তব্য")}/><button className={btn+" sm:col-span-2"}>{t("Save Evaluation","মূল্যায়ন সংরক্ষণ")}</button></form></div>)}{!data?.submissions.length&&<p className="mt-3 text-sm text-muted-foreground">{t("No CQ submissions yet.","এখনো কোনো CQ জমা নেই।")}</p>}</div>}
+    </div>
     </div>
   </>;
 }
