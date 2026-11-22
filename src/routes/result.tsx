@@ -29,7 +29,11 @@ function Result() {
     queryKey: ["live-attempt", id], enabled: !!id && !!user?.id && live,
     queryFn: async () => {
       const { data, error } = await supabase.from("live_exam_attempts").select("*").eq("id", id).eq("user_id", user!.id).maybeSingle();
-      if (error) throw error; return data;
+      if (error) throw error;
+      if (!data) return null;
+      const { data: examInfo, error: examError } = await supabase.from("live_exams").select("subject").eq("id", data.exam_id).maybeSingle();
+      if (examError) throw examError;
+      return { ...data, subject: examInfo?.subject ?? "" };
     },
   });
   const loading = live ? liveQuery.isLoading : practiceQuery.isLoading;
