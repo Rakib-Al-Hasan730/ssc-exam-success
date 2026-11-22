@@ -128,6 +128,7 @@ function Admin() {
 
   const importBulkMcq = async () => {
     if (!bulkText.trim()) return toast.error("আগে MCQ text paste করো।");
+    if (!chapterId || chapterId === "__all__") return toast.error("Bulk MCQ Import-এর আগে নির্দিষ্ট Chapter নির্বাচন করো।");
     if (!bulkChecked) return toast.error("আগে Preview করে প্রশ্নগুলো যাচাই করো।");
     if (!parsedBulk.length) return toast.error("প্রশ্নের নম্বরসহ format পাওয়া যায়নি।");
     if (bulkErrors.length) return toast.error(`${bulkErrors.length}টি প্রশ্নে ভুল আছে। সেগুলো ঠিক করে আবার Preview করো।`);
@@ -265,7 +266,7 @@ function Admin() {
       {error && <p className="rounded-md border border-destructive p-3 text-sm text-destructive">{t("Could not load admin data: ", "অ্যাডমিন তথ্য আনা যায়নি: ")}{error.message}</p>}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">{stats.map(([label,value]) => <div key={label} className={card}><div className="text-xs text-muted-foreground">{label}</div><div className="mt-1 text-3xl font-bold text-primary">{isLoading ? "…" : value ?? "—"}</div></div>)}</div>
       <div className="flex flex-wrap gap-2">
-        {(["mcq","chapters","live","cq","students","submissions"] as const).map((x) => <button key={x} onClick={() => setTab(x)} className={tab===x ? btn : btnLight}>{x==="mcq"?"MCQ":x==="chapters"?"Chapters":x==="live"?"Live Exams":x==="cq"?"CQ":x==="students"?t("Students","শিক্ষার্থী"):t("CQ Submissions","CQ জমা")}</button>)}
+        {(["mcq","chapters","live","cq","students","submissions"] as const).map((x) => <button key={x} onClick={() => { if (x !== "live" && chapterId === "__all__") setChapterId(""); setTab(x); }} className={tab===x ? btn : btnLight}>{x==="mcq"?"MCQ":x==="chapters"?"Chapters":x==="live"?"Live Exams":x==="cq"?"CQ":x==="students"?t("Students","শিক্ষার্থী"):t("CQ Submissions","CQ জমা")}</button>)}
       </div>
       <div className={card}>
         <label className="mb-2 block text-sm font-semibold">{t("Subject", "বিষয়")}</label>
