@@ -10,33 +10,154 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as CqUploadRouteImport } from './routes/cq-upload'
+import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as RegisterRouteImport } from './routes/register'
+import { Route as ResultRouteImport } from './routes/result'
+import { Route as SubjectsRouteImport } from './routes/subjects'
+import { Route as ExamCqRouteImport } from './routes/exam/cq'
+import { Route as ExamMcqRouteImport } from './routes/exam/mcq'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CqUploadRoute = CqUploadRouteImport.update({
+  id: '/cq-upload',
+  path: '/cq-upload',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegisterRoute = RegisterRouteImport.update({
+  id: '/register',
+  path: '/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResultRoute = ResultRouteImport.update({
+  id: '/result',
+  path: '/result',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SubjectsRoute = SubjectsRouteImport.update({
+  id: '/subjects',
+  path: '/subjects',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExamCqRoute = ExamCqRouteImport.update({
+  id: '/exam/cq',
+  path: '/exam/cq',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExamMcqRoute = ExamMcqRouteImport.update({
+  id: '/exam/mcq',
+  path: '/exam/mcq',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
+  '/cq-upload': typeof CqUploadRoute
+  '/dashboard': typeof DashboardRoute
+  '/login': typeof LoginRoute
+  '/register': typeof RegisterRoute
+  '/result': typeof ResultRoute
+  '/subjects': typeof SubjectsRoute
+  '/exam/cq': typeof ExamCqRoute
+  '/exam/mcq': typeof ExamMcqRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
+  '/cq-upload': typeof CqUploadRoute
+  '/dashboard': typeof DashboardRoute
+  '/login': typeof LoginRoute
+  '/register': typeof RegisterRoute
+  '/result': typeof ResultRoute
+  '/subjects': typeof SubjectsRoute
+  '/exam/cq': typeof ExamCqRoute
+  '/exam/mcq': typeof ExamMcqRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
+  '/cq-upload': typeof CqUploadRoute
+  '/dashboard': typeof DashboardRoute
+  '/login': typeof LoginRoute
+  '/register': typeof RegisterRoute
+  '/result': typeof ResultRoute
+  '/subjects': typeof SubjectsRoute
+  '/exam/cq': typeof ExamCqRoute
+  '/exam/mcq': typeof ExamMcqRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/admin'
+    | '/cq-upload'
+    | '/dashboard'
+    | '/login'
+    | '/register'
+    | '/result'
+    | '/subjects'
+    | '/exam/cq'
+    | '/exam/mcq'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/admin'
+    | '/cq-upload'
+    | '/dashboard'
+    | '/login'
+    | '/register'
+    | '/result'
+    | '/subjects'
+    | '/exam/cq'
+    | '/exam/mcq'
+  id:
+    | '__root__'
+    | '/'
+    | '/admin'
+    | '/cq-upload'
+    | '/dashboard'
+    | '/login'
+    | '/register'
+    | '/result'
+    | '/subjects'
+    | '/exam/cq'
+    | '/exam/mcq'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRoute
+  CqUploadRoute: typeof CqUploadRoute
+  DashboardRoute: typeof DashboardRoute
+  LoginRoute: typeof LoginRoute
+  RegisterRoute: typeof RegisterRoute
+  ResultRoute: typeof ResultRoute
+  SubjectsRoute: typeof SubjectsRoute
+  ExamCqRoute: typeof ExamCqRoute
+  ExamMcqRoute: typeof ExamMcqRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +169,83 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cq-upload': {
+      id: '/cq-upload'
+      path: '/cq-upload'
+      fullPath: '/cq-upload'
+      preLoaderRoute: typeof CqUploadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/register': {
+      id: '/register'
+      path: '/register'
+      fullPath: '/register'
+      preLoaderRoute: typeof RegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/result': {
+      id: '/result'
+      path: '/result'
+      fullPath: '/result'
+      preLoaderRoute: typeof ResultRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/subjects': {
+      id: '/subjects'
+      path: '/subjects'
+      fullPath: '/subjects'
+      preLoaderRoute: typeof SubjectsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/exam/cq': {
+      id: '/exam/cq'
+      path: '/exam/cq'
+      fullPath: '/exam/cq'
+      preLoaderRoute: typeof ExamCqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/exam/mcq': {
+      id: '/exam/mcq'
+      path: '/exam/mcq'
+      fullPath: '/exam/mcq'
+      preLoaderRoute: typeof ExamMcqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRoute,
+  CqUploadRoute: CqUploadRoute,
+  DashboardRoute: DashboardRoute,
+  LoginRoute: LoginRoute,
+  RegisterRoute: RegisterRoute,
+  ResultRoute: ResultRoute,
+  SubjectsRoute: SubjectsRoute,
+  ExamCqRoute: ExamCqRoute,
+  ExamMcqRoute: ExamMcqRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

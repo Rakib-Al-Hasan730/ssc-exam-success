@@ -52,7 +52,7 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-success: var(--success);
-  --font-display: "Fraunces", serif;
+  --font-display: "Outfit", "Hind Siliguri", sans-serif;
   --font-sans: "Hind Siliguri", system-ui, sans-serif;
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
@@ -77,26 +77,26 @@
 
 :root {
   --radius: 0.75rem;
-  --background: oklch(0.975 0.012 95);
-  --foreground: oklch(0.22 0.04 160);
-  --card: oklch(0.995 0.005 95);
-  --card-foreground: oklch(0.22 0.04 160);
-  --popover: oklch(0.995 0.005 95);
-  --popover-foreground: oklch(0.22 0.04 160);
-  --primary: oklch(0.45 0.11 160);
-  --primary-foreground: oklch(0.98 0.01 95);
-  --secondary: oklch(0.93 0.03 120);
-  --secondary-foreground: oklch(0.25 0.05 160);
-  --muted: oklch(0.94 0.015 95);
-  --muted-foreground: oklch(0.48 0.03 160);
-  --accent: oklch(0.6 0.2 28);
-  --accent-foreground: oklch(0.98 0.01 95);
-  --success: oklch(0.6 0.15 150);
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.24 0.06 262);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.24 0.06 262);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.24 0.06 262);
+  --primary: oklch(0.3 0.1 262);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.95 0.03 240);
+  --secondary-foreground: oklch(0.3 0.1 262);
+  --muted: oklch(0.97 0.01 250);
+  --muted-foreground: oklch(0.5 0.03 260);
+  --accent: oklch(0.68 0.13 240);
+  --accent-foreground: oklch(0.99 0 0);
+  --success: oklch(0.6 0.14 155);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.88 0.02 120);
-  --input: oklch(0.88 0.02 120);
-  --ring: oklch(0.45 0.11 160);
+  --border: oklch(0.91 0.02 250);
+  --input: oklch(0.91 0.02 250);
+  --ring: oklch(0.68 0.13 240);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -110,8 +110,8 @@
   --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
   --sidebar-border: oklch(0.929 0.013 255.508);
   --sidebar-ring: oklch(0.704 0.04 256.788);
-  --gradient-hero: linear-gradient(135deg, oklch(0.38 0.1 160), oklch(0.5 0.12 150));
-  --shadow-card: 0 12px 30px -14px oklch(0.3 0.08 160 / 0.35);
+  --gradient-hero: linear-gradient(135deg, oklch(0.27 0.1 262), oklch(0.45 0.14 250));
+  --shadow-card: 0 12px 30px -14px oklch(0.3 0.1 262 / 0.25);
 }
 
 .dark {
