@@ -28,7 +28,7 @@ function Admin() {
         supabase.from("mcq_questions").select("id", { count: "exact", head: true }),
         supabase.from("cq_questions").select("id", { count: "exact", head: true }),
         supabase.from("exam_attempts").select("id", { count: "exact", head: true }),
-        supabase.from("cq_submissions").select("id, subject, user_id, file_paths, created_at").order("created_at", { ascending: false }).limit(50),
+        supabase.from("cq_submissions").select("id, subject, user_id, file_paths, created_at, status, marks, feedback").order("created_at", { ascending: false }).limit(50),
         supabase.from("profiles").select("id, full_name, mobile, school, student_group, created_at").order("created_at", { ascending: false }).limit(100),
         supabase.from("mcq_questions").select("id, subject, question, options, created_at").order("created_at", { ascending: false }).limit(100),
       ]);
@@ -69,6 +69,17 @@ function Admin() {
     if (error) return toast.error(error.message);
     e.currentTarget.reset(); toast.success(t("CQ question added.", "CQ প্রশ্ন যোগ হয়েছে।")); refresh();
   };
+  const gradeSubmission = async (id: string, form: HTMLFormElement) => {
+    const fd = new FormData(form);
+    const rawMarks = String(fd.get("marks") ?? "").trim();
+    const marks = rawMarks === "" ? null : Number(rawMarks);
+    const feedback = String(fd.get("feedback") ?? "").trim();
+    if (marks !== null && (!Number.isFinite(marks) || marks < 0 || marks > 100)) return toast.error(t("Marks must be between 0 and 100.", "নম্বর ০ থেকে ১০০-এর মধ্যে হতে হবে।"));
+    const { error } = await supabase.from("cq_submissions").update({ status: "graded", marks, feedback }).eq("id", id);
+    if (error) return toast.error(error.message);
+    toast.success(t("CQ evaluation saved.", "CQ মূল্যায়ন সংরক্ষিত হয়েছে।"));
+    refresh();
+  };
   const removeMcq = async (id: string) => {
     if (!confirm(t("Delete this MCQ question?", "এই MCQ প্রশ্নটি মুছে ফেলবে?"))) return;
     const { error } = await supabase.from("mcq_questions").delete().eq("id", id);
@@ -100,7 +111,7 @@ function Admin() {
       </>}
       {tab==="cq" && <form onSubmit={addCq} className={card+" grid gap-3"}><h2 className="font-semibold text-primary">{t("Add Creative Question","সৃজনশীল প্রশ্ন যোগ করো")}</h2><textarea name="stem" required rows={4} className={input} placeholder={t("Question stem / stimulus","উদ্দীপক লিখো")}/>{[1,2,3,4].map(n=><input key={n} name={"p"+n} className={input} placeholder={"("+String.fromCharCode(96+n)+") "+t("Question part","প্রশ্নের অংশ")}/>) }<button disabled={busy} className={btn}>{busy?t("Saving…","সংরক্ষণ হচ্ছে…"):t("Save CQ","CQ সংরক্ষণ")}</button></form>}
       {tab==="students" && <div className={card}><h2 className="font-semibold text-primary">{t("Registered Students","নিবন্ধিত শিক্ষার্থী")}</h2>{data?.profiles.map(p=><div key={p.id} className="border-b py-3 text-sm"><div className="font-semibold">{p.full_name||t("Name not provided","নাম নেই")}</div><div>{p.mobile}</div><div className="text-xs text-muted-foreground">{[p.school,p.student_group].filter(Boolean).join(" · ")||p.id}</div></div>)}{!data?.profiles.length&&<p className="mt-3 text-sm text-muted-foreground">{t("No student profiles found.","কোনো শিক্ষার্থী পাওয়া যায়নি।")}</p>}</div>}
-      {tab==="submissions" && <div className={card}><h2 className="font-semibold text-primary">{t("Recent CQ Submissions","সাম্প্রতিক CQ জমা")}</h2>{data?.submissions.map(s=><div key={s.id} className="border-b py-3 text-sm"><b>{subjectName(s.subject,lang)}</b><div className="break-all text-xs text-muted-foreground">{s.user_id}</div><div className="text-xs text-muted-foreground">{new Date(s.created_at).toLocaleString()}</div><div className="mt-1">{s.file_paths.length} {t("file(s)","টি ফাইল")}</div>{s.file_paths.map(path=><button key={path} className="mr-3 mt-2 text-accent underline" onClick={async()=>{const {data,error}=await supabase.storage.from("cq-answers").createSignedUrl(path,300);if(error)toast.error(error.message);else if(data?.signedUrl)window.open(data.signedUrl,"_blank","noopener,noreferrer");}}>{t("Open file","ফাইল খুলুন")}</button>)}</div>)}{!data?.submissions.length&&<p className="mt-3 text-sm text-muted-foreground">{t("No CQ submissions yet.","এখনো কোনো CQ জমা নেই।")}</p>}<p className="mt-4 text-xs text-muted-foreground">{t("Marks and grading are not available in the current database schema.","বর্তমান ডেটাবেজে নম্বর ও মূল্যায়নের ব্যবস্থা নেই।")}</p></div>}
+      {tab==="submissions" && <div className={card}><h2 className="font-semibold text-primary">{t("Recent CQ Submissions","সাম্প্রতিক CQ জমা")}</h2>{data?.submissions.map(s=><div key={s.id} className="border-b py-4 text-sm"><b>{subjectName(s.subject,lang)}</b><div className="break-all text-xs text-muted-foreground">{s.user_id}</div><div className="text-xs text-muted-foreground">{new Date(s.created_at).toLocaleString()}</div><div className="mt-1">{s.file_paths.length} {t("file(s)","টি ফাইল")} · {s.status==="graded"?t("Graded","মূল্যায়িত"):t("Pending","অপেক্ষমাণ")}</div>{s.file_paths.map(path=><button key={path} className="mr-3 mt-2 text-accent underline" onClick={async()=>{const {data,error}=await supabase.storage.from("cq-answers").createSignedUrl(path,300);if(error)toast.error(error.message);else if(data?.signedUrl)window.open(data.signedUrl,"_blank","noopener,noreferrer");}}>{t("Open file","ফাইল খুলুন")}</button>)}<form className="mt-3 grid gap-2 sm:grid-cols-2" onSubmit={e=>{e.preventDefault();void gradeSubmission(s.id,e.currentTarget);}}><input name="marks" type="number" min="0" max="100" step="0.5" defaultValue={s.marks ?? ""} className={input} placeholder={t("Marks / 100","নম্বর / ১০০")}/><input name="feedback" defaultValue={s.feedback} className={input} placeholder={t("Teacher feedback","শিক্ষকের মন্তব্য")}/><button className={btn+" sm:col-span-2"}>{t("Save Evaluation","মূল্যায়ন সংরক্ষণ")}</button></form></div>)}{!data?.submissions.length&&<p className="mt-3 text-sm text-muted-foreground">{t("No CQ submissions yet.","এখনো কোনো CQ জমা নেই।")}</p>}</div>}
     </div>
   </>;
 }
