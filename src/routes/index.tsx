@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { PlayCircle } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { subjects } from "@/lib/data";
-import { btn, btnLight, card, meta } from "@/components/site-shell";
+import { btnLight, card, meta } from "@/components/site-shell";
 
 export const Route = createFileRoute("/")({
   head: () => meta("Online SSC Exams", "Online MCQ and CQ examinations for SSC students in Bangladesh."),
