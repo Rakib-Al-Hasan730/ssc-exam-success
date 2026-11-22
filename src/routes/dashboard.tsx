@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useLang } from "@/lib/i18n";
 import { exams } from "@/lib/data";
+import { useAuth } from "@/hooks/use-auth";
 import { PageTitle, btn, card, meta } from "@/components/site-shell";
 
 export const Route = createFileRoute("/dashboard")({
@@ -10,20 +11,20 @@ export const Route = createFileRoute("/dashboard")({
 
 function Dashboard() {
   const { t, lang } = useLang();
-  const stats = [
-    [t("Exams Taken", "সম্পন্ন পরীক্ষা"), "18"], [t("Average Score", "গড় নম্বর"), "82%"],
-    [t("Merit Position", "মেধাক্রম"), "#124"], [t("Pending CQ", "বাকি সিকিউ"), "2"],
-  ];
-  const recent = [["Physics Ch-1", "21/25"], ["Math Weekly", "26/30"], ["ICT Ch-2", "18/20"]];
+  const { user } = useAuth();
+  const profile = user?.user_metadata ?? {};
+  const studentName = String(profile.full_name ?? profile.name ?? "").trim();
+  const group = String(profile.group ?? "").trim();
+  const college = String(profile.college ?? profile.institution ?? "").trim();
+  const profileDetails = [group, college].filter(Boolean).join(" · ");
+
   return (
     <>
-      <PageTitle title={t("Welcome back, Rahim", "স্বাগতম, রহিম")} sub={t("Science Group · Dhaka Residential Model College", "বিজ্ঞান বিভাগ · ঢাকা রেসিডেনসিয়াল মডেল কলেজ")} />
+      <PageTitle
+        title={studentName ? t(`Welcome back, ${studentName}`, `স্বাগতম, ${studentName}`) : t("Welcome to your Dashboard", "তোমার ড্যাশবোর্ডে স্বাগতম")}
+        sub={profileDetails || t("Your exam progress will appear here.", "তোমার পরীক্ষার অগ্রগতি এখানে দেখা যাবে।")}
+      />
       <div className="mx-auto max-w-6xl space-y-8 px-4 py-8">
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {stats.map(([l, v]) => (
-            <div key={l} className={card}><div className="text-xs text-muted-foreground">{l}</div><div className="mt-1 font-display text-3xl font-bold text-primary">{v}</div></div>
-          ))}
-        </div>
         <div className="grid gap-6 lg:grid-cols-3">
           <div className={`${card} lg:col-span-2`}>
             <h2 className="font-semibold text-primary">{t("Upcoming Exams", "আসন্ন পরীক্ষা")}</h2>
@@ -38,9 +39,7 @@ function Dashboard() {
           </div>
           <div className={card}>
             <h2 className="font-semibold text-primary">{t("Recent Results", "সাম্প্রতিক ফলাফল")}</h2>
-            <ul className="mt-3 divide-y text-sm">
-              {recent.map(([n, s]) => <li key={n} className="flex justify-between py-3"><span>{n}</span><span className="font-bold text-success">{s}</span></li>)}
-            </ul>
+            <p className="mt-3 text-sm text-muted-foreground">{t("No exam results yet. Complete an exam to see your results here.", "এখনো কোনো পরীক্ষার ফলাফল নেই। পরীক্ষা সম্পন্ন করলে এখানে দেখা যাবে।")}</p>
             <Link to="/subjects" search={{ s: undefined }} className={`${btn} mt-4 w-full`}>{t("Take a New Exam", "নতুন পরীক্ষা দাও")}</Link>
           </div>
         </div>
