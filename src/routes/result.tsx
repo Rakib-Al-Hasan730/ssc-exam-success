@@ -63,13 +63,16 @@ function Result() {
     <div className="min-h-[85vh] bg-[radial-gradient(ellipse_at_top,_rgba(29,78,216,0.08),_transparent_42%),var(--surface-muted)] px-4 py-10 sm:py-14">
       <div className="mx-auto max-w-4xl">
         <div className="overflow-hidden rounded-[2rem] border border-border/70 bg-card shadow-[0_24px_80px_-36px_rgba(8,27,63,0.4)]">
-          <div className="relative overflow-hidden bg-gradient-to-br from-[#081B3F] via-[#12306E] to-[#1D4ED8] px-6 py-10 text-center text-white sm:py-12">\n            <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full border border-white/10"/><div className="pointer-events-none absolute -left-16 -bottom-32 h-72 w-72 rounded-full border border-white/10"/>\n            <div className="relative">
+          <div className="relative overflow-hidden bg-gradient-to-br from-[#081B3F] via-[#12306E] to-[#1D4ED8] px-6 py-10 text-center text-white sm:py-12">
+            <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full border border-white/10"/><div className="pointer-events-none absolute -left-16 -bottom-32 h-72 w-72 rounded-full border border-white/10"/>
+            <div className="relative">
             <div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl border border-white/20 bg-white/10 shadow-lg backdrop-blur"><Trophy className="h-7 w-7"/></div>
             <p className="mt-4 text-[10px] font-extrabold uppercase tracking-[0.22em] text-blue-100">{live ? "LIVE EXAM RESULT" : "PRACTICE RESULT"}</p>
             <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{live ? "পরীক্ষা সম্পন্ন!" : "Practice Complete!"}</h1>
             <p className="mt-2 text-sm text-blue-100">{live ? "তোমার পরীক্ষার ফলাফল প্রস্তুত।" : "চমৎকার! তোমার অনুশীলনের ফলাফল নিচে দেওয়া হলো।"}</p>
+            </div>
           </div>
-          <div className="p-6 sm:p-8">
+          <div className="p-5 sm:p-9">
             <div className="grid gap-6 sm:grid-cols-[180px_1fr] sm:items-center">
               <div className="mx-auto grid h-40 w-40 place-items-center rounded-full shadow-[0_12px_35px_-18px_rgba(8,27,63,0.35)]" style={{background:`conic-gradient(var(--color-success) ${pct*3.6}deg, var(--color-muted) 0deg)`}}>
                 <div className="grid h-32 w-32 place-items-center rounded-full bg-card"><div className="text-center"><div className="font-display text-4xl font-extrabold text-primary">{pct}%</div><div className="text-xs text-muted-foreground">Accuracy / Score</div></div></div>
