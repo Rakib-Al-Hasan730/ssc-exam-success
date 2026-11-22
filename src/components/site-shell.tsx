@@ -24,7 +24,7 @@ export function SiteHeader() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
         <Link to="/" className="flex items-center gap-2">
           <span className="grid h-9 w-9 place-items-center rounded-lg bg-primary text-primary-foreground"><GraduationCap className="h-5 w-5" /></span>
-          <span className="font-display text-lg font-bold text-primary">SSC Exam Portal</span>
+          <span className="font-display text-lg font-bold text-primary">SSC Exam Success</span>
         </Link>
         <nav className="hidden items-center gap-6 md:flex">
           {links.map((x) => (
@@ -54,7 +54,7 @@ export function SiteFooter() {
   return (
     <footer className="mt-16 border-t bg-muted">
       <div className="mx-auto max-w-6xl px-4 py-8 text-center text-sm text-muted-foreground">
-        © 2026 SSC Exam Portal · {t("Prepare smarter for SSC", "এসএসসির জন্য স্মার্ট প্রস্তুতি")}
+        © 2026 SSC Exam Success · {t("Prepare smarter for SSC", "এসএসসির জন্য স্মার্ট প্রস্তুতি")}
       </div>
     </footer>
   );
@@ -78,9 +78,9 @@ export const input = "w-full rounded-md border bg-background px-3 py-2.5 text-sm
 
 export const meta = (title: string, description: string) => ({
   meta: [
-    { title: `${title} | SSC Exam Portal` },
+    { title: `${title} | SSC Exam Success` },
     { name: "description", content: description },
-    { property: "og:title", content: `${title} | SSC Exam Portal` },
+    { property: "og:title", content: `${title} | SSC Exam Success` },
     { property: "og:description", content: description },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
