@@ -5,12 +5,13 @@ import { BookOpen, Clock3, FlaskConical, Radio, ChevronRight, Sparkles } from "l
 import { useLang } from "@/lib/i18n";
 import { subjects } from "@/lib/data";
 import { supabase } from "@/integrations/supabase/client";
+import { RequireAuth } from "@/hooks/use-auth";
 import { PageTitle, btn, btnLight, card, meta } from "@/components/site-shell";
 
 export const Route = createFileRoute("/subjects")({
   validateSearch: (q: Record<string, unknown>) => ({ s: typeof q["s"] === "string" ? q["s"] : undefined }),
   head: () => meta("Select Subject", "Choose a subject, chapter and practice or live exam."),
-  component: Subjects,
+  component: () => <RequireAuth><Subjects /></RequireAuth>,
 });
 
 function Subjects() {
