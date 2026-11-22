@@ -164,11 +164,12 @@ function Admin() {
     e.preventDefault();
     const form = e.currentTarget;
     const f = new FormData(form);
-    const chapter_no = Number(f.get("chapter_no"));
     const title = String(f.get("title") ?? "").trim();
     const title_bn = String(f.get("title_bn") ?? "").trim();
-    if (!chapter_no || !title) return toast.error("Chapter number ও English title দিতে হবে।");
+    if (!title) return toast.error("Chapter title লিখো।");
     setBusy(true);
+    const existing = data?.chapters.filter(ch => ch.subject === subject) ?? [];
+    const chapter_no = Math.max(0, ...existing.map(ch => ch.chapter_no)) + 1;
     const { error } = await supabase.from("chapters").insert({ subject, chapter_no, title, title_bn });
     setBusy(false);
     if (error) return toast.error(error.message);
@@ -178,10 +179,16 @@ function Admin() {
   const importChapters = async () => {
     const rows = chapterBulkText.split("\n").map(line => line.trim()).filter(Boolean).map(line => line.split("|").map(part => part.trim()));
     if (!rows.length) return toast.error("Chapter list paste করো।");
-    if (rows.some(row => row.length < 2 || !/^\d+$/.test(row[0]) || !row[1])) return toast.error("প্রতি লাইনে এই format দাও: Number | English Title | বাংলা নাম");
-    const payload = rows.map(row => ({ subject, chapter_no: Number(row[0]), title: row[1], title_bn: row[2] ?? "" }));
-    if (new Set(payload.map(row => row.chapter_no)).size !== payload.length) return toast.error("একই Chapter number একাধিকবার আছে।");
+    const parsed = rows.map(row => /^\d+$/.test(row[0]) ? { title: row[1] ?? "", title_bn: row[2] ?? "" } : { title: row[0] ?? "", title_bn: row[1] ?? "" });
+    if (parsed.some(row => !row.title)) return toast.error("প্রতি লাইনে English chapter title লিখো। বাংলা নাম ঐচ্ছিক।");
+    const existing = data?.chapters.filter(ch => ch.subject === subject) ?? [];
+    const existingTitles = new Set(existing.map(ch => ch.title.trim().toLocaleLowerCase()));
+    const incoming = parsed.filter(row => !existingTitles.has(row.title.trim().toLocaleLowerCase()));
+    if (!incoming.length) return toast.error("সব Chapter আগেই যোগ করা আছে।");
+    if (incoming.length !== parsed.length) toast.message(`${parsed.length - incoming.length}টি duplicate Chapter বাদ দেওয়া হয়েছে।`);
     setBusy(true);
+    const nextNo = Math.max(0, ...existing.map(ch => ch.chapter_no)) + 1;
+    const payload = incoming.map((row, i) => ({ subject, chapter_no: nextNo + i, title: row.title, title_bn: row.title_bn })); 
     const { error } = await supabase.from("chapters").insert(payload);
     setBusy(false);
     if (error) return toast.error(error.message);
@@ -303,17 +310,17 @@ function Admin() {
       {tab==="chapters" && <>
         <form onSubmit={addChapter} className={card+" grid gap-3"}>
           <h2 className="font-semibold text-primary">Chapter Management · {subjectName(subject,lang)}</h2>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <input name="chapter_no" type="number" min="1" required className={input} placeholder="Chapter number"/>
-            <input name="title" required className={input+" sm:col-span-2"} placeholder="Chapter title (English)"/>
-            <input name="title_bn" className={input+" sm:col-span-3"} placeholder="অধ্যায়ের নাম (বাংলা)"/>
+          <div className="grid gap-3">
+            <input name="title" required className={input} placeholder="Chapter title (English)"/>
+            <input name="title_bn" className={input} placeholder="অধ্যায়ের নাম (বাংলা) — optional"/>
+            <p className="text-xs text-muted-foreground">Chapter number স্বয়ংক্রিয়ভাবে পরের ক্রমে যুক্ত হবে।</p>
           </div>
           <button disabled={busy} className={btn}>{busy?"Saving…":"Add Chapter"}</button>
         </form>
         <div className={card+" grid gap-3"}>
           <h2 className="font-semibold text-primary">Bulk Chapter Import</h2>
-          <p className="text-xs text-muted-foreground">প্রতি লাইনে লিখো: Chapter Number | English Title | বাংলা নাম</p>
-          <textarea value={chapterBulkText} onChange={e=>setChapterBulkText(e.target.value)} rows={6} className={input+" font-mono text-sm"} placeholder={"1 | Chemistry and its Importance | রসায়ন ও এর গুরুত্ব\n2 | States of Matter | পদার্থের অবস্থা"}/>
+          <p className="text-xs text-muted-foreground">প্রতি লাইনে শুধু English title, অথবা English title | বাংলা নাম। Chapter number নিজে থেকেই বসবে। পুরোনো Number | English | বাংলা format-ও চলবে।</p>
+          <textarea value={chapterBulkText} onChange={e=>setChapterBulkText(e.target.value)} rows={6} className={input+" font-mono text-sm"} placeholder={"Chemistry and its Importance | রসায়ন ও এর গুরুত্ব\nStates of Matter | পদার্থের অবস্থা\nAtomic Structure"}/>
           <button type="button" disabled={busy} onClick={()=>void importChapters()} className={btnLight}>Import Chapters</button>
         </div>
         <div className={card}><h2 className="font-semibold text-primary">Existing Chapters</h2>
