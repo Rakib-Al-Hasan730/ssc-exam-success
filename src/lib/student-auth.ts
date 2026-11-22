@@ -1,10 +1,7 @@
-export function studentLoginEmail(studentId: string): string {
-  const normalized = studentId.trim().toLowerCase();
-  return `student-${normalized}@login.ssc-exam-portal.invalid`;
-}
-
-// Supabase requires passwords to be at least 6 characters and may reject common PINs.
-// Keep the student-facing PIN numeric (5–10 digits) and derive a compliant internal password.
-export function studentAuthPassword(pin: string): string {
-  return `SSC-Portal!Student-${pin}-Access#2026`;
+export function normalizeBangladeshPhone(value: string): string {
+  const digits = value.replace(/[\s()-]/g, "");
+  if (/^01[3-9]\d{8}$/.test(digits)) return `+88${digits}`;
+  if (/^8801[3-9]\d{8}$/.test(digits)) return `+${digits}`;
+  if (/^\+8801[3-9]\d{8}$/.test(digits)) return digits;
+  throw new Error("Invalid Bangladesh mobile number");
 }
