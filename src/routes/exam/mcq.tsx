@@ -131,33 +131,33 @@ function McqPaper({ subject, chapterId, paper, onDone }: { subject: string; chap
   const activeFeedback = feedback[q.id];
 
   return (
-    <div className="min-h-[85vh] bg-muted/40 pb-10">
-      <div className="border-b bg-card">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4">
+    <div className="min-h-[85vh] bg-[radial-gradient(ellipse_at_top,_rgba(29,78,216,0.08),_transparent_42%),var(--surface-muted)] pb-12">
+      <div className="sticky top-[72px] z-20 border-b border-border/70 bg-background/90 shadow-sm backdrop-blur-xl">
+        <div className="page-container mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <div className="flex items-center gap-3">
-            <div className={`grid h-11 w-11 place-items-center rounded-xl ${live ? "bg-blue-600 text-white" : "bg-emerald-600 text-white"}`}>{live ? <ShieldCheck className="h-5 w-5"/> : <BookOpen className="h-5 w-5"/>}</div>
-            <div><div className="font-display font-bold text-primary">{live && paper.mode === "live" ? paper.title : (paper.mode === "practice" ? paper.chapterTitle : "")}</div><div className="text-xs text-muted-foreground">{subjectName(subject,lang)} · {live ? "LIVE EXAM" : "PRACTICE MODE"}</div></div>
+            <div className={`grid h-12 w-12 place-items-center rounded-2xl shadow-lg ${live ? "bg-gradient-to-br from-blue-600 to-indigo-700 text-white shadow-blue-900/20" : "bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-emerald-900/20"}`}>{live ? <ShieldCheck className="h-5 w-5"/> : <BookOpen className="h-5 w-5"/>}</div>
+            <div><div className="font-display text-base font-extrabold tracking-tight text-foreground sm:text-lg">{live && paper.mode === "live" ? paper.title : (paper.mode === "practice" ? paper.chapterTitle : "")}</div><div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground"><span>{subjectName(subject,lang)}</span><span className="h-1 w-1 rounded-full bg-muted-foreground/50"/><span className={live ? "text-blue-600" : "text-emerald-600"}>{live ? "LIVE EXAM" : "PRACTICE MODE"}</span></div></div>
           </div>
           <div className="flex items-center gap-3">
-            <div className="text-right"><div className="text-xs text-muted-foreground">{live ? "Time remaining" : "Time spent"}</div><div className={`flex items-center gap-1 font-mono text-lg font-bold ${live && left < 300 ? "text-destructive" : "text-primary"}`}><Clock className="h-4 w-4"/>{formatTime(live ? left : elapsed)}</div></div>
+            <div className="rounded-xl border border-border/70 bg-card px-3 py-2 text-right shadow-sm"><div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{live ? "Time remaining" : "Time spent"}</div><div className={`flex items-center gap-1 font-mono text-lg font-bold ${live && left < 300 ? "text-destructive" : "text-primary"}`}><Clock className="h-4 w-4"/>{formatTime(live ? left : elapsed)}</div></div>
             <button disabled={busy} onClick={() => void submit(false)} className={btn+" hidden sm:inline-flex"}><Send className="h-4 w-4"/>{live ? "Submit Exam" : "Finish Practice"}</button>
           </div>
         </div>
         <div className="h-1.5 bg-muted"><div className={`h-full transition-all ${live ? "bg-blue-600" : "bg-emerald-600"}`} style={{width: `${percent}%`}}/></div>
       </div>
 
-      <div className="mx-auto grid max-w-6xl gap-5 px-4 py-6 lg:grid-cols-[1fr_280px]">
+      <div className="mx-auto grid max-w-6xl gap-5 px-4 py-7 sm:px-6 lg:grid-cols-[minmax(0,1fr)_300px]">
         <section className="min-w-0">
-          <div className="mb-4 flex items-center justify-between text-sm"><span className="font-semibold text-primary">Question {current+1} <span className="font-normal text-muted-foreground">of {questions.length}</span></span><span className="text-muted-foreground">{answered} answered · {marked.length} marked</span></div>
-          <div className="rounded-2xl border bg-card p-5 shadow-card sm:p-8">
-            <div className="mb-5 flex items-center justify-between"><span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-primary">QUESTION {String(current+1).padStart(2,"0")}</span><button onClick={toggleMark} className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold ${marked.includes(q.id) ? "border-amber-400 bg-amber-50 text-amber-700" : "text-muted-foreground"}`}><Flag className="h-3.5 w-3.5"/>{marked.includes(q.id) ? "Marked" : "Mark for review"}</button></div>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-sm"><span className="font-semibold text-primary">Question {current+1} <span className="font-normal text-muted-foreground">of {questions.length}</span></span><span className="text-muted-foreground">{answered} answered · {marked.length} marked</span></div>
+          <div className="rounded-[1.75rem] border border-border/70 bg-card p-5 shadow-[0_16px_50px_-28px_rgba(8,27,63,0.28)] sm:p-8">
+            <div className="mb-5 flex items-center justify-between"><span className="rounded-full bg-primary/8 px-3 py-1.5 text-[10px] font-extrabold tracking-[0.16em] text-primary">QUESTION {String(current+1).padStart(2,"0")}</span><button onClick={toggleMark} className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold ${marked.includes(q.id) ? "border-amber-400 bg-amber-50 text-amber-700" : "text-muted-foreground"}`}><Flag className="h-3.5 w-3.5"/>{marked.includes(q.id) ? "Marked" : "Mark for review"}</button></div>
             <h2 className="text-lg font-semibold leading-relaxed text-foreground sm:text-xl">{q.question}</h2>
             <div className="mt-7 grid gap-3">
               {q.options.map((option,index) => {
                 const selected = answers[q.id] === index;
                 const isCorrect = activeFeedback?.correct === index;
                 const isWrongPick = !!activeFeedback && selected && !activeFeedback.is_correct;
-                return <button key={index} disabled={busy} onClick={() => void choose(index)} className={`group flex items-center gap-3 rounded-xl border p-4 text-left transition-all ${selected ? (!live && activeFeedback ? (activeFeedback.is_correct ? "border-emerald-500 bg-emerald-50 ring-2 ring-emerald-200" : "border-rose-400 bg-rose-50 ring-2 ring-rose-100") : "border-primary bg-primary/5 ring-2 ring-primary/15") : (!live && activeFeedback && isCorrect ? "border-emerald-400 bg-emerald-50" : "hover:border-primary/50 hover:bg-secondary/70")}`}>
+                return <button key={index} disabled={busy} onClick={() => void choose(index)} className={`group flex items-center gap-3 rounded-xl border p-4 text-left transition-all ${selected ? (!live && activeFeedback ? (activeFeedback.is_correct ? "border-emerald-500 bg-emerald-50 ring-2 ring-emerald-200" : "border-rose-400 bg-rose-50 ring-2 ring-rose-100") : "border-primary bg-primary/[0.06] shadow-[0_6px_20px_-12px_rgba(29,78,216,0.45)] ring-2 ring-primary/15") : (!live && activeFeedback && isCorrect ? "border-emerald-400 bg-emerald-50" : "border-border/70 bg-background/70 hover:-translate-y-0.5 hover:border-primary/40 hover:bg-primary/[0.025] hover:shadow-md")}`}>
                   <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg border text-sm font-bold ${selected ? "border-primary bg-primary text-primary-foreground" : "bg-background text-muted-foreground group-hover:border-primary"}`}>{"ABCD"[index]}</span>
                   <span className="flex-1 text-sm font-medium leading-relaxed">{option}</span>
                   {selected && !live && activeFeedback && (activeFeedback.is_correct ? <CheckCircle2 className="h-5 w-5 text-emerald-600"/> : <Circle className="h-5 w-5 text-rose-500"/>)}
@@ -181,8 +181,8 @@ function McqPaper({ subject, chapterId, paper, onDone }: { subject: string; chap
             </div>
             <div className="mt-4 space-y-2 border-t pt-3 text-xs text-muted-foreground"><div className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-sm bg-emerald-500"/>Answered</div><div className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-sm border bg-background"/>Not answered</div><div className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-sm bg-amber-500"/>Marked for review</div></div>
           </div>
-          <div className={card+" space-y-2"}>
-            <div className="text-sm font-bold text-primary">Your progress</div><div className="text-3xl font-display font-extrabold text-primary">{percent}%</div><div className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-emerald-500 transition-all" style={{width:`${percent}%`}}/></div><p className="text-xs text-muted-foreground">{questions.length-answered} question(s) remaining</p>
+          <div className={card+" space-y-3 rounded-2xl border-border/70 shadow-sm"}>
+            <div className="text-sm font-bold text-foreground">Your progress</div><div className="text-3xl font-display font-extrabold tracking-tight text-primary">{percent}%</div><div className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-emerald-500 transition-all" style={{width:`${percent}%`}}/></div><p className="text-xs text-muted-foreground">{questions.length-answered} question(s) remaining</p>
             {live && paper.mode==="live" && paper.negative_mark>0 && <p className="rounded-lg bg-amber-50 p-2 text-xs text-amber-800">Negative marking: {paper.negative_mark} per wrong answer</p>}
           </div>
           <button disabled={busy} onClick={()=>void submit(false)} className={btn+" w-full"}><Send className="h-4 w-4"/>Submit {live ? "Exam" : "Practice"}</button>
