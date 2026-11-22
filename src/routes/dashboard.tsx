@@ -35,7 +35,7 @@ function Dashboard() {
         ? await supabase.from("live_exams").select("id, title, subject").in("id", examIds)
         : { data: [], error: null };
       if (examError) throw examError;
-      const examMap = new Map((exams ?? []).map(ex => [ex.id, ex]));
+      const examMap = new Map((exams ?? []).map(ex => [ex.id, ex] as const));
       return [
         ...(practice.data ?? []).map(row => ({ ...row, title: "", live: false, score: row.correct })),
         ...(live.data ?? []).map(row => ({ ...row, subject: examMap.get(row.exam_id)?.subject ?? "", title: examMap.get(row.exam_id)?.title ?? "Live Exam", live: true })),
