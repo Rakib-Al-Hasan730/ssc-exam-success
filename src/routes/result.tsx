@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { Trophy, CheckCircle2, XCircle, MinusCircle, Target, Clock3 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import { subjectName } from "@/lib/data";
@@ -7,58 +8,73 @@ import { RequireAuth, useAuth } from "@/hooks/use-auth";
 import { btn, btnLight, card, meta } from "@/components/site-shell";
 
 export const Route = createFileRoute("/result")({
-  validateSearch: (s: Record<string, unknown>) => ({ id: typeof s["id"] === "string" ? s["id"] : "" }),
+  validateSearch: (s: Record<string, unknown>) => ({ id: typeof s["id"] === "string" ? s["id"] : "", live: s["live"] === true }),
   head: () => meta("Exam Result", "Your examination score and answer review."),
   component: () => <RequireAuth><Result /></RequireAuth>,
 });
 
-type Detail = { question: string; options: string[]; correct: number; picked: number | null };
-
+type Detail = { id?: string; question: string; options: string[]; correct: number; picked: number | null; explanation?: string; points?: number };
 function Result() {
   const { t, lang } = useLang();
-  const { id } = Route.useSearch();
+  const { id, live } = Route.useSearch();
   const { user } = useAuth();
-  const { data: a, isLoading } = useQuery({
-    queryKey: ["attempt", id],
-    enabled: !!id && !!user?.id,
+  const practiceQuery = useQuery({
+    queryKey: ["attempt", id], enabled: !!id && !!user?.id && !live,
     queryFn: async () => {
       const { data, error } = await supabase.from("exam_attempts").select("*").eq("id", id).eq("user_id", user!.id).maybeSingle();
-      if (error) throw error;
-      return data;
+      if (error) throw error; return data;
     },
   });
-  if (isLoading) return <div className="py-20 text-center text-sm text-muted-foreground">{t("Loading…", "লোড হচ্ছে…")}</div>;
-  if (!a) return <div className="mx-auto max-w-md px-4 py-16"><div className={`${card} text-center`}><p className="font-semibold text-primary">{t("Result not found", "ফলাফল পাওয়া যায়নি")}</p><Link to="/dashboard" className={`${btn} mt-4`}>{t("Go to Dashboard", "ড্যাশবোর্ডে যাও")}</Link></div></div>;
-  const pct = a.total ? Math.round((a.correct / a.total) * 100) : 0;
-  const details = a.details as unknown as Detail[];
+  const liveQuery = useQuery({
+    queryKey: ["live-attempt", id], enabled: !!id && !!user?.id && live,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("live_exam_attempts").select("*").eq("id", id).eq("user_id", user!.id).maybeSingle();
+      if (error) throw error; return data;
+    },
+  });
+  const loading = live ? liveQuery.isLoading : practiceQuery.isLoading;
+  const a = practiceQuery.data;
+  const la = liveQuery.data;
+  if (loading) return <div className="py-20 text-center text-sm text-muted-foreground">{t("Loading…", "লোড হচ্ছে…")}</div>;
+  if ((!live && !a) || (live && !la)) return <div className="mx-auto max-w-md px-4 py-16"><div className={card+" text-center"}><p className="font-semibold text-primary">{t("Result not found", "ফলাফল পাওয়া যায়নি")}</p><Link to="/dashboard" className={btn+" mt-4"}>{t("Go to Dashboard", "ড্যাশবোর্ডে যাও")}</Link></div></div>;
+  const subject = live ? (la?.exam_id ?? "") : a!.subject;
+  const correct = live ? la!.correct : a!.correct;
+  const incorrect = live ? la!.incorrect : a!.incorrect;
+  const unanswered = live ? la!.unanswered : a!.unanswered;
+  const total = live ? la!.total : a!.total;
+  const score = live ? Number(la!.score) : correct;
+  const pct = total ? Math.max(0, Math.round((score / Number(total)) * 100)) : 0;
+  const details = (live ? la!.details : a!.details) as unknown as Detail[];
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10">
-      <div className={`${card} text-center`}>
-        <p className="text-sm text-muted-foreground">{subjectName(a.subject, lang)} · MCQ — {t("Result", "ফলাফল")}</p>
-        <div className="mx-auto mt-4 grid h-32 w-32 place-items-center rounded-full border-8 border-accent">
-          <span className="font-display text-3xl font-bold text-primary">{a.correct}/{a.total}</span>
+    <div className="min-h-[80vh] bg-muted/40 px-4 py-10">
+      <div className="mx-auto max-w-4xl">
+        <div className="overflow-hidden rounded-3xl border bg-card shadow-card">
+          <div className="bg-hero px-6 py-8 text-center text-primary-foreground">
+            <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-white/15"><Trophy className="h-7 w-7"/></div>
+            <p className="mt-3 text-sm text-primary-foreground/75">{live ? "LIVE EXAM RESULT" : "PRACTICE RESULT"}</p>
+            <h1 className="mt-1 font-display text-2xl font-extrabold">{live ? "পরীক্ষা সম্পন্ন!" : "Practice Complete!"}</h1>
+            <p className="mt-1 text-sm text-primary-foreground/75">{live ? "তোমার পরীক্ষার ফলাফল প্রস্তুত।" : "চমৎকার! তোমার অনুশীলনের ফলাফল নিচে দেওয়া হলো।"}</p>
+          </div>
+          <div className="p-6 sm:p-8">
+            <div className="grid gap-6 sm:grid-cols-[180px_1fr] sm:items-center">
+              <div className="mx-auto grid h-40 w-40 place-items-center rounded-full" style={{background:`conic-gradient(var(--color-success) ${pct*3.6}deg, var(--color-muted) 0deg)`}}>
+                <div className="grid h-32 w-32 place-items-center rounded-full bg-card"><div className="text-center"><div className="font-display text-4xl font-extrabold text-primary">{pct}%</div><div className="text-xs text-muted-foreground">Accuracy / Score</div></div></div>
+              </div>
+              <div><div className="text-sm text-muted-foreground">{live ? "Live Exam" : subjectName(subject,lang)}</div><div className="mt-1 font-display text-3xl font-extrabold text-primary">{score} <span className="text-base font-medium text-muted-foreground">/ {total}</span></div><div className="mt-2 text-sm text-muted-foreground">সঠিক উত্তরের সংখ্যা {correct} · {live ? "Negative marking applied" : "প্রতি সঠিক উত্তরে ১ নম্বর"}</div><div className="mt-4 flex flex-wrap gap-2"><span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">{pct>=80?"Excellent":pct>=60?"Good effort":pct>=40?"Keep improving":"Practice more"}</span></div></div>
+            </div>
+            <div className="mt-8 grid grid-cols-3 gap-3">
+              <div className="rounded-2xl bg-emerald-50 p-4 text-center"><CheckCircle2 className="mx-auto h-5 w-5 text-emerald-600"/><div className="mt-1 text-2xl font-extrabold text-emerald-700">{correct}</div><div className="text-xs text-emerald-700">Correct</div></div>
+              <div className="rounded-2xl bg-rose-50 p-4 text-center"><XCircle className="mx-auto h-5 w-5 text-rose-600"/><div className="mt-1 text-2xl font-extrabold text-rose-700">{incorrect}</div><div className="text-xs text-rose-700">Incorrect</div></div>
+              <div className="rounded-2xl bg-muted p-4 text-center"><MinusCircle className="mx-auto h-5 w-5 text-muted-foreground"/><div className="mt-1 text-2xl font-extrabold text-primary">{unanswered}</div><div className="text-xs text-muted-foreground">Skipped</div></div>
+            </div>
+          </div>
         </div>
-        <p className="mt-4 font-display text-xl font-bold text-primary">{pct}% · {pct >= 80 ? "A+" : pct >= 60 ? "A" : pct >= 40 ? "B" : "F"}</p>
-        <div className="mt-6 grid grid-cols-3 gap-3 text-sm">
-          <div className="rounded-md bg-secondary p-3"><div className="font-bold text-success">{a.correct}</div>{t("Correct", "সঠিক")}</div>
-          <div className="rounded-md bg-secondary p-3"><div className="font-bold text-destructive">{a.incorrect}</div>{t("Incorrect", "ভুল")}</div>
-          <div className="rounded-md bg-secondary p-3"><div className="font-bold text-primary">{a.unanswered}</div>{t("Skipped", "বাদ")}</div>
+
+        <div className="mt-8 flex items-center justify-between gap-3"><div><h2 className="font-display text-xl font-bold text-primary">Answer Review</h2><p className="text-sm text-muted-foreground">প্রতিটি প্রশ্নের উত্তর ও ব্যাখ্যা দেখে নাও।</p></div><span className="text-xs text-muted-foreground">{details.length} Questions</span></div>
+        <div className="mt-4 space-y-3">
+          {details.map((d,i)=>{const right=d.picked===d.correct;return <div key={d.id??i} className="rounded-2xl border bg-card p-4 sm:p-5"><div className="flex items-start gap-3"><span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg text-xs font-bold ${d.picked===null?"bg-muted text-muted-foreground":right?"bg-emerald-100 text-emerald-700":"bg-rose-100 text-rose-700"}`}>{i+1}</span><div className="min-w-0 flex-1"><p className="font-semibold leading-relaxed">{d.question}</p><div className="mt-3 grid gap-2 sm:grid-cols-2">{d.options.map((option,j)=><div key={j} className={`rounded-lg border px-3 py-2 text-sm ${j===d.correct?"border-emerald-300 bg-emerald-50 text-emerald-800":j===d.picked?"border-rose-300 bg-rose-50 text-rose-800":"text-muted-foreground"}`}>{ "ABCD"[j]}. {option}{j===d.correct?" · Correct":j===d.picked?" · Your answer":""}</div>)}</div>{d.explanation&&<p className="mt-3 rounded-lg bg-secondary/70 p-3 text-sm leading-relaxed"><b>ব্যাখ্যা:</b> {d.explanation}</p>}</div></div></div>})}
         </div>
-        <p className="mt-4 text-sm font-semibold">{t("Total marks", "মোট নম্বর")}: {a.correct} / {a.total}</p>
-      </div>
-      <h2 className="mt-8 font-semibold text-primary">{t("Answer Review", "উত্তর পর্যালোচনা")}</h2>
-      <ul className="mt-3 space-y-2">
-        {details.map((d, i) => (
-          <li key={i} className="rounded-md border p-3 text-sm">
-            {i + 1}. {d.question} — <span className="font-semibold text-success">{d.options[d.correct]}</span>
-            {d.picked !== null && d.picked !== d.correct && <span className="ml-2 text-destructive">({t("your answer", "তোমার উত্তর")}: {d.options[d.picked]})</span>}
-            {d.picked === null && <span className="ml-2 text-muted-foreground">({t("not answered", "উত্তর দাওনি")})</span>}
-          </li>
-        ))}
-      </ul>
-      <div className="mt-6 flex flex-wrap gap-3">
-        <Link to="/dashboard" className={btn}>{t("Go to Dashboard", "ড্যাশবোর্ডে যাও")}</Link>
-        <Link to="/subjects" search={{ s: undefined }} className={btnLight}>{t("Take Another Exam", "আরেকটি পরীক্ষা দাও")}</Link>
+        <div className="mt-7 flex flex-wrap gap-3"><Link to="/subjects" search={{s:subject}} className={btn}>Practice Again</Link><Link to="/dashboard" className={btnLight}>My Dashboard</Link></div>
       </div>
     </div>
   );
