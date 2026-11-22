@@ -5,7 +5,7 @@ import { useLang } from "@/lib/i18n";
 import { useAuth, RequireAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { subjectName } from "@/lib/data";
-import { btn, card, meta } from "@/components/site-shell";
+import { btn, meta } from "@/components/site-shell";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => meta("Student Dashboard", "Your exams, scores and progress at a glance."),
