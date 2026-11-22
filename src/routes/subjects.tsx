@@ -5,7 +5,7 @@ import { BookOpen, Clock3, FlaskConical, Radio, ChevronRight, Sparkles } from "l
 import { useLang } from "@/lib/i18n";
 import { subjects } from "@/lib/data";
 import { supabase } from "@/integrations/supabase/client";
-import { RequireAuth } from "@/hooks/use-auth";
+import { RequireAuth, useAuth } from "@/hooks/use-auth";
 import { PageTitle, btn, btnLight, card, meta } from "@/components/site-shell";
 
 export const Route = createFileRoute("/subjects")({
@@ -17,17 +17,20 @@ export const Route = createFileRoute("/subjects")({
 function Subjects() {
   const { t, lang } = useLang();
   const [sel, setSel] = useState(Route.useSearch().s ?? "chemistry");
+  const { user } = useAuth();
   const { data, isLoading, error } = useQuery({
-    queryKey: ["chapter-explorer", sel],
+    queryKey: ["chapter-explorer", sel, user?.id],
+    enabled: !!user?.id,
     queryFn: async () => {
-      const [chapters, questions, exams] = await Promise.all([
+      const [chapters, questions, exams, attempts] = await Promise.all([
         supabase.from("chapters").select("id, subject, chapter_no, title, title_bn").eq("subject", sel).order("chapter_no"),
         supabase.from("mcq_questions").select("id, chapter_id").eq("subject", sel),
         supabase.from("live_exams").select("id, title, subject, duration_minutes, starts_at, ends_at, negative_mark").eq("subject", sel).eq("status", "published").order("starts_at"),
+        supabase.from("live_exam_attempts").select("id, exam_id, submitted_at, score").eq("user_id", user!.id),
       ]);
-      const failure = chapters.error ?? questions.error ?? exams.error;
+      const failure = chapters.error ?? questions.error ?? exams.error ?? attempts.error;
       if (failure) throw failure;
-      return { chapters: chapters.data ?? [], questions: questions.data ?? [], exams: exams.data ?? [] };
+      return { chapters: chapters.data ?? [], questions: questions.data ?? [], exams: exams.data ?? [], attempts: attempts.data ?? [] };
     },
   });
   const selected = subjects.find(x => x.id === sel);
@@ -82,9 +85,10 @@ function Subjects() {
           {liveExams.length ? <div className="grid gap-3 md:grid-cols-2">{liveExams.map(ex=>{
             const start=new Date(ex.starts_at).getTime(), end=new Date(ex.ends_at).getTime();
             const active=now>=start && now<=end;
+            const attempt=data?.attempts.find(a=>a.exam_id===ex.id);
             return <div key={ex.id} className={card+" flex flex-col justify-between gap-4"}>
-              <div><div className="flex items-center justify-between gap-2"><span className={`rounded-full px-3 py-1 text-xs font-bold ${active?"bg-rose-100 text-rose-700":"bg-blue-50 text-blue-700"}`}>{active?"LIVE NOW":"UPCOMING"}</span><span className="text-xs text-muted-foreground">{ex.duration_minutes} min</span></div><h3 className="mt-3 font-bold text-primary">{ex.title}</h3><p className="mt-1 text-xs text-muted-foreground"><Clock3 className="mr-1 inline h-3.5 w-3.5"/>{new Date(ex.starts_at).toLocaleString(lang==="bn"?"bn-BD":"en-US")}</p><p className="mt-1 text-xs text-muted-foreground">Negative marking: {ex.negative_mark}</p></div>
-              {active ? <Link to="/exam/mcq" search={{s:sel,chapter:undefined,exam:ex.id}} className={btn+" w-full"}><Radio className="h-4 w-4"/>Join Live Exam</Link> : <div className="rounded-lg bg-muted px-3 py-2 text-center text-xs text-muted-foreground">পরীক্ষা শুরু হলে Join করতে পারবে</div>}
+              <div><div className="flex items-center justify-between gap-2"><span className={`rounded-full px-3 py-1 text-xs font-bold ${active?"bg-rose-100 text-rose-700":"bg-blue-50 text-blue-700"}`}>{attempt?.submitted_at ? "COMPLETED" : active ? "LIVE NOW" : "UPCOMING"}</span><span className="text-xs text-muted-foreground">{ex.duration_minutes} min</span></div><h3 className="mt-3 font-bold text-primary">{ex.title}</h3><p className="mt-1 text-xs text-muted-foreground"><Clock3 className="mr-1 inline h-3.5 w-3.5"/>{new Date(ex.starts_at).toLocaleString(lang==="bn"?"bn-BD":"en-US")}</p><p className="mt-1 text-xs text-muted-foreground">Negative marking: {ex.negative_mark}</p></div>
+              {attempt?.submitted_at ? <Link to="/result" search={{id:attempt.id,live:true}} className={btnLight+" w-full"}>View Result · {Number(attempt.score)} marks</Link> : active ? <Link to="/exam/mcq" search={{s:sel,chapter:undefined,exam:ex.id}} className={btn+" w-full"}><Radio className="h-4 w-4"/>{attempt ? "Resume Exam" : "Join Live Exam"}</Link> : <div className="rounded-lg bg-muted px-3 py-2 text-center text-xs text-muted-foreground">{attempt ? "তোমার পরীক্ষা শুরু হয়েছে; Resume করে চালিয়ে যাও" : "পরীক্ষা শুরু হলে Join করতে পারবে"}</div>}
             </div>;
           })}</div> : <div className={card+" text-center text-sm text-muted-foreground"}>এই Subject-এর জন্য বর্তমানে কোনো Scheduled Live Exam নেই।</div>}
         </section>
