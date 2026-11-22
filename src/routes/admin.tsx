@@ -66,10 +66,10 @@ function parseBulkMcq(source: string): ParsedMcq[] {
 function Admin() {
   const { t, lang } = useLang();
   const qc = useQueryClient();
-  const [tab, setTab] = useState<"mcq" | "cq" | "students" | "submissions">("mcq");
+  const [tab, setTab] = useState<"mcq" | "cq" | "students" | "submissions" | "chapters" | "live">("mcq");
   const [subject, setSubject] = useState("physics");
   const [busy, setBusy] = useState(false);
-  const [correct, setCorrect] = useState("0");
+  const [correct, setCorrect] = useState("0");\n  const [chapterId, setChapterId] = useState("");\n  const [examTitle, setExamTitle] = useState("");\n  const [examStart, setExamStart] = useState("");\n  const [examEnd, setExamEnd] = useState("");\n  const [examDuration, setExamDuration] = useState("30");\n  const [examQuestionCount, setExamQuestionCount] = useState("30");\n  const [negativeMark, setNegativeMark] = useState("0");
   const [bulkText, setBulkText] = useState("");
   const [bulkChecked, setBulkChecked] = useState(false);
   const parsedBulk = useMemo(() => parseBulkMcq(bulkText), [bulkText]);
@@ -78,18 +78,18 @@ function Admin() {
   const { data, isLoading, error } = useQuery({
     queryKey: ["admin-overview"],
     queryFn: async () => {
-      const [students, mcq, cq, attempts, submissions, profiles, questions] = await Promise.all([
+      const [students, mcq, cq, attempts, submissions, profiles, questions, chapters, liveExams] = await Promise.all([
         supabase.from("user_roles").select("user_id", { count: "exact", head: true }).eq("role", "student"),
         supabase.from("mcq_questions").select("id", { count: "exact", head: true }),
         supabase.from("cq_questions").select("id", { count: "exact", head: true }),
         supabase.from("exam_attempts").select("id", { count: "exact", head: true }),
         supabase.from("cq_submissions").select("id, subject, user_id, file_paths, created_at, status, marks, feedback").order("created_at", { ascending: false }).limit(50),
         supabase.from("profiles").select("id, full_name, mobile, school, student_group, created_at").order("created_at", { ascending: false }).limit(100),
-        supabase.from("mcq_questions").select("id, subject, question, options, created_at").order("created_at", { ascending: false }).limit(100),
+        supabase.from("mcq_questions").select("id, subject, question, options, chapter_id, created_at").order("created_at", { ascending: false }).limit(500),\n        supabase.from("chapters").select("id, subject, chapter_no, title, title_bn").order("chapter_no"),\n        supabase.from("live_exams").select("id, title, subject, duration_minutes, starts_at, ends_at, status, negative_mark").order("starts_at", { ascending: false }).limit(50),
       ]);
-      const failure = students.error ?? mcq.error ?? cq.error ?? attempts.error ?? submissions.error ?? profiles.error ?? questions.error;
+      const failure = students.error ?? mcq.error ?? cq.error ?? attempts.error ?? submissions.error ?? profiles.error ?? questions.error ?? chapters.error ?? liveExams.error;
       if (failure) throw failure;
-      return { students: students.count ?? 0, mcq: mcq.count ?? 0, cq: cq.count ?? 0, attempts: attempts.count ?? 0, submissions: submissions.data ?? [], profiles: profiles.data ?? [], questions: questions.data ?? [] };
+      return { students: students.count ?? 0, mcq: mcq.count ?? 0, cq: cq.count ?? 0, attempts: attempts.count ?? 0, submissions: submissions.data ?? [], profiles: profiles.data ?? [], questions: questions.data ?? [], chapters: chapters.data ?? [], liveExams: liveExams.data ?? [] };
     },
   });
   const refresh = () => qc.invalidateQueries({ queryKey: ["admin-overview"] });
@@ -101,7 +101,7 @@ function Admin() {
     const options = [1,2,3,4].map((n) => String(f.get("o"+n) ?? "").trim());
     if (!question || options.some((x) => !x)) return toast.error(t("Fill in the question and all four options.", "প্রশ্ন ও চারটি অপশন পূরণ করো।"));
     setBusy(true);
-    const { data: row, error } = await supabase.from("mcq_questions").insert({ subject, question, options }).select("id").single();
+    const { data: row, error } = await supabase.from("mcq_questions").insert({ subject, question, options, chapter_id: chapterId || null }).select("id").single();
     if (!error && row) {
       const answer = await supabase.from("mcq_answers").insert({ question_id: row.id, correct: Number(correct) });
       if (answer.error) {
@@ -130,7 +130,7 @@ function Admin() {
       const duplicates = parsedBulk.filter(q => existingSet.has(q.question.toLocaleLowerCase().replace(/\\s+/g, " ").trim()));
       if (duplicates.length) throw new Error(`${duplicates.length}টি প্রশ্ন এই Subject-এ আগে থেকেই আছে। Duplicate বাদ দিয়ে Import করো।`);
       const { data: inserted, error: insertError } = await supabase.from("mcq_questions")
-        .insert(parsedBulk.map(q => ({ subject, question: q.question, options: q.options })))
+        .insert(parsedBulk.map(q => ({ subject, chapter_id: chapterId, question: q.question, options: q.options })))
         .select("id, question");
       if (insertError) throw insertError;
       if (!inserted || inserted.length !== parsedBulk.length) throw new Error("সব প্রশ্ন Save হয়েছে কি না নিশ্চিত হওয়া যায়নি।");
@@ -144,6 +144,55 @@ function Admin() {
       setBulkText(""); setBulkChecked(false); refresh();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Import করা যায়নি।");
+    } finally { setBusy(false); }
+  };
+
+  const addChapter = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const chapter_no = Number(f.get("chapter_no"));
+    const title = String(f.get("title") ?? "").trim();
+    const title_bn = String(f.get("title_bn") ?? "").trim();
+    if (!chapter_no || !title) return toast.error("Chapter number ও English title দিতে হবে।");
+    setBusy(true);
+    const { error } = await supabase.from("chapters").insert({ subject, chapter_no, title, title_bn });
+    setBusy(false);
+    if (error) return toast.error(error.message);
+    e.currentTarget.reset(); toast.success("Chapter তৈরি হয়েছে।"); refresh();
+  };
+
+  const createLiveExam = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!chapterId) return toast.error("Live Exam-এর জন্য একটি Chapter নির্বাচন করো।");
+    if (!examTitle.trim() || !examStart || !examEnd) return toast.error("Exam name, start ও end time দিতে হবে।");
+    const startsAt = new Date(examStart);
+    const endsAt = new Date(examEnd);
+    if (!(endsAt > startsAt)) return toast.error("End time অবশ্যই Start time-এর পরে হতে হবে।");
+    setBusy(true);
+    try {
+      const { data: auth } = await supabase.auth.getUser();
+      if (!auth.user) throw new Error("Admin session পাওয়া যায়নি।");
+      const { data: exam, error: examError } = await supabase.from("live_exams").insert({
+        title: examTitle.trim(), subject, duration_minutes: Number(examDuration),
+        starts_at: startsAt.toISOString(), ends_at: endsAt.toISOString(),
+        negative_mark: Number(negativeMark), status: "draft", created_by: auth.user.id,
+      }).select("id").single();
+      if (examError) throw examError;
+      const { data: pool, error: poolError } = await supabase.from("mcq_questions")
+        .select("id").eq("subject", subject).eq("chapter_id", chapterId).limit(1000);
+      if (poolError) throw poolError;
+      const selected = [...(pool ?? [])].sort(() => Math.random() - 0.5).slice(0, Number(examQuestionCount));
+      if (selected.length < Number(examQuestionCount)) throw new Error(`এই Chapter-এ মাত্র ${selected.length}টি প্রশ্ন আছে।`);
+      const { error: linkError } = await supabase.from("live_exam_questions").insert(
+        selected.map((q, i) => ({ exam_id: exam.id, question_id: q.id, position: i + 1, points: 1 }))
+      );
+      if (linkError) throw linkError;
+      const { error: publishError } = await supabase.from("live_exams").update({ status: "published" }).eq("id", exam.id);
+      if (publishError) throw publishError;
+      toast.success("Live Exam schedule ও publish হয়েছে।");
+      setExamTitle(""); setExamStart(""); setExamEnd(""); refresh();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Live Exam তৈরি করা যায়নি।");
     } finally { setBusy(false); }
   };
 
@@ -183,13 +232,13 @@ function Admin() {
       {error && <p className="rounded-md border border-destructive p-3 text-sm text-destructive">{t("Could not load admin data: ", "অ্যাডমিন তথ্য আনা যায়নি: ")}{error.message}</p>}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">{stats.map(([label,value]) => <div key={label} className={card}><div className="text-xs text-muted-foreground">{label}</div><div className="mt-1 text-3xl font-bold text-primary">{isLoading ? "…" : value ?? "—"}</div></div>)}</div>
       <div className="flex flex-wrap gap-2">
-        {(["mcq","cq","students","submissions"] as const).map((x) => <button key={x} onClick={() => setTab(x)} className={tab===x ? btn : btnLight}>{x==="mcq"?"MCQ":x==="cq"?"CQ":x==="students"?t("Students","শিক্ষার্থী"):t("CQ Submissions","CQ জমা")}</button>)}
+        {(["mcq","chapters","live","cq","students","submissions"] as const).map((x) => <button key={x} onClick={() => setTab(x)} className={tab===x ? btn : btnLight}>{x==="mcq"?"MCQ":x==="chapters"?"Chapters":x==="live"?"Live Exams":x==="cq"?"CQ":x==="students"?t("Students","শিক্ষার্থী"):t("CQ Submissions","CQ জমা")}</button>)}
       </div>
       <div className={card}>
         <label className="mb-2 block text-sm font-semibold">{t("Subject", "বিষয়")}</label>
         <select className={input} value={subject} onChange={(e)=>setSubject(e.target.value)}>{subjects.map(s=><option key={s.id} value={s.id}>{lang==="bn"?s.bn:s.en}</option>)}</select>
       </div>
-      {tab==="mcq" && <>
+      {(tab==="mcq" || tab==="live") && <div className={card+" grid gap-2"}><label className="text-sm font-semibold">Chapter নির্বাচন</label><select className={input} value={chapterId} onChange={e=>setChapterId(e.target.value)}><option value="">Chapter নির্বাচন করো</option>{data?.chapters.filter(ch=>ch.subject===subject).map(ch=><option key={ch.id} value={ch.id}>Chapter {ch.chapter_no} · {ch.title_bn || ch.title}</option>)}</select><p className="text-xs text-muted-foreground">প্রথমে Chapters ট্যাব থেকে Chapter তৈরি করো। MCQ Import ও Live Exam এই Chapter-এ যুক্ত হবে।</p></div>}\n      {tab==="mcq" && <>
 
         <section className={card+" grid gap-3"}>
           <div><h2 className="font-semibold text-primary">Bulk Add MCQ</h2><p className="mt-1 text-sm text-muted-foreground">একবারে অনেক প্রশ্ন, Option ও Answer Paste করে Import করো। প্রতি প্রশ্নের শুরুতে নম্বর, Option আলাদা লাইনে এবং Answer লিখবে।</p></div>
@@ -215,6 +264,40 @@ function Admin() {
           <button disabled={busy} className={btn}>{busy?t("Saving…","সংরক্ষণ হচ্ছে…"):t("Save MCQ","MCQ সংরক্ষণ")}</button>
         </form>
         <div className={card}><h2 className="font-semibold text-primary">{t("MCQ Question Bank","MCQ প্রশ্নভান্ডার")}</h2>{data?.questions.filter(q=>q.subject===subject).map((q,i)=><div key={q.id} className="flex items-start justify-between gap-3 border-b py-3 text-sm"><div><b>{i+1}. {q.question}</b><ol className="mt-1 list-inside list-[upper-alpha]">{q.options.map((o,j)=><li key={j}>{o}</li>)}</ol></div><button className="text-destructive underline" onClick={()=>void removeMcq(q.id)}>{t("Delete","মুছুন")}</button></div>)}{!data?.questions.some(q=>q.subject===subject)&&<p className="mt-3 text-sm text-muted-foreground">{t("No questions for this subject.","এই বিষয়ে প্রশ্ন নেই।")}</p>}</div>
+      </>}
+      {tab==="chapters" && <>
+        <form onSubmit={addChapter} className={card+" grid gap-3"}>
+          <h2 className="font-semibold text-primary">Chapter Management · {subjectName(subject,lang)}</h2>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <input name="chapter_no" type="number" min="1" required className={input} placeholder="Chapter number"/>
+            <input name="title" required className={input+" sm:col-span-2"} placeholder="Chapter title (English)"/>
+            <input name="title_bn" className={input+" sm:col-span-3"} placeholder="অধ্যায়ের নাম (বাংলা)"/>
+          </div>
+          <button disabled={busy} className={btn}>{busy?"Saving…":"Add Chapter"}</button>
+        </form>
+        <div className={card}><h2 className="font-semibold text-primary">Existing Chapters</h2>
+          {(data?.chapters.filter(ch=>ch.subject===subject) ?? []).map(ch=><div key={ch.id} className="flex items-center justify-between border-b py-3 text-sm"><div><b>Chapter {ch.chapter_no}: {ch.title_bn || ch.title}</b><div className="text-xs text-muted-foreground">{ch.title}</div></div><span className="text-xs text-muted-foreground">{data?.questions.filter(q=>q.chapter_id===ch.id).length ?? 0} MCQ</span></div>)}
+          {!data?.chapters.some(ch=>ch.subject===subject)&&<p className="mt-3 text-sm text-muted-foreground">এখনো কোনো Chapter তৈরি হয়নি।</p>}
+        </div>
+      </>}
+      {tab==="live" && <>
+        <form onSubmit={e=>void createLiveExam(e)} className={card+" grid gap-3"}>
+          <h2 className="font-semibold text-primary">Create Scheduled Live Exam</h2>
+          <input value={examTitle} onChange={e=>setExamTitle(e.target.value)} className={input} placeholder="Exam title (e.g. Chemistry Chapter 1 Live Test)"/>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="grid gap-1 text-xs text-muted-foreground">Start time<input type="datetime-local" value={examStart} onChange={e=>setExamStart(e.target.value)} className={input}/></label>
+            <label className="grid gap-1 text-xs text-muted-foreground">Registration / exam closes<input type="datetime-local" value={examEnd} onChange={e=>setExamEnd(e.target.value)} className={input}/></label>
+            <label className="grid gap-1 text-xs text-muted-foreground">Duration (minutes)<input type="number" min="1" max="240" value={examDuration} onChange={e=>setExamDuration(e.target.value)} className={input}/></label>
+            <label className="grid gap-1 text-xs text-muted-foreground">Question count<input type="number" min="1" max="500" value={examQuestionCount} onChange={e=>setExamQuestionCount(e.target.value)} className={input}/></label>
+            <label className="grid gap-1 text-xs text-muted-foreground">Negative mark per wrong answer<input type="number" min="0" max="10" step="0.01" value={negativeMark} onChange={e=>setNegativeMark(e.target.value)} className={input}/></label>
+          </div>
+          <p className="text-xs text-muted-foreground">Selected Chapter থেকে Random প্রশ্ন নেওয়া হবে। Exam তৈরি হলে প্রশ্নগুলো স্থির থাকবে—পরবর্তীতে Question Bank বদলালেও এই পরীক্ষার প্রশ্ন বদলাবে না।</p>
+          <button disabled={busy} className={btn}>{busy?"Creating…":"Create & Publish Live Exam"}</button>
+        </form>
+        <div className={card}><h2 className="font-semibold text-primary">Scheduled Exams</h2>
+          {(data?.liveExams ?? []).filter(ex=>ex.subject===subject).map(ex=><div key={ex.id} className="border-b py-3 text-sm"><div className="font-semibold">{ex.title}</div><div className="text-xs text-muted-foreground">{new Date(ex.starts_at).toLocaleString()} · {ex.duration_minutes} min · {ex.status}</div></div>)}
+          {!data?.liveExams.some(ex=>ex.subject===subject)&&<p className="mt-3 text-sm text-muted-foreground">এখনো Live Exam তৈরি হয়নি।</p>}
+        </div>
       </>}
       {tab==="cq" && <form onSubmit={addCq} className={card+" grid gap-3"}><h2 className="font-semibold text-primary">{t("Add Creative Question","সৃজনশীল প্রশ্ন যোগ করো")}</h2><textarea name="stem" required rows={4} className={input} placeholder={t("Question stem / stimulus","উদ্দীপক লিখো")}/>{[1,2,3,4].map(n=><input key={n} name={"p"+n} className={input} placeholder={"("+String.fromCharCode(96+n)+") "+t("Question part","প্রশ্নের অংশ")}/>) }<button disabled={busy} className={btn}>{busy?t("Saving…","সংরক্ষণ হচ্ছে…"):t("Save CQ","CQ সংরক্ষণ")}</button></form>}
       {tab==="students" && <div className={card}><h2 className="font-semibold text-primary">{t("Registered Students","নিবন্ধিত শিক্ষার্থী")}</h2>{data?.profiles.map(p=><div key={p.id} className="border-b py-3 text-sm"><div className="font-semibold">{p.full_name||t("Name not provided","নাম নেই")}</div><div>{p.mobile}</div><div className="text-xs text-muted-foreground">{[p.school,p.student_group].filter(Boolean).join(" · ")||p.id}</div></div>)}{!data?.profiles.length&&<p className="mt-3 text-sm text-muted-foreground">{t("No student profiles found.","কোনো শিক্ষার্থী পাওয়া যায়নি।")}</p>}</div>}
