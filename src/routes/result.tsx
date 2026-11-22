@@ -49,7 +49,6 @@ function Result() {
   });
   const loading = live ? liveQuery.isLoading : practiceQuery.isLoading;
   const a = practiceQuery.data;
-  const la = liveQuery.data;
   if (loading) return <div className="py-20 text-center text-sm text-muted-foreground">{t("Loading…", "লোড হচ্ছে…")}</div>;
   if ((!live && !a) || (live && !la)) return <div className="mx-auto max-w-md px-4 py-16"><div className={card+" text-center"}><p className="font-semibold text-primary">{t("Result not found", "ফলাফল পাওয়া যায়নি")}</p><Link to="/dashboard" className={btn+" mt-4"}>{t("Go to Dashboard", "ড্যাশবোর্ডে যাও")}</Link></div></div>;
   const subject = live ? (la?.subject ?? "") : a!.subject;
