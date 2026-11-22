@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
@@ -38,7 +38,7 @@ function Admin() {
     },
   });
   const refresh = () => qc.invalidateQueries({ queryKey: ["admin-overview"] });
-  const addMcq = async (e: React.FormEvent<HTMLFormElement>) => {
+  const addMcq = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const question = String(f.get("question") ?? "").trim();
@@ -57,7 +57,7 @@ function Admin() {
     if (error) return toast.error(error.message);
     e.currentTarget.reset(); setCorrect("0"); toast.success(t("MCQ question added.", "MCQ প্রশ্ন যোগ হয়েছে।")); refresh();
   };
-  const addCq = async (e: React.FormEvent<HTMLFormElement>) => {
+  const addCq = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const stem = String(f.get("stem") ?? "").trim();
