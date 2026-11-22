@@ -22,7 +22,6 @@ function Subjects() {
             <button key={s.id} onClick={() => setSel(s.id)} className={`${card} text-left transition ${sel === s.id ? "border-accent ring-2 ring-ring/40" : "hover:border-accent"}`}>
               <div className="text-3xl">{s.icon}</div>
               <div className="mt-3 font-semibold">{lang === "bn" ? s.bn : s.en}</div>
-              <div className="text-xs text-muted-foreground">{s.exams} {t("exams", "টি পরীক্ষা")}</div>
             </button>
           ))}
         </div>
