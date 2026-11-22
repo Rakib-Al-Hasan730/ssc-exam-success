@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import { subjectName } from "@/lib/data";
-import { RequireAuth } from "@/hooks/use-auth";
+import { RequireAuth, useAuth } from "@/hooks/use-auth";
 import { btn, btnLight, card, meta } from "@/components/site-shell";
 
 export const Route = createFileRoute("/result")({
@@ -17,11 +17,12 @@ type Detail = { question: string; options: string[]; correct: number; picked: nu
 function Result() {
   const { t, lang } = useLang();
   const { id } = Route.useSearch();
+  const { user } = useAuth();
   const { data: a, isLoading } = useQuery({
     queryKey: ["attempt", id],
-    enabled: !!id,
+    enabled: !!id && !!user?.id,
     queryFn: async () => {
-      const { data, error } = await supabase.from("exam_attempts").select("*").eq("id", id).maybeSingle();
+      const { data, error } = await supabase.from("exam_attempts").select("*").eq("id", id).eq("user_id", user!.id).maybeSingle();
       if (error) throw error;
       return data;
     },
