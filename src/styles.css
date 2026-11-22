@@ -162,3 +162,19 @@
 
 .bg-hero { background: var(--gradient-hero); }
 .shadow-card { box-shadow: var(--shadow-card); }
+
+/* Premium learning portal polish */
+html { scroll-behavior: smooth; }
+body { min-width: 320px; font-feature-settings: "kern"; }
+::selection { background: oklch(0.82 0.12 220 / .35); color: var(--foreground); }
+button, a, input, textarea, select { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
+.bg-hero { background-image: radial-gradient(ellipse at 85% 5%, oklch(0.72 0.12 220 / .22), transparent 38%), var(--gradient-hero); }
+.shadow-card { box-shadow: 0 16px 42px -24px oklch(0.25 0.08 260 / .32); }
+@media (prefers-reduced-motion: no-preference) {
+  .bg-hero { background-size: auto, 160% 160%; }
+  a, button { transition-timing-function: cubic-bezier(.2,.8,.2,1); }
+}
+@media (max-width: 640px) {
+  input, textarea, select { font-size: 16px; }
+}
