@@ -17,7 +17,7 @@ function Login() {
   const [busy, setBusy] = useState(false);
   return (
     <div className="mx-auto max-w-md px-4 py-14">
-      <form className="${card} space-y-4 p-7" onSubmit={async (e) => {
+      <form className={card + " grid gap-4 p-7"} onSubmit={async (e) => {
         e.preventDefault();
         const f = new FormData(e.currentTarget);
         const rawPhone = String(f.get("phone") ?? "").trim();
@@ -35,9 +35,17 @@ function Login() {
         nav({ to: "/dashboard" });
       }}>
         <h1 className="font-display text-2xl font-bold text-primary">{t("Student Login", "শিক্ষার্থী লগইন")}</h1>
-        <input required name="phone" className={input} type="tel" inputMode="tel" placeholder={t("Phone number (01XXXXXXXXX)", "ফোন নম্বর (01XXXXXXXXX)")} />
-        <input required name="password" className={input} type="password" minLength={6} placeholder={t("Password", "পাসওয়ার্ড")} />
-        <button disabled={busy} className="${btn} w-full disabled:opacity-60">{busy ? t("Logging in…", "লগইন হচ্ছে…") : t("Login", "লগইন")}</button>
+        <div className="grid gap-1.5">
+          <label htmlFor="login-phone" className="text-sm font-semibold">{t("Enter your phone number", "তোমার ফোন নম্বর লিখো")}</label>
+          <input id="login-phone" required name="phone" className={input} type="tel" inputMode="tel" autoComplete="tel" placeholder="01XXXXXXXXX" />
+        </div>
+        <div className="grid gap-1.5">
+          <label htmlFor="login-password" className="text-sm font-semibold">{t("Enter your password", "তোমার পাসওয়ার্ড লিখো")}</label>
+          <input id="login-password" required name="password" className={input} type="password" minLength={6} autoComplete="current-password" placeholder={t("Password", "পাসওয়ার্ড")} />
+        </div>
+        <button type="submit" disabled={busy} className={btn + " w-full disabled:cursor-not-allowed disabled:opacity-60"}>
+          {busy ? t("Logging in…", "লগইন হচ্ছে…") : t("Login", "লগইন")}
+        </button>
         <p className="text-center text-sm text-muted-foreground">{t("New here?", "নতুন?")} <Link to="/register" className="font-semibold text-accent">{t("Register", "রেজিস্টার করো")}</Link></p>
       </form>
     </div>
