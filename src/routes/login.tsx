@@ -3,7 +3,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
-import { normalizeBangladeshPhone, phoneToAuthEmail } from "@/lib/student-auth";
+import { normalizeBangladeshPhone } from "@/lib/student-auth";
 import { btn, card, input, meta } from "@/components/site-shell";
 
 export const Route = createFileRoute("/login")({
@@ -22,14 +22,14 @@ function Login() {
         const f = new FormData(e.currentTarget);
         const rawPhone = String(f.get("phone") ?? "").trim();
         const password = String(f.get("password") ?? "");
-        let authEmail: string;
+        let phone: string;
         try {
-          authEmail = phoneToAuthEmail(normalizeBangladeshPhone(rawPhone));
+          phone = normalizeBangladeshPhone(rawPhone);
         } catch {
           return void toast.error(t("Enter a valid Bangladeshi mobile number", "সঠিক বাংলাদেশি মোবাইল নম্বর দাও"));
         }
         setBusy(true);
-        const { error } = await supabase.auth.signInWithPassword({ email: authEmail, password });
+        const { error } = await supabase.auth.signInWithPassword({ phone, password });
         setBusy(false);
         if (error) return void toast.error(t("Phone number or password is incorrect", "ফোন নম্বর অথবা পাসওয়ার্ড ভুল"));
         nav({ to: "/dashboard" });
