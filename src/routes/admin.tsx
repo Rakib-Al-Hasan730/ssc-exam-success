@@ -108,9 +108,11 @@ function Admin() {
     const f = new FormData(form);
     const question = String(f.get("question") ?? "").trim();
     const options = [1,2,3,4].map((n) => String(f.get("o"+n) ?? "").trim());
+    if (!chapterId) return toast.error("প্রথমে Chapter নির্বাচন করো।");
     if (!question || options.some((x) => !x)) return toast.error(t("Fill in the question and all four options.", "প্রশ্ন ও চারটি অপশন পূরণ করো।"));
     setBusy(true);
-    const { data: row, error } = await supabase.from("mcq_questions").insert({ subject, question, options, chapter_id: chapterId || null }).select("id").single();
+    const explanation = String(f.get("explanation") ?? "").trim();
+    const { data: row, error } = await supabase.from("mcq_questions").insert({ subject, question, options, explanation, chapter_id: chapterId }).select("id").single();
     if (!error && row) {
       const answer = await supabase.from("mcq_answers").insert({ question_id: row.id, correct: Number(correct) });
       if (answer.error) {
@@ -191,7 +193,13 @@ function Admin() {
       const { data: pool, error: poolError } = await supabase.from("mcq_questions")
         .select("id").eq("subject", subject).eq("chapter_id", chapterId).limit(1000);
       if (poolError) throw poolError;
-      const selected = [...(pool ?? [])].sort(() => Math.random() - 0.5).slice(0, Number(examQuestionCount));
+      const poolIds = (pool ?? []).map(q => q.id);
+      const { data: answerKeys, error: answerError } = poolIds.length
+        ? await supabase.from("mcq_answers").select("question_id").in("question_id", poolIds)
+        : { data: [], error: null };
+      if (answerError) throw answerError;
+      const answerable = new Set((answerKeys ?? []).map(row => row.question_id));
+      const selected = [...(pool ?? []).filter(q => answerable.has(q.id))].sort(() => Math.random() - 0.5).slice(0, Number(examQuestionCount));
       if (selected.length < Number(examQuestionCount)) throw new Error(`এই Chapter-এ মাত্র ${selected.length}টি প্রশ্ন আছে।`);
       const { error: linkError } = await supabase.from("live_exam_questions").insert(
         selected.map((q, i) => ({ exam_id: exam.id, question_id: q.id, position: i + 1, points: 1 }))
@@ -246,7 +254,7 @@ function Admin() {
       </div>
       <div className={card}>
         <label className="mb-2 block text-sm font-semibold">{t("Subject", "বিষয়")}</label>
-        <select className={input} value={subject} onChange={(e)=>setSubject(e.target.value)}>{subjects.map(s=><option key={s.id} value={s.id}>{lang==="bn"?s.bn:s.en}</option>)}</select>
+        <select className={input} value={subject} onChange={(e)=>{setSubject(e.target.value);setChapterId("");}}>{subjects.map(s=><option key={s.id} value={s.id}>{lang==="bn"?s.bn:s.en}</option>)}</select>
       </div>
       {(tab==="mcq" || tab==="live") && <div className={card+" grid gap-2"}><label className="text-sm font-semibold">Chapter নির্বাচন</label><select className={input} value={chapterId} onChange={e=>setChapterId(e.target.value)}><option value="">Chapter নির্বাচন করো</option>{data?.chapters.filter(ch=>ch.subject===subject).map(ch=><option key={ch.id} value={ch.id}>Chapter {ch.chapter_no} · {ch.title_bn || ch.title}</option>)}</select><p className="text-xs text-muted-foreground">প্রথমে Chapters ট্যাব থেকে Chapter তৈরি করো। MCQ Import ও Live Exam এই Chapter-এ যুক্ত হবে।</p></div>}
       {tab==="mcq" && <>
@@ -268,7 +276,7 @@ function Admin() {
         </section>
         <form onSubmit={addMcq} className={card+" grid gap-3"}>
           <h2 className="font-semibold text-primary">{t("Add MCQ Question","MCQ প্রশ্ন যোগ করো")}</h2><label className="text-sm font-semibold">Chapter</label><select className={input} value={chapterId} onChange={e=>setChapterId(e.target.value)}><option value="">Chapter নির্বাচন করো</option>{data?.chapters.filter(ch=>ch.subject===subject).map(ch=><option key={ch.id} value={ch.id}>Chapter {ch.chapter_no} · {ch.title_bn || ch.title}</option>)}</select>
-          <textarea name="question" required rows={3} className={input} placeholder={t("Question text","প্রশ্ন লিখো")} />
+          <textarea name="question" required rows={3} className={input} placeholder={t("Question text","প্রশ্ন লিখো")} /><textarea name="explanation" rows={2} className={input} placeholder="ব্যাখ্যা (ঐচ্ছিক)"/>
           {[1,2,3,4].map(n=><input key={n} name={"o"+n} required className={input} placeholder={t("Option ","অপশন ")+n}/>)}
           <label className="text-sm font-semibold">{t("Correct option","সঠিক উত্তর")}</label>
           <select className={input} value={correct} onChange={e=>setCorrect(e.target.value)}>{[0,1,2,3].map((n)=><option key={n} value={n}>{t("Option ","অপশন ")+(n+1)}</option>)}</select>
