@@ -149,7 +149,8 @@ function Admin() {
 
   const addChapter = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const f = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const f = new FormData(form);
     const chapter_no = Number(f.get("chapter_no"));
     const title = String(f.get("title") ?? "").trim();
     const title_bn = String(f.get("title_bn") ?? "").trim();
@@ -158,7 +159,7 @@ function Admin() {
     const { error } = await supabase.from("chapters").insert({ subject, chapter_no, title, title_bn });
     setBusy(false);
     if (error) return toast.error(error.message);
-    e.currentTarget.reset(); toast.success("Chapter তৈরি হয়েছে।"); refresh();
+    form.reset(); toast.success("Chapter তৈরি হয়েছে।"); refresh();
   };
 
   const createLiveExam = async (e: FormEvent<HTMLFormElement>) => {
@@ -256,7 +257,7 @@ function Admin() {
           <p className="text-xs text-muted-foreground">সতর্কতা: Answer তোমার দেওয়া Text থেকে নেওয়া হবে; AI নিজে উত্তর অনুমান করবে না। Import-এর আগে Preview যাচাই করো। প্রতি প্রশ্নের জন্য A-D বা ক-ঘ চারটি Option আবশ্যক।</p>
         </section>
         <form onSubmit={addMcq} className={card+" grid gap-3"}>
-          <h2 className="font-semibold text-primary">{t("Add MCQ Question","MCQ প্রশ্ন যোগ করো")}</h2>
+          <h2 className="font-semibold text-primary">{t("Add MCQ Question","MCQ প্রশ্ন যোগ করো")}</h2><label className="text-sm font-semibold">Chapter</label><select className={input} value={chapterId} onChange={e=>setChapterId(e.target.value)}><option value="">Chapter নির্বাচন করো</option>{data?.chapters.filter(ch=>ch.subject===subject).map(ch=><option key={ch.id} value={ch.id}>Chapter {ch.chapter_no} · {ch.title_bn || ch.title}</option>)}</select>
           <textarea name="question" required rows={3} className={input} placeholder={t("Question text","প্রশ্ন লিখো")} />
           {[1,2,3,4].map(n=><input key={n} name={"o"+n} required className={input} placeholder={t("Option ","অপশন ")+n}/>)}
           <label className="text-sm font-semibold">{t("Correct option","সঠিক উত্তর")}</label>
