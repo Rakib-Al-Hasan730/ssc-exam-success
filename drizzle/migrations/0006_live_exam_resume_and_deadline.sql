@@ -33,7 +33,7 @@ begin
 
   select coalesce(jsonb_agg(jsonb_build_object(
     'id',q.id,'question',q.question,'options',to_jsonb(q.options),'position',leq.position,'points',leq.points
-  ) order by leq.position),'[]'::jsonb)
+  ) order by md5(q.id::text || _uid::text)),'[]'::jsonb)
   into _paper
   from public.live_exam_questions leq
   join public.mcq_questions q on q.id = leq.question_id
@@ -74,7 +74,7 @@ begin
     from public.live_exam_questions leq
     join public.mcq_questions q on q.id = leq.question_id
     join public.mcq_answers a on a.question_id = q.id
-    where leq.exam_id = _exam.id order by leq.position
+    where leq.exam_id = _exam.id order by md5(q.id::text || _uid::text)
   loop
     _pick := nullif(_answers->>(_r.id::text), '')::int;
     _total := _total + _r.points;
