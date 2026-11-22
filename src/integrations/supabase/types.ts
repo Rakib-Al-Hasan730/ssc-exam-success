@@ -241,7 +241,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      check_practice_answer: { Args: { _question_id: string; _picked: number }; Returns: Json }\n      submit_practice_mcq: { Args: { _subject: string; _chapter_id: string | null; _question_ids: string[]; _answers: Json; _duration_seconds?: number }; Returns: string }
+      check_practice_answer: { Args: { _question_id: string; _picked: number }; Returns: Json }
+      submit_practice_mcq: { Args: { _subject: string; _chapter_id: string | null; _question_ids: string[]; _answers: Json; _duration_seconds?: number }; Returns: string }
       start_live_exam: { Args: { _exam_id: string }; Returns: Json }
       submit_live_exam: { Args: { _attempt_id: string; _answers: Json }; Returns: string }
       has_role: {
