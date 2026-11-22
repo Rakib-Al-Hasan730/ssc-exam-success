@@ -53,10 +53,10 @@ function Mcq() {
 
   if (isLoading) return <div className="mx-auto max-w-3xl px-4 py-24 text-center"><div className="mx-auto mb-3 h-10 w-10 animate-spin rounded-full border-4 border-primary/20 border-t-primary"/><p className="text-sm text-muted-foreground">পরীক্ষার প্রশ্ন প্রস্তুত হচ্ছে…</p></div>;
   if (error || !paper) return <div className="mx-auto max-w-xl px-4 py-16"><div className={card+" text-center"}><p className="font-semibold text-primary">{error?.message || "পরীক্ষা লোড করা যায়নি।"}</p><Link to="/subjects" search={{s}} className={btn+" mt-5"}>ফিরে যাও</Link></div></div>;
-  return <McqPaper key={exam || chapter || s} subject={s} paper={paper} onDone={(id, live) => nav({ to: "/result", search: { id, live } })} />;
+  return <McqPaper key={exam || chapter || s} subject={s} chapterId={chapter ?? null} paper={paper} onDone={(id, live) => nav({ to: "/result", search: { id, live } })} />;
 }
 
-function McqPaper({ subject, paper, onDone }: { subject: string; paper: Paper; onDone: (id: string, live: boolean) => void }) {
+function McqPaper({ subject, chapterId, paper, onDone }: { subject: string; chapterId: string | null; paper: Paper; onDone: (id: string, live: boolean) => void }) {
   const { t, lang } = useLang();
   const live = paper.mode === "live";
   const questions = paper.questions;
@@ -87,7 +87,7 @@ function McqPaper({ subject, paper, onDone }: { subject: string; paper: Paper; o
       } else {
         const { data, error } = await supabase.rpc("submit_practice_mcq", {
           _subject: subject,
-          _chapter_id: paper.mode === "practice" ? (Route.useSearch as unknown as { chapter?: string }).chapter ?? null : null,
+          _chapter_id: chapterId,
           _question_ids: questions.map(item => item.id),
           _answers: answerRef.current,
           _duration_seconds: elapsed,
