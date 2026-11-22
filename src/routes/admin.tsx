@@ -69,7 +69,14 @@ function Admin() {
   const [tab, setTab] = useState<"mcq" | "cq" | "students" | "submissions" | "chapters" | "live">("mcq");
   const [subject, setSubject] = useState("physics");
   const [busy, setBusy] = useState(false);
-  const [correct, setCorrect] = useState("0");\n  const [chapterId, setChapterId] = useState("");\n  const [examTitle, setExamTitle] = useState("");\n  const [examStart, setExamStart] = useState("");\n  const [examEnd, setExamEnd] = useState("");\n  const [examDuration, setExamDuration] = useState("30");\n  const [examQuestionCount, setExamQuestionCount] = useState("30");\n  const [negativeMark, setNegativeMark] = useState("0");
+  const [correct, setCorrect] = useState("0");
+  const [chapterId, setChapterId] = useState("");
+  const [examTitle, setExamTitle] = useState("");
+  const [examStart, setExamStart] = useState("");
+  const [examEnd, setExamEnd] = useState("");
+  const [examDuration, setExamDuration] = useState("30");
+  const [examQuestionCount, setExamQuestionCount] = useState("30");
+  const [negativeMark, setNegativeMark] = useState("0");
   const [bulkText, setBulkText] = useState("");
   const [bulkChecked, setBulkChecked] = useState(false);
   const parsedBulk = useMemo(() => parseBulkMcq(bulkText), [bulkText]);
@@ -85,7 +92,9 @@ function Admin() {
         supabase.from("exam_attempts").select("id", { count: "exact", head: true }),
         supabase.from("cq_submissions").select("id, subject, user_id, file_paths, created_at, status, marks, feedback").order("created_at", { ascending: false }).limit(50),
         supabase.from("profiles").select("id, full_name, mobile, school, student_group, created_at").order("created_at", { ascending: false }).limit(100),
-        supabase.from("mcq_questions").select("id, subject, question, options, chapter_id, created_at").order("created_at", { ascending: false }).limit(500),\n        supabase.from("chapters").select("id, subject, chapter_no, title, title_bn").order("chapter_no"),\n        supabase.from("live_exams").select("id, title, subject, duration_minutes, starts_at, ends_at, status, negative_mark").order("starts_at", { ascending: false }).limit(50),
+        supabase.from("mcq_questions").select("id, subject, question, options, chapter_id, created_at").order("created_at", { ascending: false }).limit(500),
+        supabase.from("chapters").select("id, subject, chapter_no, title, title_bn").order("chapter_no"),
+        supabase.from("live_exams").select("id, title, subject, duration_minutes, starts_at, ends_at, status, negative_mark").order("starts_at", { ascending: false }).limit(50),
       ]);
       const failure = students.error ?? mcq.error ?? cq.error ?? attempts.error ?? submissions.error ?? profiles.error ?? questions.error ?? chapters.error ?? liveExams.error;
       if (failure) throw failure;
@@ -239,7 +248,8 @@ function Admin() {
         <label className="mb-2 block text-sm font-semibold">{t("Subject", "বিষয়")}</label>
         <select className={input} value={subject} onChange={(e)=>setSubject(e.target.value)}>{subjects.map(s=><option key={s.id} value={s.id}>{lang==="bn"?s.bn:s.en}</option>)}</select>
       </div>
-      {(tab==="mcq" || tab==="live") && <div className={card+" grid gap-2"}><label className="text-sm font-semibold">Chapter নির্বাচন</label><select className={input} value={chapterId} onChange={e=>setChapterId(e.target.value)}><option value="">Chapter নির্বাচন করো</option>{data?.chapters.filter(ch=>ch.subject===subject).map(ch=><option key={ch.id} value={ch.id}>Chapter {ch.chapter_no} · {ch.title_bn || ch.title}</option>)}</select><p className="text-xs text-muted-foreground">প্রথমে Chapters ট্যাব থেকে Chapter তৈরি করো। MCQ Import ও Live Exam এই Chapter-এ যুক্ত হবে।</p></div>}\n      {tab==="mcq" && <>
+      {(tab==="mcq" || tab==="live") && <div className={card+" grid gap-2"}><label className="text-sm font-semibold">Chapter নির্বাচন</label><select className={input} value={chapterId} onChange={e=>setChapterId(e.target.value)}><option value="">Chapter নির্বাচন করো</option>{data?.chapters.filter(ch=>ch.subject===subject).map(ch=><option key={ch.id} value={ch.id}>Chapter {ch.chapter_no} · {ch.title_bn || ch.title}</option>)}</select><p className="text-xs text-muted-foreground">প্রথমে Chapters ট্যাব থেকে Chapter তৈরি করো। MCQ Import ও Live Exam এই Chapter-এ যুক্ত হবে।</p></div>}
+      {tab==="mcq" && <>
 
         <section className={card+" grid gap-3"}>
           <div><h2 className="font-semibold text-primary">Bulk Add MCQ</h2><p className="mt-1 text-sm text-muted-foreground">একবারে অনেক প্রশ্ন, Option ও Answer Paste করে Import করো। প্রতি প্রশ্নের শুরুতে নম্বর, Option আলাদা লাইনে এবং Answer লিখবে।</p></div>
