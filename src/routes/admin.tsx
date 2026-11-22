@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { RequireAuth } from "@/hooks/use-auth";
 import { useLang } from "@/lib/i18n";
 import { exams } from "@/lib/data";
 import { PageTitle, btn, card, meta } from "@/components/site-shell";
 
 export const Route = createFileRoute("/admin")({
   head: () => meta("Admin Dashboard", "Manage students, exams and CQ evaluations."),
-  component: Admin,
+  component: () => <RequireAuth admin><Admin /></RequireAuth>,
 });
 
 function Admin() {
