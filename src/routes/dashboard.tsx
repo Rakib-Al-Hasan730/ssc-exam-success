@@ -24,19 +24,28 @@ function Dashboard() {
     queryKey: ["student-attempts", user?.id],
     enabled: !!user?.id,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("exam_attempts")
-        .select("id, subject, correct, incorrect, unanswered, total, created_at")
-        .eq("user_id", user!.id)
-        .order("created_at", { ascending: false });
-      if (error) throw error;
-      return data ?? [];
+      const [practice, live] = await Promise.all([
+        supabase.from("exam_attempts").select("id, subject, correct, incorrect, unanswered, total, created_at").eq("user_id", user!.id).order("created_at", { ascending: false }),
+        supabase.from("live_exam_attempts").select("id, exam_id, correct, incorrect, unanswered, score, total, created_at").eq("user_id", user!.id).not("submitted_at", "is", null).order("created_at", { ascending: false }),
+      ]);
+      if (practice.error) throw practice.error;
+      if (live.error) throw live.error;
+      const examIds = (live.data ?? []).map(row => row.exam_id);
+      const { data: exams, error: examError } = examIds.length
+        ? await supabase.from("live_exams").select("id, title, subject").in("id", examIds)
+        : { data: [], error: null };
+      if (examError) throw examError;
+      const examMap = new Map((exams ?? []).map(ex => [ex.id, ex]));
+      return [
+        ...(practice.data ?? []).map(row => ({ ...row, title: "", live: false, score: row.correct })),
+        ...(live.data ?? []).map(row => ({ ...row, subject: examMap.get(row.exam_id)?.subject ?? "", title: examMap.get(row.exam_id)?.title ?? "Live Exam", live: true })),
+      ].sort((a,b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
     },
   });
 
   const totalExams = attempts.length;
   const average = totalExams
-    ? Math.round(attempts.reduce((sum, a) => sum + (a.total ? (a.correct / a.total) * 100 : 0), 0) / totalExams)
+    ? Math.round(attempts.reduce((sum, a) => sum + (a.total ? (Number(a.score) / Number(a.total)) * 100 : 0), 0) / totalExams)
     : 0;
 
   return (
@@ -79,7 +88,7 @@ function Dashboard() {
                 return (
                   <div key={a.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
                     <div>
-                      <div className="font-medium">{subjectName(a.subject, lang)} · MCQ</div>
+                      <div className="font-medium">{a.live ? a.title : subjectName(a.subject, lang)+" · Practice MCQ"}</div>
                       <div className="text-xs text-muted-foreground">{new Date(a.created_at).toLocaleString(lang === "bn" ? "bn-BD" : "en-US")}</div>
                     </div>
                     <div className="flex items-center gap-4">
