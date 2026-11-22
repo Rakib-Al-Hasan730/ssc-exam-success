@@ -245,6 +245,7 @@ export type Database = {
       submit_practice_mcq: { Args: { _subject: string; _chapter_id: string | null; _question_ids: string[]; _answers: Json; _duration_seconds?: number }; Returns: string }
       start_live_exam: { Args: { _exam_id: string }; Returns: Json }
       submit_live_exam: { Args: { _attempt_id: string; _answers: Json }; Returns: string }
+      get_live_exam_leaderboard: { Args: { _exam_id: string }; Returns: Json }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
