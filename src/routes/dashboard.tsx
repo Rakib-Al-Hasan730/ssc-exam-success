@@ -84,7 +84,7 @@ function Dashboard() {
         <section className="mt-7 overflow-hidden rounded-3xl border border-border/70 bg-card shadow-[0_16px_50px_-35px_rgba(8,27,63,0.35)]">
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border/70 px-5 py-5 sm:px-7">
             <div><div className="flex items-center gap-2"><span className="grid h-9 w-9 place-items-center rounded-xl bg-primary/8 text-primary"><CalendarDays className="h-4 w-4"/></span><h2 className="font-display text-lg font-extrabold tracking-tight text-foreground">{t("Your Exam Results", "তোমার পরীক্ষার ফলাফল")}</h2></div><p className="mt-1 text-xs text-muted-foreground">{t("A history of your learning progress", "তোমার শেখার অগ্রগতির ইতিহাস")}</p></div>
-            <Link to="/subjects" search={{ s: undefined }} className={btn}>{t("Take an Exam", "পরীক্ষা দাও)}<ArrowUpRight className="h-4 w-4"/></Link>
+            <Link to="/subjects" search={{ s: undefined }} className={btn}>{t("Take an Exam", "পরীক্ষা দাও")}<ArrowUpRight className="h-4 w-4"/></Link>
           </div>
           <div className="p-5 sm:px-7 sm:py-3">
             {isLoading ? (
