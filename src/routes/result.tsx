@@ -13,6 +13,7 @@ export const Route = createFileRoute("/result")({
   component: () => <RequireAuth><Result /></RequireAuth>,
 });
 
+type LeaderboardRow = { rank: number; student_name: string; score: number; total: number; correct: number; incorrect: number; unanswered: number; duration_seconds: number; is_me: boolean };
 type Detail = { id?: string; question: string; options: string[]; correct: number; picked: number | null; explanation?: string; points?: number };
 function Result() {
   const { t, lang } = useLang();
@@ -34,6 +35,16 @@ function Result() {
       const { data: examInfo, error: examError } = await supabase.from("live_exams").select("subject").eq("id", data.exam_id).maybeSingle();
       if (examError) throw examError;
       return { ...data, subject: examInfo?.subject ?? "" };
+    },
+  });
+  const la = liveQuery.data;
+  const leaderboardQuery = useQuery({
+    queryKey: ["live-leaderboard", la?.exam_id],
+    enabled: live && !!la?.exam_id,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("get_live_exam_leaderboard", { _exam_id: la!.exam_id });
+      if (error) return { available: false, rows: [] as LeaderboardRow[] };
+      return { available: true, rows: (data ?? []) as unknown as LeaderboardRow[] };
     },
   });
   const loading = live ? liveQuery.isLoading : practiceQuery.isLoading;
@@ -74,6 +85,18 @@ function Result() {
           </div>
         </div>
 
+        {live && leaderboardQuery.data?.available && <section className="mt-8 overflow-hidden rounded-2xl border bg-card shadow-card">
+          <div className="bg-secondary/70 px-5 py-4"><h2 className="font-display text-lg font-extrabold text-primary">Live Exam Leaderboard</h2><p className="text-xs text-muted-foreground">পরীক্ষায় অংশগ্রহণকারীদের মেধাক্রম</p></div>
+          <div className="divide-y">
+            {leaderboardQuery.data.rows.map(row=><div key={row.rank} className={`flex items-center gap-3 px-5 py-3 ${row.is_me?"bg-primary/5":""}`}>
+              <div className={`grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-extrabold ${row.rank===1?"bg-amber-100 text-amber-700":row.rank===2?"bg-slate-200 text-slate-700":row.rank===3?"bg-orange-100 text-orange-700":"bg-muted text-muted-foreground"}`}>{row.rank}</div>
+              <div className="min-w-0 flex-1"><div className="truncate text-sm font-bold">{row.student_name}{row.is_me?" (You)":""}</div><div className="text-xs text-muted-foreground">{row.correct} correct · {Math.floor(row.duration_seconds/60)}m {row.duration_seconds%60}s</div></div>
+              <div className="text-right"><div className="font-display font-extrabold text-primary">{Number(row.score).toFixed(2)}</div><div className="text-[11px] text-muted-foreground">/ {row.total}</div></div>
+            </div>)}
+            {!leaderboardQuery.data.rows.length && <p className="p-5 text-center text-sm text-muted-foreground">এখনো কোনো ফলাফল প্রকাশিত হয়নি।</p>}
+          </div>
+        </section>}
+        {live && !leaderboardQuery.isLoading && leaderboardQuery.data && !leaderboardQuery.data.available && <p className="mt-6 rounded-xl border bg-card p-4 text-sm text-muted-foreground">Leaderboard পরীক্ষার নির্ধারিত সময় শেষ হলে প্রকাশিত হবে।</p>}
         <div className="mt-8 flex items-center justify-between gap-3"><div><h2 className="font-display text-xl font-bold text-primary">Answer Review</h2><p className="text-sm text-muted-foreground">প্রতিটি প্রশ্নের উত্তর ও ব্যাখ্যা দেখে নাও।</p></div><span className="text-xs text-muted-foreground">{details.length} Questions</span></div>
         <div className="mt-4 space-y-3">
           {details.map((d,i)=>{const right=d.picked===d.correct;return <div key={d.id??i} className="rounded-2xl border bg-card p-4 sm:p-5"><div className="flex items-start gap-3"><span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg text-xs font-bold ${d.picked===null?"bg-muted text-muted-foreground":right?"bg-emerald-100 text-emerald-700":"bg-rose-100 text-rose-700"}`}>{i+1}</span><div className="min-w-0 flex-1"><p className="font-semibold leading-relaxed">{d.question}</p><div className="mt-3 grid gap-2 sm:grid-cols-2">{d.options.map((option,j)=><div key={j} className={`rounded-lg border px-3 py-2 text-sm ${j===d.correct?"border-emerald-300 bg-emerald-50 text-emerald-800":j===d.picked?"border-rose-300 bg-rose-50 text-rose-800":"text-muted-foreground"}`}>{ "ABCD"[j]}. {option}{j===d.correct?" · Correct":j===d.picked?" · Your answer":""}</div>)}</div>{d.explanation&&<p className="mt-3 rounded-lg bg-secondary/70 p-3 text-sm leading-relaxed"><b>ব্যাখ্যা:</b> {d.explanation}</p>}</div></div></div>})}
