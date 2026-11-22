@@ -85,9 +85,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "SSC Exam Portal" },
+      { title: "SSC Exam Success" },
       { name: "description", content: "Timed MCQ practice exams for SSC students" },
-            { property: "og:title", content: "SSC Exam Portal" },
+            { property: "og:title", content: "SSC Exam Success" },
       { property: "og:description", content: "Timed MCQ practice exams for SSC students" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
