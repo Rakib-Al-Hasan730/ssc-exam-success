@@ -84,7 +84,7 @@ function Dashboard() {
           ) : (
             <div className="mt-3 divide-y">
               {attempts.map((a) => {
-                const percent = a.total ? Math.round((a.correct / a.total) * 100) : 0;
+                const percent = a.total ? Math.round((Number(a.score) / Number(a.total)) * 100) : 0;
                 return (
                   <div key={a.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
                     <div>
@@ -92,8 +92,8 @@ function Dashboard() {
                       <div className="text-xs text-muted-foreground">{new Date(a.created_at).toLocaleString(lang === "bn" ? "bn-BD" : "en-US")}</div>
                     </div>
                     <div className="flex items-center gap-4">
-                      <span className="font-semibold text-primary">{a.correct}/{a.total} ({percent}%)</span>
-                      <Link to="/result" search={{ id: a.id }} className="font-semibold text-accent">{t("Details", "বিস্তারিত")} →</Link>
+                      <span className="font-semibold text-primary">{a.live ? Number(a.score) : a.correct}/{a.total} ({percent}%)</span>
+                      <Link to="/result" search={{ id: a.id, live: a.live }} className="font-semibold text-accent">{t("Details", "বিস্তারিত")} →</Link>
                     </div>
                   </div>
                 );
