@@ -41,7 +41,7 @@ function Dashboard() {
             <ul className="mt-3 divide-y text-sm">
               {recent.map(([n, s]) => <li key={n} className="flex justify-between py-3"><span>{n}</span><span className="font-bold text-success">{s}</span></li>)}
             </ul>
-            <Link to="/subjects" className={`${btn} mt-4 w-full`}>{t("Take a New Exam", "নতুন পরীক্ষা দাও")}</Link>
+            <Link to="/subjects" search={{ s: undefined }} className={`${btn} mt-4 w-full`}>{t("Take a New Exam", "নতুন পরীক্ষা দাও")}</Link>
           </div>
         </div>
       </div>

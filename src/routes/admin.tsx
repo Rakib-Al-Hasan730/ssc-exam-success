@@ -21,7 +21,7 @@ function Admin() {
         </div>
         <div className="grid gap-6 lg:grid-cols-3">
           <div className={`${card} overflow-x-auto lg:col-span-2`}>
-            <div className="flex items-center justify-between"><h2 className="font-semibold text-primary">{t("Exams", "পরীক্ষাসমূহ")}</h2><button className={btn}>+ {t("New Exam", "নতুন পরীক্ষা")}</button></div>
+            <div className="flex items-center justify-between"><h2 className="font-semibold text-primary">{t("Exams", "পরীক্ষাসমূহ")}</h2><button disabled title="Available after backend setup" className={`${btn} cursor-not-allowed opacity-60`}>+ {t("New Exam", "নতুন পরীক্ষা")}</button></div>
             <table className="mt-4 w-full text-sm">
               <thead className="text-left text-xs text-muted-foreground"><tr><th className="py-2">{t("Title", "শিরোনাম")}</th><th>{t("Type", "ধরন")}</th><th>{t("Date", "তারিখ")}</th><th>{t("Status", "অবস্থা")}</th></tr></thead>
               <tbody className="divide-y">
@@ -32,7 +32,7 @@ function Admin() {
           <div className={card}>
             <h2 className="font-semibold text-primary">{t("CQ Submissions", "সিকিউ জমা")}</h2>
             <ul className="mt-3 divide-y text-sm">
-              {subs.map(([n, e]) => <li key={n} className="flex items-center justify-between py-3"><div><div className="font-medium">{n}</div><div className="text-xs text-muted-foreground">{e}</div></div><button className="text-xs font-semibold text-accent">{t("Evaluate", "মূল্যায়ন")}</button></li>)}
+              {subs.map(([n, e]) => <li key={n} className="flex items-center justify-between py-3"><div><div className="font-medium">{n}</div><div className="text-xs text-muted-foreground">{e}</div></div><button disabled title="Available after backend setup" className="cursor-not-allowed text-xs font-semibold text-accent opacity-60">{t("Evaluate", "মূল্যায়ন")}</button></li>)}
             </ul>
           </div>
         </div>

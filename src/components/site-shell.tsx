@@ -8,7 +8,7 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const links = [
     { to: "/", l: t("Home", "হোম") },
-    { to: "/subjects", l: t("Subjects", "বিষয়সমূহ") },
+    { to: "/subjects", l: t("Subjects", "বিষয়সমূহ"), search: { s: undefined } },
     { to: "/dashboard", l: t("Dashboard", "ড্যাশবোর্ড") },
     { to: "/admin", l: t("Admin", "অ্যাডমিন") },
   ] as const;
@@ -21,7 +21,7 @@ export function SiteHeader() {
         </Link>
         <nav className="hidden items-center gap-6 md:flex">
           {links.map((x) => (
-            <Link key={x.to} to={x.to} activeOptions={{ exact: true }} activeProps={{ className: "text-accent" }} className="text-sm font-semibold text-foreground hover:text-accent">{x.l}</Link>
+            <Link key={x.to} to={x.to} search={"search" in x ? x.search : {}} activeOptions={{ exact: true }} activeProps={{ className: "text-accent" }} className="text-sm font-semibold text-foreground hover:text-accent">{x.l}</Link>
           ))}
         </nav>
         <div className="flex items-center gap-2">
@@ -33,7 +33,7 @@ export function SiteHeader() {
       {open && (
         <nav className="flex flex-col gap-1 border-t px-4 py-3 md:hidden">
           {[...links, { to: "/login", l: t("Login", "লগইন") } as const].map((x) => (
-            <Link key={x.to} to={x.to} onClick={() => setOpen(false)} className="rounded-md px-2 py-2 text-sm font-semibold hover:bg-secondary">{x.l}</Link>
+            <Link key={x.to} to={x.to} search={"search" in x ? x.search : {}} onClick={() => setOpen(false)} className="rounded-md px-2 py-2 text-sm font-semibold hover:bg-secondary">{x.l}</Link>
           ))}
         </nav>
       )}

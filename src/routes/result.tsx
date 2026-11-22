@@ -33,7 +33,7 @@ function Result() {
       </ul>
       <div className="mt-6 flex flex-wrap gap-3">
         <Link to="/dashboard" className={btn}>{t("Go to Dashboard", "ড্যাশবোর্ডে যাও")}</Link>
-        <Link to="/subjects" className={btnLight}>{t("Take Another Exam", "আরেকটি পরীক্ষা দাও")}</Link>
+        <Link to="/subjects" search={{ s: undefined }} className={btnLight}>{t("Take Another Exam", "আরেকটি পরীক্ষা দাও")}</Link>
       </div>
     </div>
   );

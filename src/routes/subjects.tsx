@@ -5,13 +5,14 @@ import { subjects } from "@/lib/data";
 import { PageTitle, btn, card, meta } from "@/components/site-shell";
 
 export const Route = createFileRoute("/subjects")({
+  validateSearch: (q: Record<string, unknown>) => ({ s: typeof q["s"] === "string" ? q["s"] : undefined }),
   head: () => meta("Select Subject", "Choose a subject and exam type to begin."),
   component: Subjects,
 });
 
 function Subjects() {
   const { t, lang } = useLang();
-  const [sel, setSel] = useState("physics");
+  const [sel, setSel] = useState(Route.useSearch().s ?? "physics");
   return (
     <>
       <PageTitle title={t("Select a Subject", "বিষয় নির্বাচন করো")} sub={t("Pick a subject, then choose MCQ or CQ", "বিষয় বেছে নিয়ে এমসিকিউ বা সিকিউ নির্বাচন করো")} />

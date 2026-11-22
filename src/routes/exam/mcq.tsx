@@ -27,9 +27,14 @@ function Mcq() {
         <div><div className="font-semibold text-primary">{t("Physics · Chapter 1", "পদার্থবিজ্ঞান · অধ্যায় ১")}</div><div className="text-xs text-muted-foreground">{Object.keys(ans).length}/{mcqs.length} {t("answered", "উত্তর দেওয়া")}</div></div>
         <div className="flex items-center gap-1.5 rounded-md bg-secondary px-3 py-1.5 font-mono font-bold text-primary"><Clock className="h-4 w-4" />{String(Math.floor(left / 60)).padStart(2, "0")}:{String(left % 60).padStart(2, "0")}</div>
       </div>
+      <div className="mt-4 flex flex-wrap gap-2">
+        {mcqs.map((_, i) => (
+          <a key={i} href={`#q${i + 1}`} aria-label={`Question ${i + 1}`} className={`grid h-9 w-9 place-items-center rounded-md border text-sm font-semibold ${ans[i] !== undefined ? "border-primary bg-primary text-primary-foreground" : "hover:border-accent"}`}>{i + 1}</a>
+        ))}
+      </div>
       <div className="mt-6 space-y-4">
         {mcqs.map((q, i) => (
-          <div key={i} className={card}>
+          <div key={i} id={`q${i + 1}`} className={`${card} scroll-mt-44`}>
             <p className="font-medium">{i + 1}. {q.q}</p>
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
               {q.o.map((o, j) => (
