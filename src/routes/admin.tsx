@@ -109,7 +109,7 @@ function Admin() {
     const f = new FormData(form);
     const question = String(f.get("question") ?? "").trim();
     const options = [1,2,3,4].map((n) => String(f.get("o"+n) ?? "").trim());
-    if (!chapterId) return toast.error("প্রথমে Chapter নির্বাচন করো।");
+    if (!chapterId || chapterId === "__all__") return toast.error("MCQ যোগ করার জন্য নির্দিষ্ট Chapter নির্বাচন করো।");
     if (!question || options.some((x) => !x)) return toast.error(t("Fill in the question and all four options.", "প্রশ্ন ও চারটি অপশন পূরণ করো।"));
     setBusy(true);
     const explanation = String(f.get("explanation") ?? "").trim();
@@ -189,7 +189,7 @@ function Admin() {
 
   const createLiveExam = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!chapterId) return toast.error("Live Exam-এর জন্য একটি Chapter নির্বাচন করো।");
+    if (!chapterId) return toast.error("Live Exam-এর জন্য Chapter নির্বাচন করো।");
     if (!examTitle.trim() || !examStart || !examEnd) return toast.error("Exam name, start ও end time দিতে হবে।");
     const startsAt = new Date(examStart);
     const endsAt = new Date(examEnd);
@@ -198,14 +198,9 @@ function Admin() {
     try {
       const { data: auth } = await supabase.auth.getUser();
       if (!auth.user) throw new Error("Admin session পাওয়া যায়নি।");
-      const { data: exam, error: examError } = await supabase.from("live_exams").insert({
-        title: examTitle.trim(), subject, duration_minutes: Number(examDuration),
-        starts_at: startsAt.toISOString(), ends_at: endsAt.toISOString(),
-        negative_mark: Number(negativeMark), status: "draft", created_by: auth.user.id,
-      }).select("id").single();
-      if (examError) throw examError;
-      const { data: pool, error: poolError } = await supabase.from("mcq_questions")
-        .select("id").eq("subject", subject).eq("chapter_id", chapterId).limit(1000);
+      let poolQuery = supabase.from("mcq_questions").select("id").eq("subject", subject);
+      if (chapterId !== "__all__") poolQuery = poolQuery.eq("chapter_id", chapterId);
+      const { data: pool, error: poolError } = await poolQuery.limit(1000);
       if (poolError) throw poolError;
       const poolIds = (pool ?? []).map(q => q.id);
       const { data: answerKeys, error: answerError } = poolIds.length
@@ -214,7 +209,13 @@ function Admin() {
       if (answerError) throw answerError;
       const answerable = new Set((answerKeys ?? []).map(row => row.question_id));
       const selected = [...(pool ?? []).filter(q => answerable.has(q.id))].sort(() => Math.random() - 0.5).slice(0, Number(examQuestionCount));
-      if (selected.length < Number(examQuestionCount)) throw new Error(`এই Chapter-এ মাত্র ${selected.length}টি প্রশ্ন আছে।`);
+      if (selected.length < Number(examQuestionCount)) throw new Error(`নির্বাচিত Chapter/Subject-এ মাত্র ${selected.length}টি উত্তরসহ প্রশ্ন আছে।`);
+      const { data: exam, error: examError } = await supabase.from("live_exams").insert({
+        title: examTitle.trim(), subject, duration_minutes: Number(examDuration),
+        starts_at: startsAt.toISOString(), ends_at: endsAt.toISOString(),
+        negative_mark: Number(negativeMark), status: "draft", created_by: auth.user.id,
+      }).select("id").single();
+      if (examError) throw examError;
       const { error: linkError } = await supabase.from("live_exam_questions").insert(
         selected.map((q, i) => ({ exam_id: exam.id, question_id: q.id, position: i + 1, points: 1 }))
       );
@@ -270,7 +271,7 @@ function Admin() {
         <label className="mb-2 block text-sm font-semibold">{t("Subject", "বিষয়")}</label>
         <select className={input} value={subject} onChange={(e)=>{setSubject(e.target.value);setChapterId("");}}>{subjects.map(s=><option key={s.id} value={s.id}>{lang==="bn"?s.bn:s.en}</option>)}</select>
       </div>
-      {(tab==="mcq" || tab==="live") && <div className={card+" grid gap-2"}><label className="text-sm font-semibold">Chapter নির্বাচন</label><select className={input} value={chapterId} onChange={e=>setChapterId(e.target.value)}><option value="">Chapter নির্বাচন করো</option>{data?.chapters.filter(ch=>ch.subject===subject).map(ch=><option key={ch.id} value={ch.id}>Chapter {ch.chapter_no} · {ch.title_bn || ch.title}</option>)}</select><p className="text-xs text-muted-foreground">প্রথমে Chapters ট্যাব থেকে Chapter তৈরি করো। MCQ Import ও Live Exam এই Chapter-এ যুক্ত হবে।</p></div>}
+      {(tab==="mcq" || tab==="live") && <div className={card+" grid gap-2"}><label className="text-sm font-semibold">Chapter নির্বাচন</label><select className={input} value={chapterId} onChange={e=>setChapterId(e.target.value)}><option value="">Chapter নির্বাচন করো</option>{tab==="live" && <option value="__all__">সব Chapter · Mixed Exam</option>}{data?.chapters.filter(ch=>ch.subject===subject).map(ch=><option key={ch.id} value={ch.id}>Chapter {ch.chapter_no} · {ch.title_bn || ch.title}</option>)}</select><p className="text-xs text-muted-foreground">প্রথমে Chapters ট্যাব থেকে Chapter তৈরি করো। MCQ Import ও Live Exam এই Chapter-এ যুক্ত হবে।</p></div>}
       {tab==="mcq" && <>
 
         <section className={card+" grid gap-3"}>
@@ -330,7 +331,7 @@ function Admin() {
             <label className="grid gap-1 text-xs text-muted-foreground">Question count<input type="number" min="1" max="500" value={examQuestionCount} onChange={e=>setExamQuestionCount(e.target.value)} className={input}/></label>
             <label className="grid gap-1 text-xs text-muted-foreground">Negative mark per wrong answer<input type="number" min="0" max="10" step="0.01" value={negativeMark} onChange={e=>setNegativeMark(e.target.value)} className={input}/></label>
           </div>
-          <p className="text-xs text-muted-foreground">Selected Chapter থেকে Random প্রশ্ন নেওয়া হবে। Exam তৈরি হলে প্রশ্নগুলো স্থির থাকবে—পরবর্তীতে Question Bank বদলালেও এই পরীক্ষার প্রশ্ন বদলাবে না।</p>
+          <p className="text-xs text-muted-foreground">নির্বাচিত Chapter অথবা Mixed Exam হলে পুরো Subject-এর Question Bank থেকে Random প্রশ্ন নেওয়া হবে। Exam তৈরি হলে প্রশ্নগুলো স্থির থাকবে—পরবর্তীতে Question Bank বদলালেও এই পরীক্ষার প্রশ্ন বদলাবে না।</p>
           <button disabled={busy} className={btn}>{busy?"Creating…":"Create & Publish Live Exam"}</button>
         </form>
         <div className={card}><h2 className="font-semibold text-primary">Scheduled Exams</h2>
