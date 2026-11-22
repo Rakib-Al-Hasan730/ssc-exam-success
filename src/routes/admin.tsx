@@ -133,14 +133,14 @@ function Admin() {
     if (!parsedBulk.length) return toast.error("প্রশ্নের নম্বরসহ format পাওয়া যায়নি।");
     if (bulkErrors.length) return toast.error(`${bulkErrors.length}টি প্রশ্নে ভুল আছে। সেগুলো ঠিক করে আবার Preview করো।`);
     if (parsedBulk.length > 500) return toast.error("একবারে সর্বোচ্চ ৫০০টি প্রশ্ন Import করা যাবে।");
-    const normalized = parsedBulk.map(q => q.question.toLocaleLowerCase().replace(/\\s+/g, " ").trim());
+    const normalized = parsedBulk.map(q => q.question.toLocaleLowerCase().replace(/\s+/g, " ").trim());
     if (new Set(normalized).size !== normalized.length) return toast.error("Paste করা তালিকায় duplicate প্রশ্ন আছে।");
     setBusy(true);
     try {
       const { data: existing, error: readError } = await supabase.from("mcq_questions").select("question").eq("subject", subject);
       if (readError) throw readError;
-      const existingSet = new Set((existing ?? []).map(q => q.question.toLocaleLowerCase().replace(/\\s+/g, " ").trim()));
-      const duplicates = parsedBulk.filter(q => existingSet.has(q.question.toLocaleLowerCase().replace(/\\s+/g, " ").trim()));
+      const existingSet = new Set((existing ?? []).map(q => q.question.toLocaleLowerCase().replace(/\s+/g, " ").trim()));
+      const duplicates = parsedBulk.filter(q => existingSet.has(q.question.toLocaleLowerCase().replace(/\s+/g, " ").trim()));
       if (duplicates.length) throw new Error(`${duplicates.length}টি প্রশ্ন এই Subject-এ আগে থেকেই আছে। Duplicate বাদ দিয়ে Import করো।`);
       const { data: inserted, error: insertError } = await supabase.from("mcq_questions")
         .insert(parsedBulk.map(q => ({ subject, chapter_id: chapterId, question: q.question, options: q.options })))
