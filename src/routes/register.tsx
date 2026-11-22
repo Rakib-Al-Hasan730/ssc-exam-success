@@ -3,7 +3,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
-import { normalizeBangladeshPhone, phoneToAuthEmail } from "@/lib/student-auth";
+import { normalizeBangladeshPhone } from "@/lib/student-auth";
 import { btn, card, input, meta } from "@/components/site-shell";
 
 export const Route = createFileRoute("/register")({
@@ -35,14 +35,14 @@ function Register() {
         if (password !== confirm) return void toast.error(t("Passwords do not match", "পাসওয়ার্ড মিলছে না"));
         setBusy(true);
         const { data, error } = await supabase.auth.signUp({
-          email: phoneToAuthEmail(phone),
+          phone,
           password,
           options: { data: { full_name: fullName, mobile: phone } },
         });
         setBusy(false);
         if (error) return void toast.error(error.message);
         if (data.session) nav({ to: "/dashboard" });
-        else toast.error(t("Turn off Confirm email in Supabase Auth settings, then register again.", "Supabase Auth settings থেকে Confirm email বন্ধ করে আবার রেজিস্টার করো।"));
+        else toast.error(t("Phone confirmation is enabled. Disable Confirm phone in Auth settings to register without OTP.", "Auth settings থেকে Confirm phone বন্ধ করতে হবে, যাতে OTP ছাড়াই রেজিস্ট্রেশন হয়।"));
       }}>
         <h1 className="font-display text-2xl font-bold text-primary">{t("Student Registration", "শিক্ষার্থী রেজিস্ট্রেশন")}</h1>
 
