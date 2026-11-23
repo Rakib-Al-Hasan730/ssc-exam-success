@@ -4704,3 +4704,103 @@ img,svg,video,canvas{max-width:100%}
   .chapter-explorer-card { min-height: 106px !important; padding: 10px !important; }
   .chapter-explorer-card > span:nth-of-type(3) { font-size: 13px !important; }
 }
+
+
+/* ===== RAKIB EDUCATION: premium colour and contrast refinement ===== */
+.subjects-page-stage {
+  background:
+    radial-gradient(ellipse at 8% 4%, rgba(59,130,246,.09), transparent 34%),
+    radial-gradient(ellipse at 92% 18%, rgba(139,92,246,.08), transparent 32%),
+    linear-gradient(180deg,#F3F7FF 0%,#F7F8FC 48%,#F1F6FC 100%) !important;
+}
+.subjects-page-stage .subject-card-stage {
+  background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(235,243,255,.92)) !important;
+  border-color:rgba(99,130,190,.22) !important;
+  box-shadow:0 18px 55px rgba(25,52,100,.08) !important;
+}
+.subjects-page-stage .subject-choice-card:not(.chapter-explorer-card) {
+  min-height:210px !important;
+  border:1px solid rgba(255,255,255,.28) !important;
+  background:linear-gradient(135deg,var(--premium-from),var(--premium-to)) !important;
+  color:#fff !important;
+  box-shadow:0 12px 30px rgba(15,23,42,.14),inset 0 1px 0 rgba(255,255,255,.22) !important;
+}
+.subjects-page-stage .subject-tone-0 { --premium-from:#F97316;--premium-to:#9A3412; }
+.subjects-page-stage .subject-tone-1 { --premium-from:#2563EB;--premium-to:#172554; }
+.subjects-page-stage .subject-tone-2 { --premium-from:#9333EA;--premium-to:#581C87; }
+.subjects-page-stage .subject-tone-3 { --premium-from:#4F46E5;--premium-to:#312E81; }
+.subjects-page-stage .subject-tone-4 { --premium-from:#059669;--premium-to:#064E3B; }
+.subjects-page-stage .subject-tone-5 { --premium-from:#DB2777;--premium-to:#831843; }
+.subjects-page-stage .subject-tone-6 { --premium-from:#0891B2;--premium-to:#164E63; }
+.subjects-page-stage .subject-tone-7 { --premium-from:#475569;--premium-to:#172033; }
+.subjects-page-stage .subject-choice-card:not(.chapter-explorer-card) .subject-choice-title,
+.subjects-page-stage .subject-choice-card:not(.chapter-explorer-card) .subject-choice-description,
+.subjects-page-stage .subject-choice-card:not(.chapter-explorer-card) .subject-choice-meta,
+.subjects-page-stage .subject-choice-card:not(.chapter-explorer-card) .subject-choice-chips,
+.subjects-page-stage .subject-choice-card:not(.chapter-explorer-card) .subject-choice-number,
+.subjects-page-stage .subject-choice-card:not(.chapter-explorer-card) .subject-choice-number-inline {
+  color:#fff !important;
+}
+.subjects-page-stage .subject-choice-card:not(.chapter-explorer-card) .subject-choice-description { color:rgba(255,255,255,.82) !important; }
+.subjects-page-stage .subject-choice-card:not(.chapter-explorer-card) .subject-choice-chips > span {
+  border:1px solid rgba(255,255,255,.24) !important;
+  background:rgba(255,255,255,.12) !important;
+  color:#fff !important;
+}
+.subjects-page-stage .subject-choice-card:not(.chapter-explorer-card) .subject-choice-icon {
+  background:rgba(255,255,255,.16) !important;
+  color:#fff !important;
+  border:1px solid rgba(255,255,255,.24) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2) !important;
+}
+.subjects-page-stage .subject-choice-card:not(.chapter-explorer-card) .subject-choice-icon svg { color:#fff !important;stroke:#fff !important; }
+.subjects-page-stage .subject-choice-card:not(.chapter-explorer-card):hover {
+  filter:saturate(1.12) brightness(1.06);
+  box-shadow:0 20px 42px rgba(15,23,42,.22),inset 0 1px 0 rgba(255,255,255,.28) !important;
+}
+.subjects-page-stage .subject-choice-card.subject-choice-active {
+  outline:3px solid rgba(14,165,233,.55) !important;
+  outline-offset:3px;
+}
+.chapter-explorer-card {
+  --chapter-a:#312E81; --chapter-b:#0F766E; --chapter-accent:#A5F3FC;
+  min-height:116px !important;
+  padding:13px !important;
+  border:1px solid rgba(255,255,255,.18) !important;
+  border-radius:17px !important;
+  background:linear-gradient(135deg,var(--chapter-a),var(--chapter-b)) !important;
+  color:#fff !important;
+  box-shadow:0 9px 24px rgba(15,23,42,.16),inset 0 1px 0 rgba(255,255,255,.14) !important;
+}
+.chapter-tone-0 { --chapter-a:#312E81;--chapter-b:#1D4ED8;--chapter-accent:#C7D2FE; }
+.chapter-tone-1 { --chapter-a:#075985;--chapter-b:#0E7490;--chapter-accent:#BAE6FD; }
+.chapter-tone-2 { --chapter-a:#065F46;--chapter-b:#0F766E;--chapter-accent:#A7F3D0; }
+.chapter-tone-3 { --chapter-a:#6B21A8;--chapter-b:#4338CA;--chapter-accent:#E9D5FF; }
+.chapter-explorer-card:hover {
+  filter:brightness(1.12) saturate(1.12);
+  transform:translateY(-3px) !important;
+  box-shadow:0 16px 30px rgba(15,23,42,.24) !important;
+}
+.chapter-explorer-card .chapter-number-pill,
+.chapter-explorer-card .chapter-arrow {
+  color:#fff !important;
+  border-color:rgba(255,255,255,.26) !important;
+  background:rgba(255,255,255,.13) !important;
+}
+.chapter-explorer-card > span:nth-of-type(3),
+.chapter-explorer-card > span:nth-of-type(4),
+.chapter-explorer-card > span:last-child {
+  color:#fff !important;
+}
+.chapter-explorer-card > span:last-child svg { color:var(--chapter-accent) !important; }
+.chapter-explorer-card .chapter-card-orb {
+  border-color:rgba(255,255,255,.18) !important;
+  background:rgba(255,255,255,.05) !important;
+}
+@media (max-width:459px) {
+  .subjects-page-stage .subject-choice-card:not(.chapter-explorer-card) { min-height:190px !important; padding:13px !important; }
+  .chapter-explorer-card { min-height:108px !important; padding:11px !important; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .subjects-page-stage .subject-choice-card,.chapter-explorer-card { transition:none !important; }
+}
