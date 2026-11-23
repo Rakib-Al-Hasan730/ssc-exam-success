@@ -167,7 +167,7 @@ function McqPaper({ subject, chapterId, paper, onDone }: { subject: string; chap
             </div>
             {!live && activeFeedback && <div className={`mt-5 rounded-xl border p-4 text-sm ${activeFeedback.is_correct ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-amber-200 bg-amber-50 text-amber-900"}`}><div className="font-bold">{activeFeedback.is_correct ? "সঠিক উত্তর! দারুণ!" : `সঠিক উত্তর: ${"ABCD"[activeFeedback.correct]}`}</div>{activeFeedback.explanation && <p className="mt-1 leading-relaxed">{activeFeedback.explanation}</p>}</div>}
           </div>
-          <div className="mt-5 flex items-center justify-between gap-3">
+          <div className="exam-action-bar mt-5 flex items-center justify-between gap-3">
             <button disabled={current===0} onClick={()=>setCurrent(value=>value-1)} className={btnLight+" disabled:opacity-40"}><ChevronLeft className="h-4 w-4"/>Previous</button>
             {current < questions.length-1 ? <button onClick={()=>setCurrent(value=>value+1)} className={btn}>Next Question<ChevronRight className="h-4 w-4"/></button> : <button disabled={busy} onClick={()=>void submit(false)} className={btn}><Send className="h-4 w-4"/>Finish & Submit</button>}
           </div>
