@@ -6,7 +6,7 @@ import { useLang } from "@/lib/i18n";
 import { subjectName, subjects } from "@/lib/data";
 import { supabase } from "@/integrations/supabase/client";
 import { RequireAuth, useAuth } from "@/hooks/use-auth";
-import { PageTitle, btn, btnLight, card, meta } from "@/components/site-shell";
+import { PageTitle, btnLight, card, meta } from "@/components/site-shell";
 
 export const Route = createFileRoute("/subjects/chapters")({
   validateSearch: (q: Record<string, unknown>) => ({ s: typeof q["s"] === "string" ? q["s"] : "physics", chapter: typeof q["chapter"] === "string" ? q["chapter"] : undefined }),
