@@ -4,11 +4,12 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 import { LangProvider } from "@/lib/i18n";
 import { AuthProvider } from "@/hooks/use-auth";
@@ -129,6 +130,20 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const currentHref = useRouterState({ select: (state) => state.location.href });
+  const previousHref = useRef(currentHref);
+
+  // Some app flows navigate programmatically (for example after login), so
+  // anchor-click recovery alone cannot cover them. Reload once after a
+  // client-side route change on mobile; a fresh document load starts with
+  // previousHref already matching and therefore does not loop.
+  useEffect(() => {
+    if (previousHref.current === currentHref) return;
+    previousHref.current = currentHref;
+    if (window.matchMedia("(max-width: 767px)").matches) {
+      window.location.replace(window.location.href);
+    }
+  }, [currentHref]);
 
   // Mobile recovery: use a document navigation for internal links. This avoids
   // stale client-router state leaving the app shell blank during route changes
