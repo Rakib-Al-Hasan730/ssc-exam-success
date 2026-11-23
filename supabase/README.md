@@ -7,6 +7,7 @@ The live project was inspected on 2026-11-23. Its database currently has one rec
 1. `20261123120000_critical_exam_security.sql` — prevents first-signup admin escalation, narrows grants, restricts role checks, protects live-exam answer feedback, enforces server-side late-submission handling, and secures profile updates.
 2. `20261123121000_freeze_published_exam_content.sql` — locks live-exam papers, answer keys, and core exam settings while a published exam is active or an attempt remains unfinished.
 3. `20261123122000_restore_admin_cq_grading_policy.sql` — restores the missing admin UPDATE policy required for CQ grading.
+4. `20261123124000_restrict_cq_storage_uploads.sql` — enforces the same 10 MB and JPG/PNG/WEBP/PDF limits at the Storage service.
 
 Each has a matching SQL rollback under `supabase/rollback/`. The critical security migration is intentionally forward-only; its rollback file explains why restoring the previous insecure behavior is unsafe.
 
@@ -14,7 +15,7 @@ Each has a matching SQL rollback under `supabase/rollback/`. The critical securi
 
 - Take and verify a production backup first.
 - Review the current schema and confirm the target project is `oavycugzgvlojpxikubz`.
-- Apply the three migrations in timestamp order using your normal Supabase migration workflow.
+- Apply all four migrations in timestamp order using your normal Supabase migration workflow.
 - Do not apply the old `drizzle/migrations/0000_...` through `0007_...` files to this already-populated database.
 - After applying, re-check RLS, policies, function privileges and Supabase Security/Performance Advisors.
 
