@@ -55,7 +55,7 @@ function Mcq() {
   if (isLoading) return <div className="mx-auto max-w-3xl px-4 py-24 text-center"><div className="mx-auto mb-3 h-10 w-10 animate-spin rounded-full border-4 border-primary/20 border-t-primary"/><p className="text-sm text-muted-foreground">পরীক্ষার প্রশ্ন প্রস্তুত হচ্ছে…</p></div>;
   if (error || !paper) return <div className="mx-auto max-w-xl px-4 py-16"><div className={card+" text-center"}><p className="font-semibold text-primary">{error?.message || "পরীক্ষা লোড করা যায়নি।"}</p><Link to="/subjects" search={{s}} className={btn+" mt-5"}>ফিরে যাও</Link></div></div>;
   if (mode === "timed" && paper.mode === "practice") return <TimedChapterExam key={chapter || s} subject={s} chapterId={chapter ?? null} paper={paper} onDone={id => nav({ to: "/result", search: { id, live: false, timed: true } })} />;
-  return <McqPaper key={exam || chapter || s} subject={s} chapterId={chapter ?? null} paper={paper} onDone={(id, live) => nav({ to: "/result", search: { id, live } })} />;
+  return <McqPaper key={exam || chapter || s} subject={s} chapterId={chapter ?? null} paper={paper} onDone={(id, live) => nav({ to: "/result", search: { id, live, timed: false } })} />;
 }
 
 
