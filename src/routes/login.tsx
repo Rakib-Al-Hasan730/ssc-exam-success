@@ -33,20 +33,30 @@ function Login() {
       <form className="mx-auto grid max-w-md gap-5" onSubmit={async (e) => {
         e.preventDefault();
         const f = new FormData(e.currentTarget);
-        const rawPhone = String(f.get("phone") ?? "").trim();
+        const identifier = String(f.get("phone") ?? "").trim();
         const password = String(f.get("password") ?? "");
-        let phone: string;
-        try {
-          phone = normalizeBangladeshPhone(rawPhone);
-        } catch {
-          return void toast.error(t("Enter a valid Bangladeshi mobile number", "সঠিক বাংলাদেশি মোবাইল নম্বর দাও"));
+        const isEmail = identifier.includes("@");
+        let phone = "";
+        if (isEmail) {
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier)) {
+            return void toast.error(t("Enter a valid email address", "সঠিক ইমেইল ঠিকানা লিখো"));
+          }
+        } else {
+          try {
+            phone = normalizeBangladeshPhone(identifier);
+          } catch {
+            return void toast.error(t("Enter a valid email address or Bangladeshi mobile number", "সঠিক ইমেইল অথবা বাংলাদেশি মোবাইল নম্বর লিখো"));
+          }
         }
         setBusy(true);
-        const { error: phoneError } = await supabase.auth.signInWithPassword({ phone, password });
-        let { error } = phoneError
-          ? await supabase.auth.signInWithPassword({ email: phoneToAuthEmail(phone), password })
-          : { error: null };
-        if (error) {
+        let { error } = isEmail
+          ? await supabase.auth.signInWithPassword({ email: identifier.toLowerCase(), password })
+          : await supabase.auth.signInWithPassword({ phone, password });
+        if (error && !isEmail) {
+          const fallback = await supabase.auth.signInWithPassword({ email: phoneToAuthEmail(phone), password });
+          error = fallback.error;
+        }
+        if (error && !isEmail) {
           const legacy = await legacyPhoneLogin({ data: { phone, password } }).catch(() => null);
           if (legacy) ({ error } = await supabase.auth.setSession(legacy));
         }
@@ -56,8 +66,8 @@ function Login() {
       }}>
         <div className="mb-1"><div className="mb-2 inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-primary/70"><ShieldCheck className="h-3.5 w-3.5"/> Secure student access</div><h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">{t("Student Login", "শিক্ষার্থী লগইন")}</h1></div>
         <div className="grid gap-1.5">
-          <label htmlFor="login-phone" className="text-sm font-semibold">{t("Enter your phone number", "তোমার ফোন নম্বর লিখো")}</label>
-          <input id="login-phone" required name="phone" className={input+" h-12 rounded-xl"} type="tel" inputMode="tel" autoComplete="tel" placeholder="01XXXXXXXXX" />
+          <label htmlFor="login-phone" className="text-sm font-semibold">{t("Enter your email or phone number", "ইমেইল অথবা ফোন নম্বর লিখো")}</label>
+          <input id="login-phone" required name="phone" className={input+" h-12 rounded-xl"} type="text" inputMode="email" autoComplete="username" placeholder="you@example.com or 01XXXXXXXXX" />
         </div>
         <div className="grid gap-1.5">
           <label htmlFor="login-password" className="text-sm font-semibold">{t("Enter your password", "তোমার পাসওয়ার্ড লিখো")}</label>
