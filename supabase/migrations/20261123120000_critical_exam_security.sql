@@ -24,6 +24,14 @@ ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
   REVOKE ALL ON SEQUENCES FROM anon;
 
+-- Supabase may create future public objects as supabase_admin as well.
+ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public
+  REVOKE ALL ON TABLES FROM anon;
+ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public
+  REVOKE TRUNCATE, REFERENCES, TRIGGER ON TABLES FROM authenticated;
+ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA public
+  REVOKE ALL ON SEQUENCES FROM anon;
+
 -- Prevent students from self-grading CQ submissions through crafted INSERTs.
 REVOKE INSERT ON public.cq_submissions FROM anon, authenticated;
 GRANT INSERT (user_id, subject, file_paths) ON public.cq_submissions TO authenticated;
@@ -38,13 +46,14 @@ SET search_path = public, pg_temp
 AS $function$
 BEGIN
   INSERT INTO public.profiles
-    (id, full_name, mobile, school, student_group)
+    (id, full_name, mobile, school, student_group, student_id)
   VALUES (
     NEW.id,
     COALESCE(NEW.raw_user_meta_data->>'full_name', ''),
     COALESCE(NEW.raw_user_meta_data->>'mobile', NEW.phone, ''),
     COALESCE(NEW.raw_user_meta_data->>'school', ''),
-    COALESCE(NEW.raw_user_meta_data->>'student_group', '')
+    COALESCE(NEW.raw_user_meta_data->>'student_group', ''),
+    NULLIF(NEW.raw_user_meta_data->>'student_id', '')
   )
   ON CONFLICT (id) DO NOTHING;
 
