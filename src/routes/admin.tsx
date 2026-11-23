@@ -26,13 +26,14 @@ function parseBulkMcq(source: string): ParsedMcq[] {
   if (!starts.length) return [];
   const blocks = starts.map((start, i) => lines.slice(start, starts[i + 1] ?? lines.length));
   return blocks.map((block, index) => {
-    const first = block[0].match(/^\s*(?:Q(?:uestion)?\s*)?(\d+)\s*[.)।:-]\s*(.*)$/i);
+    const firstLine = block[0] ?? "";
+    const first = firstLine.match(/^\s*(?:Q(?:uestion)?\s*)?(\d+)\s*[.)।:-]\s*(.*)$/i);
     const number = Number(first?.[1] ?? index + 1);
     const questionLines = first?.[2] ? [first[2]] : [];
     const optionMap = new Map<string, string>();
     let answerToken = "";
     let readingOptions = false;
-    for (const raw of block.slice(1).concat(block[0].includes("\n") ? [] : [])) {
+    for (const raw of block.slice(1).concat(firstLine.includes("\n") ? [] : [])) {
       const line = raw.trim();
       if (!line) continue;
       const answer = line.match(/^(?:answer|ans|correct(?:\s+answer)?|সঠিক\s*উত্তর|উত্তর)\s*[:：-]?\s*([A-Dকখগঘ1-4])\s*$/i);
@@ -44,8 +45,8 @@ function parseBulkMcq(source: string): ParsedMcq[] {
       } else if (!readingOptions && !/^(?:answer|ans|correct|সঠিক|উত্তর)/i.test(line)) {
         questionLines.push(line);
       } else if (readingOptions && optionMap.size) {
-        const last = Array.from(optionMap.keys()).pop()!;
-        optionMap.set(last, optionMap.get(last) + " " + line);
+        const last = Array.from(optionMap.keys()).pop();
+        if (last) optionMap.set(last, (optionMap.get(last) ?? "") + " " + line);
       }
     }
     const labels = ["A","B","C","D"];
@@ -59,7 +60,7 @@ function parseBulkMcq(source: string): ParsedMcq[] {
     if (!question) error = "প্রশ্ন পাওয়া যায়নি";
     else if (optionMap.size !== 4 || options.some(x => !x)) error = "A-D / ক-ঘ চারটি Option পাওয়া যায়নি";
     else if (!answerToken || answerIndex < 0) error = "সঠিক Answer পাওয়া যায়নি";
-    return { number, question, options, correct, error: error || undefined };
+    return error ? { number, question, options, correct, error } : { number, question, options, correct };
   });
 }
 
@@ -116,8 +117,8 @@ function Admin() {
     const f = new FormData(form);
     const question = String(f.get("question") ?? "").trim();
     const options = [1,2,3,4].map((n) => String(f.get("o"+n) ?? "").trim());
-    if (!chapterId || chapterId === "__all__") return toast.error("MCQ যোগ করার জন্য নির্দিষ্ট Chapter নির্বাচন করো।");
-    if (!question || options.some((x) => !x)) return toast.error(t("Fill in the question and all four options.", "প্রশ্ন ও চারটি অপশন পূরণ করো।"));
+    if (!chapterId || chapterId === "__all__") return void toast.error("MCQ যোগ করার জন্য নির্দিষ্ট Chapter নির্বাচন করো।");
+    if (!question || options.some((x) => !x)) return void toast.error(t("Fill in the question and all four options.", "প্রশ্ন ও চারটি অপশন পূরণ করো।"));
     setBusy(true);
     const explanation = String(f.get("explanation") ?? "").trim();
     const { data: row, error } = await supabase.from("mcq_questions").insert({ subject, question, options, explanation, chapter_id: chapterId }).select("id").single();
@@ -125,23 +126,23 @@ function Admin() {
       const answer = await supabase.from("mcq_answers").insert({ question_id: row.id, correct: Number(correct) });
       if (answer.error) {
         await supabase.from("mcq_questions").delete().eq("id", row.id);
-        setBusy(false); return toast.error(answer.error.message);
+        setBusy(false); return void toast.error(answer.error.message);
       }
     }
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) return void toast.error(error.message);
     form.reset(); setCorrect("0"); toast.success(t("MCQ question added.", "MCQ প্রশ্ন যোগ হয়েছে।")); refresh();
   };
 
   const importBulkMcq = async () => {
-    if (!bulkText.trim()) return toast.error("আগে MCQ text paste করো।");
-    if (!chapterId || chapterId === "__all__") return toast.error("Bulk MCQ Import-এর আগে নির্দিষ্ট Chapter নির্বাচন করো।");
-    if (!bulkChecked) return toast.error("আগে Preview করে প্রশ্নগুলো যাচাই করো।");
-    if (!parsedBulk.length) return toast.error("প্রশ্নের নম্বরসহ format পাওয়া যায়নি।");
-    if (bulkErrors.length) return toast.error(`${bulkErrors.length}টি প্রশ্নে ভুল আছে। সেগুলো ঠিক করে আবার Preview করো।`);
-    if (parsedBulk.length > 500) return toast.error("একবারে সর্বোচ্চ ৫০০টি প্রশ্ন Import করা যাবে।");
+    if (!bulkText.trim()) return void toast.error("আগে MCQ text paste করো।");
+    if (!chapterId || chapterId === "__all__") return void toast.error("Bulk MCQ Import-এর আগে নির্দিষ্ট Chapter নির্বাচন করো।");
+    if (!bulkChecked) return void toast.error("আগে Preview করে প্রশ্নগুলো যাচাই করো।");
+    if (!parsedBulk.length) return void toast.error("প্রশ্নের নম্বরসহ format পাওয়া যায়নি।");
+    if (bulkErrors.length) return void toast.error(`${bulkErrors.length}টি প্রশ্নে ভুল আছে। সেগুলো ঠিক করে আবার Preview করো।`);
+    if (parsedBulk.length > 500) return void toast.error("একবারে সর্বোচ্চ ৫০০টি প্রশ্ন Import করা যাবে।");
     const normalized = parsedBulk.map(q => q.question.toLocaleLowerCase().replace(/\s+/g, " ").trim());
-    if (new Set(normalized).size !== normalized.length) return toast.error("Paste করা তালিকায় duplicate প্রশ্ন আছে।");
+    if (new Set(normalized).size !== normalized.length) return void toast.error("Paste করা তালিকায় duplicate প্রশ্ন আছে।");
     setBusy(true);
     try {
       const { data: existing, error: readError } = await supabase.from("mcq_questions").select("question").eq("subject", subject);
@@ -173,42 +174,42 @@ function Admin() {
     const f = new FormData(form);
     const title = String(f.get("title") ?? "").trim();
     const title_bn = String(f.get("title_bn") ?? "").trim();
-    if (!title) return toast.error("Chapter title লিখো।");
+    if (!title) return void toast.error("Chapter title লিখো।");
     setBusy(true);
     const existing = data?.chapters.filter(ch => ch.subject === subject) ?? [];
     const chapter_no = Math.max(0, ...existing.map(ch => ch.chapter_no)) + 1;
     const { error } = await supabase.from("chapters").insert({ subject, chapter_no, title, title_bn });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) return void toast.error(error.message);
     form.reset(); toast.success("Chapter তৈরি হয়েছে।"); refresh();
   };
 
   const importChapters = async () => {
     const rows = chapterBulkText.split("\n").map(line => line.trim()).filter(Boolean).map(line => line.split("|").map(part => part.trim()));
-    if (!rows.length) return toast.error("Chapter list paste করো।");
-    const parsed = rows.map(row => /^\d+$/.test(row[0]) ? { title: row[1] ?? "", title_bn: row[2] ?? "" } : { title: row[0] ?? "", title_bn: row[1] ?? "" });
-    if (parsed.some(row => !row.title)) return toast.error("প্রতি লাইনে English chapter title লিখো। বাংলা নাম ঐচ্ছিক।");
+    if (!rows.length) return void toast.error("Chapter list paste করো।");
+    const parsed = rows.map(row => /^\d+$/.test(row[0] ?? "") ? { title: row[1] ?? "", title_bn: row[2] ?? "" } : { title: row[0] ?? "", title_bn: row[1] ?? "" });
+    if (parsed.some(row => !row.title)) return void toast.error("প্রতি লাইনে English chapter title লিখো। বাংলা নাম ঐচ্ছিক।");
     const existing = data?.chapters.filter(ch => ch.subject === subject) ?? [];
     const existingTitles = new Set(existing.map(ch => ch.title.trim().toLocaleLowerCase()));
     const incoming = parsed.filter(row => !existingTitles.has(row.title.trim().toLocaleLowerCase()));
-    if (!incoming.length) return toast.error("সব Chapter আগেই যোগ করা আছে।");
+    if (!incoming.length) return void toast.error("সব Chapter আগেই যোগ করা আছে।");
     if (incoming.length !== parsed.length) toast.message(`${parsed.length - incoming.length}টি duplicate Chapter বাদ দেওয়া হয়েছে।`);
     setBusy(true);
     const nextNo = Math.max(0, ...existing.map(ch => ch.chapter_no)) + 1;
     const payload = incoming.map((row, i) => ({ subject, chapter_no: nextNo + i, title: row.title, title_bn: row.title_bn })); 
     const { error } = await supabase.from("chapters").insert(payload);
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) return void toast.error(error.message);
     setChapterBulkText(""); toast.success(`${payload.length}টি Chapter যোগ হয়েছে।`); refresh();
   };
 
   const createLiveExam = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!chapterId) return toast.error("Live Exam-এর জন্য Chapter নির্বাচন করো।");
-    if (!examTitle.trim() || !examStart || !examEnd) return toast.error("Exam name, start ও end time দিতে হবে।");
+    if (!chapterId) return void toast.error("Live Exam-এর জন্য Chapter নির্বাচন করো।");
+    if (!examTitle.trim() || !examStart || !examEnd) return void toast.error("Exam name, start ও end time দিতে হবে।");
     const startsAt = new Date(examStart);
     const endsAt = new Date(examEnd);
-    if (!(endsAt > startsAt)) return toast.error("End time অবশ্যই Start time-এর পরে হতে হবে।");
+    if (!(endsAt > startsAt)) return void toast.error("End time অবশ্যই Start time-এর পরে হতে হবে।");
     setBusy(true);
     try {
       const { data: auth } = await supabase.auth.getUser();
@@ -250,11 +251,11 @@ function Admin() {
     const f = new FormData(form);
     const stem = String(f.get("stem") ?? "").trim();
     const parts = [1,2,3,4].map((n) => String(f.get("p"+n) ?? "").trim()).filter(Boolean);
-    if (!stem || !parts.length) return toast.error(t("Enter a question and at least one part.", "প্রশ্ন ও অন্তত একটি অংশ লিখো।"));
+    if (!stem || !parts.length) return void toast.error(t("Enter a question and at least one part.", "প্রশ্ন ও অন্তত একটি অংশ লিখো।"));
     setBusy(true);
     const { error } = await supabase.from("cq_questions").insert({ subject, stem, parts });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) return void toast.error(error.message);
     form.reset(); toast.success(t("CQ question added.", "CQ প্রশ্ন যোগ হয়েছে।")); refresh();
   };
   const gradeSubmission = async (id: string, form: HTMLFormElement) => {
@@ -262,9 +263,9 @@ function Admin() {
     const rawMarks = String(fd.get("marks") ?? "").trim();
     const marks = rawMarks === "" ? null : Number(rawMarks);
     const feedback = String(fd.get("feedback") ?? "").trim();
-    if (marks !== null && (!Number.isFinite(marks) || marks < 0 || marks > 100)) return toast.error(t("Marks must be between 0 and 100.", "নম্বর ০ থেকে ১০০-এর মধ্যে হতে হবে।"));
+    if (marks !== null && (!Number.isFinite(marks) || marks < 0 || marks > 100)) return void toast.error(t("Marks must be between 0 and 100.", "নম্বর ০ থেকে ১০০-এর মধ্যে হতে হবে।"));
     const { error } = await supabase.from("cq_submissions").update({ status: "graded", marks, feedback }).eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) return void toast.error(error.message);
     toast.success(t("CQ evaluation saved.", "CQ মূল্যায়ন সংরক্ষিত হয়েছে।"));
     refresh();
   };
@@ -294,7 +295,7 @@ function Admin() {
       {error && <p className="rounded-md border border-destructive p-3 text-sm text-destructive">{t("Could not load admin data: ", "অ্যাডমিন তথ্য আনা যায়নি: ")}{error.message}</p>}
       <div className="admin-stat-grid grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 xl:grid-cols-4">{stats.map(stat=>{const Icon=stat.icon;return <article key={stat.label} className="admin-stat-card"><div className="flex items-center justify-between gap-3"><span className="admin-stat-label">{stat.label}</span><span className={`admin-stat-icon admin-stat-icon-${stat.tone}`}><Icon className="h-5 w-5"/></span></div><div className="admin-stat-value mt-4 tabular-nums">{isLoading?<span className="admin-skeleton"/>:<AdminCount value={stat.value} loading={false} locale={lang==="bn"?"bn-BD":"en-US"}/>}</div><p className="admin-stat-caption">{stat.caption}</p></article>;})}</div>
       <div className="admin-tabs-shell"><div className="admin-tabs" role="tablist" aria-label={t("Admin sections","অ্যাডমিন বিভাগসমূহ")}>
-{(["mcq","chapters","live","cq","students","submissions"] as const).map(x=>{const labels={mcq:"MCQ",chapters:"Chapters",live:"Live Exams",cq:"CQ",students:t("Students","শিক্ষার্থী"),submissions:t("CQ Submissions","CQ জমা")};const counts={mcq:data?.mcq,chapters:data?.chapters.length,live:data?.liveExams.length,cq:data?.cq,students:data?.profiles.length,submissions:data?.submissions.length};return <button key={x} type="button" role="tab" aria-selected={tab===x} aria-controls="admin-tab-panel" tabIndex={tab===x?0:-1} onClick={()=>{if(x!=="live"&&chapterId==="__all__")setChapterId("");setTab(x);}} onKeyDown={e=>{const order=["mcq","chapters","live","cq","students","submissions"] as const;const i=order.indexOf(x),n=e.key==="ArrowRight"?(i+1)%6:e.key==="ArrowLeft"?(i+5)%6:-1;if(n>=0){e.preventDefault();setTab(order[n]);e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[n]?.focus();}}} className={`admin-tab ${tab===x?"admin-tab-active":""}`}>{labels[x]}{counts[x]!==undefined&&<span className="admin-tab-count">{counts[x]}</span>}</button>;})}
+{(["mcq","chapters","live","cq","students","submissions"] as const).map(x=>{const labels={mcq:"MCQ",chapters:"Chapters",live:"Live Exams",cq:"CQ",students:t("Students","শিক্ষার্থী"),submissions:t("CQ Submissions","CQ জমা")};const counts={mcq:data?.mcq,chapters:data?.chapters.length,live:data?.liveExams.length,cq:data?.cq,students:data?.profiles.length,submissions:data?.submissions.length};return <button key={x} type="button" role="tab" aria-selected={tab===x} aria-controls="admin-tab-panel" tabIndex={tab===x?0:-1} onClick={()=>{if(x!=="live"&&chapterId==="__all__")setChapterId("");setTab(x);}} onKeyDown={e=>{const order=["mcq","chapters","live","cq","students","submissions"] as const;const i=order.indexOf(x),n=e.key==="ArrowRight"?(i+1)%6:e.key==="ArrowLeft"?(i+5)%6:-1;if(n>=0){e.preventDefault();const next=order[n];if(next)setTab(next);e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[n]?.focus();}}} className={`admin-tab ${tab===x?"admin-tab-active":""}`}>{labels[x]}{counts[x]!==undefined&&<span className="admin-tab-count">{counts[x]}</span>}</button>;})}
 </div></div>
       <div className={card+" admin-filter-card grid gap-5 p-5 sm:grid-cols-2 sm:gap-6 sm:p-6"}>
 <div className="grid content-start gap-2"><label className="admin-field-label" htmlFor="admin-subject-select">{t("Subject","বিষয়")}</label><div className="relative"><span className="admin-subject-dot" style={{backgroundColor:({bangla:"#F97316",english:"#1D4ED8",math:"#7C3AED",physics:"#4F46E5",chemistry:"#16A34A",biology:"#DB2777",ict:"#0284C7",hmath:"#334155"} as Record<string,string>)[subject]||"#2563EB"}}/><select id="admin-subject-select" className={input+" admin-filter-select admin-subject-select"} value={subject} onChange={e=>{setSubject(e.target.value);setChapterId("");}}>{subjects.map(s=><option key={s.id} value={s.id}>{lang==="bn"?s.bn:s.en}</option>)}</select></div></div>
@@ -307,7 +308,7 @@ function Admin() {
           <div className="admin-bulk-heading"><div className="flex items-start gap-3"><span className="admin-bulk-icon"><Upload className="h-5 w-5"/></span><div><h2 className="admin-section-title">Bulk Add MCQ</h2><p className="admin-section-description mt-1">একবারে অনেক প্রশ্ন, Option ও Answer Paste করে Import করো। প্রতি প্রশ্নের শুরুতে নম্বর, Option আলাদা লাইনে এবং Answer লিখবে।</p></div></div><button type="button" className="admin-secondary-button" onClick={()=>setShowBulkFormat(v=>!v)} aria-expanded={showBulkFormat}><Eye className="h-4 w-4"/>{t("View format","Format দেখো")}</button></div>{showBulkFormat&&<div className="admin-format-sample rounded-2xl p-4 text-sm leading-7 whitespace-pre-wrap">{`1. What is the unit of force?\nA) Joule\nB) Newton\nC) Watt\nD) Pascal\nAnswer: B\n\n2. What is the speed of light?\nA) 3×10⁸ m/s\nB) 3×10⁶ m/s\nC) 300 m/s\nD) 1500 m/s\nAnswer: A`}</div>}
           <div className="relative"><textarea value={bulkText} onChange={e=>{setBulkText(e.target.value);setBulkChecked(false);}} rows={12} className={input+" admin-bulk-textarea font-mono text-sm"} placeholder="এখানে ৪০/১০০/৫০০টি MCQ paste করো..." /><div className="admin-text-counter"><span>{bulkText.length.toLocaleString()} {t("characters","অক্ষর")}</span><span>{bulkText?bulkText.split("\n").length:0} {t("lines","লাইন")}</span></div></div>
           <div className="flex flex-wrap items-center gap-3 text-sm"><span>{parsedBulk.length}টি প্রশ্ন শনাক্ত</span><span className="text-emerald-600">{validBulk.length}টি ঠিক</span>{bulkErrors.length>0&&<span className="text-destructive">{bulkErrors.length}টিতে ভুল</span>}</div>
-          <button type="button" className={btnLight} onClick={()=>{if(!bulkText.trim())return toast.error("আগে প্রশ্ন Paste করো।");setBulkChecked(true);toast.success("Preview তৈরি হয়েছে। নিচে যাচাই করো।");}}>Preview & Validate</button>
+          <button type="button" className={btnLight} onClick={()=>{if(!bulkText.trim())return void toast.error("আগে প্রশ্ন Paste করো।");setBulkChecked(true);toast.success("Preview তৈরি হয়েছে। নিচে যাচাই করো।");}}>Preview & Validate</button>
           {bulkChecked && <div className="max-h-96 space-y-3 overflow-auto rounded-md border p-3">
             {parsedBulk.map((q,i)=><div key={i} className="border-b pb-3 text-sm last:border-0">
               <div className="flex items-start justify-between gap-2"><b>{q.number}. {q.question || "(প্রশ্ন পাওয়া যায়নি)"}</b>{q.error?<span className="text-xs text-destructive">{q.error}</span>:<span className="text-xs text-emerald-600">Answer: {["A","B","C","D"][q.correct]}</span>}</div>
