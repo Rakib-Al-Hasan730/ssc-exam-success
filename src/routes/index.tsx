@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight, BookOpen, CheckCircle2, GraduationCap, PlayCi
 import { useLang } from "@/lib/i18n";
 import { subjects } from "@/lib/data";
 import { meta } from "@/components/site-shell";
+import { useAuth } from "@/hooks/use-auth";
 
 export const Route = createFileRoute("/")({
   head: () => meta("Online SSC Exams", "Smart chapter-wise MCQ practice and creative question exams for SSC students in Bangladesh."),
@@ -11,6 +12,7 @@ export const Route = createFileRoute("/")({
 
 function Home() {
   const { t, lang } = useLang();
+  const { user } = useAuth();
   const features = [
     { icon: BookOpen, number: "01", title: t("Chapter-wise practice", "অধ্যায়ভিত্তিক অনুশীলন"), desc: t("Build confidence one chapter at a time with focused MCQ practice.", "নির্দিষ্ট অধ্যায়ের MCQ অনুশীলনের মাধ্যমে ধাপে ধাপে আত্মবিশ্বাস বাড়াও।"), tone: "blue" },
     { icon: Target, number: "02", title: t("Real exam experience", "বাস্তব পরীক্ষার অভিজ্ঞতা"), desc: t("Timed tests, question palette and a focused exam environment.", "সময়-নিয়ন্ত্রিত পরীক্ষা, প্রশ্ন প্যালেট ও বাস্তব পরীক্ষার পরিবেশ।"), tone: "cyan" },
@@ -30,8 +32,8 @@ function Home() {
             </h1>
             <p className="mt-6 max-w-xl text-[15px] leading-7 text-white/70 sm:text-base sm:leading-8">{t("Practice SSC MCQs chapter by chapter, take timed exams and see exactly how far you have improved.", "অধ্যায়ভিত্তিক MCQ অনুশীলন করো, সময় ধরে পরীক্ষা দাও, আর নিজের উন্নতি নিজেই দেখো।")}</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/subjects" search={{ s: undefined }} className="group inline-flex items-center gap-2.5 rounded-xl bg-white px-5 py-3.5 text-sm font-extrabold text-slate-950 shadow-xl shadow-black/15 transition duration-300 hover:-translate-y-1 hover:bg-cyan-50 hover:shadow-2xl"><PlayCircle className="h-4 w-4 text-blue-700" />{t("Start practicing", "অনুশীলন শুরু করো")}<ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></Link>
-              <Link to="/register" className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/[.06] px-5 py-3.5 text-sm font-bold text-white backdrop-blur transition hover:-translate-y-1 hover:border-white/35 hover:bg-white/[.12]">{t("Create free account", "ফ্রি অ্যাকাউন্ট খোলো")}</Link>
+              <Link to="/subjects" search={{ s: undefined }} className="group inline-flex items-center gap-2.5 rounded-xl bg-white px-5 py-3.5 text-sm font-extrabold text-slate-950 shadow-xl shadow-black/15 transition duration-300 hover:-translate-y-1 hover:bg-cyan-50 hover:shadow-2xl"><PlayCircle className="h-4 w-4 text-blue-700" />{t(user ? "Continue practicing" : "Start practicing", user ? "অনুশীলন চালিয়ে যাও" : "অনুশীলন শুরু করো")}<ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></Link>
+              <Link to={user ? "/dashboard" : "/register"} className="inline-flex items-center gap-2 rounded-xl border border-[#AFC1D8] bg-white px-5 py-3.5 text-sm font-extrabold text-[#12306E] shadow-sm transition hover:-translate-y-1 hover:border-[#1D4ED8] hover:bg-blue-50">{user ? t("Go to dashboard", "ড্যাশবোর্ডে যাও") : t("Create free account", "ফ্রি অ্যাকাউন্ট খোলো")}<ArrowUpRight className="h-4 w-4" /></Link>
             </div>
             <div className="home-hero-trust-row mt-9 flex flex-wrap gap-x-6 gap-y-3 text-[11px] font-semibold sm:text-xs">
               <span className="inline-flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-emerald-300" />{t("Student-focused learning", "শিক্ষার্থীদের জন্য তৈরি")}</span>
@@ -41,7 +43,7 @@ function Home() {
 
           <div className="home-study-wrap relative mx-auto w-full max-w-[440px] lg:mr-0">
             <div className="absolute -inset-7 rounded-[2.5rem] bg-cyan-300/10 blur-3xl" />
-            <div className="home-goal-chip absolute right-4 top-4 z-20 flex items-center gap-2 rounded-xl border px-3 py-2 shadow-lg"><span className="grid h-8 w-8 place-items-center rounded-xl bg-emerald-300/15 text-emerald-200"><CheckCircle2 className="h-4 w-4" /></span><span><span className="block text-[10px] font-bold text-white/55">{t("Your next goal", "পরবর্তী লক্ষ্য")}</span><span className="mt-0.5 block text-xs font-extrabold text-white">{t("Keep improving", "এগিয়ে যেতে থাকো")}</span></span></div>
+            <div className="home-goal-chip absolute right-4 top-4 z-20 flex items-center gap-2 rounded-xl border px-3 py-2 shadow-lg"><span className="grid h-8 w-8 place-items-center rounded-xl bg-emerald-300/15 text-emerald-200"><CheckCircle2 className="h-4 w-4" /></span><span><span className="block text-[13px] font-bold text-white/70">{t("Your next goal", "পরবর্তী লক্ষ্য")}</span><span className="mt-0.5 block text-xs font-extrabold text-white">{t("Keep improving", "এগিয়ে যেতে থাকো")}</span></span></div>
             <div className="home-study-panel relative rounded-[1.8rem] border p-5 pt-16 shadow-[0_24px_65px_-35px_rgba(25,55,95,.35)] sm:p-6 sm:pt-[4.5rem]">
               <div className="flex items-center justify-between border-b border-white/10 pb-4">
                 <div><div className="text-[10px] font-extrabold uppercase tracking-[.17em] text-white/45">{t("YOUR STUDY SPACE", "তোমার পড়ার জায়গা")}</div><div className="mt-1.5 font-display text-lg font-extrabold tracking-tight">{t("Ready to level up?", "এগিয়ে যেতে প্রস্তুত?")}</div></div>
@@ -50,16 +52,16 @@ function Home() {
               <div className="home-focus-panel mt-4 rounded-2xl border p-4 sm:p-5">
                 <div className="flex items-center justify-between text-[11px] font-semibold text-white/55"><span>{t("Today's focus", "আজকের লক্ষ্য")}</span><span className="rounded-full bg-emerald-300/10 px-2.5 py-1 text-[10px] font-bold text-emerald-200">{t("Start now", "এখনই শুরু")}</span></div>
                 <div className="mt-3 text-[22px] font-extrabold leading-tight tracking-tight sm:text-2xl">{t("One chapter at a time.", "একবারে একটি অধ্যায়।")}</div>
-                <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full w-2/3 rounded-full bg-gradient-to-r from-cyan-300 via-sky-300 to-emerald-300" /></div>
-                <div className="mt-2 text-right text-[10px] font-medium text-white/40">{t("Your progress starts here", "তোমার প্রস্তুতি শুরু হোক এখান থেকে")}</div>
+                <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full w-0 rounded-full bg-gradient-to-r from-cyan-300 via-sky-300 to-emerald-300" /></div>
+                <div className="mt-2 text-right text-[10px] font-medium text-white/40">{t("Start your first chapter", "প্রথম অধ্যায় শুরু করো")}</div>
               </div>
               <div className="mt-3 grid grid-cols-2 gap-3">
-                <div className="rounded-2xl border border-white/10 bg-white/[.045] p-4 transition hover:bg-white/[.08]"><span className="grid h-9 w-9 place-items-center rounded-xl bg-cyan-300/10 text-cyan-200"><BookOpen className="h-[18px] w-[18px]" /></span><div className="mt-3 text-sm font-extrabold">{t("Practice", "অনুশীলন")}</div><div className="mt-1 text-[11px] text-white/45">{t("Learn at your pace", "নিজের গতিতে শেখো")}</div></div>
-                <div className="rounded-2xl border border-white/10 bg-white/[.045] p-4 transition hover:bg-white/[.08]"><span className="grid h-9 w-9 place-items-center rounded-xl bg-amber-300/10 text-amber-200"><Trophy className="h-[18px] w-[18px]" /></span><div className="mt-3 text-sm font-extrabold">{t("Exams", "পরীক্ষা")}</div><div className="mt-1 text-[11px] text-white/45">{t("Test your skills", "নিজেকে যাচাই করো")}</div></div>
+                <div className="rounded-2xl border border-white/10 bg-white/[.045] p-4 transition hover:bg-white/[.08]"><span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-blue-600 to-sky-400 text-white shadow-lg shadow-blue-500/20"><BookOpen className="h-[18px] w-[18px]" /></span><div className="mt-3 text-sm font-extrabold">{t("Practice", "অনুশীলন")}</div><div className="mt-1 text-[13px] text-white/65">{t("Learn at your pace", "নিজের গতিতে শেখো")}</div></div>
+                <div className="rounded-2xl border border-white/10 bg-white/[.045] p-4 transition hover:bg-white/[.08]"><span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-amber-500 to-orange-400 text-white shadow-lg shadow-amber-500/20"><Trophy className="h-[18px] w-[18px]" /></span><div className="mt-3 text-sm font-extrabold">{t("Exams", "পরীক্ষা")}</div><div className="mt-1 text-[11px] text-white/45">{t("Test your skills", "নিজেকে যাচাই করো")}</div></div>
               </div>
               <div className="mt-3 flex items-center gap-2.5 rounded-xl border border-emerald-300/10 bg-emerald-300/[.07] px-3.5 py-3 text-[11px] font-semibold text-emerald-100/80"><CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-300" />{t("Every attempt helps you improve.", "প্রতিটি চেষ্টাই তোমাকে এগিয়ে নেবে।")}</div>
             </div>
-            <div className="home-motto-chip absolute -bottom-4 left-5 z-20 hidden items-center gap-2 rounded-xl border px-3.5 py-2.5 shadow-lg sm:flex"><span className="grid h-8 w-8 place-items-center rounded-xl bg-amber-300/15 text-amber-200"><Star className="h-4 w-4 fill-current" /></span><span className="text-xs font-extrabold text-white">{t("Learn. Practice. Succeed.", "শেখো। অনুশীলন করো। সফল হও।")}</span></div>
+            <div className="home-motto-chip absolute -bottom-4 left-5 z-20 hidden items-center gap-2 rounded-xl border px-3.5 py-2.5 shadow-lg sm:flex"><span className="grid h-8 w-8 place-items-center rounded-xl bg-amber-300/15 text-amber-200"><Star className="h-4 w-4 fill-current" /></span><span className="text-xs font-extrabold text-white">{t("Earn your first badge", "তোমার প্রথম ব্যাজ অর্জন করো")}</span></div>
           </div>
         </div>
         <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-slate-300/70 to-transparent" />
