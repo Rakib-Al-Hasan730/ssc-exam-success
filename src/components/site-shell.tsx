@@ -21,7 +21,7 @@ export function SiteHeader() {
     updateScrollState();
     window.addEventListener("scroll", updateScrollState, { passive: true });
     window.addEventListener("resize", updateScrollState);
-    return () => {
+    return (<>) => {
       window.removeEventListener("scroll", updateScrollState);
       window.removeEventListener("resize", updateScrollState);
     };
@@ -39,7 +39,7 @@ export function SiteHeader() {
   const initial = user?.email?.trim()?.charAt(0)?.toUpperCase() || "S";
 
   return (
-    <header className="sticky top-0 z-50 border-b border-white/60 bg-background/85 shadow-[0_8px_30px_-24px_rgba(8,27,63,.35)] backdrop-blur-2xl">
+    <div className="site-scroll-progress" role="progressbar" aria-label={t("Page scroll progress", "পেজে পড়ার অগ্রগতি")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(scrollProgress)}><span style={{ width: `${scrollProgress}%` }} /></div>\n    <header className="site-header sticky top-0 z-50 border-b border-white/60 bg-background/85 shadow-[0_8px_30px_-24px_rgba(8,27,63,.35)] backdrop-blur-2xl">
       <div className="page-container flex h-[4.5rem] items-center justify-between gap-3">
         <Link to="/" onClick={() => setOpen(false)} className="group flex min-w-0 items-center gap-3">
           <span className="relative grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-[15px] bg-hero text-white shadow-lg shadow-primary/20 transition duration-300 group-hover:-rotate-6 group-hover:scale-105"><GraduationCap className="h-[21px] w-[21px]" /><span className="absolute -right-1 -top-1 h-4 w-4 rounded-full bg-white/20 blur-sm" /></span>
