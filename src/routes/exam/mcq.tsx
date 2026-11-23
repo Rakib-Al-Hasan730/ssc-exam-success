@@ -60,7 +60,7 @@ function Mcq() {
 
 
 function TimedChapterExam({ subject, chapterId, paper, onDone }: { subject: string; chapterId: string | null; paper: Extract<Paper, { mode: "practice" }>; onDone: (id: string) => void }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const questions = paper.questions;
   const duration = Math.max(10, questions.length) * 60;
   const [remaining, setRemaining] = useState(duration);
@@ -103,7 +103,7 @@ function TimedChapterExam({ subject, chapterId, paper, onDone }: { subject: stri
     <main className="min-h-screen bg-[radial-gradient(ellipse_at_top,_rgba(29,78,216,0.10),_transparent_42%),var(--surface-muted)] px-4 pb-12">
       <header className="sticky top-0 z-30 -mx-4 border-b border-border/70 bg-background/95 px-4 py-4 shadow-sm backdrop-blur-xl">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">
-          <div><p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-blue-600">CHAPTER LIVE EXAM</p><h1 className="font-display text-lg font-extrabold text-primary">{paper.chapterTitle}</h1><p className="text-xs text-muted-foreground">{subjectName(subject, "en")} · {questions.length} questions · {answered} answered</p></div>
+          <div><p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-blue-600">CHAPTER LIVE EXAM</p><h1 className="font-display text-lg font-extrabold text-primary">{paper.chapterTitle}</h1><p className="text-xs text-muted-foreground">{subjectName(subject, lang)} · {questions.length} questions · {answered} answered</p></div>
           <div className={`rounded-xl border px-4 py-2 text-right shadow-sm ${remaining < 60 ? "border-rose-300 bg-rose-50 text-rose-700" : "border-blue-200 bg-blue-50 text-blue-800"}`}><p className="text-[10px] font-bold uppercase tracking-wider">{t("Time remaining", "সময় বাকি")}</p><p className="font-mono text-2xl font-extrabold">{formatTime(remaining)}</p></div>
           <button type="button" disabled={busy} onClick={() => void submit(false)} className={btn}><Send className="h-4 w-4"/> {t("Submit Exam", "পরীক্ষা জমা দাও")}</button>
         </div>
