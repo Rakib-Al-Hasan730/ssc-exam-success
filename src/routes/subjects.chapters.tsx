@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Atom, BookOpen, BookText, Calculator, ChevronRight, FlaskConical, Languages, Monitor, Search, Target, Dna, Ruler } from "lucide-react";
@@ -16,6 +16,8 @@ export const Route = createFileRoute("/subjects/chapters")({
 
 const subjectIcons: Record<string, typeof BookOpen> = { bangla: BookText, english: Languages, math: Calculator, physics: Atom, chemistry: FlaskConical, biology: Dna, ict: Monitor, hmath: Ruler };
 function ChapterExplorer() {
+  const pathname = useRouterState({ select: state => state.location.pathname });
+  if (pathname !== "/subjects/chapters") return <Outlet />;
   const { t, lang } = useLang();
   const { s } = Route.useSearch();
   const { user } = useAuth();
