@@ -99,7 +99,13 @@ BEGIN
     JOIN public.live_exams e ON e.id = leq.exam_id
     WHERE leq.question_id = _question_id
       AND e.status = 'published'
-      AND now() <= e.ends_at
+      AND (
+        now() <= e.ends_at
+        OR EXISTS (
+          SELECT 1 FROM public.live_exam_attempts a
+          WHERE a.exam_id = e.id AND a.submitted_at IS NULL
+        )
+      )
   ) THEN
     RAISE EXCEPTION 'Answer feedback is unavailable for a question assigned to a live exam';
   END IF;
@@ -177,10 +183,7 @@ BEGIN
     RAISE EXCEPTION 'Live exam not found';
   END IF;
 
-  IF now() > LEAST(
-    v_attempt.started_at + make_interval(mins => v_exam.duration_minutes),
-    v_exam.ends_at
-  ) + interval '5 seconds' THEN
+  IF now() > v_attempt.started_at + make_interval(mins => v_exam.duration_minutes) + interval '5 seconds' THEN
     _answers := '{}'::jsonb;
   END IF;
 
