@@ -56,6 +56,32 @@ function ChapterExplorer() {
   const displayNumber = (value: number) => lang === "bn" ? value.toLocaleString("bn-BD") : String(value);
   const selectedChapter = data?.chapters.find(item => item.id === chapter);
 
+  if (chapter && selectedChapter) {
+    return (
+      <>
+        <PageTitle title={t("Choose Exam Mode", "পরীক্ষার ধরন বেছে নাও")} sub={t("Select how you want to take this chapter's exam.", "এই অধ্যায়ের পরীক্ষা কীভাবে দিতে চাও তা নির্বাচন করো।")} />
+        <main className="mx-auto w-full max-w-5xl space-y-7 px-4 py-7 sm:px-6 lg:px-8">
+          <Link to="/subjects/chapters" search={{ s, chapter: undefined }} className={btnLight + " gap-2"}><ArrowLeft className="h-4 w-4"/>{t("Back to chapters", "অধ্যায় তালিকায় ফিরে যাও")}</Link>
+          <section className="relative overflow-hidden rounded-[28px] border border-white/20 bg-gradient-to-br from-[#172554] via-[#3730A3] to-[#0E7490] p-6 text-white shadow-xl sm:p-8">
+            <div className="flex items-center gap-4"><span className="grid h-14 w-14 place-items-center rounded-2xl border border-white/20 bg-white/10"><BookOpen className="h-7 w-7"/></span><div><p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-cyan-100/75">{t("SELECTED CHAPTER", "নির্বাচিত অধ্যায়")}</p><h1 className="mt-1 text-2xl font-extrabold">{lang === "bn" ? (selectedChapter.title_bn || selectedChapter.title) : selectedChapter.title}</h1><p className="mt-1 text-sm text-white/70">{subject ? (lang === "bn" ? subject.bn : subject.en) : subjectName(s, lang)} · {t("Chapter", "অধ্যায়")} {displayNumber(selectedChapter.chapter_no)}</p></div></div>
+          </section>
+          <div className="grid gap-5 md:grid-cols-2">
+            <Link to="/exam/mcq" search={{ s, chapter: selectedChapter.id, exam: undefined, mode: "timed" }} className="group relative overflow-hidden rounded-3xl border border-blue-200 bg-gradient-to-br from-blue-50 via-white to-indigo-100 p-6 shadow-lg transition hover:-translate-y-1 hover:shadow-xl sm:p-8">
+              <span className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-blue-300/20 blur-2xl"/><span className="relative grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white shadow-lg"><Radio className="h-7 w-7"/></span>
+              <h2 className="relative mt-5 text-2xl font-extrabold text-slate-900">{t("Live Exam", "লাইভ পরীক্ষা")}</h2><p className="relative mt-2 text-sm leading-6 text-slate-600">{t("Answer all chapter questions on one page with a countdown timer. Submit once and see your result.", "সব প্রশ্ন এক পেজে উত্তর দাও, টাইমারের মধ্যে পরীক্ষা শেষ করে Submit দিলে ফলাফল দেখবে।")}</p>
+              <span className="relative mt-6 inline-flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-3 text-sm font-bold text-white">{t("Start Live Exam", "লাইভ পরীক্ষা শুরু")}<ChevronRight className="h-4 w-4"/></span><span className="absolute right-6 top-6 text-blue-600"><Timer className="h-6 w-6"/></span>
+            </Link>
+            <Link to="/exam/mcq" search={{ s, chapter: selectedChapter.id, exam: undefined, mode: "practice" }} className="group relative overflow-hidden rounded-3xl border border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-teal-100 p-6 shadow-lg transition hover:-translate-y-1 hover:shadow-xl sm:p-8">
+              <span className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-emerald-300/20 blur-2xl"/><span className="relative grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white shadow-lg"><BookOpen className="h-7 w-7"/></span>
+              <h2 className="relative mt-5 text-2xl font-extrabold text-slate-900">{t("Practice Exam", "অনুশীলন পরীক্ষা")}</h2><p className="relative mt-2 text-sm leading-6 text-slate-600">{t("Practice question by question with instant correct-answer feedback and explanations.", "একটি একটি প্রশ্ন অনুশীলন করো এবং সঙ্গে সঙ্গে সঠিক উত্তর ও ব্যাখ্যা দেখো।")}</p>
+              <span className="relative mt-6 inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-3 text-sm font-bold text-white">{t("Start Practice", "অনুশীলন শুরু")}<ChevronRight className="h-4 w-4"/></span><span className="absolute right-6 top-6 text-emerald-600"><Sparkles className="h-6 w-6"/></span>
+            </Link>
+          </div>
+        </main>
+      </>
+    );
+  }
+
   return (
     <>
       <PageTitle title={t("Explore Chapters", "অধ্যায়গুলো দেখো")} sub={t("Choose a chapter and begin focused MCQ practice.", "একটি অধ্যায় বেছে নিয়ে MCQ অনুশীলন শুরু করো।")} />
