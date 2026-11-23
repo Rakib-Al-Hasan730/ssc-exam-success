@@ -18,6 +18,7 @@ import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ResultRouteImport } from './routes/result'
 import { Route as SubjectsRouteImport } from './routes/subjects'
 import { Route as SubjectsChaptersRouteImport } from './routes/subjects.chapters'
+import { Route as SubjectsChaptersChapterIdRouteImport } from './routes/subjects.chapters.$chapterId'
 import { Route as ExamCqRouteImport } from './routes/exam/cq'
 import { Route as ExamMcqRouteImport } from './routes/exam/mcq'
 import { Route as ExamsRouteImport } from './routes/exams'
@@ -67,6 +68,11 @@ const SubjectsChaptersRoute = SubjectsChaptersRouteImport.update({
   path: '/subjects/chapters',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SubjectsChaptersChapterIdRoute = SubjectsChaptersChapterIdRouteImport.update({
+  id: '/subjects/chapters/$chapterId',
+  path: '/subjects/chapters/$chapterId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ExamCqRoute = ExamCqRouteImport.update({
   id: '/exam/cq',
   path: '/exam/cq',
@@ -93,6 +99,7 @@ export interface FileRoutesByFullPath {
   '/result': typeof ResultRoute
   '/subjects': typeof SubjectsRoute
   '/subjects/chapters': typeof SubjectsChaptersRoute
+  '/subjects/chapters/$chapterId': typeof SubjectsChaptersChapterIdRoute
   '/exam/cq': typeof ExamCqRoute
   '/exam/mcq': typeof ExamMcqRoute
   '/exams': typeof ExamsRoute
@@ -108,6 +115,7 @@ export interface FileRoutesByTo {
   '/result': typeof ResultRoute
   '/subjects': typeof SubjectsRoute
   '/subjects/chapters': typeof SubjectsChaptersRoute
+  '/subjects/chapters/$chapterId': typeof SubjectsChaptersChapterIdRoute
   '/exam/cq': typeof ExamCqRoute
   '/exam/mcq': typeof ExamMcqRoute
   '/exams': typeof ExamsRoute
@@ -123,6 +131,7 @@ export interface FileRoutesById {
   '/result': typeof ResultRoute
   '/subjects': typeof SubjectsRoute
   '/subjects/chapters': typeof SubjectsChaptersRoute
+  '/subjects/chapters/$chapterId': typeof SubjectsChaptersChapterIdRoute
   '/exam/cq': typeof ExamCqRoute
   '/exam/mcq': typeof ExamMcqRoute
 }
@@ -138,6 +147,7 @@ export interface FileRouteTypes {
     | '/result'
     | '/subjects'
     | '/subjects/chapters'
+    | '/subjects/chapters/$chapterId'
     | '/exam/cq'
     | '/exam/mcq'
     | '/exams'
@@ -152,6 +162,7 @@ export interface FileRouteTypes {
     | '/result'
     | '/subjects'
     | '/subjects/chapters'
+    | '/subjects/chapters/$chapterId'
     | '/exam/cq'
     | '/exam/mcq'
   id:
@@ -165,6 +176,7 @@ export interface FileRouteTypes {
     | '/result'
     | '/subjects'
     | '/subjects/chapters'
+    | '/subjects/chapters/$chapterId'
     | '/exam/cq'
     | '/exam/mcq'
   fileRoutesById: FileRoutesById
@@ -179,6 +191,7 @@ export interface RootRouteChildren {
   ResultRoute: typeof ResultRoute
   SubjectsRoute: typeof SubjectsRoute
   SubjectsChaptersRoute: typeof SubjectsChaptersRoute
+  SubjectsChaptersChapterIdRoute: typeof SubjectsChaptersChapterIdRoute
   ExamCqRoute: typeof ExamCqRoute
   ExamMcqRoute: typeof ExamMcqRoute
   ExamsRoute: typeof ExamsRoute
@@ -242,6 +255,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SubjectsChaptersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/subjects/chapters/$chapterId': {
+      id: '/subjects/chapters/$chapterId'
+      path: '/subjects/chapters/$chapterId'
+      fullPath: '/subjects/chapters/$chapterId'
+      preLoaderRoute: typeof SubjectsChaptersChapterIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/subjects': {
       id: '/subjects'
       path: '/subjects'
@@ -283,6 +303,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResultRoute: ResultRoute,
   SubjectsRoute: SubjectsRoute,
   SubjectsChaptersRoute: SubjectsChaptersRoute,
+  SubjectsChaptersChapterIdRoute: SubjectsChaptersChapterIdRoute,
   ExamCqRoute: ExamCqRoute,
   ExamMcqRoute: ExamMcqRoute,
   ExamsRoute: ExamsRoute,
