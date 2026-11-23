@@ -59,11 +59,11 @@ function Subjects() {
               const active = sel === s.id;
               return (
                 <button key={s.id} type="button" onClick={() => { setSel(s.id); setChapterSearch(""); }} aria-pressed={active}
-                  className={`group relative min-h-[142px] overflow-hidden rounded-2xl border p-4 text-left transition-all duration-200 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${active ? "border-primary bg-primary text-primary-foreground shadow-lg shadow-primary/20" : "border-border bg-card text-foreground shadow-sm hover:border-primary/40 hover:shadow-md"}`}>
+                  className={`subject-choice-card subject-tone-${index % 8} ${active ? "subject-choice-active" : ""} group relative min-h-[142px] overflow-hidden rounded-2xl border p-4 text-left transition-all duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2`}>
                   <span className={`absolute right-3 top-3 text-[10px] font-bold tabular-nums ${active ? "text-white/55" : "text-muted-foreground/60"}`}>{String(index + 1).padStart(2, "0")}</span>
-                  <span className="block text-3xl transition-transform duration-200 group-hover:scale-110">{s.icon}</span>
+                  <span className="subject-choice-icon grid h-12 w-12 place-items-center rounded-2xl text-3xl transition-transform duration-300 group-hover:scale-110">{s.icon}</span>
                   <span className="mt-4 block text-sm font-bold leading-snug">{lang === "bn" ? s.bn : s.en}</span>
-                  <span className={`mt-1.5 flex items-center gap-1 text-[11px] font-semibold ${active ? "text-white/75" : "text-muted-foreground"}`}>{active ? <><CheckCircle2 className="h-3 w-3"/> Selected</> : <>Explore <ArrowUpRight className="h-3 w-3"/></>}</span>
+                  <span className="subject-choice-meta mt-1.5 flex items-center gap-1 text-[11px] font-semibold">{active ? <><CheckCircle2 className="h-3 w-3"/> Selected</> : <>Explore <ArrowUpRight className="h-3 w-3"/></>}</span>
                 </button>
               );
             })}
