@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import { normalizeBangladeshPhone, phoneToAuthEmail } from "@/lib/student-auth";
+import { legacyPhoneLogin } from "@/lib/legacy-login.functions";
 import { btn, input, meta } from "@/components/site-shell";
 
 export const Route = createFileRoute("/login")({
@@ -42,9 +43,13 @@ function Login() {
         }
         setBusy(true);
         const { error: phoneError } = await supabase.auth.signInWithPassword({ phone, password });
-        const { error } = phoneError
+        let { error } = phoneError
           ? await supabase.auth.signInWithPassword({ email: phoneToAuthEmail(phone), password })
           : { error: null };
+        if (error) {
+          const legacy = await legacyPhoneLogin({ data: { phone, password } }).catch(() => null);
+          if (legacy) ({ error } = await supabase.auth.setSession(legacy));
+        }
         setBusy(false);
         if (error) return void toast.error(t("Phone number or password is incorrect", "ফোন নম্বর অথবা পাসওয়ার্ড ভুল"));
         nav({ to: "/dashboard" });

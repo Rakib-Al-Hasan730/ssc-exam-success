@@ -63,7 +63,10 @@ function Register() {
           options: { data: { full_name: fullName, mobile: phone } },
         });
         setBusy(false);
-        if (error) return void toast.error(error.message);
+        if (error) {
+          if (/already/i.test(error.message)) return void toast.error(t("This number already has an account. Please log in.", "এই নম্বরে আগেই অ্যাকাউন্ট আছে। লগইন করো।"));
+          return void toast.error(error.message);
+        }
         if (data.session) nav({ to: "/dashboard" });
         else {
           setPendingPhone(phone);
