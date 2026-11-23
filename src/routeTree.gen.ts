@@ -17,6 +17,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ResultRouteImport } from './routes/result'
 import { Route as SubjectsRouteImport } from './routes/subjects'
+import { Route as SubjectsChaptersRouteImport } from './routes/subjects.chapters'
 import { Route as ExamCqRouteImport } from './routes/exam/cq'
 import { Route as ExamMcqRouteImport } from './routes/exam/mcq'
 import { Route as ExamsRouteImport } from './routes/exams'
@@ -61,6 +62,11 @@ const SubjectsRoute = SubjectsRouteImport.update({
   path: '/subjects',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SubjectsChaptersRoute = SubjectsChaptersRouteImport.update({
+  id: '/subjects/chapters',
+  path: '/subjects/chapters',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ExamCqRoute = ExamCqRouteImport.update({
   id: '/exam/cq',
   path: '/exam/cq',
@@ -86,6 +92,7 @@ export interface FileRoutesByFullPath {
   '/register': typeof RegisterRoute
   '/result': typeof ResultRoute
   '/subjects': typeof SubjectsRoute
+  '/subjects/chapters': typeof SubjectsChaptersRoute
   '/exam/cq': typeof ExamCqRoute
   '/exam/mcq': typeof ExamMcqRoute
   '/exams': typeof ExamsRoute
@@ -166,6 +173,7 @@ export interface RootRouteChildren {
   RegisterRoute: typeof RegisterRoute
   ResultRoute: typeof ResultRoute
   SubjectsRoute: typeof SubjectsRoute
+  SubjectsChaptersRoute: typeof SubjectsChaptersRoute
   ExamCqRoute: typeof ExamCqRoute
   ExamMcqRoute: typeof ExamMcqRoute
   ExamsRoute: typeof ExamsRoute
@@ -222,6 +230,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResultRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/subjects/chapters': {
+      id: '/subjects/chapters'
+      path: '/subjects/chapters'
+      fullPath: '/subjects/chapters'
+      preLoaderRoute: typeof SubjectsChaptersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/subjects': {
       id: '/subjects'
       path: '/subjects'
@@ -262,6 +277,7 @@ const rootRouteChildren: RootRouteChildren = {
   RegisterRoute: RegisterRoute,
   ResultRoute: ResultRoute,
   SubjectsRoute: SubjectsRoute,
+  SubjectsChaptersRoute: SubjectsChaptersRoute,
   ExamCqRoute: ExamCqRoute,
   ExamMcqRoute: ExamMcqRoute,
   ExamsRoute: ExamsRoute,
