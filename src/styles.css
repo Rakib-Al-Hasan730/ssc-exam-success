@@ -1290,7 +1290,7 @@ button, .btn-primary, .btn-secondary { transition-timing-function: cubic-bezier(
 /* Subjects/chapter explorer */
 .subject-choice-card { min-height:156px; border-radius:20px !important; padding:18px !important; }
 .subject-choice-card .subject-choice-icon { width:52px; height:52px; }
-.subject-choice-card .text-[10px] { color:#C8D8EB !important; }
+.subject-choice-card .subject-choice-meta, .subject-choice-card .text-muted-foreground { color:#C8D8EB !important; }
 .subjects-page .bg-hero { background:linear-gradient(120deg,#081B3F,#12306E 60%,#1D4ED8); }
 
 /* Exam room: legible, focused and touch-friendly */
