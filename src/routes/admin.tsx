@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
@@ -84,6 +84,8 @@ function Admin() {
   const [bulkText, setBulkText] = useState("");
   const [bulkChecked, setBulkChecked] = useState(false);
   const [showBulkFormat,setShowBulkFormat]=useState(false);
+  const [deleteTarget,setDeleteTarget]=useState<string|null>(null);
+  const deleteDialogRef=useRef<HTMLDialogElement>(null);
   const parsedBulk = useMemo(() => parseBulkMcq(bulkText), [bulkText]);
   const validBulk = parsedBulk.filter(q => !q.error);
   const bulkErrors = parsedBulk.filter(q => q.error);
@@ -107,6 +109,7 @@ function Admin() {
     },
   });
   const refresh = () => qc.invalidateQueries({ queryKey: ["admin-overview"] });
+  useEffect(()=>{const dialog=deleteDialogRef.current;if(deleteTarget){if(dialog&&!dialog.open)dialog.showModal();}else if(dialog?.open){dialog.close();}},[deleteTarget]);
   const addMcq = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
@@ -265,10 +268,12 @@ function Admin() {
     toast.success(t("CQ evaluation saved.", "CQ মূল্যায়ন সংরক্ষিত হয়েছে।"));
     refresh();
   };
-  const removeMcq = async (id: string) => {
-    if (!confirm(t("Delete this MCQ question?", "এই MCQ প্রশ্নটি মুছে ফেলবে?"))) return;
-    const { error } = await supabase.from("mcq_questions").delete().eq("id", id);
+  const removeMcq = (id: string) => setDeleteTarget(id);
+  const confirmRemoveMcq = async () => {
+    if (!deleteTarget) return;
+    const { error } = await supabase.from("mcq_questions").delete().eq("id", deleteTarget);
     if (error) toast.error(error.message); else { toast.success(t("Question deleted.", "প্রশ্ন মুছে ফেলা হয়েছে।")); refresh(); }
+    setDeleteTarget(null);
   };
   const stats=[{label:t("Students","শিক্ষার্থী"),value:data?.students,caption:t("Registered learners","নিবন্ধিত শিক্ষার্থী"),icon:Users,tone:"blue"},{label:t("MCQ Questions","MCQ প্রশ্ন"),value:data?.mcq,caption:t("In the question bank","প্রশ্নভান্ডারে সংরক্ষিত"),icon:BookOpenText,tone:"violet"},{label:t("CQ Questions","CQ প্রশ্ন"),value:data?.cq,caption:t("Creative questions","সৃজনশীল প্রশ্ন"),icon:FileText,tone:"amber"},{label:t("Exam Attempts","পরীক্ষা"),value:data?.attempts,caption:t("Total submissions","মোট পরীক্ষার চেষ্টা"),icon:ClipboardList,tone:"green"}] as const;
   return <>
@@ -287,7 +292,7 @@ function Admin() {
         </div>
       </header>
       {error && <p className="rounded-md border border-destructive p-3 text-sm text-destructive">{t("Could not load admin data: ", "অ্যাডমিন তথ্য আনা যায়নি: ")}{error.message}</p>}
-      <div className="admin-stat-grid grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 xl:grid-cols-4">{stats.map(stat=>{const Icon=stat.icon;return <article key={stat.label} className="admin-stat-card"><div className="flex items-center justify-between gap-3"><span className="admin-stat-label">{stat.label}</span><span className={`admin-stat-icon admin-stat-icon-${stat.tone}`}><Icon className="h-5 w-5"/></span></div><div className="admin-stat-value mt-4 tabular-nums"><AdminCount value={stat.value} loading={isLoading} locale={lang==="bn"?"bn-BD":"en-US"}/></div><p className="admin-stat-caption">{stat.caption}</p></article>;})}</div>
+      <div className="admin-stat-grid grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 xl:grid-cols-4">{stats.map(stat=>{const Icon=stat.icon;return <article key={stat.label} className="admin-stat-card"><div className="flex items-center justify-between gap-3"><span className="admin-stat-label">{stat.label}</span><span className={`admin-stat-icon admin-stat-icon-${stat.tone}`}><Icon className="h-5 w-5"/></span></div><div className="admin-stat-value mt-4 tabular-nums">{isLoading?<span className="admin-skeleton"/>:<AdminCount value={stat.value} loading={false} locale={lang==="bn"?"bn-BD":"en-US"}/>}</div><p className="admin-stat-caption">{stat.caption}</p></article>;})}</div>
       <div className="admin-tabs-shell"><div className="admin-tabs" role="tablist" aria-label={t("Admin sections","অ্যাডমিন বিভাগসমূহ")}>
 {(["mcq","chapters","live","cq","students","submissions"] as const).map(x=>{const labels={mcq:"MCQ",chapters:"Chapters",live:"Live Exams",cq:"CQ",students:t("Students","শিক্ষার্থী"),submissions:t("CQ Submissions","CQ জমা")};const counts={mcq:data?.mcq,chapters:data?.chapters.length,live:data?.liveExams.length,cq:data?.cq,students:data?.profiles.length,submissions:data?.submissions.length};return <button key={x} type="button" role="tab" aria-selected={tab===x} aria-controls="admin-tab-panel" tabIndex={tab===x?0:-1} onClick={()=>{if(x!=="live"&&chapterId==="__all__")setChapterId("");setTab(x);}} onKeyDown={e=>{const order=["mcq","chapters","live","cq","students","submissions"] as const;const i=order.indexOf(x),n=e.key==="ArrowRight"?(i+1)%6:e.key==="ArrowLeft"?(i+5)%6:-1;if(n>=0){e.preventDefault();setTab(order[n]);e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[n]?.focus();}}} className={`admin-tab ${tab===x?"admin-tab-active":""}`}>{labels[x]}{counts[x]!==undefined&&<span className="admin-tab-count">{counts[x]}</span>}</button>;})}
 </div></div>
@@ -368,5 +373,16 @@ function Admin() {
       </div>
     </div>
     </div>
+    <dialog ref={deleteDialogRef} className="admin-delete-dialog" onCancel={e=>{e.preventDefault();setDeleteTarget(null);}} onClick={e=>{if(e.target===e.currentTarget)setDeleteTarget(null);}}>
+      <div className="admin-delete-content">
+        <span className="admin-delete-icon"><Info className="h-5 w-5"/></span>
+        <h2>{t("Delete this MCQ question?","এই MCQ প্রশ্নটি মুছে ফেলবে?")}</h2>
+        <p>{t("This action cannot be undone.","এই কাজটি আর ফিরিয়ে আনা যাবে না।")}</p>
+        <div className="admin-delete-actions">
+          <button type="button" className="admin-secondary-button" onClick={()=>setDeleteTarget(null)}>{t("Cancel","বাতিল")}</button>
+          <button type="button" className="admin-danger-button" onClick={()=>void confirmRemoveMcq()}>{t("Delete question","প্রশ্ন মুছুন")}</button>
+        </div>
+      </div>
+    </dialog>
   </>;
 }
