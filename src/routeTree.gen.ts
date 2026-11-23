@@ -103,7 +103,6 @@ export interface FileRoutesByFullPath {
   '/exam/cq': typeof ExamCqRoute
   '/exam/mcq': typeof ExamMcqRoute
   '/exams': typeof ExamsRoute
-  '/exams': typeof ExamsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -134,6 +133,7 @@ export interface FileRoutesById {
   '/subjects/chapters/$chapterId': typeof SubjectsChaptersChapterIdRoute
   '/exam/cq': typeof ExamCqRoute
   '/exam/mcq': typeof ExamMcqRoute
+  '/exams': typeof ExamsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -165,6 +165,7 @@ export interface FileRouteTypes {
     | '/subjects/chapters/$chapterId'
     | '/exam/cq'
     | '/exam/mcq'
+    | '/exams'
   id:
     | '__root__'
     | '/'
@@ -179,6 +180,7 @@ export interface FileRouteTypes {
     | '/subjects/chapters/$chapterId'
     | '/exam/cq'
     | '/exam/mcq'
+    | '/exams'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
