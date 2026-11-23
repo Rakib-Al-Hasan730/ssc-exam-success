@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import { subjects, subjectName } from "@/lib/data";
 import { RequireAuth } from "@/hooks/use-auth";
+import { Users, BookOpenText, FileText, ClipboardList, Upload, Eye, Info, Layers } from "lucide-react";
 import { card as baseCard, input, btn, btnLight, meta } from "@/components/site-shell";
 
 export const Route = createFileRoute("/admin")({
@@ -63,8 +64,9 @@ function parseBulkMcq(source: string): ParsedMcq[] {
 }
 
 
+function AdminCount({value,loading}:{value:number|undefined;loading:boolean}){const[shown,setShown]=useState(0);useEffect(()=>{if(loading||value===undefined)return;if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){setShown(value);return;}let start=0,frame=0;const tick=(now:number)=>{if(!start)start=now;const p=Math.min(1,(now-start)/700);setShown(Math.round(value*(1-Math.pow(1-p,3))));if(p<1)frame=window.requestAnimationFrame(tick);};frame=window.requestAnimationFrame(tick);return()=>window.cancelAnimationFrame(frame);},[value,loading]);return <>{loading?"—":value===undefined?"—":shown.toLocaleString()}</>;}
 function Admin() {
-  const card = baseCard + " rounded-2xl border border-border/70 bg-card shadow-sm transition-shadow hover:shadow-md";
+  const card = baseCard + " admin-card rounded-2xl border border-border/70 bg-card shadow-sm transition-shadow hover:shadow-md";
   const { t, lang } = useLang();
   const qc = useQueryClient();
   const [tab, setTab] = useState<"mcq" | "cq" | "students" | "submissions" | "chapters" | "live">("mcq");
@@ -81,6 +83,7 @@ function Admin() {
   const [negativeMark, setNegativeMark] = useState("0");
   const [bulkText, setBulkText] = useState("");
   const [bulkChecked, setBulkChecked] = useState(false);
+  const [showBulkFormat,setShowBulkFormat]=useState(false);
   const parsedBulk = useMemo(() => parseBulkMcq(bulkText), [bulkText]);
   const validBulk = parsedBulk.filter(q => !q.error);
   const bulkErrors = parsedBulk.filter(q => q.error);
@@ -267,38 +270,36 @@ function Admin() {
     const { error } = await supabase.from("mcq_questions").delete().eq("id", id);
     if (error) toast.error(error.message); else { toast.success(t("Question deleted.", "প্রশ্ন মুছে ফেলা হয়েছে।")); refresh(); }
   };
-  const stats = [[t("Students", "শিক্ষার্থী"), data?.students], [t("MCQ Questions", "MCQ প্রশ্ন"), data?.mcq], [t("CQ Questions", "CQ প্রশ্ন"), data?.cq], [t("Exam Attempts", "পরীক্ষা"), data?.attempts]] as const;
+  const stats=[{label:t("Students","শিক্ষার্থী"),value:data?.students,caption:t("Registered learners","নিবন্ধিত শিক্ষার্থী"),icon:Users,tone:"blue"},{label:t("MCQ Questions","MCQ প্রশ্ন"),value:data?.mcq,caption:t("In the question bank","প্রশ্নভান্ডারে সংরক্ষিত"),icon:BookOpenText,tone:"violet"},{label:t("CQ Questions","CQ প্রশ্ন"),value:data?.cq,caption:t("Creative questions","সৃজনশীল প্রশ্ন"),icon:FileText,tone:"amber"},{label:t("Exam Attempts","পরীক্ষা"),value:data?.attempts,caption:t("Total submissions","মোট পরীক্ষার চেষ্টা"),icon:ClipboardList,tone:"green"}] as const;
   return <>
-    <div className="min-h-screen bg-slate-50/80 dark:bg-slate-950">
-    <div className="mx-auto max-w-7xl space-y-7 px-4 py-7 sm:px-6 lg:px-8">
-      <header className="relative isolate overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#081B3F] via-[#12306E] to-[#1D4ED8] px-6 py-8 text-white shadow-xl shadow-blue-950/15 sm:px-9 sm:py-10">
+    <div className="admin-page min-h-screen">
+    <div className="admin-content mx-auto max-w-7xl space-y-7 px-4 py-7 sm:px-6 lg:px-8">
+      <header className="admin-hero relative isolate overflow-hidden rounded-[2rem] px-6 py-8 text-white shadow-xl sm:px-9 sm:py-10">
         <div className="pointer-events-none absolute -right-16 -top-28 -z-10 h-80 w-80 rounded-full border-[36px] border-white/5" />
-        <div className="pointer-events-none absolute -bottom-32 right-1/3 -z-10 h-64 w-64 rounded-full bg-cyan-300/10 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-32 right-1/3 -z-10 h-64 w-64 rounded-full border-[28px] border-white/5" /><div className="admin-hero-dots pointer-events-none absolute inset-0" />
         <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
           <div>
-            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold tracking-wide text-cyan-100"><span className="h-2 w-2 rounded-full bg-emerald-400" /> ADMIN CONTROL CENTER</div>
-            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t("Admin Dashboard", "অ্যাডমিন ড্যাশবোর্ড")}</h1>
-            <p className="mt-2 max-w-xl text-sm leading-6 text-blue-100 sm:text-base">{t("Manage students, question banks and examinations from one workspace.", "এক জায়গা থেকেই শিক্ষার্থী, প্রশ্নভান্ডার ও পরীক্ষা পরিচালনা করো।")}</p>
+            <div className="admin-eyebrow mb-3 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[13px] font-bold tracking-[.12em] text-white"><span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_0_4px_rgba(52,211,153,.16)]" /> ADMIN CONTROL CENTER</div>
+            <h1 className="admin-hero-title text-[clamp(28px,4vw,40px)] font-bold tracking-tight">{t("Admin Dashboard", "অ্যাডমিন ড্যাশবোর্ড")}</h1>
+            <p className="admin-hero-subtitle mt-2 max-w-xl text-[15px] leading-7">{t("Manage students, question banks and examinations from one workspace.", "এক জায়গা থেকেই শিক্ষার্থী, প্রশ্নভান্ডার ও পরীক্ষা পরিচালনা করো।")}</p>
           </div>
-          <div className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur"><div className="text-xs text-blue-100">WORKSPACE</div><div className="mt-1 font-semibold">SSC Exam Success</div></div>
+          <div className="admin-workspace-chip rounded-2xl border border-white/20 bg-white/10 px-4 py-3 backdrop-blur-xl"><div className="text-[13px] font-bold tracking-[.14em] text-white/80">WORKSPACE</div><div className="mt-1 font-semibold text-white">SSC Exam Success</div></div>
         </div>
       </header>
       {error && <p className="rounded-md border border-destructive p-3 text-sm text-destructive">{t("Could not load admin data: ", "অ্যাডমিন তথ্য আনা যায়নি: ")}{error.message}</p>}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{stats.map(([label,value],i) => <div key={label} className={card+" relative overflow-hidden p-5"}><div className="flex items-center justify-between gap-2"><div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{label}</div><span className="grid h-9 w-9 place-items-center rounded-xl bg-blue-50 text-lg text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">{["♙","▦","✎","◷"][i]}</span></div><div className="mt-3 text-3xl font-extrabold tracking-tight text-foreground tabular-nums">{isLoading ? "…" : value ?? "—"}</div><div className="mt-1 text-xs text-muted-foreground">Live portal overview</div></div>)}</div>
-      <div className="flex gap-2 overflow-x-auto rounded-2xl border border-border/70 bg-card p-2 shadow-sm">
-        {(["mcq","chapters","live","cq","students","submissions"] as const).map((x) => <button key={x} onClick={() => { if (x !== "live" && chapterId === "__all__") setChapterId(""); setTab(x); }} className={(tab===x ? btn : btnLight)+" shrink-0 rounded-xl px-4 py-2.5"}>{x==="mcq"?"MCQ":x==="chapters"?"Chapters":x==="live"?"Live Exams":x==="cq"?"CQ":x==="students"?t("Students","শিক্ষার্থী"):t("CQ Submissions","CQ জমা")}</button>)}
-      </div>
-      <div className={card+" grid gap-2 p-5 sm:grid-cols-[180px_1fr] sm:items-center"}>
-        <label className="block text-sm font-bold">{t("Subject", "বিষয়")}</label>
-        <select className={input} value={subject} onChange={(e)=>{setSubject(e.target.value);setChapterId("");}}>{subjects.map(s=><option key={s.id} value={s.id}>{lang==="bn"?s.bn:s.en}</option>)}</select>
-      </div>
-      {(tab==="mcq" || tab==="live") && <div className={card+" grid gap-3 p-5"}><label className="text-sm font-bold">Chapter নির্বাচন</label><select className={input} value={chapterId} onChange={e=>setChapterId(e.target.value)}><option value="">Chapter নির্বাচন করো</option>{tab==="live" && <option value="__all__">সব Chapter · Mixed Exam</option>}{data?.chapters.filter(ch=>ch.subject===subject).map(ch=><option key={ch.id} value={ch.id}>Chapter {ch.chapter_no} · {ch.title_bn || ch.title}</option>)}</select><p className="text-xs text-muted-foreground">প্রথমে Chapters ট্যাব থেকে Chapter তৈরি করো। MCQ Import ও Live Exam এই Chapter-এ যুক্ত হবে।</p></div>}
+      <div className="admin-stat-grid grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 xl:grid-cols-4">{stats.map(stat=>{const Icon=stat.icon;return <article key={stat.label} className="admin-stat-card"><div className="flex items-center justify-between gap-3"><span className="admin-stat-label">{stat.label}</span><span className={`admin-stat-icon admin-stat-icon-${stat.tone}`}><Icon className="h-5 w-5"/></span></div><div className="admin-stat-value mt-4 tabular-nums"><AdminCount value={stat.value} loading={isLoading}/></div><p className="admin-stat-caption">{stat.caption}</p></article>;})}</div>
+      <div className="admin-tabs-shell"><div className="admin-tabs" role="tablist" aria-label={t("Admin sections","অ্যাডমিন বিভাগসমূহ")}>
+{(["mcq","chapters","live","cq","students","submissions"] as const).map(x=>{const labels={mcq:"MCQ",chapters:"Chapters",live:"Live Exams",cq:"CQ",students:t("Students","শিক্ষার্থী"),submissions:t("CQ Submissions","CQ জমা")};const counts={mcq:data?.mcq,chapters:data?.chapters.length,live:data?.liveExams.length,cq:data?.cq,students:data?.profiles.length,submissions:data?.submissions.length};return <button key={x} type="button" role="tab" aria-selected={tab===x} tabIndex={tab===x?0:-1} onClick={()=>{if(x!=="live"&&chapterId==="__all__")setChapterId("");setTab(x);}} onKeyDown={e=>{const order=["mcq","chapters","live","cq","students","submissions"] as const;const i=order.indexOf(x),n=e.key==="ArrowRight"?(i+1)%6:e.key==="ArrowLeft"?(i+5)%6:-1;if(n>=0){e.preventDefault();setTab(order[n]);e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[n]?.focus();}}} className={`admin-tab ${tab===x?"admin-tab-active":""}`}>{labels[x]}{counts[x]!==undefined&&<span className="admin-tab-count">{counts[x]}</span>}</button>;})}
+</div></div>
+      <div className={card+" admin-filter-card grid gap-5 p-5 sm:grid-cols-2 sm:gap-6 sm:p-6"}>
+<div className="grid content-start gap-2"><label className="admin-field-label" htmlFor="admin-subject-select">{t("Subject","বিষয়")}</label><div className="relative"><span className="admin-subject-dot" style={{backgroundColor:({bangla:"#F97316",english:"#1D4ED8",math:"#7C3AED",physics:"#4F46E5",chemistry:"#16A34A",biology:"#DB2777",ict:"#0284C7",hmath:"#334155"} as Record<string,string>)[subject]||"#2563EB"}}/><select id="admin-subject-select" className={input+" admin-filter-select admin-subject-select"} value={subject} onChange={e=>{setSubject(e.target.value);setChapterId("");}}>{subjects.map(s=><option key={s.id} value={s.id}>{lang==="bn"?s.bn:s.en}</option>)}</select></div></div>
+{(tab==="mcq"||tab==="live")?<div className="grid content-start gap-2"><label className="admin-field-label" htmlFor="admin-chapter-select">{t("Chapter নির্বাচন","Chapter নির্বাচন")}</label><select id="admin-chapter-select" className={input+" admin-filter-select"} value={chapterId} onChange={e=>setChapterId(e.target.value)}><option value="">{t("Select a chapter","Chapter নির্বাচন করো")}</option>{tab==="live"&&<option value="__all__">সব Chapter · Mixed Exam</option>}{data?.chapters.filter(ch=>ch.subject===subject).map(ch=><option key={ch.id} value={ch.id}>Chapter {ch.chapter_no} · {ch.title_bn||ch.title}</option>)}</select><p className="admin-info-alert"><Info className="h-4 w-4 shrink-0"/><span>{t("Create a chapter first. MCQ imports and live exams will be linked to the selected chapter.","প্রথমে Chapters ট্যাব থেকে Chapter তৈরি করো। MCQ Import ও Live Exam এই Chapter-এ যুক্ত হবে।")}</span></p></div>:<div className="admin-filter-placeholder"><Layers className="h-5 w-5"/><span>{t("Choose a subject to manage its content.","বিষয়ভিত্তিক কনটেন্ট পরিচালনা করতে Subject নির্বাচন করো।")}</span></div>}
+</div>
       {tab==="mcq" && <>
 
-        <section className={card+" grid gap-4 p-5 sm:p-6"}>
-          <div><h2 className="font-semibold text-primary">Bulk Add MCQ</h2><p className="mt-1 text-sm text-muted-foreground">একবারে অনেক প্রশ্ন, Option ও Answer Paste করে Import করো। প্রতি প্রশ্নের শুরুতে নম্বর, Option আলাদা লাইনে এবং Answer লিখবে।</p></div>
-          <div className="rounded-md bg-muted p-3 text-xs leading-6 whitespace-pre-wrap">{`1. What is the unit of force?\nA) Joule\nB) Newton\nC) Watt\nD) Pascal\nAnswer: B\n\n2. What is the speed of light?\nA) 3×10⁸ m/s\nB) 3×10⁶ m/s\nC) 300 m/s\nD) 1500 m/s\nAnswer: A`}</div>
-          <textarea value={bulkText} onChange={e=>{setBulkText(e.target.value);setBulkChecked(false);}} rows={12} className={input+" font-mono text-sm"} placeholder="এখানে ৪০/১০০/৫০০টি MCQ paste করো..." />
+        <section className={card+" admin-bulk-card grid gap-4 p-5 sm:p-6"}>
+          <div className="admin-bulk-heading"><div className="flex items-start gap-3"><span className="admin-bulk-icon"><Upload className="h-5 w-5"/></span><div><h2 className="admin-section-title">Bulk Add MCQ</h2><p className="admin-section-description mt-1">একবারে অনেক প্রশ্ন, Option ও Answer Paste করে Import করো। প্রতি প্রশ্নের শুরুতে নম্বর, Option আলাদা লাইনে এবং Answer লিখবে।</p></div></div><button type="button" className="admin-secondary-button" onClick={()=>setShowBulkFormat(v=>!v)} aria-expanded={showBulkFormat}><Eye className="h-4 w-4"/>{t("View format","Format দেখো")}</button></div>{showBulkFormat&&<div className="admin-format-sample rounded-2xl p-4 text-sm leading-7 whitespace-pre-wrap">{`1. What is the unit of force?\nA) Joule\nB) Newton\nC) Watt\nD) Pascal\nAnswer: B\n\n2. What is the speed of light?\nA) 3×10⁸ m/s\nB) 3×10⁶ m/s\nC) 300 m/s\nD) 1500 m/s\nAnswer: A`}</div>}
+          <div className="relative"><textarea value={bulkText} onChange={e=>{setBulkText(e.target.value);setBulkChecked(false);}} rows={12} className={input+" admin-bulk-textarea font-mono text-sm"} placeholder="এখানে ৪০/১০০/৫০০টি MCQ paste করো..." /><div className="admin-text-counter"><span>{bulkText.length.toLocaleString()} {t("characters","অক্ষর")}</span><span>{bulkText?bulkText.split("\n").length:0} {t("lines","লাইন")}</span></div></div>
           <div className="flex flex-wrap items-center gap-3 text-sm"><span>{parsedBulk.length}টি প্রশ্ন শনাক্ত</span><span className="text-emerald-600">{validBulk.length}টি ঠিক</span>{bulkErrors.length>0&&<span className="text-destructive">{bulkErrors.length}টিতে ভুল</span>}</div>
           <button type="button" className={btnLight} onClick={()=>{if(!bulkText.trim())return toast.error("আগে প্রশ্ন Paste করো।");setBulkChecked(true);toast.success("Preview তৈরি হয়েছে। নিচে যাচাই করো।");}}>Preview & Validate</button>
           {bulkChecked && <div className="max-h-96 space-y-3 overflow-auto rounded-md border p-3">
@@ -307,7 +308,7 @@ function Admin() {
               <ol className="mt-1 list-inside list-[upper-alpha]">{q.options.map((o,j)=><li key={j}>{o || "—"}</li>)}</ol>
             </div>)}
           </div>}
-          <button type="button" disabled={busy||!bulkChecked||!parsedBulk.length||!!bulkErrors.length} className={btn} onClick={()=>void importBulkMcq()}>{busy?"Import হচ্ছে…":`Import ${parsedBulk.length}টি MCQ`}</button>
+          <div className="admin-bulk-actions"><button type="button" disabled={busy||!bulkChecked||!parsedBulk.length||!!bulkErrors.length} className={btn+" admin-import-button"} onClick={()=>void importBulkMcq()}>{busy?<><span className="admin-spinner"/>Import হচ্ছে…</>:<><Upload className="h-4 w-4"/>Import {parsedBulk.length}টি MCQ</>}</button><button type="button" disabled={busy||!bulkText} className="admin-secondary-button" onClick={()=>{setBulkText("");setBulkChecked(false);}}>{t("Clear","মুছে ফেলো")}</button></div>
           <p className="text-xs text-muted-foreground">সতর্কতা: Answer তোমার দেওয়া Text থেকে নেওয়া হবে; AI নিজে উত্তর অনুমান করবে না। Import-এর আগে Preview যাচাই করো। প্রতি প্রশ্নের জন্য A-D বা ক-ঘ চারটি Option আবশ্যক।</p>
         </section>
         <form onSubmit={addMcq} className={card+" grid gap-3"}>
