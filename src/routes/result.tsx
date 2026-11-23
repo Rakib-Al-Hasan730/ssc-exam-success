@@ -8,7 +8,7 @@ import { RequireAuth, useAuth } from "@/hooks/use-auth";
 import { btn, btnLight, card, meta } from "@/components/site-shell";
 
 export const Route = createFileRoute("/result")({
-  validateSearch: (s: Record<string, unknown>) => ({ id: typeof s["id"] === "string" ? s["id"] : "", live: s["live"] === true }),
+  validateSearch: (s: Record<string, unknown>) => ({ id: typeof s["id"] === "string" ? s["id"] : "", live: s["live"] === true, timed: s["timed"] === true }),
   head: () => meta("Exam Result", "Your examination score and answer review."),
   component: () => <RequireAuth><Result /></RequireAuth>,
 });
@@ -17,7 +17,7 @@ type LeaderboardRow = { rank: number; student_name: string; score: number; total
 type Detail = { id?: string; question: string; options: string[]; correct: number; picked: number | null; explanation?: string; points?: number };
 function Result() {
   const { t, lang } = useLang();
-  const { id, live } = Route.useSearch();
+  const { id, live, timed } = Route.useSearch();
   const { user } = useAuth();
   const practiceQuery = useQuery({
     queryKey: ["attempt", id], enabled: !!id && !!user?.id && !live,
@@ -70,9 +70,9 @@ function Result() {
             <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full border border-white/10"/><div className="pointer-events-none absolute -left-16 -bottom-32 h-72 w-72 rounded-full border border-white/10"/>
             <div className="relative">
             <div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl border border-white/20 bg-white/10 shadow-lg backdrop-blur"><Trophy className="h-7 w-7"/></div>
-            <p className="mt-4 text-[10px] font-extrabold uppercase tracking-[0.22em] text-blue-100">{live ? "LIVE EXAM RESULT" : "PRACTICE RESULT"}</p>
-            <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{live ? "পরীক্ষা সম্পন্ন!" : "Practice Complete!"}</h1>
-            <p className="mt-2 text-sm text-blue-100">{live ? "তোমার পরীক্ষার ফলাফল প্রস্তুত।" : "চমৎকার! তোমার অনুশীলনের ফলাফল নিচে দেওয়া হলো।"}</p>
+            <p className="mt-4 text-[10px] font-extrabold uppercase tracking-[0.22em] text-blue-100">{live || timed ? "LIVE EXAM RESULT" : "PRACTICE RESULT"}</p>
+            <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{live || timed ? "পরীক্ষা সম্পন্ন!" : "Practice Complete!"}</h1>
+            <p className="mt-2 text-sm text-blue-100">{live || timed ? "তোমার পরীক্ষার ফলাফল প্রস্তুত।" : "চমৎকার! তোমার অনুশীলনের ফলাফল নিচে দেওয়া হলো।"}</p>
             </div>
           </div>
           <div className="p-5 sm:p-9">
@@ -80,7 +80,7 @@ function Result() {
               <div className="result-score-ring mx-auto grid h-40 w-40 place-items-center rounded-full shadow-[0_12px_35px_-18px_rgba(8,27,63,0.35)]" style={{background:`conic-gradient(var(--color-success) ${pct*3.6}deg, var(--color-muted) 0deg)`}}>
                 <div className="grid h-32 w-32 place-items-center rounded-full bg-card"><div className="text-center"><div className="font-display text-4xl font-extrabold text-primary">{pct}%</div><div className="text-xs text-muted-foreground">Accuracy / Score</div></div></div>
               </div>
-              <div><div className="text-sm text-muted-foreground">{live ? "Live Exam" : subjectName(subject,lang)}</div><div className="mt-1 font-display text-3xl font-extrabold text-primary">{score} <span className="text-base font-medium text-muted-foreground">/ {total}</span></div><div className="mt-2 text-sm text-muted-foreground">সঠিক উত্তরের সংখ্যা {correct} · {live ? "Negative marking applied" : "প্রতি সঠিক উত্তরে ১ নম্বর"}</div><div className="mt-4 flex flex-wrap gap-2"><span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">{pct>=80?"Excellent":pct>=60?"Good effort":pct>=40?"Keep improving":"Practice more"}</span></div></div>
+              <div><div className="text-sm text-muted-foreground">{live || timed ? "Live Exam" : subjectName(subject,lang)}</div><div className="mt-1 font-display text-3xl font-extrabold text-primary">{score} <span className="text-base font-medium text-muted-foreground">/ {total}</span></div><div className="mt-2 text-sm text-muted-foreground">সঠিক উত্তরের সংখ্যা {correct} · {live ? "Negative marking applied" : "প্রতি সঠিক উত্তরে ১ নম্বর"}</div><div className="mt-4 flex flex-wrap gap-2"><span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">{pct>=80?"Excellent":pct>=60?"Good effort":pct>=40?"Keep improving":"Practice more"}</span></div></div>
             </div>
             <div className="result-stat-grid mt-9 grid grid-cols-3 gap-3">
               <div className="rounded-2xl border border-emerald-200/70 bg-emerald-50/80 p-4 text-center shadow-sm"><CheckCircle2 className="mx-auto h-5 w-5 text-emerald-600"/><div className="mt-1 text-2xl font-extrabold text-emerald-700">{correct}</div><div className="text-xs text-emerald-700">Correct</div></div>
