@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 import { ArrowRight, ArrowUpRight, BookOpen, CalendarDays, ChartNoAxesCombined, ClipboardCheck, Sparkles, Trophy, Target, TrendingUp, RefreshCw, AlertCircle, GraduationCap } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { useAuth, RequireAuth } from "@/hooks/use-auth";
@@ -11,6 +12,30 @@ export const Route = createFileRoute("/dashboard")({
   head: () => meta("Student Dashboard", "Your exams, scores and progress at a glance."),
   component: () => <RequireAuth><Dashboard /></RequireAuth>,
 });
+
+function CountUpValue({ value }: { value: string }) {
+  const numeric = Number.parseInt(value.replace(/[^0-9-]/g, ""), 10);
+  const suffix = value.endsWith("%") ? "%" : "";
+  const [shown, setShown] = useState(Number.isFinite(numeric) ? 0 : value);
+  useEffect(() => {
+    if (!Number.isFinite(numeric)) { setShown(value); return; }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setShown(value); return; }
+    let frame = 0;
+    let start = 0;
+    const duration = 720;
+    const tick = (now: number) => {
+      if (!start) start = now;
+      const progress = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = Math.round(numeric * eased);
+      setShown(new Intl.NumberFormat().format(current) + suffix);
+      if (progress < 1) frame = window.requestAnimationFrame(tick);
+    };
+    frame = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(frame);
+  }, [numeric, suffix, value]);
+  return <>{shown}</>;
+}
 
 function Dashboard() {
   const { t, lang } = useLang();
@@ -130,7 +155,7 @@ function Dashboard() {
                   <span className="dashboard-stat-label">{stat.label}</span>
                   <span className={`dashboard-stat-icon dashboard-stat-icon-${stat.tone}`}><Icon className="h-5 w-5" /></span>
                 </div>
-                {isLoading ? <div className="dashboard-skeleton mt-5 h-11 w-28" /> : <div className="dashboard-stat-value mt-4 tabular-nums">{stat.value}</div>}
+                {isLoading ? <div className="dashboard-skeleton mt-5 h-11 w-28" /> : <div className="dashboard-stat-value mt-4 tabular-nums"><CountUpValue value={stat.value} /></div>}
                 <p className="dashboard-stat-caption mt-2">{stat.caption}</p>
               </article>
             );
