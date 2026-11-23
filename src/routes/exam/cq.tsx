@@ -16,7 +16,7 @@ export const Route = createFileRoute("/exam/cq")({
 function Cq() {
   const { t, lang } = useLang();
   const { s } = Route.useSearch();
-  const { data: cqs, isLoading } = useQuery({
+  const { data: cqs, isLoading, error, refetch, isFetching } = useQuery({
     queryKey: ["cq", s],
     queryFn: async () => {
       const { data, error } = await supabase.from("cq_questions").select("id, stem, parts").eq("subject", s).order("created_at");
@@ -25,6 +25,7 @@ function Cq() {
     },
   });
   if (isLoading) return <div className="mx-auto max-w-5xl px-4 py-20"><div className="mx-auto max-w-3xl animate-pulse space-y-4"><div className="h-28 rounded-3xl bg-muted"/>{[1,2,3].map(i=><div key={i} className="h-48 rounded-2xl bg-muted"/>)}</div></div>;
+  if (error) return <div className="mx-auto max-w-xl px-4 py-16"><div className={card+" text-center"}><p className="font-semibold text-destructive">{t("Could not load questions.", "প্রশ্ন লোড করা যায়নি।")}</p><p className="mt-2 text-sm text-muted-foreground">{error.message}</p><button type="button" disabled={isFetching} onClick={() => void refetch()} className={btn+" mt-4"}>{t("Try again", "আবার চেষ্টা করো")}</button></div></div>;
   return (
     <div className="min-h-[80vh] bg-[radial-gradient(ellipse_at_top,_rgba(29,78,216,0.08),_transparent_45%)] px-4 py-8 sm:py-12">\n    <div className="mx-auto max-w-4xl">
       <div className="relative mb-7 overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#081B3F] via-[#12306E] to-[#1D4ED8] p-6 text-white shadow-[0_24px_70px_-28px_rgba(8,27,63,0.65)] sm:p-9">
