@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
   BookOpen, BookText, Languages, Calculator, Atom, FlaskConical, Dna, Monitor, Ruler,
@@ -19,6 +19,8 @@ export const Route = createFileRoute("/subjects")({
 const subjectIcons: Record<string, typeof BookOpen> = { bangla: BookText, english: Languages, math: Calculator, physics: Atom, chemistry: FlaskConical, biology: Dna, ict: Monitor, hmath: Ruler };
 
 function Subjects() {
+  const pathname = useRouterState({ select: state => state.location.pathname });
+  if (pathname.startsWith("/subjects/chapters")) return <Outlet />;
   const { t, lang } = useLang();
   const sel = Route.useSearch().s ?? "chemistry";
   const { user } = useAuth();
