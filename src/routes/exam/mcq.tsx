@@ -61,7 +61,7 @@ function Mcq() {
 
 function TimedChapterExam({ subject, chapterId, paper, onDone }: { subject: string; chapterId: string | null; paper: Extract<Paper, { mode: "practice" }>; onDone: (id: string) => void }) {
   const { t, lang } = useLang();
-  const [session, setSession] = useState<{ attempt_id: string; deadline_at: string; server_time: string; questions: Question[] } | null>(null);
+  const [session, setSession] = useState<{ attempt_id: string; deadline_at: string; server_time: string; questions: Question[]; saved_answers?: Record<string, number> } | null>(null);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [remaining, setRemaining] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -83,9 +83,12 @@ function TimedChapterExam({ subject, chapterId, paper, onDone }: { subject: stri
         });
         if (error) throw error;
         if (!active) return;
-        const payload = data as unknown as { attempt_id: string; deadline_at: string; server_time: string; questions: Question[] };
+        const payload = data as unknown as { attempt_id: string; deadline_at: string; server_time: string; questions: Question[]; saved_answers?: Record<string, number> };
         if (!payload?.attempt_id || !payload.deadline_at || !payload.questions?.length) throw new Error("Timed exam could not be started.");
         serverOffset.current = Date.parse(payload.server_time) - Date.now();
+        const restored = payload.saved_answers ?? {};
+        answerRef.current = restored;
+        setAnswers(restored);
         setSession(payload);
         setRemaining(Math.max(0, Math.ceil((Date.parse(payload.deadline_at) - (Date.now() + serverOffset.current)) / 1000)));
       } catch (error) {
