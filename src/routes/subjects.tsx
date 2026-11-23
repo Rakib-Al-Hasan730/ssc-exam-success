@@ -1,5 +1,4 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   BookOpen, BookText, Languages, Calculator, Atom, FlaskConical, Dna, Monitor, Ruler,
