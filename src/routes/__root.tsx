@@ -4,12 +4,11 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
-  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 
 import { LangProvider } from "@/lib/i18n";
 import { AuthProvider } from "@/hooks/use-auth";
@@ -130,57 +129,6 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  const currentHref = useRouterState({ select: (state) => state.location.href });
-  const previousHref = useRef(currentHref);
-
-  // Some app flows navigate programmatically (for example after login), so
-  // anchor-click recovery alone cannot cover them. Reload once after a
-  // client-side route change on mobile; a fresh document load starts with
-  // previousHref already matching and therefore does not loop.
-  useEffect(() => {
-    if (previousHref.current === currentHref) return;
-    previousHref.current = currentHref;
-    if (window.matchMedia("(max-width: 767px)").matches) {
-      window.location.replace(window.location.href);
-    }
-  }, [currentHref]);
-
-  // Mobile recovery: use a document navigation for internal links. This avoids
-  // stale client-router state leaving the app shell blank during route changes
-  // on mobile browsers; the Supabase session remains in browser storage.
-  useEffect(() => {
-    const handleMobileNavigation = (event: MouseEvent) => {
-      if (
-        event.defaultPrevented ||
-        event.button !== 0 ||
-        event.metaKey ||
-        event.ctrlKey ||
-        event.shiftKey ||
-        event.altKey ||
-        !window.matchMedia("(max-width: 767px)").matches
-      ) return;
-
-      const target = event.target;
-      if (!(target instanceof Element)) return;
-      const anchor = target.closest<HTMLAnchorElement>("a[href]");
-      if (!anchor || anchor.target === "_blank" || anchor.hasAttribute("download")) return;
-
-      const destination = new URL(anchor.href, window.location.href);
-      if (destination.origin !== window.location.origin) return;
-      if (
-        destination.pathname === window.location.pathname &&
-        destination.search === window.location.search &&
-        destination.hash === window.location.hash
-      ) return;
-
-      event.preventDefault();
-      window.location.assign(destination.href);
-    };
-
-    document.addEventListener("click", handleMobileNavigation, true);
-    return () => document.removeEventListener("click", handleMobileNavigation, true);
-  }, []);
-
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
