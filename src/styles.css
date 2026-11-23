@@ -4527,3 +4527,21 @@ img,svg,video,canvas{max-width:100%}
   color:#12306E !important;
   box-shadow:0 14px 28px rgba(5,18,48,.24) !important;
 }
+
+
+/* FINAL OVERRIDE: hero primary CTA must never render as a white box */
+.home-hero-copy .home-hero-actions a.home-hero-cta-primary,
+.home-hero-copy .home-hero-actions a.home-hero-cta-primary:visited {
+  background-color: transparent !important;
+  background-image: linear-gradient(110deg,#5145D9 0%,#3978E8 56%,#13AFC5 100%) !important;
+  color: #fff !important;
+  border: 1px solid rgba(255,255,255,.28) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 10px 26px rgba(20,75,180,.28), inset 0 1px 0 rgba(255,255,255,.18) !important;
+}
+.home-hero-copy .home-hero-actions a.home-hero-cta-primary svg { color:#fff !important; }
+.home-hero-copy .home-hero-actions a.home-hero-cta-primary:hover {
+  background-color: transparent !important;
+  background-image: linear-gradient(110deg,#6255E8 0%,#4388F5 56%,#20C1D5 100%) !important;
+  color:#fff !important;
+}
