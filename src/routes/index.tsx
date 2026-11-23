@@ -55,11 +55,6 @@ function Home() {
               <Link to="/subjects" search={{ s: undefined }} className="home-hero-cta home-hero-cta-primary group inline-flex items-center gap-2.5 rounded-xl bg-white px-5 py-3.5 text-sm font-extrabold text-slate-950 shadow-xl shadow-black/15 transition duration-300 hover:-translate-y-1 hover:bg-cyan-50 hover:shadow-2xl"><PlayCircle className="h-4 w-4 text-blue-700" />{t(user ? "Continue practicing" : "Start practicing", user ? "অনুশীলন চালিয়ে যাও" : "অনুশীলন শুরু করো")}<ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></Link>
               <Link to={user ? "/dashboard" : "/register"} className="home-hero-cta home-hero-cta-secondary inline-flex items-center gap-2">{user ? t("Go to dashboard", "ড্যাশবোর্ডে যাও") : t("Create free account", "ফ্রি অ্যাকাউন্ট খোলো")}<ArrowRight className="h-4 w-4" /></Link>
             </div>
-            <div className="home-hero-trust-row mt-9 flex flex-wrap items-center gap-x-6 gap-y-3 text-[11px] font-semibold sm:text-xs">
-              <span className="inline-flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-emerald-300" />{t("Student-focused learning", "শিক্ষার্থীদের জন্য তৈরি")}</span>
-              <span className="inline-flex items-center gap-2"><Zap className="h-4 w-4 text-amber-300" />{t("Instant exam feedback", "সাথে সাথে ফলাফল")}</span>
-              <span className="home-subject-count-pill"><BookOpen className="h-3.5 w-3.5" /><HomeStatCount value={subjects.length} /> {t("subjects • start practicing", "টি বিষয় • অনুশীলন শুরু করো")}</span>
-            </div>
           </div>
 
           <div className="home-study-wrap relative mx-auto w-full max-w-[440px] lg:mr-0">
@@ -89,6 +84,12 @@ function Home() {
       </section>
 
       
+      <section className="home-benefit-strip page-container" aria-label={t("Learning benefits", "শেখার সুবিধা")}>
+        <div className="home-benefit-item"><span className="home-benefit-icon home-benefit-icon-green"><ShieldCheck className="h-4 w-4" /></span><span>{t("Student-focused learning", "শিক্ষার্থীদের জন্য তৈরি")}</span></div>
+        <div className="home-benefit-item"><span className="home-benefit-icon home-benefit-icon-amber"><Zap className="h-4 w-4" /></span><span>{t("Instant exam feedback", "সাথে সাথে ফলাফল")}</span></div>
+        <div className="home-benefit-item home-benefit-count"><span className="home-benefit-icon home-benefit-icon-blue"><BookOpen className="h-4 w-4" /></span><span><strong><HomeStatCount value={subjects.length} /></strong> {t("subjects to explore", "টি বিষয় অনুশীলনের জন্য")}</span></div>
+      </section>
+
       <section className="quick-subjects-section" aria-label={t("Quick subjects", "দ্রুত বিষয় নির্বাচন")}>
         <div className="quick-subjects-row">
           {subjects.map((subject) => <Link key={subject.id} to="/subjects" search={{ s: subject.id }} className={`quick-subject-chip quick-subject-${subject.id}`}>
