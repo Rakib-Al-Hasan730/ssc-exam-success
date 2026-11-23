@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { ArrowLeft, BookOpen, ChevronRight, Radio, Sparkles, Timer } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { subjectName } from "@/lib/data";
@@ -16,6 +17,7 @@ function ChapterExamMode() {
   const { t, lang } = useLang();
   const { chapterId } = Route.useParams();
   const { user } = useAuth();
+  const [durationMinutes, setDurationMinutes] = useState(30);
   const { data: chapter, isLoading, error } = useQuery({
     queryKey: ["chapter-exam-mode", chapterId, user?.id],
     enabled: !!user?.id && !!chapterId,
@@ -58,8 +60,14 @@ function ChapterExamMode() {
             <div className="min-w-0"><p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-cyan-100/75">{t("SELECTED CHAPTER", "নির্বাচিত অধ্যায়")}</p><h1 className="mt-1 break-words text-2xl font-extrabold">{title}</h1><p className="mt-1 text-sm text-white/70">{subjectName(chapter.subject, lang)} · {t("Chapter", "অধ্যায়")} {number} · {chapter.questionCount.toLocaleString(lang === "bn" ? "bn-BD" : "en-US")} MCQ</p></div>
           </div>
         </section>
+        <section className={card + " flex flex-wrap items-center justify-between gap-4 p-5"}>
+          <div><h2 className="font-bold text-primary">{t("Timed exam duration", "সময় নির্ধারণ")}</h2><p className="mt-1 text-sm text-muted-foreground">{t("Choose how long you want for this chapter exam.", "এই অধ্যায়ের পরীক্ষার জন্য কত সময় চাও তা বেছে নাও।")}</p></div>
+          <select aria-label={t("Timed exam duration", "সময় নির্ধারণ")} className="form-control-premium min-w-36" value={durationMinutes} onChange={event => setDurationMinutes(Number(event.target.value))}>
+            {[15, 30, 45, 60].map(minutes => <option key={minutes} value={minutes}>{minutes} {t("minutes", "মিনিট")}</option>)}
+          </select>
+        </section>
         <div className="grid gap-5 md:grid-cols-2">
-          <Link to="/exam/mcq" search={{ s: chapter.subject, chapter: chapter.id, exam: undefined, mode: "timed" }} className="group relative overflow-hidden rounded-3xl border border-blue-200 bg-gradient-to-br from-blue-50 via-white to-indigo-100 p-6 shadow-lg transition hover:-translate-y-1 hover:shadow-xl sm:p-8">
+          <Link to="/exam/mcq" search={{ s: chapter.subject, chapter: chapter.id, exam: undefined, mode: "timed", duration: durationMinutes }} className="group relative overflow-hidden rounded-3xl border border-blue-200 bg-gradient-to-br from-blue-50 via-white to-indigo-100 p-6 shadow-lg transition hover:-translate-y-1 hover:shadow-xl sm:p-8">
             <span className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-blue-300/20 blur-2xl"/>
             <span className="relative grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white shadow-lg"><Radio className="h-7 w-7"/></span>
             <h2 className="relative mt-5 text-2xl font-extrabold text-slate-900">{t("Live Exam", "লাইভ পরীক্ষা")}</h2><p className="relative mt-2 text-sm leading-6 text-slate-600">{t("Answer all chapter questions on one page with a countdown timer. Submit once and see your result.", "সব প্রশ্ন এক পেজে উত্তর দাও, টাইমারের মধ্যে পরীক্ষা শেষ করে Submit দিলে ফলাফল দেখবে।")}</p>
