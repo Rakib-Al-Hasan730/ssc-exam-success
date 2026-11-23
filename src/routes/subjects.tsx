@@ -20,7 +20,6 @@ const subjectIcons: Record<string, typeof BookOpen> = { bangla: BookText, englis
 
 function Subjects() {
   const pathname = useRouterState({ select: state => state.location.pathname });
-  if (pathname.startsWith("/subjects/chapters")) return <Outlet />;
   const { t, lang } = useLang();
   const sel = Route.useSearch().s ?? "chemistry";
   const { user } = useAuth();
@@ -58,6 +57,7 @@ function Subjects() {
   const SelectedSubjectIcon = subjectIcons[selected?.id ?? ""] ?? BookOpen;
   const now = Date.now();
   const liveExams = (data?.exams ?? []).filter(ex => new Date(ex.ends_at).getTime() >= now);
+  if (pathname.startsWith("/subjects/chapters")) return <Outlet />;
 
   return (
     <>
