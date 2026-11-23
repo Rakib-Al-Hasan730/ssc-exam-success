@@ -4566,3 +4566,28 @@ img,svg,video,canvas{max-width:100%}
     color: #fff !important;
   }
 }
+
+
+/* Shared mobile glass treatment for both Home hero actions */
+@media (max-width: 767px) {
+  .home-hero-copy .home-hero-actions > a.home-hero-cta-glass,
+  .home-hero-copy .home-hero-actions > a.home-hero-cta-glass:visited {
+    background: linear-gradient(110deg, rgba(255,255,255,.18), rgba(255,255,255,.08)) !important;
+    background-color: rgba(255,255,255,.08) !important;
+    border: 1px solid rgba(255,255,255,.30) !important;
+    color: #fff !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+    backdrop-filter: blur(10px) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.16) !important;
+    text-decoration: none !important;
+  }
+  .home-hero-copy .home-hero-actions > a.home-hero-cta-glass svg {
+    color: #fff !important;
+    opacity: 1 !important;
+  }
+  .home-hero-copy .home-hero-actions > a.home-hero-cta-glass:hover,
+  .home-hero-copy .home-hero-actions > a.home-hero-cta-glass:active {
+    background: linear-gradient(110deg, rgba(255,255,255,.22), rgba(255,255,255,.12)) !important;
+    color: #fff !important;
+  }
+}
