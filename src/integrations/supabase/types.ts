@@ -100,12 +100,9 @@ export type Database = {
       }
       exam_attempts: {
         Row: {
-          attempt_type: string
-          chapter_id: string | null
           correct: number
           created_at: string
           details: Json
-          duration_seconds: number
           id: string
           incorrect: number
           subject: string
@@ -114,12 +111,9 @@ export type Database = {
           user_id: string
         }
         Insert: {
-          attempt_type?: string
-          chapter_id?: string | null
           correct: number
           created_at?: string
           details?: Json
-          duration_seconds?: number
           id?: string
           incorrect: number
           subject: string
@@ -128,12 +122,9 @@ export type Database = {
           user_id: string
         }
         Update: {
-          attempt_type?: string
-          chapter_id?: string | null
           correct?: number
           created_at?: string
           details?: Json
-          duration_seconds?: number
           id?: string
           incorrect?: number
           subject?: string
@@ -141,15 +132,7 @@ export type Database = {
           unanswered?: number
           user_id?: string
         }
-        Relationships: [
-          {
-            foreignKeyName: "exam_attempts_chapter_id_fkey"
-            columns: ["chapter_id"]
-            isOneToOne: false
-            referencedRelation: "chapters"
-            referencedColumns: ["id"]
-          },
-        ]
+        Relationships: []
       }
       live_exam_attempts: {
         Row: {
@@ -357,6 +340,7 @@ export type Database = {
           mobile: string
           school: string
           student_group: string
+          student_id: string | null
         }
         Insert: {
           created_at?: string
@@ -365,6 +349,7 @@ export type Database = {
           mobile?: string
           school?: string
           student_group?: string
+          student_id?: string | null
         }
         Update: {
           created_at?: string
@@ -373,6 +358,7 @@ export type Database = {
           mobile?: string
           school?: string
           student_group?: string
+          student_id?: string | null
         }
         Relationships: []
       }
@@ -413,7 +399,7 @@ export type Database = {
       }
       save_live_exam_answers: {
         Args: { _answers: Json; _attempt_id: string }
-        Returns: string
+        Returns: undefined
       }
       start_live_exam: { Args: { _exam_id: string }; Returns: Json }
       submit_live_exam: {
