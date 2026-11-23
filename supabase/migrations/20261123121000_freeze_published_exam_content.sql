@@ -14,7 +14,14 @@ DECLARE
 BEGIN
   v_question_id := CASE WHEN TG_OP = 'DELETE' THEN OLD.id ELSE NEW.id END;
 
-  IF EXISTS (
+  IF (TG_OP = 'UPDATE' AND EXISTS (
+    SELECT 1 FROM public.live_exam_questions leq
+    JOIN public.live_exams e ON e.id = leq.exam_id
+    WHERE leq.question_id = OLD.id AND e.status = 'published'
+      AND (now() <= e.ends_at OR EXISTS (
+        SELECT 1 FROM public.live_exam_attempts a WHERE a.exam_id = e.id AND a.submitted_at IS NULL
+      ))
+  )) OR EXISTS (
     SELECT 1
     FROM public.live_exam_questions leq
     JOIN public.live_exams e ON e.id = leq.exam_id
@@ -53,7 +60,14 @@ DECLARE
 BEGIN
   v_question_id := CASE WHEN TG_OP = 'DELETE' THEN OLD.question_id ELSE NEW.question_id END;
 
-  IF EXISTS (
+  IF (TG_OP = 'UPDATE' AND EXISTS (
+    SELECT 1 FROM public.live_exam_questions leq
+    JOIN public.live_exams e ON e.id = leq.exam_id
+    WHERE leq.question_id = OLD.question_id AND e.status = 'published'
+      AND (now() <= e.ends_at OR EXISTS (
+        SELECT 1 FROM public.live_exam_attempts a WHERE a.exam_id = e.id AND a.submitted_at IS NULL
+      ))
+  )) OR EXISTS (
     SELECT 1
     FROM public.live_exam_questions leq
     JOIN public.live_exams e ON e.id = leq.exam_id
