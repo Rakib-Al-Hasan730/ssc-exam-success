@@ -4495,3 +4495,19 @@ img,svg,video,canvas{max-width:100%}
   outline:3px solid rgba(125,211,252,.75);
   outline-offset:3px;
 }
+
+
+/* Home hero primary CTA: warm yellow for clear contrast on the blue-purple hero */
+.home-hero-actions .home-hero-cta-primary {
+  background:#FACC15 !important;
+  color:#1F2937 !important;
+  border:1px solid rgba(250,204,21,.9) !important;
+  border-radius:9999px !important;
+  box-shadow:0 10px 24px rgba(15,23,42,.20) !important;
+}
+.home-hero-actions .home-hero-cta-primary svg { color:#1F2937 !important; }
+.home-hero-actions .home-hero-cta-primary:hover {
+  background:#FDE047 !important;
+  color:#111827 !important;
+  box-shadow:0 14px 30px rgba(15,23,42,.26) !important;
+}
