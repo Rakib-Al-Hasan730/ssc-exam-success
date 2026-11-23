@@ -15,7 +15,7 @@ declare global {
 }
 
 function describe(error: unknown): { message: string; stack?: string } {
-  if (error instanceof Error) return { message: error.message, stack: error.stack };
+  if (error instanceof Error) return error.stack ? { message: error.message, stack: error.stack } : { message: error.message };
   if (typeof error === "string") return { message: error };
   try {
     return { message: JSON.stringify(error) ?? String(error) };
@@ -35,7 +35,7 @@ export function DebugErrorReporter() {
     if (!active) return;
 
     let sequence = 0;
-    const add = (error: unknown, source: string) => {
+    const add = (error: unknown, source = "unknown") => {
       const detail = describe(error);
       setEntries((current) => [
         ...current,
