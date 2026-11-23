@@ -129,7 +129,9 @@ function Home() {
             {subjects.map((s, index) => { const SubjectIcon = subjectIcons[s.id] ?? BookOpen; return <Link key={s.id} to="/subjects" search={{ s: s.id }} className={`subject-mini-card subject-tone-${index % 8} interactive-card group rounded-2xl border p-4 transition duration-300 hover:-translate-y-1 hover:shadow-lg`}>
               <span className="subject-mini-number">{String(index + 1).padStart(2, "0")}</span>
               <div className="subject-mini-icon"><SubjectIcon className="h-[26px] w-[26px]" strokeWidth={1.9} /></div>
-              <div className="mt-4 text-xl font-bold leading-snug">{lang === "bn" ? s.bn : s.en}</div>
+              <div className="subject-mini-title mt-4 text-xl font-bold leading-snug">{lang === "bn" ? s.bn : s.en}</div>
+              <p className="subject-mini-description mt-2">{t("Explore lessons and build confidence in this subject.", "এই বিষয়ের পাঠ অন্বেষণ করো এবং আত্মবিশ্বাস বাড়াও।")}</p>
+              <div className="subject-mini-chips mt-4 flex flex-wrap gap-2"><span>{t("Chapters", "অধ্যায়")}</span><span>{t("MCQ practice", "MCQ অনুশীলন")}</span></div>
               <div className="subject-mini-meta mt-auto inline-flex items-center gap-1 pt-5 text-sm font-bold transition">{t("Explore", "দেখো")}<ArrowRight className="h-4 w-4 transition group-hover:translate-x-1.5" /></div>
             </Link>; })}
           </div>
