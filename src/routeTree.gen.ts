@@ -19,6 +19,7 @@ import { Route as ResultRouteImport } from './routes/result'
 import { Route as SubjectsRouteImport } from './routes/subjects'
 import { Route as ExamCqRouteImport } from './routes/exam/cq'
 import { Route as ExamMcqRouteImport } from './routes/exam/mcq'
+import { Route as ExamsRouteImport } from './routes/exams'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -70,6 +71,11 @@ const ExamMcqRoute = ExamMcqRouteImport.update({
   path: '/exam/mcq',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ExamsRoute = ExamsRouteImport.update({
+  id: '/exams',
+  path: '/exams',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -82,6 +88,8 @@ export interface FileRoutesByFullPath {
   '/subjects': typeof SubjectsRoute
   '/exam/cq': typeof ExamCqRoute
   '/exam/mcq': typeof ExamMcqRoute
+  '/exams': typeof ExamsRoute
+  '/exams': typeof ExamsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -94,6 +102,7 @@ export interface FileRoutesByTo {
   '/subjects': typeof SubjectsRoute
   '/exam/cq': typeof ExamCqRoute
   '/exam/mcq': typeof ExamMcqRoute
+  '/exams': typeof ExamsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -121,6 +130,7 @@ export interface FileRouteTypes {
     | '/subjects'
     | '/exam/cq'
     | '/exam/mcq'
+    | '/exams'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -158,6 +168,7 @@ export interface RootRouteChildren {
   SubjectsRoute: typeof SubjectsRoute
   ExamCqRoute: typeof ExamCqRoute
   ExamMcqRoute: typeof ExamMcqRoute
+  ExamsRoute: typeof ExamsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -232,6 +243,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ExamMcqRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/exams': {
+      id: '/exams'
+      path: '/exams'
+      fullPath: '/exams'
+      preLoaderRoute: typeof ExamsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -246,6 +264,7 @@ const rootRouteChildren: RootRouteChildren = {
   SubjectsRoute: SubjectsRoute,
   ExamCqRoute: ExamCqRoute,
   ExamMcqRoute: ExamMcqRoute,
+  ExamsRoute: ExamsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
