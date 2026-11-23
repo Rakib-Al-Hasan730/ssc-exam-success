@@ -64,10 +64,12 @@ function Subjects() {
               return (
                 <button key={s.id} type="button" onClick={() => { setSel(s.id); setChapterSearch(""); }} aria-pressed={active}
                   className={`subject-choice-card subject-tone-${index % 8} ${active ? "subject-choice-active" : ""} group relative min-h-[142px] overflow-hidden rounded-2xl border p-4 text-left transition-all duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2`}>
-                  <span className="subject-choice-number">{String(index + 1).padStart(2, "0")}</span>
+                  {!active && <span className="subject-choice-number">{String(index + 1).padStart(2, "0")}</span>}
                   {active && <span className="subject-choice-check" aria-hidden="true"><CheckCircle2 className="h-4 w-4" /></span>}
                   <span className="subject-choice-icon"><SubjectIcon className="h-[26px] w-[26px]" strokeWidth={1.9} /></span>
-                  <span className="subject-choice-title mt-4 block text-xl font-bold leading-snug">{lang === "bn" ? s.bn : s.en}</span>
+                  <span className="subject-choice-title mt-4 flex items-center gap-2 text-xl font-bold leading-snug">{active && <span className="subject-choice-number-inline">{String(index + 1).padStart(2, "0")}</span>}{lang === "bn" ? s.bn : s.en}</span>
+                  <span className="subject-choice-description mt-2">{t("Explore lessons and build confidence in this subject.", "এই বিষয়ের পাঠ অন্বেষণ করো এবং আত্মবিশ্বাস বাড়াও।")}</span>
+                  <span className="subject-choice-chips mt-4 flex flex-wrap gap-2"><span>{t("Chapters", "অধ্যায়")}</span><span>{t("MCQ practice", "MCQ অনুশীলন")}</span></span>
                   <span className="subject-choice-meta mt-auto flex items-center gap-1 pt-5 text-sm font-semibold">{active ? <><CheckCircle2 className="h-4 w-4"/> Selected</> : <>Explore <ArrowUpRight className="h-4 w-4"/></>}</span>
                 </button>
               );
