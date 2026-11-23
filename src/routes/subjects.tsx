@@ -28,15 +28,30 @@ function Subjects() {
     queryKey: ["chapter-explorer", sel, user?.id],
     enabled: !!user?.id,
     queryFn: async () => {
-      const [chapters, questions, exams, attempts] = await Promise.all([
-        supabase.from("chapters").select("id, subject, chapter_no, title, title_bn").eq("subject", sel).order("chapter_no"),
-        supabase.from("mcq_questions").select("id, chapter_id").eq("subject", sel),
+      const chaptersResult = await supabase
+        .from("chapters")
+        .select("id, subject, chapter_no, title, title_bn")
+        .eq("subject", sel)
+        .order("chapter_no");
+      if (chaptersResult.error) throw chaptersResult.error;
+
+      const chapterRows = chaptersResult.data ?? [];
+      const [questionCounts, exams, attempts] = await Promise.all([
+        Promise.all(chapterRows.map(ch =>
+          supabase.from("mcq_questions").select("id", { count: "exact", head: true }).eq("chapter_id", ch.id)
+        )),
         supabase.from("live_exams").select("id, title, subject, duration_minutes, starts_at, ends_at, negative_mark").eq("subject", sel).eq("status", "published").order("starts_at"),
         supabase.from("live_exam_attempts").select("id, exam_id, submitted_at, score").eq("user_id", user!.id),
       ]);
-      const failure = chapters.error ?? questions.error ?? exams.error ?? attempts.error;
+      const questionCountError = questionCounts.find(result => result.error)?.error;
+      const failure = questionCountError ?? exams.error ?? attempts.error;
       if (failure) throw failure;
-      return { chapters: chapters.data ?? [], questions: questions.data ?? [], exams: exams.data ?? [], attempts: attempts.data ?? [] };
+      return {
+        chapters: chapterRows,
+        questionCounts: Object.fromEntries(chapterRows.map((ch, index) => [ch.id, questionCounts[index]?.count ?? 0])),
+        exams: exams.data ?? [],
+        attempts: attempts.data ?? [],
+      };
     },
   });
   const selected = subjects.find(x => x.id === sel);
@@ -89,7 +104,7 @@ function Subjects() {
             </div>
             <div className="grid grid-cols-3 gap-2 sm:gap-3 lg:w-[330px]">
               <div className="rounded-2xl border border-white/10 bg-white/10 p-3 text-center backdrop-blur-sm sm:p-4"><Layers3 className="mx-auto h-4 w-4 text-sky-200"/><div className="mt-2 text-2xl font-extrabold tabular-nums">{data?.chapters.length ?? "—"}</div><div className="mt-1 text-[11px] font-medium text-white/65">Chapters</div></div>
-              <div className="rounded-2xl border border-white/10 bg-white/10 p-3 text-center backdrop-blur-sm sm:p-4"><Target className="mx-auto h-4 w-4 text-teal-200"/><div className="mt-2 text-2xl font-extrabold tabular-nums">{data?.questions.length ?? "—"}</div><div className="mt-1 text-[11px] font-medium text-white/65">MCQ Bank</div></div>
+              <div className="rounded-2xl border border-white/10 bg-white/10 p-3 text-center backdrop-blur-sm sm:p-4"><Target className="mx-auto h-4 w-4 text-teal-200"/><div className="mt-2 text-2xl font-extrabold tabular-nums">{data ? Object.values(data.questionCounts).reduce((sum, count) => sum + count, 0) : "—"}</div><div className="mt-1 text-[11px] font-medium text-white/65">MCQ Bank</div></div>
               <div className="rounded-2xl border border-white/10 bg-white/10 p-3 text-center backdrop-blur-sm sm:p-4"><Radio className="mx-auto h-4 w-4 text-amber-200"/><div className="mt-2 text-2xl font-extrabold tabular-nums">{liveExams.length}</div><div className="mt-1 text-[11px] font-medium text-white/65">Live Exams</div></div>
             </div>
           </div>
@@ -106,7 +121,7 @@ function Subjects() {
           </div>
           {isLoading ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{[1,2,3].map(n => <div key={n} className="h-48 animate-pulse rounded-2xl border border-border bg-muted/60"/>)}</div> : error ? <div className={card + " border-destructive/30 text-sm text-destructive"}>{error.message}</div> : !data?.chapters.length ? <div className={card + " py-12 text-center"}><span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-secondary text-primary"><FlaskConical className="h-7 w-7"/></span><p className="mt-4 font-bold text-primary">এখনো কোনো Chapter যোগ করা হয়নি।</p><p className="mt-1 text-sm text-muted-foreground">Admin Panel → Chapters থেকে প্রথমে অধ্যায়গুলো তৈরি করতে হবে।</p></div> : !filteredChapters.length ? <div className={card + " py-10 text-center text-sm text-muted-foreground"}>No chapters match “{chapterSearch}”. Try another search.</div> : <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {filteredChapters.map(ch => {
-              const count = data.questions.filter(q => q.chapter_id === ch.id).length;
+              const count = data.questionCounts[ch.id] ?? 0;
               return <article key={ch.id} className="group flex min-h-[220px] flex-col rounded-2xl border border-border bg-card p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-primary/30 hover:shadow-card">
                 <div className="flex items-start justify-between gap-3"><span className="grid h-11 w-11 place-items-center rounded-xl bg-secondary text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground"><BookOpen className="h-5 w-5"/></span><span className="rounded-full border border-border bg-muted/50 px-3 py-1 text-[11px] font-bold text-muted-foreground">Chapter {ch.chapter_no}</span></div>
                 <h3 className="mt-5 font-display text-base font-bold leading-snug text-primary">{lang === "bn" ? (ch.title_bn || ch.title) : ch.title}</h3>
