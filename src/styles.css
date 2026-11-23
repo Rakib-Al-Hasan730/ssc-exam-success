@@ -3427,3 +3427,65 @@ img,svg,video,canvas{max-width:100%}
   .home-hero .page-container { padding-bottom: 12px !important; }
   .learning-path-stage { padding-top: 18px !important; }
 }
+
+
+/* MOBILE FINISH GROUP 4 — correct 3/4-tab layout and touch ergonomics */
+@media (max-width: 767px) {
+  .mobile-bottom-nav {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+  }
+  .mobile-bottom-nav:has(> .mobile-bottom-nav-item:nth-child(3):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+  .mobile-bottom-nav-item {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 3px !important;
+    min-width: 0 !important;
+    min-height: 54px !important;
+    padding: 5px 3px !important;
+    border-radius: 13px !important;
+    color: #64748B !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    line-height: 1.15 !important;
+    white-space: nowrap !important;
+    touch-action: manipulation !important;
+  }
+  .mobile-bottom-nav-item.is-active,
+  .mobile-bottom-nav-item[aria-current="page"] {
+    color: #4F46E5 !important;
+    background: #EEF2FF !important;
+  }
+  .mobile-bottom-nav-icon {
+    display: grid !important;
+    place-items: center !important;
+    height: 25px !important;
+    min-height: 25px !important;
+  }
+  button,a,[role="button"] { touch-action: manipulation; }
+  .form-control-premium,
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,textarea {
+    min-height: 48px;
+    font-size: 16px !important;
+  }
+  input[type="checkbox"],input[type="radio"] {
+    width: 18px !important;
+    height: 18px !important;
+  }
+  :is(button,a,[role="button"],input,select,textarea):focus-visible {
+    outline: 3px solid rgba(99,102,241,.55) !important;
+    outline-offset: 2px !important;
+  }
+  .mobile-account-backdrop { z-index: 110 !important; }
+  .mobile-account-sheet {
+    padding-bottom: calc(20px + env(safe-area-inset-bottom)) !important;
+    max-height: min(78dvh, 620px) !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+  }
+}
