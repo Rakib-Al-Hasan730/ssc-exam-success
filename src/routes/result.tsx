@@ -74,7 +74,7 @@ function Result() {
           </div>
           <div className="p-5 sm:p-9">
             <div className="grid gap-6 sm:grid-cols-[180px_1fr] sm:items-center">
-              <div className="mx-auto grid h-40 w-40 place-items-center rounded-full shadow-[0_12px_35px_-18px_rgba(8,27,63,0.35)]" style={{background:`conic-gradient(var(--color-success) ${pct*3.6}deg, var(--color-muted) 0deg)`}}>
+              <div className="result-score-ring mx-auto grid h-40 w-40 place-items-center rounded-full shadow-[0_12px_35px_-18px_rgba(8,27,63,0.35)]" style={{background:`conic-gradient(var(--color-success) ${pct*3.6}deg, var(--color-muted) 0deg)`}}>
                 <div className="grid h-32 w-32 place-items-center rounded-full bg-card"><div className="text-center"><div className="font-display text-4xl font-extrabold text-primary">{pct}%</div><div className="text-xs text-muted-foreground">Accuracy / Score</div></div></div>
               </div>
               <div><div className="text-sm text-muted-foreground">{live ? "Live Exam" : subjectName(subject,lang)}</div><div className="mt-1 font-display text-3xl font-extrabold text-primary">{score} <span className="text-base font-medium text-muted-foreground">/ {total}</span></div><div className="mt-2 text-sm text-muted-foreground">সঠিক উত্তরের সংখ্যা {correct} · {live ? "Negative marking applied" : "প্রতি সঠিক উত্তরে ১ নম্বর"}</div><div className="mt-4 flex flex-wrap gap-2"><span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">{pct>=80?"Excellent":pct>=60?"Good effort":pct>=40?"Keep improving":"Practice more"}</span></div></div>
