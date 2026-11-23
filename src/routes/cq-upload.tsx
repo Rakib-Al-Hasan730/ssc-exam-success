@@ -33,16 +33,25 @@ function CqUpload() {
     if (!user) return;
     setBusy(true);
     const paths: string[] = [];
-    for (const f of files) {
-      const path = `${user.id}/${Date.now()}-${f.name.replace(/[^\w.-]/g, "_")}`;
-      const { error } = await supabase.storage.from("cq-answers").upload(path, f, { contentType: f.type });
-      if (error) { setBusy(false); return void toast.error(error.message); }
-      paths.push(path);
+    try {
+      for (const file of files) {
+        const path = `${user.id}/${crypto.randomUUID()}-${file.name.replace(/[^\\w.-]/g, "_")}`;
+        const { error } = await supabase.storage.from("cq-answers").upload(path, file, { contentType: file.type });
+        if (error) throw error;
+        paths.push(path);
+      }
+      const { error } = await supabase.from("cq_submissions").insert({ user_id: user.id, subject: s, file_paths: paths });
+      if (error) throw error;
+      setDone(true);
+    } catch (error) {
+      if (paths.length) {
+        const { error: cleanupError } = await supabase.storage.from("cq-answers").remove(paths);
+        if (cleanupError) console.error("CQ upload cleanup failed", cleanupError);
+      }
+      toast.error(error instanceof Error ? error.message : t("Submission failed. Please try again.", "জমা দেওয়া যায়নি। আবার চেষ্টা করো।"));
+    } finally {
+      setBusy(false);
     }
-    const { error } = await supabase.from("cq_submissions").insert({ user_id: user.id, subject: s, file_paths: paths });
-    setBusy(false);
-    if (error) return void toast.error(error.message);
-    setDone(true);
   };
   if (done) return (
     <div className="mx-auto max-w-md px-4 py-16 text-center">
