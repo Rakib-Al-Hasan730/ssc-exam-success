@@ -59,7 +59,7 @@ function ChapterExplorer() {
       <PageTitle title={t("Explore Chapters", "অধ্যায়গুলো দেখো")} sub={t("Choose a chapter and begin focused MCQ practice.", "একটি অধ্যায় বেছে নিয়ে MCQ অনুশীলন শুরু করো।")} />
       <main className="mx-auto w-full max-w-7xl space-y-7 px-4 py-7 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link to="/subjects" className={btnLight + " gap-2"}><ArrowLeft className="h-4 w-4"/>{t("All subjects", "সব বিষয়")}</Link>
+          <Link to="/subjects" search={{ s: undefined }} className={btnLight + " gap-2"}><ArrowLeft className="h-4 w-4"/>{t("All subjects", "সব বিষয়")}</Link>
           <span className="rounded-full border border-white/50 bg-white/55 px-3 py-1.5 text-xs font-bold text-slate-600 shadow-sm backdrop-blur-xl">{t("SSC 2027 · Chapter Library", "SSC ২০২৭ · অধ্যায় তালিকা")}</span>
         </div>
 
