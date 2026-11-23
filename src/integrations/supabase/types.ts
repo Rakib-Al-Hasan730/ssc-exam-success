@@ -153,6 +153,7 @@ export type Database = {
       }
       live_exam_attempts: {
         Row: {
+          answers: Json
           correct: number
           details: Json
           exam_id: string
@@ -166,6 +167,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          answers?: Json
           correct?: number
           details?: Json
           exam_id: string
@@ -179,6 +181,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          answers?: Json
           correct?: number
           details?: Json
           exam_id?: string
@@ -407,6 +410,10 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      save_live_exam_answers: {
+        Args: { _answers: Json; _attempt_id: string }
+        Returns: string
       }
       start_live_exam: { Args: { _exam_id: string }; Returns: Json }
       submit_live_exam: {

@@ -77,7 +77,7 @@ function TimedChapterExam({ subject, chapterId, paper, onDone }: { subject: stri
     try {
       const { data, error } = await supabase.rpc("submit_practice_mcq", {
         _subject: subject,
-        _chapter_id: chapterId,
+        _chapter_id: chapterId as string,
         _question_ids: questions.map(item => item.id),
         _answers: answerRef.current,
         _duration_seconds: duration - remaining,
@@ -202,7 +202,7 @@ function McqPaper({ subject, chapterId, paper, onDone }: { subject: string; chap
       } else {
         const { data, error } = await supabase.rpc("submit_practice_mcq", {
           _subject: subject,
-          _chapter_id: chapterId,
+          _chapter_id: chapterId as string,
           _question_ids: questions.map(item => item.id),
           _answers: answerRef.current,
           _duration_seconds: elapsed,
