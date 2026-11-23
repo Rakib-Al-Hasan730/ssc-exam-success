@@ -4477,3 +4477,21 @@ img,svg,video,canvas{max-width:100%}
   .home-benefit-item:last-child { grid-column:1 / -1; }
   .home-benefit-icon { flex-basis:30px; width:30px; height:30px; border-radius:9px; }
 }
+
+
+/* ===== Primary hero CTA: match the blue-cyan brand palette ===== */
+.home-hero-actions .home-hero-cta-primary {
+  background:linear-gradient(110deg,#5145D9 0%,#3978E8 56%,#13AFC5 100%) !important;
+  color:#fff !important;
+  border:1px solid rgba(255,255,255,.22) !important;
+  box-shadow:0 10px 26px rgba(20,75,180,.28),inset 0 1px 0 rgba(255,255,255,.18) !important;
+}
+.home-hero-actions .home-hero-cta-primary svg { color:#fff !important; }
+.home-hero-actions .home-hero-cta-primary:hover {
+  background:linear-gradient(110deg,#6255E8 0%,#4388F5 56%,#20C1D5 100%) !important;
+  box-shadow:0 14px 30px rgba(20,75,180,.36),inset 0 1px 0 rgba(255,255,255,.22) !important;
+}
+.home-hero-actions .home-hero-cta-primary:focus-visible {
+  outline:3px solid rgba(125,211,252,.75);
+  outline-offset:3px;
+}
