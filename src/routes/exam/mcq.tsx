@@ -20,6 +20,7 @@ export const Route = createFileRoute("/exam/mcq")({
     chapter: typeof q["chapter"] === "string" ? q["chapter"] : undefined,
     exam: typeof q["exam"] === "string" ? q["exam"] : undefined,
     mode: q["mode"] === "timed" ? "timed" : "practice",
+    duration: [15, 30, 45, 60].includes(Number(q["duration"])) ? Number(q["duration"]) : 30,
   }),
   head: () => meta("MCQ Examination", "Chapter-wise practice and scheduled live MCQ exams."),
   component: () => <RequireAuth><Mcq /></RequireAuth>,
@@ -27,7 +28,7 @@ export const Route = createFileRoute("/exam/mcq")({
 
 function Mcq() {
   const { t, lang } = useLang();
-  const { s, chapter, exam, mode } = Route.useSearch();
+  const { s, chapter, exam, mode, duration } = Route.useSearch();
   const nav = useNavigate();
   const { data: paper, isLoading, error } = useQuery({
     queryKey: ["mcq-paper", s, chapter, exam],
@@ -54,12 +55,12 @@ function Mcq() {
 
   if (isLoading) return <div className="mx-auto max-w-3xl px-4 py-24 text-center"><div className="mx-auto mb-3 h-10 w-10 animate-spin rounded-full border-4 border-primary/20 border-t-primary"/><p className="text-sm text-muted-foreground">পরীক্ষার প্রশ্ন প্রস্তুত হচ্ছে…</p></div>;
   if (error || !paper) return <div className="mx-auto max-w-xl px-4 py-16"><div className={card+" text-center"}><p className="font-semibold text-primary">{error?.message || "পরীক্ষা লোড করা যায়নি।"}</p><Link to="/subjects" search={{s}} className={btn+" mt-5"}>ফিরে যাও</Link></div></div>;
-  if (mode === "timed" && paper.mode === "practice") return <TimedChapterExam key={chapter || s} subject={s} chapterId={chapter ?? null} paper={paper} onDone={id => nav({ to: "/result", search: { id, live: false, timed: true } })} />;
+  if (mode === "timed" && paper.mode === "practice") return <TimedChapterExam key={chapter || s} subject={s} chapterId={chapter ?? null} durationMinutes={duration} paper={paper} onDone={id => nav({ to: "/result", search: { id, live: false, timed: true } })} />;
   return <McqPaper key={exam || chapter || s} subject={s} chapterId={chapter ?? null} paper={paper} onDone={(id, live) => nav({ to: "/result", search: { id, live, timed: false } })} />;
 }
 
 
-function TimedChapterExam({ subject, chapterId, paper, onDone }: { subject: string; chapterId: string | null; paper: Extract<Paper, { mode: "practice" }>; onDone: (id: string) => void }) {
+function TimedChapterExam({ subject, chapterId, durationMinutes, paper, onDone }: { subject: string; chapterId: string | null; durationMinutes: number; paper: Extract<Paper, { mode: "practice" }>; onDone: (id: string) => void }) {
   const { t, lang } = useLang();
   const [session, setSession] = useState<{ attempt_id: string; deadline_at: string; server_time: string; questions: Question[]; saved_answers?: Record<string, number> } | null>(null);
   const [answers, setAnswers] = useState<Record<string, number>>({});
@@ -79,7 +80,7 @@ function TimedChapterExam({ subject, chapterId, paper, onDone }: { subject: stri
       try {
         if (!chapterId) throw new Error("A chapter must be selected for a timed exam.");
         const { data, error } = await supabase.rpc("start_timed_chapter_exam", {
-          _subject: subject, _chapter_id: chapterId, _duration_seconds: 1800,
+          _subject: subject, _chapter_id: chapterId, _duration_seconds: durationMinutes * 60,
         });
         if (error) throw error;
         if (!active) return;
@@ -98,7 +99,7 @@ function TimedChapterExam({ subject, chapterId, paper, onDone }: { subject: stri
       }
     })();
     return () => { active = false; if (saveTimer.current) clearTimeout(saveTimer.current); };
-  }, [subject, chapterId]);
+  }, [subject, chapterId, durationMinutes]);
 
   useEffect(() => {
     if (!session) return;
