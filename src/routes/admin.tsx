@@ -37,11 +37,11 @@ function parseBulkMcq(source: string): ParsedMcq[] {
       const line = raw.trim();
       if (!line) continue;
       const answer = line.match(/^(?:answer|ans|correct(?:\s+answer)?|সঠিক\s*উত্তর|উত্তর)\s*[:：-]?\s*([A-Dকখগঘ1-4])\s*$/i);
-      if (answer) { answerToken = answer[1].toUpperCase(); continue; }
+      if (answer) { answerToken = answer[1]?.toUpperCase() ?? ""; continue; }
       const option = line.match(/^([A-Dকখগঘ])\s*[).:：-]\s*(.+)$/i);
       if (option) {
         readingOptions = true;
-        optionMap.set(option[1].toUpperCase(), option[2].trim());
+        optionMap.set(option[1]?.toUpperCase() ?? "", (option[2] ?? "").trim());
       } else if (!readingOptions && !/^(?:answer|ans|correct|সঠিক|উত্তর)/i.test(line)) {
         questionLines.push(line);
       } else if (readingOptions && optionMap.size) {
