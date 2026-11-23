@@ -38,9 +38,8 @@ BEGIN
 
   SELECT * INTO v_exam FROM public.live_exams WHERE id = v_attempt.exam_id;
   IF NOT FOUND THEN RAISE EXCEPTION 'Live exam not found'; END IF;
-  IF now() > v_attempt.started_at + make_interval(mins => v_exam.duration_minutes) + interval '5 seconds' THEN
-    RAISE EXCEPTION 'Exam time has expired';
-  END IF;
+  -- An expired but unsubmitted attempt is returned with its past deadline.
+  -- The client immediately submits it; submit_live_exam discards late answers.
 
   FOR v_item IN SELECT key, value FROM jsonb_each(_answers)
   LOOP
