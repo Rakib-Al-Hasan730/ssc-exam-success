@@ -65,7 +65,11 @@ function Register() {
         setBusy(false);
         if (error) return void toast.error(error.message);
         if (data.session) nav({ to: "/dashboard" });
-        else toast.error(t("Phone confirmation is enabled. Disable Confirm phone in Auth settings to register without OTP.", "Auth settings থেকে Confirm phone বন্ধ করতে হবে, যাতে OTP ছাড়াই রেজিস্ট্রেশন হয়।"));
+        else {
+          setPendingPhone(phone);
+          setAwaitingOtp(true);
+          toast.success(t("A verification code has been sent to your phone.", "তোমার ফোনে যাচাইকরণ কোড পাঠানো হয়েছে।"));
+        }
       }}>
         <div className="mb-1"><div className="mb-2 inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-primary/70"><ShieldCheck className="h-3.5 w-3.5"/> Secure student access</div><h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">{t("Student Registration", "শিক্ষার্থী রেজিস্ট্রেশন")}</h1></div>
 
@@ -78,6 +82,7 @@ function Register() {
             <button type="button" disabled={busy} className="text-sm font-semibold text-accent" onClick={async()=>{setBusy(true);const {error}=await supabase.auth.resend({type:"sms",phone:pendingPhone});setBusy(false);if(error)toast.error(error.message);else toast.success(t("A new code has been sent.","নতুন কোড পাঠানো হয়েছে।"));}}>{t("Resend code","আবার কোড পাঠাও")}</button>
           </div>
         ) : (
+        <>
         <div className="grid gap-1.5">
           <label htmlFor="register-name" className="text-sm font-semibold">{t("Enter your name", "তোমার নাম লিখো")}</label>
           <input id="register-name" required name="full_name" className={input+" h-12 rounded-xl"} autoComplete="name" placeholder={t("Your full name", "তোমার পুরো নাম")} />
@@ -101,8 +106,8 @@ function Register() {
         <button type="submit" disabled={busy} className={btn + " h-12 w-full justify-center rounded-xl text-sm font-extrabold shadow-lg shadow-primary/15 disabled:cursor-not-allowed disabled:opacity-60"}>
           {busy ? t("Creating account…", "অ্যাকাউন্ট তৈরি হচ্ছে…") : t("Create Account", "অ্যাকাউন্ট তৈরি করো")}
         </button>
-
-        ) }
+        </>
+        )}
         <p className="text-center text-sm text-muted-foreground">{t("Already registered?", "আগে থেকেই রেজিস্টার্ড?")} <Link to="/login" className="font-semibold text-accent">{t("Login", "লগইন")}</Link></p>
       </form>
       </div>
