@@ -146,6 +146,10 @@ BEGIN
     'negative_mark', v_exam.negative_mark,
     'started_at', v_attempt.started_at,
     'server_time', now(),
+    'deadline_at', LEAST(
+      v_attempt.started_at + make_interval(mins => v_exam.duration_minutes),
+      v_exam.ends_at
+    ),
     'saved_answers', COALESCE(v_attempt.answers, '{}'::jsonb),
     'questions', v_paper
   );
