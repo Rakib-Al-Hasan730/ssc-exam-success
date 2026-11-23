@@ -1,6 +1,5 @@
 -- Persist live-exam answers server-side and validate every selected option.
--- The app uses this RPC only; students cannot directly UPDATE attempt rows.
-
+-- Students cannot directly UPDATE attempt rows; these RPCs verify auth.uid().
 BEGIN;
 
 ALTER TABLE public.live_exam_attempts
@@ -18,7 +17,6 @@ AS $function$
 DECLARE
   v_uid uuid := auth.uid();
   v_attempt public.live_exam_attempts%rowtype;
-  v_exam public.live_exams%rowtype;
   v_item record;
   v_question_id uuid;
   v_saved jsonb := '{}'::jsonb;
@@ -32,14 +30,8 @@ BEGIN
   FROM public.live_exam_attempts
   WHERE id = _attempt_id AND user_id = v_uid
   FOR UPDATE;
-
   IF NOT FOUND THEN RAISE EXCEPTION 'Exam attempt not found'; END IF;
   IF v_attempt.submitted_at IS NOT NULL THEN RAISE EXCEPTION 'Exam already submitted'; END IF;
-
-  SELECT * INTO v_exam FROM public.live_exams WHERE id = v_attempt.exam_id;
-  IF NOT FOUND THEN RAISE EXCEPTION 'Live exam not found'; END IF;
-  -- An expired but unsubmitted attempt is returned with its past deadline.
-  -- The client immediately submits it; submit_live_exam discards late answers.
 
   FOR v_item IN SELECT key, value FROM jsonb_each(_answers)
   LOOP
@@ -61,13 +53,12 @@ BEGIN
       RAISE EXCEPTION 'Invalid answer option';
     END IF;
 
-    v_saved := v_saved || jsonb_build_object(v_question_id::text, (v_item.value #>> '{}')::integer);
+    v_saved := v_saved || jsonb_build_object(
+      v_question_id::text, (v_item.value #>> '{}')::integer
+    );
   END LOOP;
 
-  UPDATE public.live_exam_attempts
-  SET answers = v_saved
-  WHERE id = _attempt_id;
-
+  UPDATE public.live_exam_attempts SET answers = v_saved WHERE id = _attempt_id;
   RETURN now();
 END;
 $function$;
@@ -92,7 +83,6 @@ BEGIN
   SELECT * INTO v_exam
   FROM public.live_exams
   WHERE id = _exam_id AND status = 'published';
-
   IF NOT FOUND THEN RAISE EXCEPTION 'Exam is not available'; END IF;
 
   SELECT * INTO v_attempt
@@ -106,14 +96,18 @@ BEGIN
     INSERT INTO public.live_exam_attempts(exam_id, user_id)
     VALUES (_exam_id, v_uid)
     ON CONFLICT (exam_id, user_id) DO NOTHING;
-
     SELECT * INTO v_attempt
     FROM public.live_exam_attempts
     WHERE exam_id = _exam_id AND user_id = v_uid;
   END IF;
 
-  IF v_attempt.submitted_at IS NOT NULL THEN RAISE EXCEPTION 'You have already submitted this exam'; END IF;
-  IF now() > v_attempt.started_at + make_interval(mins => v_exam.duration_minutes) + interval '5 seconds' THEN
+  IF v_attempt.submitted_at IS NOT NULL THEN
+    RAISE EXCEPTION 'You have already submitted this exam';
+  END IF;
+  IF now() > LEAST(
+    v_attempt.started_at + make_interval(mins => v_exam.duration_minutes),
+    v_exam.ends_at
+  ) + interval '5 seconds' THEN
     RAISE EXCEPTION 'Your exam time has expired';
   END IF;
 
@@ -129,7 +123,9 @@ BEGIN
   JOIN public.mcq_questions q ON q.id = leq.question_id
   WHERE leq.exam_id = _exam_id;
 
-  IF jsonb_array_length(v_paper) = 0 THEN RAISE EXCEPTION 'This exam has no questions'; END IF;
+  IF jsonb_array_length(v_paper) = 0 THEN
+    RAISE EXCEPTION 'This exam has no questions';
+  END IF;
 
   RETURN jsonb_build_object(
     'attempt_id', v_attempt.id,
@@ -139,7 +135,10 @@ BEGIN
     'negative_mark', v_exam.negative_mark,
     'started_at', v_attempt.started_at,
     'server_time', now(),
-    'deadline_at', v_attempt.started_at + make_interval(mins => v_exam.duration_minutes),
+    'deadline_at', LEAST(
+      v_attempt.started_at + make_interval(mins => v_exam.duration_minutes),
+      v_exam.ends_at
+    ),
     'saved_answers', COALESCE(v_attempt.answers, '{}'::jsonb),
     'questions', v_paper
   );
@@ -179,7 +178,6 @@ BEGIN
   FROM public.live_exam_attempts
   WHERE id = _attempt_id AND user_id = v_uid
   FOR UPDATE;
-
   IF NOT FOUND THEN RAISE EXCEPTION 'Exam attempt not found'; END IF;
   IF v_attempt.submitted_at IS NOT NULL THEN RETURN _attempt_id; END IF;
 
@@ -202,75 +200,19 @@ BEGIN
     END IF;
 
     IF jsonb_typeof(v_item.value) <> 'number'
-       OR (v_item.value #>> '{}') !~ '^[0-3]
-    v_attempt.started_at + make_interval(mins => v_exam.duration_minutes),
-    v_exam.ends_at
-  ) + interval '5 seconds' THEN
-    v_validated := '{}'::jsonb;
-  END IF;
-
-  FOR v_item IN
-    SELECT q.id, q.question, q.options, a.correct, leq.points
-    FROM public.live_exam_questions leq
-    JOIN public.mcq_questions q ON q.id = leq.question_id
-    JOIN public.mcq_answers a ON a.question_id = q.id
-    WHERE leq.exam_id = v_attempt.exam_id
-    ORDER BY md5(q.id::text || v_uid::text)
-  LOOP
-    v_pick := NULLIF(v_validated->>(v_item.id::text), '')::integer;
-    v_total := v_total + v_item.points;
-
-    IF v_pick IS NULL THEN
-      v_skip := v_skip + 1;
-    ELSIF v_pick = v_item.correct THEN
-      v_correct := v_correct + 1;
-      v_score := v_score + v_item.points;
-    ELSE
-      v_wrong := v_wrong + 1;
-      v_score := v_score - (v_exam.negative_mark * v_item.points);
-    END IF;
-
-    v_details := v_details || jsonb_build_object(
-      'id', v_item.id,
-      'question', v_item.question,
-      'options', to_jsonb(v_item.options),
-      'correct', v_item.correct,
-      'picked', v_pick,
-      'points', v_item.points
-    );
-  END LOOP;
-
-  v_score := GREATEST(v_score, 0);
-
-  UPDATE public.live_exam_attempts
-  SET submitted_at = now(),
-      answers = v_validated,
-      correct = v_correct,
-      incorrect = v_wrong,
-      unanswered = v_skip,
-      total = v_total,
-      score = v_score,
-      details = v_details
-  WHERE id = _attempt_id;
-
-  RETURN _attempt_id;
-END;
-$function$;
-
-REVOKE EXECUTE ON FUNCTION public.submit_live_exam(uuid, jsonb) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.submit_live_exam(uuid, jsonb) TO authenticated, service_role;
-
-COMMIT;
- THEN
+       OR (v_item.value #>> '{}') !~ '^[0-3]$' THEN
       RAISE EXCEPTION 'Invalid answer option';
     END IF;
 
-    v_validated := v_validated || jsonb_build_object(v_question_id::text, (v_item.value #>> '{}')::integer);
+    v_validated := v_validated || jsonb_build_object(
+      v_question_id::text, (v_item.value #>> '{}')::integer
+    );
   END LOOP;
 
-  -- Keep server-autosaved choices when the final submit payload is incomplete.
+  -- Merge final client payload over the server-autosaved answers.
   v_validated := COALESCE(v_attempt.answers, '{}'::jsonb) || v_validated;
 
+  -- Late submissions are recorded, but late answers do not receive marks.
   IF now() > LEAST(
     v_attempt.started_at + make_interval(mins => v_exam.duration_minutes),
     v_exam.ends_at
@@ -310,7 +252,6 @@ COMMIT;
   END LOOP;
 
   v_score := GREATEST(v_score, 0);
-
   UPDATE public.live_exam_attempts
   SET submitted_at = now(),
       answers = v_validated,
