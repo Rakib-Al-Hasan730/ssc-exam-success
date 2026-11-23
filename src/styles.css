@@ -2955,3 +2955,20 @@ img,svg,video,canvas{max-width:100%}
 @media(max-width:767px) and (max-width:339px){.dashboard-stat-grid,.admin-stat-grid,.result-page .result-stat-grid{grid-template-columns:1fr!important}}
 @media(hover:hover) and (pointer:fine) and (max-width:767px){a:hover,button:hover{filter:brightness(.99)}}
 @media(prefers-reduced-motion:reduce){@media(max-width:767px){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}}
+
+/* Compact card structure follows the existing Home card markup */
+@media(max-width:767px){
+.learning-path-card{position:relative!important;display:grid!important;grid-template-columns:52px minmax(0,1fr) 32px!important;grid-template-rows:auto auto auto!important;align-items:center!important;column-gap:12px!important;row-gap:4px!important;padding:14px 15px!important}
+.learning-path-card>span:first-of-type{display:contents!important}
+.learning-path-card .learning-path-icon{grid-column:1!important;grid-row:1 / span 3!important;width:52px!important;height:52px!important;align-self:center!important}
+.learning-path-card>span:nth-of-type(2){position:absolute!important;top:8px!important;right:52px!important;font-size:12px!important;line-height:1!important;opacity:1!important;padding:4px 6px!important;border-radius:999px;background:rgba(255,255,255,.7)}
+.learning-path-card>span:nth-of-type(3){grid-column:2!important;grid-row:1!important;margin:0!important;font-size:17px!important;line-height:1.3!important;font-weight:700!important}
+.learning-path-card>span:nth-of-type(4){grid-column:2!important;grid-row:2!important;margin:0!important;font-size:14px!important;line-height:1.45!important;color:#475569!important;opacity:1!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.learning-path-card>span:nth-of-type(5){display:contents!important}
+.learning-path-card>span:nth-of-type(5)>span:first-child{grid-column:2!important;grid-row:3!important;padding:0!important;font-size:13px!important;color:inherit!important}
+.learning-path-card .learning-path-arrow{grid-column:3!important;grid-row:1 / span 3!important;width:32px!important;height:32px!important;align-self:center!important}
+.learning-path-violet{color:#7E22CE!important}.learning-path-teal{color:#15803D!important}.learning-path-amber{color:#C2410C!important}
+.learning-path-blue{color:#4338CA!important}
+.learning-path-card>span:nth-of-type(3){color:inherit!important}
+.learning-path-card>span:nth-of-type(4){color:#475569!important}
+}
