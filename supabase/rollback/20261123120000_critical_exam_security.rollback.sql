@@ -1,0 +1,15 @@
+-- SAFE ROLLBACK POLICY
+-- This security migration is intentionally forward-only for its critical protections.
+-- Do NOT restore the previous handle_new_user() function: it promoted the first
+-- signup to admin. Do NOT restore the old has_role(), check_practice_answer(),
+-- or submit_live_exam() definitions: they permit role probing, live answer-key
+-- disclosure, or scoring after the server deadline.
+-- Do NOT restore broad anon table grants or authenticated TRUNCATE privileges.
+--
+-- The migration does not delete or rewrite student data. If an application
+-- compatibility issue occurs, roll back the application commit while retaining
+-- these database security protections. Reverting these protections requires a
+-- separately reviewed security decision and a fresh backup.
+--
+-- No SQL rollback is intentionally executed here.
+SELECT 'Critical security protections retained; no unsafe automatic rollback.' AS rollback_status;
