@@ -17,7 +17,6 @@ export const Route = createFileRoute("/subjects/chapters")({
 const subjectIcons: Record<string, typeof BookOpen> = { bangla: BookText, english: Languages, math: Calculator, physics: Atom, chemistry: FlaskConical, biology: Dna, ict: Monitor, hmath: Ruler };
 function ChapterExplorer() {
   const pathname = useRouterState({ select: state => state.location.pathname });
-  if (pathname !== "/subjects/chapters") return <Outlet />;
   const { t, lang } = useLang();
   const { s } = Route.useSearch();
   const { user } = useAuth();
@@ -49,6 +48,7 @@ function ChapterExplorer() {
     return `${title} ${ch.title} ${ch.title_bn || ""} ${ch.chapter_no}`.toLowerCase().includes(search.toLowerCase());
   }), [data?.chapters, lang, search]);
   const displayNumber = (value: number) => lang === "bn" ? value.toLocaleString("bn-BD") : String(value);
+  if (pathname !== "/subjects/chapters") return <Outlet />;
   return (
     <>
       <PageTitle title={t("Explore Chapters", "অধ্যায়গুলো দেখো")} sub={t("Choose a chapter and begin focused MCQ practice.", "একটি অধ্যায় বেছে নিয়ে MCQ অনুশীলন শুরু করো।")} />
