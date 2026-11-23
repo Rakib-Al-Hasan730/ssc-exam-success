@@ -2811,3 +2811,45 @@ body:has(.mobile-bottom-nav) .site-footer{margin-bottom:calc(64px + env(safe-are
 .mobile-account-sheet>a:active,.mobile-account-sheet>button:active{background:#EEF0FF}.mobile-account-sheet .mobile-sheet-logout{color:#DC2626}
 }
 @media(min-width:768px){.mobile-bottom-nav,.mobile-account-backdrop{display:none!important}}
+
+/* PART 3 — Compact learning-path and subject cards */
+@media(max-width:767px){
+.learning-path-stage>div.mt-10{display:grid!important;grid-template-columns:1fr!important;gap:12px!important;margin-top:20px!important}
+.learning-path-card{min-height:0!important;height:auto!important;min-width:0;padding:14px 15px!important;border-radius:20px!important;display:grid!important;grid-template-columns:52px minmax(0,1fr) 32px!important;grid-template-rows:auto auto!important;align-items:center;column-gap:12px!important;row-gap:5px!important;overflow:hidden}
+.learning-path-card>.learning-path-orb{display:none!important}
+.learning-path-card>.learning-path-icon{grid-column:1;grid-row:1 / span 3;width:52px!important;height:52px!important;border-radius:15px!important;align-self:center}
+.learning-path-card>.learning-path-icon svg{width:23px!important;height:23px!important}
+.learning-path-card>:not(.learning-path-orb):not(.learning-path-icon):not(.learning-path-arrow){grid-column:2;min-width:0}
+.learning-path-card .learning-path-arrow{grid-column:3;grid-row:1 / span 3;width:32px!important;height:32px!important;align-self:center}
+.learning-path-card h3,.learning-path-card .text-xl,.learning-path-card .text-lg{font-size:17px!important;line-height:1.3!important;font-weight:700!important}
+.learning-path-card p{font-size:14px!important;line-height:1.45!important;color:#475569!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.learning-path-card a,.learning-path-card .text-primary{font-size:13px!important;font-weight:700!important}
+.learning-path-card .learning-path-number,.learning-path-card [data-number]{font-size:12px!important}
+.learning-path-card{color:#334155!important}
+.learning-path-blue,.learning-path-indigo{color:#4338CA!important}
+.learning-path-purple{color:#7E22CE!important}
+.learning-path-green{color:#15803D!important}
+.learning-path-orange{color:#C2410C!important}
+.learning-path-pink{color:#BE185D!important}
+.learning-path-card :is(h3,h4,.font-bold,.font-extrabold){color:inherit!important}
+.learning-path-card p,.learning-path-card .text-muted-foreground{color:#475569!important}
+.learning-path-card .learning-path-arrow{background:rgba(255,255,255,.7)!important;color:inherit!important}
+.home-subject-grid,.subject-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+.subject-mini-card,.subject-choice-card{min-width:0;min-height:0!important;height:150px!important;padding:12px!important;border-radius:17px!important;overflow:hidden}
+.subject-mini-card{display:flex!important;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:5px}
+.subject-mini-card .subject-mini-icon,.subject-mini-card>span:first-child{width:38px!important;height:38px!important;min-width:38px!important;border-radius:12px!important}
+.subject-mini-card .subject-mini-title{font-size:15px!important;line-height:1.25!important}
+.subject-mini-card .subject-mini-chips{margin-top:auto!important;font-size:11px!important;line-height:1.2}
+.subject-choice-card{display:flex!important;flex-direction:column;align-items:flex-start;text-align:left!important;gap:0!important}
+.subject-choice-card .subject-choice-number{position:absolute!important;top:9px!important;right:10px!important;font-size:12px!important;line-height:1!important;opacity:1!important;color:#64748B!important;background:rgba(255,255,255,.72);border-radius:999px;padding:4px 6px}
+.subject-choice-card .subject-choice-check{top:8px!important;right:8px!important}
+.subject-choice-card .subject-choice-icon{width:42px!important;height:42px!important;display:grid!important;place-items:center;border-radius:13px!important;margin:0!important}
+.subject-choice-card .subject-choice-icon svg{width:22px!important;height:22px!important}
+.subject-choice-card .subject-choice-title{margin-top:9px!important;font-size:15px!important;line-height:1.25!important;font-weight:750!important;color:#1E293B!important}
+.subject-choice-card .subject-choice-description{display:none!important}
+.subject-choice-card .subject-choice-chips{margin-top:7px!important;display:flex!important;flex-wrap:nowrap!important;max-width:100%;overflow:hidden;font-size:11px!important}
+.subject-choice-card .subject-choice-chips span{white-space:nowrap;font-size:10px!important;padding:4px 6px!important}
+.subject-choice-card .subject-choice-meta{display:none!important}
+.subject-choice-card:active,.subject-mini-card:active,.learning-path-card:active{transform:scale(.985)}
+}
+@media(max-width:339px){.home-subject-grid,.subject-grid{grid-template-columns:1fr!important}.subject-mini-card,.subject-choice-card{height:auto!important;min-height:112px!important}}
