@@ -60,10 +60,10 @@ function Result() {
   const pct = total ? Math.max(0, Math.round((score / Number(total)) * 100)) : 0;
   const details = (live ? la!.details : a!.details) as unknown as Detail[];
   return (
-    <div className="min-h-[85vh] bg-[radial-gradient(ellipse_at_top,_rgba(29,78,216,0.08),_transparent_42%),var(--surface-muted)] px-4 py-10 sm:py-14">
+    <div className="result-page min-h-[85vh] bg-[radial-gradient(ellipse_at_top,_rgba(29,78,216,0.08),_transparent_42%),var(--surface-muted)] px-4 py-10 sm:py-14">
       <div className="mx-auto max-w-4xl">
         <div className="overflow-hidden rounded-[2rem] border border-border/70 bg-card shadow-[0_24px_80px_-36px_rgba(8,27,63,0.4)]">
-          <div className="relative overflow-hidden bg-gradient-to-br from-[#081B3F] via-[#12306E] to-[#1D4ED8] px-6 py-10 text-center text-white sm:py-12">
+          <div className="result-hero relative overflow-hidden bg-gradient-to-br from-[#081B3F] via-[#12306E] to-[#1D4ED8] px-6 py-10 text-center text-white sm:py-12">
             <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full border border-white/10"/><div className="pointer-events-none absolute -left-16 -bottom-32 h-72 w-72 rounded-full border border-white/10"/>
             <div className="relative">
             <div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl border border-white/20 bg-white/10 shadow-lg backdrop-blur"><Trophy className="h-7 w-7"/></div>
@@ -79,7 +79,7 @@ function Result() {
               </div>
               <div><div className="text-sm text-muted-foreground">{live ? "Live Exam" : subjectName(subject,lang)}</div><div className="mt-1 font-display text-3xl font-extrabold text-primary">{score} <span className="text-base font-medium text-muted-foreground">/ {total}</span></div><div className="mt-2 text-sm text-muted-foreground">সঠিক উত্তরের সংখ্যা {correct} · {live ? "Negative marking applied" : "প্রতি সঠিক উত্তরে ১ নম্বর"}</div><div className="mt-4 flex flex-wrap gap-2"><span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">{pct>=80?"Excellent":pct>=60?"Good effort":pct>=40?"Keep improving":"Practice more"}</span></div></div>
             </div>
-            <div className="mt-9 grid grid-cols-3 gap-3">
+            <div className="result-stat-grid mt-9 grid grid-cols-3 gap-3">
               <div className="rounded-2xl border border-emerald-200/70 bg-emerald-50/80 p-4 text-center shadow-sm"><CheckCircle2 className="mx-auto h-5 w-5 text-emerald-600"/><div className="mt-1 text-2xl font-extrabold text-emerald-700">{correct}</div><div className="text-xs text-emerald-700">Correct</div></div>
               <div className="rounded-2xl border border-rose-200/70 bg-rose-50/80 p-4 text-center shadow-sm"><XCircle className="mx-auto h-5 w-5 text-rose-600"/><div className="mt-1 text-2xl font-extrabold text-rose-700">{incorrect}</div><div className="text-xs text-rose-700">Incorrect</div></div>
               <div className="rounded-2xl border border-border/70 bg-muted/70 p-4 text-center shadow-sm"><MinusCircle className="mx-auto h-5 w-5 text-muted-foreground"/><div className="mt-1 text-2xl font-extrabold text-primary">{unanswered}</div><div className="text-xs text-muted-foreground">Skipped</div></div>
@@ -100,8 +100,8 @@ function Result() {
         </section>}
         {live && !leaderboardQuery.isLoading && leaderboardQuery.data && !leaderboardQuery.data.available && <p className="mt-6 rounded-xl border bg-card p-4 text-sm text-muted-foreground">Leaderboard পরীক্ষার নির্ধারিত সময় শেষ হলে প্রকাশিত হবে।</p>}
         <div className="mt-10 flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-display text-xl font-bold text-primary">Answer Review</h2><p className="text-sm text-muted-foreground">প্রতিটি প্রশ্নের উত্তর ও ব্যাখ্যা দেখে নাও।</p></div><span className="text-xs text-muted-foreground">{details.length} Questions</span></div>
-        <div className="mt-4 space-y-3">
-          {details.map((d,i)=>{const right=d.picked===d.correct;return <div key={d.id??i} className="rounded-2xl border border-border/70 bg-card p-4 shadow-sm transition hover:shadow-md sm:p-5"><div className="flex items-start gap-3"><span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl text-xs font-extrabold ${d.picked===null?"bg-muted text-muted-foreground":right?"bg-emerald-100 text-emerald-700":"bg-rose-100 text-rose-700"}`}>{i+1}</span><div className="min-w-0 flex-1"><p className="font-semibold leading-relaxed">{d.question}</p><div className="mt-3 grid gap-2 sm:grid-cols-2">{d.options.map((option,j)=><div key={j} className={`rounded-lg border px-3 py-2 text-sm ${j===d.correct?"border-emerald-300 bg-emerald-50 text-emerald-800":j===d.picked?"border-rose-300 bg-rose-50 text-rose-800":"text-muted-foreground"}`}>{ "ABCD"[j]}. {option}{j===d.correct?" · Correct":j===d.picked?" · Your answer":""}</div>)}</div>{d.explanation&&<p className="mt-3 rounded-lg bg-secondary/70 p-3 text-sm leading-relaxed"><b>ব্যাখ্যা:</b> {d.explanation}</p>}</div></div></div>})}
+        <div className="answer-review-list mt-4 space-y-3">
+          {details.map((d,i)=>{const right=d.picked===d.correct;return <div key={d.id??i} className="answer-review-item rounded-2xl border border-border/70 bg-card p-4 shadow-sm transition hover:shadow-md sm:p-5"><div className="flex items-start gap-3"><span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl text-xs font-extrabold ${d.picked===null?"bg-muted text-muted-foreground":right?"bg-emerald-100 text-emerald-700":"bg-rose-100 text-rose-700"}`}>{i+1}</span><div className="min-w-0 flex-1"><p className="font-semibold leading-relaxed">{d.question}</p><div className="mt-3 grid gap-2 sm:grid-cols-2">{d.options.map((option,j)=><div key={j} className={`rounded-lg border px-3 py-2 text-sm ${j===d.correct?"border-emerald-300 bg-emerald-50 text-emerald-800":j===d.picked?"border-rose-300 bg-rose-50 text-rose-800":"text-muted-foreground"}`}>{ "ABCD"[j]}. {option}{j===d.correct?" · Correct":j===d.picked?" · Your answer":""}</div>)}</div>{d.explanation&&<p className="mt-3 rounded-lg bg-secondary/70 p-3 text-sm leading-relaxed"><b>ব্যাখ্যা:</b> {d.explanation}</p>}</div></div></div>})}
         </div>
         <div className="mt-8 flex flex-wrap gap-3 rounded-2xl border border-border/70 bg-card p-4 shadow-sm sm:p-5"><Link to="/subjects" search={{s:subject}} className={btn}>Practice Again</Link><Link to="/dashboard" className={btnLight}>My Dashboard</Link></div>
       </div>
