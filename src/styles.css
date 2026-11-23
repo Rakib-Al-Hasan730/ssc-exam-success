@@ -4632,3 +4632,75 @@ img,svg,video,canvas{max-width:100%}
 @media (prefers-reduced-motion: reduce) {
   .chapter-explorer-card { transition:none; }
 }
+
+
+/* Chapter cards: compact layout with clear, high-contrast pastel surfaces */
+.chapter-explorer-card {
+  min-height: 112px !important;
+  padding: 12px !important;
+  gap: 0 !important;
+  border-width: 1px !important;
+  border-color: var(--chapter-border) !important;
+  border-radius: 16px !important;
+  background: var(--chapter-bg) !important;
+  color: #172554 !important;
+  box-shadow: 0 5px 14px rgba(30, 41, 59, .07) !important;
+}
+.chapter-explorer-card::before { opacity: 0 !important; }
+.chapter-explorer-card:hover::before { opacity: 0 !important; }
+.chapter-explorer-card:hover {
+  border-color: var(--chapter-accent) !important;
+  box-shadow: 0 9px 20px rgba(30, 41, 59, .12) !important;
+}
+.chapter-explorer-card .chapter-card-orb {
+  width: 76px !important;
+  height: 76px !important;
+  right: -22px !important;
+  top: -27px !important;
+  border-color: var(--chapter-orb) !important;
+  background: transparent !important;
+}
+.chapter-explorer-card .chapter-number-pill {
+  padding: 5px 9px !important;
+  border-color: var(--chapter-border) !important;
+  background: rgba(255,255,255,.78) !important;
+  color: var(--chapter-accent) !important;
+  font-size: 10px !important;
+  line-height: 1.2 !important;
+  box-shadow: none !important;
+}
+.chapter-explorer-card .chapter-arrow {
+  width: 28px !important;
+  height: 28px !important;
+  border-color: var(--chapter-border) !important;
+  background: rgba(255,255,255,.78) !important;
+  color: var(--chapter-accent) !important;
+}
+.chapter-explorer-card > span:nth-of-type(3) {
+  margin-top: 8px !important;
+  color: #172554 !important;
+  font-size: 14px !important;
+  line-height: 1.35 !important;
+  overflow-wrap: anywhere;
+}
+.chapter-explorer-card > span:nth-of-type(4) {
+  margin-top: 2px !important;
+  color: #475569 !important;
+  font-size: 11px !important;
+  line-height: 1.35 !important;
+}
+.chapter-explorer-card > span:last-child {
+  padding-top: 7px !important;
+  color: #475569 !important;
+  font-size: 10px !important;
+  line-height: 1.25 !important;
+}
+.chapter-explorer-card > span:last-child svg { color: var(--chapter-accent) !important; }
+.chapter-tone-0 { --chapter-bg: #EEF2FF; --chapter-border: #C7D2FE; --chapter-accent: #4338CA; --chapter-orb: rgba(67,56,202,.16); }
+.chapter-tone-1 { --chapter-bg: #EAF6FF; --chapter-border: #BAE6FD; --chapter-accent: #0369A1; --chapter-orb: rgba(3,105,161,.16); }
+.chapter-tone-2 { --chapter-bg: #E9F8F2; --chapter-border: #A7F3D0; --chapter-accent: #047857; --chapter-orb: rgba(4,120,87,.16); }
+.chapter-tone-3 { --chapter-bg: #F5EEFF; --chapter-border: #DDD6FE; --chapter-accent: #6D28D9; --chapter-orb: rgba(109,40,217,.16); }
+@media (max-width:459px) {
+  .chapter-explorer-card { min-height: 106px !important; padding: 10px !important; }
+  .chapter-explorer-card > span:nth-of-type(3) { font-size: 13px !important; }
+}
