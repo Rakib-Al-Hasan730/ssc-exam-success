@@ -130,6 +130,42 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
+  // Mobile recovery: use a document navigation for internal links. This avoids
+  // stale client-router state leaving the app shell blank during route changes
+  // on mobile browsers; the Supabase session remains in browser storage.
+  useEffect(() => {
+    const handleMobileNavigation = (event: MouseEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey ||
+        !window.matchMedia("(max-width: 767px)").matches
+      ) return;
+
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const anchor = target.closest<HTMLAnchorElement>("a[href]");
+      if (!anchor || anchor.target === "_blank" || anchor.hasAttribute("download")) return;
+
+      const destination = new URL(anchor.href, window.location.href);
+      if (destination.origin !== window.location.origin) return;
+      if (
+        destination.pathname === window.location.pathname &&
+        destination.search === window.location.search &&
+        destination.hash === window.location.hash
+      ) return;
+
+      event.preventDefault();
+      window.location.assign(destination.href);
+    };
+
+    document.addEventListener("click", handleMobileNavigation, true);
+    return () => document.removeEventListener("click", handleMobileNavigation, true);
+  }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
