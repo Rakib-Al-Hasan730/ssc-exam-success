@@ -15,30 +15,32 @@ export type Database = {
   public: {
     Tables: {
       chapters: {
-        Row: { id: string; subject: string; chapter_no: number; title: string; title_bn: string; created_at: string }
-        Insert: { id?: string; subject: string; chapter_no: number; title: string; title_bn?: string; created_at?: string }
-        Update: { id?: string; subject?: string; chapter_no?: number; title?: string; title_bn?: string; created_at?: string }
+        Row: {
+          chapter_no: number
+          created_at: string
+          id: string
+          subject: string
+          title: string
+          title_bn: string
+        }
+        Insert: {
+          chapter_no: number
+          created_at?: string
+          id?: string
+          subject: string
+          title: string
+          title_bn?: string
+        }
+        Update: {
+          chapter_no?: number
+          created_at?: string
+          id?: string
+          subject?: string
+          title?: string
+          title_bn?: string
+        }
         Relationships: []
       }
-      live_exams: {
-        Row: { id: string; title: string; subject: string; duration_minutes: number; starts_at: string; ends_at: string; negative_mark: number; status: string; show_result: boolean; created_by: string; created_at: string }
-        Insert: { id?: string; title: string; subject: string; duration_minutes: number; starts_at: string; ends_at: string; negative_mark?: number; status?: string; show_result?: boolean; created_by: string; created_at?: string }
-        Update: { id?: string; title?: string; subject?: string; duration_minutes?: number; starts_at?: string; ends_at?: string; negative_mark?: number; status?: string; show_result?: boolean; created_by?: string; created_at?: string }
-        Relationships: []
-      }
-      live_exam_questions: {
-        Row: { id: string; exam_id: string; question_id: string; position: number; points: number }
-        Insert: { id?: string; exam_id: string; question_id: string; position: number; points?: number }
-        Update: { id?: string; exam_id?: string; question_id?: string; position?: number; points?: number }
-        Relationships: []
-      }
-      live_exam_attempts: {
-        Row: { id: string; exam_id: string; user_id: string; started_at: string; submitted_at: string | null; correct: number; incorrect: number; unanswered: number; score: number; total: number; details: Json }
-        Insert: { id?: string; exam_id: string; user_id: string; started_at?: string; submitted_at?: string | null; correct?: number; incorrect?: number; unanswered?: number; score?: number; total?: number; details?: Json }
-        Update: { id?: string; exam_id?: string; user_id?: string; started_at?: string; submitted_at?: string | null; correct?: number; incorrect?: number; unanswered?: number; score?: number; total?: number; details?: Json }
-        Relationships: []
-      }
-
       cq_questions: {
         Row: {
           created_at: string
@@ -66,41 +68,44 @@ export type Database = {
       cq_submissions: {
         Row: {
           created_at: string
+          feedback: string
           file_paths: string[]
           id: string
+          marks: number | null
+          status: string
           subject: string
           user_id: string
-          status: string
-          marks: number | null
-          feedback: string
         }
         Insert: {
           created_at?: string
+          feedback?: string
           file_paths: string[]
           id?: string
+          marks?: number | null
+          status?: string
           subject: string
           user_id: string
-          status?: string
-          marks?: number | null
-          feedback?: string
         }
         Update: {
           created_at?: string
+          feedback?: string
           file_paths?: string[]
           id?: string
+          marks?: number | null
+          status?: string
           subject?: string
           user_id?: string
-          status?: string
-          marks?: number | null
-          feedback?: string
         }
         Relationships: []
       }
       exam_attempts: {
         Row: {
+          attempt_type: string
+          chapter_id: string | null
           correct: number
           created_at: string
           details: Json
+          duration_seconds: number
           id: string
           incorrect: number
           subject: string
@@ -109,9 +114,12 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          attempt_type?: string
+          chapter_id?: string | null
           correct: number
           created_at?: string
           details?: Json
+          duration_seconds?: number
           id?: string
           incorrect: number
           subject: string
@@ -120,15 +128,157 @@ export type Database = {
           user_id: string
         }
         Update: {
+          attempt_type?: string
+          chapter_id?: string | null
           correct?: number
           created_at?: string
           details?: Json
+          duration_seconds?: number
           id?: string
           incorrect?: number
           subject?: string
           total?: number
           unanswered?: number
           user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exam_attempts_chapter_id_fkey"
+            columns: ["chapter_id"]
+            isOneToOne: false
+            referencedRelation: "chapters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      live_exam_attempts: {
+        Row: {
+          correct: number
+          details: Json
+          exam_id: string
+          id: string
+          incorrect: number
+          score: number
+          started_at: string
+          submitted_at: string | null
+          total: number
+          unanswered: number
+          user_id: string
+        }
+        Insert: {
+          correct?: number
+          details?: Json
+          exam_id: string
+          id?: string
+          incorrect?: number
+          score?: number
+          started_at?: string
+          submitted_at?: string | null
+          total?: number
+          unanswered?: number
+          user_id: string
+        }
+        Update: {
+          correct?: number
+          details?: Json
+          exam_id?: string
+          id?: string
+          incorrect?: number
+          score?: number
+          started_at?: string
+          submitted_at?: string | null
+          total?: number
+          unanswered?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_exam_attempts_exam_id_fkey"
+            columns: ["exam_id"]
+            isOneToOne: false
+            referencedRelation: "live_exams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      live_exam_questions: {
+        Row: {
+          exam_id: string
+          id: string
+          points: number
+          position: number
+          question_id: string
+        }
+        Insert: {
+          exam_id: string
+          id?: string
+          points?: number
+          position: number
+          question_id: string
+        }
+        Update: {
+          exam_id?: string
+          id?: string
+          points?: number
+          position?: number
+          question_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_exam_questions_exam_id_fkey"
+            columns: ["exam_id"]
+            isOneToOne: false
+            referencedRelation: "live_exams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "live_exam_questions_question_id_fkey"
+            columns: ["question_id"]
+            isOneToOne: false
+            referencedRelation: "mcq_questions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      live_exams: {
+        Row: {
+          created_at: string
+          created_by: string
+          duration_minutes: number
+          ends_at: string
+          id: string
+          negative_mark: number
+          show_result: boolean
+          starts_at: string
+          status: string
+          subject: string
+          title: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          duration_minutes: number
+          ends_at: string
+          id?: string
+          negative_mark?: number
+          show_result?: boolean
+          starts_at: string
+          status?: string
+          subject: string
+          title: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          duration_minutes?: number
+          ends_at?: string
+          id?: string
+          negative_mark?: number
+          show_result?: boolean
+          starts_at?: string
+          status?: string
+          subject?: string
+          title?: string
         }
         Relationships: []
       }
@@ -157,36 +307,44 @@ export type Database = {
       }
       mcq_questions: {
         Row: {
+          chapter_id: string | null
           created_at: string
+          difficulty: string
+          explanation: string
           id: string
           options: string[]
           question: string
           subject: string
-          chapter_id: string | null
-          explanation: string
-          difficulty: string
         }
         Insert: {
+          chapter_id?: string | null
           created_at?: string
+          difficulty?: string
+          explanation?: string
           id?: string
           options: string[]
           question: string
           subject: string
-          chapter_id?: string | null
-          explanation?: string
-          difficulty?: string
         }
         Update: {
+          chapter_id?: string | null
           created_at?: string
+          difficulty?: string
+          explanation?: string
           id?: string
           options?: string[]
           question?: string
           subject?: string
-          chapter_id?: string | null
-          explanation?: string
-          difficulty?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "mcq_questions_chapter_id_fkey"
+            columns: ["chapter_id"]
+            isOneToOne: false
+            referencedRelation: "chapters"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
@@ -196,7 +354,6 @@ export type Database = {
           mobile: string
           school: string
           student_group: string
-          student_id: string | null
         }
         Insert: {
           created_at?: string
@@ -205,7 +362,6 @@ export type Database = {
           mobile?: string
           school?: string
           student_group?: string
-          student_id?: string | null
         }
         Update: {
           created_at?: string
@@ -214,7 +370,6 @@ export type Database = {
           mobile?: string
           school?: string
           student_group?: string
-          student_id?: string | null
         }
         Relationships: []
       }
@@ -241,11 +396,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      check_practice_answer: { Args: { _question_id: string; _picked: number }; Returns: Json }
-      submit_practice_mcq: { Args: { _subject: string; _chapter_id: string | null; _question_ids: string[]; _answers: Json; _duration_seconds?: number }; Returns: string }
-      save_live_exam_answers: { Args: { _attempt_id: string; _answers: Json }; Returns: string }
-      start_live_exam: { Args: { _exam_id: string }; Returns: Json }
-      submit_live_exam: { Args: { _attempt_id: string; _answers: Json }; Returns: string }
+      check_practice_answer: {
+        Args: { _picked: number; _question_id: string }
+        Returns: Json
+      }
       get_live_exam_leaderboard: { Args: { _exam_id: string }; Returns: Json }
       has_role: {
         Args: {
@@ -254,8 +408,23 @@ export type Database = {
         }
         Returns: boolean
       }
+      start_live_exam: { Args: { _exam_id: string }; Returns: Json }
+      submit_live_exam: {
+        Args: { _answers: Json; _attempt_id: string }
+        Returns: string
+      }
       submit_mcq: {
         Args: { _answers: Json; _subject: string }
+        Returns: string
+      }
+      submit_practice_mcq: {
+        Args: {
+          _answers: Json
+          _chapter_id: string
+          _duration_seconds?: number
+          _question_ids: string[]
+          _subject: string
+        }
         Returns: string
       }
     }
