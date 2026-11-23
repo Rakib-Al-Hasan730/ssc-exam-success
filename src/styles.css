@@ -1983,7 +1983,6 @@ input, textarea, select { font-size: 16px; }
 .admin-page .text-destructive { color:#B91C1C!important; }
 .admin-page button[class*="bg-destructive"],.admin-page .text-destructive button { background:#DC2626;color:#fff; }
 .admin-page .rounded-md { border-radius:12px; }
-.admin-page .rounded-2xl { border-radius:20px; }
 .admin-page form { gap:14px; }
 .admin-page form h2 { margin-bottom:2px; }
 .admin-page form button[type="submit"],.admin-page form>button:not([type="button"]) { width:100%;min-height:48px;border-radius:12px;background:linear-gradient(115deg,#2563EB,#1D4ED8);color:#fff;font-size:15px;font-weight:700;box-shadow:0 8px 20px rgba(37,99,235,.18); }
@@ -2011,4 +2010,30 @@ input, textarea, select { font-size: 16px; }
  .admin-stat-card,.admin-tab,.admin-secondary-button,.admin-import-button,.admin-page .admin-tab-panel { transition:none!important;animation:none!important; }
  .admin-stat-card:hover,.admin-secondary-button:hover,.admin-import-button:hover { transform:none!important; }
  .admin-spinner { animation:none!important; }
+}
+
+
+/* Admin mixed-script alignment and final responsive refinements */
+.admin-page,.admin-page input,.admin-page textarea,.admin-page select,.admin-page button,
+.admin-page :lang(bn),.admin-page [lang="bn"] {
+  font-family:"Plus Jakarta Sans","Inter","Hind Siliguri",sans-serif;
+}
+.admin-page :lang(bn),.admin-page [lang="bn"] { line-height:1.75;letter-spacing:0!important; }
+.admin-hero { border-radius:28px!important; }
+.admin-tab-active { animation:admin-tab-arrive .35s cubic-bezier(.22,1,.36,1) both; }
+@keyframes admin-tab-arrive { from { opacity:.82;transform:translateY(2px) scale(.97); } to { opacity:1;transform:translateY(0) scale(1); } }
+.admin-page .admin-card :is(input,textarea,select) { font-family:"Plus Jakarta Sans","Inter","Hind Siliguri",sans-serif; }
+.admin-page .admin-card :is(input,textarea,select)::placeholder { color:#94A3B8;opacity:1; }
+.admin-page .admin-card :is(input,textarea,select):focus { border-color:#60A5FA;box-shadow:0 0 0 4px rgba(37,99,235,.18); }
+.admin-page .admin-card h2 { margin-bottom:4px; }
+.admin-page .admin-card [class*="text-destructive"] { color:#B91C1C!important; }
+.admin-page .admin-card .text-emerald-600 { color:#15803D!important; }
+.admin-page .admin-card button:not(.admin-tab):not(.admin-secondary-button) { border-radius:12px; }
+.admin-page .admin-card button:not(.admin-tab):not(.admin-secondary-button):focus-visible { outline:3px solid #2563EB;outline-offset:3px; }
+@media(max-width:380px) {
+ .admin-content { padding-left:12px;padding-right:12px; }
+ .admin-stat-card { padding:15px; }
+ .admin-stat-label { font-size:13px;letter-spacing:.04em; }
+ .admin-tab { padding:9px 12px; }
+ .admin-info-alert { font-size:13px!important; }
 }
