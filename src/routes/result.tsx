@@ -48,8 +48,11 @@ function Result() {
     },
   });
   const loading = live ? liveQuery.isLoading : practiceQuery.isLoading;
+  const queryError = live ? liveQuery.error : practiceQuery.error;
+  const retry = live ? liveQuery.refetch : practiceQuery.refetch;
   const a = practiceQuery.data;
   if (loading) return <div className="mx-auto max-w-4xl animate-pulse space-y-5 px-4 py-12"><div className="h-56 rounded-[2rem] bg-muted"/><div className="h-40 rounded-3xl bg-muted"/><div className="h-24 rounded-2xl bg-muted"/></div>;
+  if (queryError) return <div className="mx-auto max-w-md px-4 py-16"><div className={card+" text-center"}><p className="font-semibold text-destructive">{t("Could not load this result.", "ফলাফল লোড করা যায়নি।")}</p><p className="mt-2 text-sm text-muted-foreground">{queryError.message}</p><button type="button" onClick={() => void retry()} className={btn+" mt-4"}>{t("Try again", "আবার চেষ্টা করো")}</button></div></div>;
   if ((!live && !a) || (live && !la)) return <div className="mx-auto max-w-md px-4 py-16"><div className={card+" text-center"}><p className="font-semibold text-primary">{t("Result not found", "ফলাফল পাওয়া যায়নি")}</p><Link to="/dashboard" className={btn+" mt-4"}>{t("Go to Dashboard", "ড্যাশবোর্ডে যাও")}</Link></div></div>;
   const subject = live ? (la?.subject ?? "") : a!.subject;
   const correct = live ? la!.correct : a!.correct;
