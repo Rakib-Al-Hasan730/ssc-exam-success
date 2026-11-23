@@ -4612,3 +4612,23 @@ img,svg,video,canvas{max-width:100%}
     opacity: 1 !important;
   }
 }
+
+
+/* Chapter Explorer cards: same premium subject-card language, compact and tinted glass */
+.chapter-explorer-card { min-height:142px; border-color:rgba(148,181,224,.22) !important; }
+.chapter-explorer-card::before { opacity:.34 !important; }
+.chapter-explorer-card:hover::before { opacity:.9 !important; }
+.chapter-explorer-card .chapter-card-orb { border-color:rgba(255,255,255,.14); background:rgba(255,255,255,.035); }
+.chapter-explorer-card .chapter-number-pill { color:#DCEBFF; border-color:rgba(186,213,255,.24); background:rgba(255,255,255,.09); }
+.chapter-explorer-card .chapter-arrow { color:#D8F5FF; border-color:rgba(186,213,255,.24); background:rgba(255,255,255,.09); }
+.chapter-tone-0 { --subject-a:#4F46E5; --subject-b:#0E7490; --subject-accent:#A5B4FC; }
+.chapter-tone-1 { --subject-a:#0284C7; --subject-b:#1D4ED8; --subject-accent:#7DD3FC; }
+.chapter-tone-2 { --subject-a:#0F766E; --subject-b:#155E75; --subject-accent:#5EEAD4; }
+.chapter-tone-3 { --subject-a:#9333EA; --subject-b:#4338CA; --subject-accent:#D8B4FE; }
+.chapter-explorer-card:focus-visible { outline-offset:3px; }
+@media (max-width:459px) {
+  .chapter-explorer-card { min-height:136px; padding:13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chapter-explorer-card { transition:none; }
+}
