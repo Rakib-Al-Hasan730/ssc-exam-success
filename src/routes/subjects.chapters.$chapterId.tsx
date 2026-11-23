@@ -41,7 +41,7 @@ function ChapterExamMode() {
   }
 
   if (error || !chapter) {
-    return <main className="mx-auto max-w-xl px-4 py-16"><div className={card + " text-center"}><p className="font-semibold text-primary">{error?.message ?? t("Chapter not found.", "অধ্যায়টি পাওয়া যায়নি।")}</p><Link to="/subjects" className={btnLight + " mt-5"}>{t("Back to subjects", "বিষয় তালিকায় ফিরে যাও")}</Link></div></main>;
+    return <main className="mx-auto max-w-xl px-4 py-16"><div className={card + " text-center"}><p className="font-semibold text-primary">{error?.message ?? t("Chapter not found.", "অধ্যায়টি পাওয়া যায়নি।")}</p><Link to="/subjects" search={{ s: undefined }} className={btnLight + " mt-5"}>{t("Back to subjects", "বিষয় তালিকায় ফিরে যাও")}</Link></div></main>;
   }
 
   const title = lang === "bn" ? (chapter.title_bn || chapter.title) : chapter.title;
