@@ -1444,8 +1444,8 @@ button:focus-visible,a:focus-visible,[role="button"]:focus-visible,input:focus-v
 .bg-hero .text-primary,.bg-hero .text-foreground { color:#fff !important; }
 .bg-hero p { color:rgba(255,255,255,.82); }
 .eyebrow { font-size:13px; }
-.text-\\[9px\\],.text-\\[10px\\],.text-\\[11px\\],.text-\\[12px\\] { font-size:13px !important; }
-.text-\\[9px\\] svg,.text-\\[10px\\] svg,.text-\\[11px\\] svg { flex-shrink:0; }
+.text-\[9px\],.text-\[10px\],.text-\[11px\],.text-\[12px\] { font-size:13px !important; }
+.text-\[9px\] svg,.text-\[10px\] svg,.text-\[11px\] svg { flex-shrink:0; }
 .subject-tone-0 { --subject-a:#FB923C;--subject-b:#F97316;--subject-shadow:rgba(249,115,22,.28); }
 .subject-tone-1 { --subject-a:#3B82F6;--subject-b:#1D4ED8;--subject-shadow:rgba(59,130,246,.28); }
 .subject-tone-2 { --subject-a:#A855F7;--subject-b:#7C3AED;--subject-shadow:rgba(168,85,247,.28); }
