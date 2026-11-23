@@ -14,11 +14,23 @@ export function SiteHeader() {
   const [showBackToTop, setShowBackToTop] = useState(false);
   const sheetRef = useRef<HTMLDivElement>(null);
   const accountTriggerRef = useRef<HTMLButtonElement>(null);
+  const lastScrollYRef = useRef(0);
   useEffect(() => {
     const updateScrollState = () => {
       const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
-      setScrollProgress(scrollableHeight > 0 ? (window.scrollY / scrollableHeight) * 100 : 0);
-      setShowBackToTop(window.scrollY > (window.matchMedia("(max-width: 767px)").matches ? 600 : 480));
+      const currentY = window.scrollY;
+      const isMobile = window.matchMedia("(max-width: 767px)").matches;
+      setScrollProgress(scrollableHeight > 0 ? (currentY / scrollableHeight) * 100 : 0);
+      if (!isMobile) {
+        setShowBackToTop(currentY > 480);
+      } else if (currentY <= 600) {
+        setShowBackToTop(false);
+      } else if (currentY < lastScrollYRef.current - 2) {
+        setShowBackToTop(true);
+      } else if (currentY > lastScrollYRef.current + 2) {
+        setShowBackToTop(false);
+      }
+      lastScrollYRef.current = currentY;
     };
     updateScrollState();
     window.addEventListener("scroll", updateScrollState, { passive: true });
