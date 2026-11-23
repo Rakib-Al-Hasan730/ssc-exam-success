@@ -89,9 +89,9 @@ export function SiteFooter() {
 }
 
 export function PageTitle({ title, sub }: { title: string; sub?: string }) {
-  return <section className="relative isolate overflow-hidden bg-hero text-primary-foreground">
+  return <section className="page-hero relative isolate overflow-hidden bg-hero text-white">
     <div className="pointer-events-none absolute -right-16 -top-32 h-80 w-80 rounded-full border border-white/10" /><div className="pointer-events-none absolute -right-2 top-8 h-52 w-52 rounded-full bg-cyan-300/10 blur-3xl" />
-    <div className="page-container relative py-9 sm:py-12"><div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[.08] px-3 py-1.5 text-[9px] font-extrabold uppercase tracking-[.2em] text-white/75"><Sparkles className="h-3 w-3 text-amber-300" /> SSC Exam Success</div><h1 className="font-display text-2xl font-extrabold tracking-[-.04em] sm:text-3xl">{title}</h1>{sub && <p className="mt-2 max-w-2xl text-sm leading-6 text-white/70">{sub}</p>}</div>
+    <div className="page-container relative py-9 sm:py-12"><div className="page-hero-eyebrow mb-3 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[.10] px-3 py-1.5 text-[12px] font-bold uppercase tracking-[.14em] text-white/90"><Sparkles className="h-3 w-3 text-amber-300" /> SSC Exam Success</div><h1 className="font-display text-3xl font-bold tracking-[-.02em] sm:text-4xl">{title}</h1>{sub && <p className="mt-2 max-w-2xl text-base leading-7 text-white/88">{sub}</p>}</div>
   </section>;
 }
 
