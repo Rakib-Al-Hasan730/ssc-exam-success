@@ -38,7 +38,7 @@ function Mcq() {
       }
       let query = supabase.from("mcq_questions").select("id, question, options, chapter_id").eq("subject", s);
       if (chapter) query = query.eq("chapter_id", chapter);
-      const { data: questions, error: questionError } = await query.order("created_at");
+      const { data: questions, error: questionError } = await query.order("created_at").limit(500);
       if (questionError) throw questionError;
       if (!questions?.length) throw new Error("এই Chapter-এ এখনো কোনো MCQ নেই।");
       let chapterTitle = "All Chapters";
