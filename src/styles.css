@@ -2175,3 +2175,8 @@ input, textarea, select { font-size: 16px; }
  .home-hero::after { opacity:.08; }
  .home-study-wrap { animation:none!important; }
 }
+
+@media(min-width:768px) {
+ .home-stats-strip:has(.home-stat-item:only-child) { display:flex;justify-content:center; }
+ .home-stat-item:only-child { width:min(100%,280px); }
+}
