@@ -18,7 +18,7 @@ export function SiteHeader() {
     const updateScrollState = () => {
       const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
       setScrollProgress(scrollableHeight > 0 ? (window.scrollY / scrollableHeight) * 100 : 0);
-      setShowBackToTop(window.scrollY > 600);
+      setShowBackToTop(window.scrollY > (window.matchMedia("(max-width: 767px)").matches ? 600 : 480));
     };
     updateScrollState();
     window.addEventListener("scroll", updateScrollState, { passive: true });
