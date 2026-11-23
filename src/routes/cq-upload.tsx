@@ -25,9 +25,10 @@ function CqUpload() {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const pick = (list: File[]) => {
+    if (list.length > 10) return void toast.error(t("Choose up to 10 files.", "সর্বোচ্চ ১০টি ফাইল বেছে নাও।"));
     const bad = list.find((f) => !ALLOWED.includes(f.type) || f.size > MAX);
     if (bad) return void toast.error(t(`${bad.name}: only JPG, PNG, WEBP or PDF up to 10 MB`, `${bad.name}: শুধু ১০ MB পর্যন্ত JPG, PNG, WEBP বা PDF`));
-    setFiles(list.slice(0, 10));
+    setFiles(list);
   };
   const submit = async () => {
     if (!user) return;
