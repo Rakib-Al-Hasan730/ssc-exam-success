@@ -3420,3 +3420,10 @@ img,svg,video,canvas{max-width:100%}
   body { min-width: 320px !important; }
   #root,main { min-width: 0 !important; max-width: 100% !important; }
 }
+
+
+/* MOBILE SPACING CORRECTION — keep the next section within 32px of the study card */
+@media (max-width: 767px) {
+  .home-hero .page-container { padding-bottom: 12px !important; }
+  .learning-path-stage { padding-top: 18px !important; }
+}
