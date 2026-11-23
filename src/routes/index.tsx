@@ -7,7 +7,7 @@ import { meta } from "@/components/site-shell";
 import { useAuth } from "@/hooks/use-auth";
 
 export const Route = createFileRoute("/")({
-  head: () => meta("Online SSC Exams", "Smart chapter-wise MCQ practice and creative question exams for SSC students in Bangladesh."),
+  head: () => meta("RAKIB EDUCATION", "Smart chapter-wise MCQ practice and online examinations for SSC students in Bangladesh."),
   component: Home,
 });
 
