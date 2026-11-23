@@ -182,7 +182,7 @@ BEGIN
   FOR UPDATE;
 
   IF NOT FOUND THEN RAISE EXCEPTION 'Exam attempt not found'; END IF;
-  IF v_attempt.submitted_at IS NOT NULL THEN RAISE EXCEPTION 'Already submitted'; END IF;
+  IF v_attempt.submitted_at IS NOT NULL THEN RETURN _attempt_id; END IF;
 
   SELECT * INTO v_exam FROM public.live_exams WHERE id = v_attempt.exam_id;
   IF NOT FOUND THEN RAISE EXCEPTION 'Live exam not found'; END IF;
