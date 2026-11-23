@@ -19,6 +19,10 @@ ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
   REVOKE ALL ON SEQUENCES FROM anon;
 
+-- Prevent students from self-grading CQ submissions through crafted INSERTs.
+REVOKE INSERT ON public.cq_submissions FROM anon, authenticated;
+GRANT INSERT (user_id, subject, file_paths) ON public.cq_submissions TO authenticated;
+
 -- A new signup must always receive only the student role.
 -- The previous live function promoted the first account to admin.
 CREATE OR REPLACE FUNCTION public.handle_new_user()
