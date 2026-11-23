@@ -52,8 +52,8 @@ function Home() {
             </h1>
             <p className="mt-6 max-w-xl text-[15px] leading-7 text-white/70 sm:text-base sm:leading-8">{t("Practice SSC MCQs chapter by chapter, take timed exams and see exactly how far you have improved.", "অধ্যায়ভিত্তিক MCQ অনুশীলন করো, সময় ধরে পরীক্ষা দাও, আর নিজের উন্নতি নিজেই দেখো।")}</p>
             <div className="home-hero-actions mt-8 flex flex-wrap gap-3">
-              <Link to="/subjects" search={{ s: undefined }} className="home-hero-cta home-hero-cta-primary group inline-flex items-center gap-2.5 rounded-xl px-5 py-3.5 text-sm font-extrabold text-white shadow-lg transition duration-300 hover:-translate-y-1 hover:bg-cyan-50 hover:shadow-xl"><PlayCircle className="h-4 w-4 text-white" />{t(user ? "Continue practicing" : "Start practicing", user ? "অনুশীলন চালিয়ে যাও" : "অনুশীলন শুরু করো")}<ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></Link>
-              <Link to={user ? "/dashboard" : "/register"} className="home-hero-cta home-hero-cta-secondary inline-flex items-center gap-2">{user ? t("Go to dashboard", "ড্যাশবোর্ডে যাও") : t("Create free account", "ফ্রি অ্যাকাউন্ট খোলো")}<ArrowRight className="h-4 w-4" /></Link>
+              <Link to="/subjects" search={{ s: undefined }} className="home-hero-cta home-hero-cta-primary home-hero-cta-glass group inline-flex items-center gap-2.5 rounded-xl px-5 py-3.5 text-sm font-extrabold text-white shadow-lg transition duration-300 hover:-translate-y-1 hover:shadow-xl"><PlayCircle className="h-4 w-4 text-white" />{t(user ? "Continue practicing" : "Start practicing", user ? "অনুশীলন চালিয়ে যাও" : "অনুশীলন শুরু করো")}<ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></Link>
+              <Link to={user ? "/dashboard" : "/register"} className="home-hero-cta home-hero-cta-secondary home-hero-cta-glass inline-flex items-center gap-2">{user ? t("Go to dashboard", "ড্যাশবোর্ডে যাও") : t("Create free account", "ফ্রি অ্যাকাউন্ট খোলো")}<ArrowRight className="h-4 w-4" /></Link>
             </div>
           </div>
 
