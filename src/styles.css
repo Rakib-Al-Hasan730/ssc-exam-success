@@ -1896,3 +1896,119 @@ input, textarea, select { font-size: 16px; }
   .dashboard-skeleton::after { animation:none!important; }
   .dashboard-stat-card:hover,.dashboard-primary-button:hover { transform:none!important; }
 }
+
+
+/* Admin workspace — shared premium blue/light system */
+.admin-page { position:relative; isolation:isolate; overflow:hidden; background:linear-gradient(135deg,#F5F3FF 0%,#EEF4FF 50%,#E8F8FF 100%); color:#334155; }
+.admin-page::before,.admin-page::after { content:"";position:absolute;z-index:-1;width:340px;height:340px;border-radius:50%;filter:blur(80px);opacity:.2;pointer-events:none; }
+.admin-page::before { top:14rem;left:-11rem;background:#C4B5FD; }
+.admin-page::after { top:54rem;right:-12rem;background:#67E8F9; }
+.admin-content { display:flex;flex-direction:column;gap:24px!important; }
+.admin-hero {
+  position:relative;isolation:isolate;overflow:hidden;border-radius:28px!important;min-height:210px;
+  background-color:#1E3A8A;
+  background-image:radial-gradient(ellipse at 90% 8%,rgba(34,211,238,.35),transparent 34%),radial-gradient(ellipse at 8% 100%,rgba(124,58,237,.25),transparent 42%),linear-gradient(120deg,#1E3A8A 0%,#2563EB 55%,#0EA5E9 100%);
+  box-shadow:0 22px 48px rgba(37,99,235,.18)!important;
+}
+.admin-hero::before { content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;opacity:.26;background-image:radial-gradient(rgba(255,255,255,.3) .8px,transparent .8px);background-size:18px 18px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent); }
+.admin-hero-title,.admin-hero h1 { color:#fff!important;font-family:"Plus Jakarta Sans","Inter","Hind Siliguri",sans-serif;font-size:clamp(28px,4vw,40px);font-weight:700;line-height:1.3;letter-spacing:-.02em; }
+.admin-hero-subtitle,.admin-hero p { color:rgba(255,255,255,.88)!important;font-size:15px;line-height:1.65; }
+.admin-eyebrow { color:#fff!important;font-size:13px; }
+.admin-workspace-chip { box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 12px 28px rgba(15,23,42,.12); }
+.admin-stat-grid { align-items:stretch; }
+.admin-stat-card {
+  display:flex;min-width:0;min-height:174px;height:100%;flex-direction:column;
+  border:1px solid #E2E8F0;border-radius:24px;background:#fff;padding:21px;
+  box-shadow:0 1px 2px rgba(15,23,42,.05),0 12px 32px rgba(37,99,235,.08);
+  transition:transform .3s cubic-bezier(.22,1,.36,1),box-shadow .3s ease,border-color .3s ease;
+}
+.admin-stat-card:hover { transform:translateY(-4px);border-color:#BFDBFE;box-shadow:0 22px 42px rgba(37,99,235,.16); }
+.admin-stat-label { color:#64748B;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase; }
+.admin-stat-icon { display:grid;width:44px;height:44px;flex:none;place-items:center;border-radius:15px;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.3); }
+.admin-stat-icon-blue { background:linear-gradient(135deg,#60A5FA,#2563EB); }
+.admin-stat-icon-violet { background:linear-gradient(135deg,#A78BFA,#7C3AED); }
+.admin-stat-icon-amber { background:linear-gradient(135deg,#FBBF24,#D97706); }
+.admin-stat-icon-green { background:linear-gradient(135deg,#4ADE80,#16A34A); }
+.admin-stat-value { color:#0F172A;font-family:"Plus Jakarta Sans","Inter","Hind Siliguri",sans-serif;font-size:clamp(36px,4vw,44px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums; }
+.admin-stat-caption { margin-top:auto;padding-top:8px;color:#64748B;font-size:13px;line-height:1.5; }
+.admin-card { min-width:0;border:1px solid #E2E8F0!important;border-radius:24px!important;background:#fff!important;padding:22px!important;box-shadow:0 1px 2px rgba(15,23,42,.05),0 12px 32px rgba(37,99,235,.08)!important; }
+.admin-card h2,.admin-section-title { color:#0F172A!important;font-family:"Plus Jakarta Sans","Inter","Hind Siliguri",sans-serif;font-size:23px!important;font-weight:700!important;line-height:1.4;letter-spacing:-.01em!important; }
+.admin-card p,.admin-section-description { color:#475569!important;font-size:15px!important;line-height:1.65!important;letter-spacing:0!important; }
+.admin-tabs-shell { min-width:0;border:1px solid #E2E8F0;border-radius:999px;background:#fff;padding:6px;box-shadow:0 1px 2px rgba(15,23,42,.04),0 8px 24px rgba(37,99,235,.06); }
+.admin-tabs { display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain; }
+.admin-tabs::-webkit-scrollbar { display:none; }
+.admin-tab { position:relative;display:inline-flex;flex:none;min-height:44px;align-items:center;justify-content:center;gap:7px;border:0;border-radius:999px;background:transparent;padding:10px 16px;color:#475569;font-size:14px;font-weight:700;white-space:nowrap;transition:color .25s ease,background .35s cubic-bezier(.22,1,.36,1),box-shadow .25s ease; }
+.admin-tab:hover { color:#1D4ED8;background:#EFF6FF; }
+.admin-tab-active { color:#fff!important;background:linear-gradient(115deg,#2563EB,#1D4ED8);box-shadow:0 5px 14px rgba(37,99,235,.22); }
+.admin-tab-count { display:inline-flex;min-width:22px;height:22px;align-items:center;justify-content:center;border-radius:999px;background:rgba(100,116,139,.1);padding:0 6px;color:inherit;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums; }
+.admin-tab-active .admin-tab-count { background:rgba(255,255,255,.18); }
+.admin-tab:focus:not(:focus-visible) { outline:none;box-shadow:none; }
+.admin-tab:focus-visible { outline:3px solid #2563EB;outline-offset:3px; }
+.admin-filter-card { align-items:start; }
+.admin-field-label { color:#334155;font-size:14px;font-weight:700;line-height:1.5; }
+.admin-filter-select { width:100%;height:48px!important;min-height:48px;border:1px solid #CBD5E1!important;border-radius:12px!important;background-color:#fff!important;padding:0 42px 0 14px!important;color:#0F172A!important;font-family:"Plus Jakarta Sans","Inter","Hind Siliguri",sans-serif;font-size:15px!important;line-height:1.5;appearance:none;box-shadow:0 1px 2px rgba(15,23,42,.03); }
+.admin-filter-select:focus { outline:none;border-color:#60A5FA!important;box-shadow:0 0 0 4px rgba(37,99,235,.18)!important; }
+.admin-filter-card .relative:has(.admin-filter-select)::after { content:"";position:absolute;right:17px;top:19px;width:9px;height:9px;border-right:2px solid #64748B;border-bottom:2px solid #64748B;transform:rotate(45deg);pointer-events:none; }
+.admin-subject-dot { position:absolute;z-index:1;left:14px;top:19px;width:10px;height:10px;border-radius:50%;box-shadow:0 0 0 3px rgba(148,163,184,.12); }
+.admin-subject-select { padding-left:34px!important; }
+.admin-info-alert { display:flex;align-items:flex-start;gap:9px;border:1px solid #BFDBFE;border-radius:12px;background:#EFF6FF;padding:11px 13px;color:#1E3A8A!important;font-size:13px!important;line-height:1.6!important; }
+.admin-filter-placeholder { display:flex;min-height:48px;align-items:center;gap:10px;color:#64748B;font-size:14px; }
+.admin-bulk-card { gap:18px!important; }
+.admin-bulk-heading { display:flex;align-items:center;justify-content:space-between;gap:18px; }
+.admin-bulk-heading>div { min-width:0; }
+.admin-bulk-icon { display:grid;width:44px;height:44px;flex:none;place-items:center;border-radius:15px;background:linear-gradient(135deg,#DBEAFE,#BFDBFE);color:#1D4ED8; }
+.admin-section-title { font-size:23px!important; }
+.admin-section-description { margin:0;max-width:68ch; }
+.admin-secondary-button { display:inline-flex;min-height:44px;flex:none;align-items:center;justify-content:center;gap:8px;border:1.5px solid #CBD5E1;border-radius:12px;background:#fff;padding:10px 15px;color:#1D4ED8;font-size:14px;font-weight:700;transition:background .2s ease,border-color .2s ease,transform .2s ease; }
+.admin-secondary-button:hover { transform:translateY(-1px);border-color:#93C5FD;background:#EFF6FF; }
+.admin-secondary-button:disabled { cursor:not-allowed;opacity:.55;transform:none; }
+.admin-format-sample { border:1px solid #BFDBFE;background:#F8FAFF;color:#334155;font-family:"Inter","Hind Siliguri",sans-serif;font-size:14px; }
+.admin-bulk-textarea { min-height:220px!important;padding:17px 16px 42px!important;border:1px solid #CBD5E1!important;border-radius:16px!important;background:#F8FAFF!important;color:#0F172A!important;font-family:"Inter","Hind Siliguri",monospace!important;font-size:15px!important;line-height:1.6!important;letter-spacing:0!important;resize:vertical; }
+.admin-bulk-textarea:focus { outline:none;border-color:#60A5FA!important;box-shadow:0 0 0 4px rgba(37,99,235,.18)!important; }
+.admin-text-counter { position:absolute;right:14px;bottom:11px;display:flex;gap:14px;color:#64748B;font-size:13px;font-variant-numeric:tabular-nums;pointer-events:none; }
+.admin-bulk-actions { display:flex;flex-wrap:wrap;align-items:center;gap:12px; }
+.admin-import-button { display:inline-flex!important;min-height:46px;align-items:center;justify-content:center;gap:9px;background:linear-gradient(115deg,#2563EB,#1D4ED8)!important;color:#fff!important;box-shadow:0 8px 20px rgba(37,99,235,.2);transition:transform .2s ease,box-shadow .2s ease,background .2s ease; }
+.admin-import-button:hover:not(:disabled) { transform:translateY(-2px);background:linear-gradient(115deg,#3B82F6,#2563EB)!important;box-shadow:0 12px 28px rgba(37,99,235,.35); }
+.admin-import-button:disabled { cursor:not-allowed;opacity:.55; }
+.admin-spinner { width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:admin-spin .7s linear infinite; }
+@keyframes admin-spin { to { transform:rotate(360deg); } }
+.admin-page input:not([type="checkbox"]):not([type="radio"]),.admin-page textarea,.admin-page select { min-height:48px;border-radius:12px; }
+.admin-page input:focus-visible,.admin-page textarea:focus-visible,.admin-page select:focus-visible,.admin-page button:focus-visible { outline:3px solid rgba(37,99,235,.85);outline-offset:3px; }
+.admin-page .text-xs,.admin-page [class*="text-[10px]"],.admin-page [class*="text-[11px]"],.admin-page [class*="text-[12px]"] { font-size:13px!important; }
+.admin-page .text-muted-foreground { color:#64748B!important; }
+.admin-page .text-primary { color:#1D4ED8!important; }
+.admin-page .bg-muted { background:#F8FAFC!important; }
+.admin-page .border-b { border-color:#E2E8F0!important; }
+.admin-page .border-b:hover { background:#F1F5FF; }
+.admin-page .text-destructive { color:#B91C1C!important; }
+.admin-page button[class*="bg-destructive"],.admin-page .text-destructive button { background:#DC2626;color:#fff; }
+.admin-page .rounded-md { border-radius:12px; }
+.admin-page .rounded-2xl { border-radius:20px; }
+.admin-page form { gap:14px; }
+.admin-page form h2 { margin-bottom:2px; }
+.admin-page form button[type="submit"],.admin-page form>button:not([type="button"]) { width:100%;min-height:48px;border-radius:12px;background:linear-gradient(115deg,#2563EB,#1D4ED8);color:#fff;font-size:15px;font-weight:700;box-shadow:0 8px 20px rgba(37,99,235,.18); }
+.admin-page form button[type="submit"]:hover,.admin-page form>button:not([type="button"]):hover { background:linear-gradient(115deg,#3B82F6,#2563EB);box-shadow:0 12px 28px rgba(37,99,235,.3); }
+.admin-page .admin-tab-panel { animation:admin-panel-in .24s ease both; }
+@keyframes admin-panel-in { from { opacity:0;transform:translateY(8px); } to { opacity:1;transform:translateY(0); } }
+.admin-page [data-sonner-toaster] { z-index:100!important; }
+[data-sonner-toast] { border:1px solid #E2E8F0!important;border-radius:14px!important;box-shadow:0 14px 36px rgba(15,23,42,.12)!important;font-family:"Inter","Hind Siliguri",sans-serif!important;font-size:14px!important; }
+[data-sonner-toast][data-type="success"] { border-color:#BBF7D0!important;background:#DCFCE7!important;color:#166534!important; }
+[data-sonner-toast][data-type="error"] { border-color:#FECACA!important;background:#FEE2E2!important;color:#991B1B!important; }
+.admin-page a:focus:not(:focus-visible),.admin-page button:focus:not(:focus-visible) { outline:none; }
+@media(max-width:639px) {
+ .admin-content { gap:20px!important; }
+ .admin-hero { border-radius:24px!important;padding:24px!important; }
+ .admin-bulk-heading { align-items:flex-start;flex-direction:column; }
+ .admin-bulk-heading .admin-secondary-button { align-self:flex-start; }
+ .admin-stat-card { min-height:160px;padding:18px; }
+ .admin-tabs-shell { border-radius:18px; }
+ .admin-tab { min-height:42px;padding:9px 13px;font-size:13px; }
+ .admin-card { padding:18px!important; }
+ .admin-bulk-textarea { min-height:220px!important; }
+}
+@media(min-width:640px) and (max-width:1023px) { .admin-content { gap:22px!important; } }
+@media(prefers-reduced-motion:reduce) {
+ .admin-stat-card,.admin-tab,.admin-secondary-button,.admin-import-button,.admin-page .admin-tab-panel { transition:none!important;animation:none!important; }
+ .admin-stat-card:hover,.admin-secondary-button:hover,.admin-import-button:hover { transform:none!important; }
+ .admin-spinner { animation:none!important; }
+}
