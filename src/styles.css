@@ -1365,6 +1365,7 @@ main > *, #root > * { animation:ssc-fade-up .48s cubic-bezier(.22,1,.36,1) both;
 .how-step-icon { background:linear-gradient(135deg,#2563EB,#38BDF8); }
 .how-step-cyan { background:linear-gradient(135deg,#0891B2,#22D3EE); }
 .how-step-amber { background:linear-gradient(135deg,#D97706,#F5B942); }
+.how-step-green { background:linear-gradient(135deg,#059669,#34D399); }
 .how-step-card::after {
   content:""; position:absolute; width:150px; height:150px; right:-85px; bottom:-90px;
   border-radius:50%; background:rgba(56,189,248,.10); transition:transform .5s cubic-bezier(.22,1,.36,1);
