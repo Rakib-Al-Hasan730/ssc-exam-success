@@ -2981,3 +2981,12 @@ img,svg,video,canvas{max-width:100%}
 .subject-choice-card:hover,.subject-choice-card:hover *,.subject-mini-card:hover,.subject-mini-card:hover *{color:inherit}
 .subject-choice-card .subject-choice-icon,.subject-mini-card .subject-mini-icon{background:linear-gradient(135deg,rgba(99,102,241,.16),rgba(34,211,238,.24))!important;color:#4338CA!important}
 }
+
+@media(max-width:767px){
+.exam-page .exam-option[class*="border-primary"][class*="bg-primary"]{border-color:#6366F1!important;background:#F1F0FF!important;color:#1E293B!important}
+.exam-page .exam-option{min-height:56px!important}
+.exam-page .exam-action-bar{gap:8px!important}
+.exam-page .exam-action-bar button{flex:1;min-width:0;padding-left:10px!important;padding-right:10px!important}
+.dashboard-hero{background:linear-gradient(120deg,#4338CA,#7C3AED 50%,#06B6D4)!important}
+[class*="whatsapp"],[aria-label*="WhatsApp"],[aria-label*="whatsapp"]{bottom:calc(148px + env(safe-area-inset-bottom))!important}
+}
