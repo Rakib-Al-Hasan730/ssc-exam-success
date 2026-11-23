@@ -14,6 +14,7 @@ import { LangProvider } from "@/lib/i18n";
 import { AuthProvider } from "@/hooks/use-auth";
 import { Toaster } from "@/components/ui/sonner";
 import { SiteHeader, SiteFooter } from "@/components/site-shell";
+import { DebugErrorReporter } from "@/components/debug-error-reporter";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
@@ -44,6 +45,9 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
   useEffect(() => {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
+    window.dispatchEvent(new CustomEvent("ssc:route-error", {
+      detail: { error, source: "tanstack-root-boundary" },
+    }));
   }, [error]);
 
   return (
@@ -135,6 +139,7 @@ function RootComponent() {
         <main className="min-h-[70vh]"><Outlet /></main>
         <SiteFooter />
         <Toaster />
+        <DebugErrorReporter />
       </AuthProvider>
       </LangProvider>
     </QueryClientProvider>
