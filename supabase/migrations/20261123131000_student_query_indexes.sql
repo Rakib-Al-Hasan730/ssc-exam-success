@@ -22,3 +22,9 @@ CREATE INDEX IF NOT EXISTS live_exam_questions_question_idx
 
 CREATE INDEX IF NOT EXISTS mcq_questions_subject_chapter_created_idx
   ON public.mcq_questions (subject, chapter_id, created_at);
+
+CREATE INDEX IF NOT EXISTS mcq_questions_chapter_id_idx
+  ON public.mcq_questions (chapter_id);
+
+CREATE INDEX IF NOT EXISTS live_exams_created_by_idx
+  ON public.live_exams (created_by);
