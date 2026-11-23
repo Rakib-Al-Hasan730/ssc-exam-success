@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Atom, BookOpen, BookText, Calculator, ChevronRight, FlaskConical, Languages, Monitor, Search, Target, Dna, Ruler, Radio, Timer, Sparkles } from "lucide-react";
+import { ArrowLeft, Atom, BookOpen, BookText, Calculator, ChevronRight, FlaskConical, Languages, Monitor, Search, Target, Dna, Ruler } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { subjectName, subjects } from "@/lib/data";
 import { supabase } from "@/integrations/supabase/client";
