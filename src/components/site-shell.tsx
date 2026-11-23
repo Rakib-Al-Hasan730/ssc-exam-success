@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -28,8 +28,8 @@ export function SiteHeader() {
       window.removeEventListener("resize", updateScrollState);
     };
   }, []);
-  const { user } = useAuth();
-  const pathname = typeof window !== "undefined" ? window.location.pathname : "/";
+  const { user, isAdmin } = useAuth();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
   const hideMobileTabs = /^\/exam\//.test(pathname) || ["/login", "/register"].includes(pathname);
   const nav = useNavigate();
   const qc = useQueryClient();
@@ -84,7 +84,7 @@ export function SiteHeader() {
         {user ? <button onClick={logout} className="mt-1 flex items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-bold text-destructive transition hover:bg-destructive/5"><span className="grid h-9 w-9 place-items-center rounded-xl bg-destructive/5"><LogOut className="h-4 w-4" /></span>{t("Logout", "লগআউট")}</button> : <Link to="/login" onClick={() => setOpen(false)} className="mt-1 flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-bold text-primary transition hover:bg-secondary"><span className="grid h-9 w-9 place-items-center rounded-xl bg-secondary"><LogIn className="h-4 w-4" /></span>{t("Student Login", "শিক্ষার্থী লগইন")}<ArrowRight className="ml-auto h-4 w-4" /></Link>}
       </div></nav>}
     </header>
-    {accountOpen && <div className="mobile-account-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) setAccountOpen(false); }}><section ref={sheetRef} className="mobile-account-sheet" role="dialog" aria-modal="true" aria-label={t("Account menu", "অ্যাকাউন্ট মেনু")}><div className="mobile-sheet-handle" /><h2>{t("Your account", "তোমার অ্যাকাউন্ট")}</h2>{user ? <><Link to="/dashboard" onClick={() => setAccountOpen(false)}><UserRound />{t("My account", "আমার অ্যাকাউন্ট")}</Link><button type="button" onClick={() => setLang(lang === "en" ? "bn" : "en")}><Languages />{t("Language", "ভাষা")}<span>{lang === "en" ? "EN | বাং" : "বাং | EN"}</span></button><button type="button" className="mobile-sheet-logout" onClick={logout}><LogOut />{t("Logout", "লগআউট")}</button></> : <Link to="/login" onClick={() => setAccountOpen(false)}><LogIn />{t("Login", "লগইন")}</Link>}</section></div>}
+    {accountOpen && <div className="mobile-account-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) setAccountOpen(false); }}><section ref={sheetRef} className="mobile-account-sheet" role="dialog" aria-modal="true" aria-label={t("Account menu", "অ্যাকাউন্ট মেনু")}><div className="mobile-sheet-handle" /><h2>{t("Your account", "তোমার অ্যাকাউন্ট")}</h2>{user ? <><Link to="/dashboard" onClick={() => setAccountOpen(false)}><UserRound />{t("My account", "আমার অ্যাকাউন্ট")}</Link>{isAdmin && <Link to="/admin" onClick={() => setAccountOpen(false)}><ShieldCheck />{t("Admin panel", "অ্যাডমিন প্যানেল")}</Link>}<button type="button" onClick={() => setLang(lang === "en" ? "bn" : "en")}><Languages />{t("Language", "ভাষা")}<span>{lang === "en" ? "EN | বাং" : "বাং | EN"}</span></button><button type="button" className="mobile-sheet-logout" onClick={logout}><LogOut />{t("Logout", "লগআউট")}</button></> : <Link to="/login" onClick={() => setAccountOpen(false)}><LogIn />{t("Login", "লগইন")}</Link>}</section></div>}
     {!hideMobileTabs && <nav className="mobile-bottom-nav" aria-label="Mobile navigation">{[{to:"/",label:t("Home","হোম"),icon:Home},{to:"/subjects",label:t("Subjects","বিষয়"),icon:BookOpen},...(user ? [{to:"/dashboard",label:t("Dashboard","ড্যাশবোর্ড"),icon:LayoutDashboard}] : [{to:"/login",label:t("Login","লগইন"),icon:LogIn}])].map(item => {const Icon=item.icon;return <Link key={item.to} to={item.to} search={item.to==="/subjects"?{s:undefined}:{}} activeOptions={{exact:item.to==="/"}} activeProps={{className:"is-active"}} className="mobile-bottom-nav-item"><span className="mobile-bottom-nav-icon"><Icon size={22}/></span><span>{item.label}</span></Link>;})}{user && <button type="button" className="mobile-bottom-nav-item" onClick={() => setAccountOpen(true)}><span className="mobile-bottom-nav-icon"><UserRound size={22}/></span><span>{t("Account","অ্যাকাউন্ট")}</span></button>}</nav>}
     {showBackToTop && <button type="button" className="site-back-to-top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label={t("Back to top", "উপরে ফিরে যাও")}><ArrowUp className="h-4 w-4" /><span>{t("Top", "উপরে")}</span></button>}
   </>);
