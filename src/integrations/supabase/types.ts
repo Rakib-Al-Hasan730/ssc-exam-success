@@ -100,39 +100,65 @@ export type Database = {
       }
       exam_attempts: {
         Row: {
+          answers: Json
+          attempt_type: string
+          chapter_id: string | null
           correct: number
           created_at: string
           details: Json
+          duration_seconds: number
           id: string
           incorrect: number
+          started_at: string
           subject: string
+          submitted_at: string | null
           total: number
           unanswered: number
           user_id: string
         }
         Insert: {
+          answers?: Json
+          attempt_type?: string
+          chapter_id?: string | null
           correct: number
           created_at?: string
           details?: Json
+          duration_seconds?: number
           id?: string
           incorrect: number
+          started_at?: string
           subject: string
+          submitted_at?: string | null
           total: number
           unanswered: number
           user_id: string
         }
         Update: {
+          answers?: Json
+          attempt_type?: string
+          chapter_id?: string | null
           correct?: number
           created_at?: string
           details?: Json
+          duration_seconds?: number
           id?: string
           incorrect?: number
+          started_at?: string
           subject?: string
+          submitted_at?: string | null
           total?: number
           unanswered?: number
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "exam_attempts_chapter_id_fkey"
+            columns: ["chapter_id"]
+            isOneToOne: false
+            referencedRelation: "chapters"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       live_exam_attempts: {
         Row: {
@@ -401,7 +427,19 @@ export type Database = {
         Args: { _answers: Json; _attempt_id: string }
         Returns: undefined
       }
+      save_timed_chapter_answers: {
+        Args: { _answers: Json; _attempt_id: string }
+        Returns: undefined
+      }
       start_live_exam: { Args: { _exam_id: string }; Returns: Json }
+      start_timed_chapter_exam: {
+        Args: {
+          _chapter_id: string
+          _duration_seconds?: number
+          _subject: string
+        }
+        Returns: Json
+      }
       submit_live_exam: {
         Args: { _answers: Json; _attempt_id: string }
         Returns: string
@@ -418,6 +456,10 @@ export type Database = {
           _question_ids: string[]
           _subject: string
         }
+        Returns: string
+      }
+      submit_timed_chapter_exam: {
+        Args: { _answers: Json; _attempt_id: string }
         Returns: string
       }
     }
