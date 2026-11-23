@@ -10,7 +10,7 @@ import { RequireAuth } from "@/hooks/use-auth";
 import { btn, btnLight, card, meta } from "@/components/site-shell";
 
 type Question = { id: string; question: string; options: string[]; position?: number; points?: number };
-type LivePayload = { attempt_id: string; exam_id: string; title: string; duration_minutes: number; negative_mark: number; started_at: string; questions: Question[] };
+type LivePayload = { attempt_id: string; exam_id: string; title: string; duration_minutes: number; negative_mark: number; started_at: string; server_time: string; deadline_at: string; saved_answers: Record<string, number>; questions: Question[] };
 type Paper = { mode: "practice"; questions: Question[]; chapterTitle: string } | ({ mode: "live" } & LivePayload);
 type Feedback = { correct: number; is_correct: boolean; explanation: string };
 
@@ -61,8 +61,12 @@ function McqPaper({ subject, chapterId, paper, onDone }: { subject: string; chap
   const live = paper.mode === "live";
   const questions = paper.questions;
   const [current, setCurrent] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [answers, setAnswers] = useState<Record<string, number>>(() => live && paper.mode === "live" ? paper.saved_answers ?? {} : {});
   const [marked, setMarked] = useState<string[]>([]);
+  const [saveState, setSaveState] = useState<"saved" | "saving" | "offline">("saved");
+  const [serverOffset, setServerOffset] = useState(0);
+  const [answersHydrated, setAnswersHydrated] = useState(!live);
+  const saveQueue = useRef<Promise<void>>(Promise.resolve());
   const [feedback, setFeedback] = useState<Record<string, Feedback>>({});
   const [elapsed, setElapsed] = useState(0);
   const [left, setLeft] = useState(live ? paper.duration_minutes * 60 : 0);
@@ -71,6 +75,49 @@ function McqPaper({ subject, chapterId, paper, onDone }: { subject: string; chap
   const answerRef = useRef(answers);
   answerRef.current = answers;
   const q = questions[current];
+
+  useEffect(() => {
+    if (!live || paper.mode !== "live") return;
+    setServerOffset(Date.parse(paper.server_time) - Date.now());
+    try {
+      const local = window.localStorage.getItem(`ssc-live-answers:${paper.attempt_id}`);
+      if (local) {
+        const parsed = JSON.parse(local) as Record<string, number>;
+        const restored = { ...(paper.saved_answers ?? {}), ...parsed };
+        answerRef.current = restored;
+        setAnswers(restored);
+      }
+    } catch {
+      // Server-saved answers remain the recovery source if local storage is unavailable.
+    }
+    setAnswersHydrated(true);
+  }, [live, paper]);
+
+  useEffect(() => {
+    if (!live || paper.mode !== "live" || !answersHydrated) return;
+    const key = `ssc-live-answers:${paper.attempt_id}`;
+    try {
+      if (Object.keys(answers).length) window.localStorage.setItem(key, JSON.stringify(answers));
+    } catch {
+      // The server autosave below still works when browser storage is blocked.
+    }
+    setSaveState("saving");
+    const timer = window.setTimeout(() => {
+      saveQueue.current = saveQueue.current.then(async () => {
+        const { error } = await supabase.rpc("save_live_exam_answers", {
+          _attempt_id: paper.attempt_id,
+          _answers: answerRef.current,
+        });
+        if (error) {
+          setSaveState("offline");
+          return;
+        }
+        setSaveState("saved");
+        try { window.localStorage.removeItem(key); } catch { /* optional recovery cache */ }
+      }).catch(() => setSaveState("offline"));
+    }, 700);
+    return () => window.clearTimeout(timer);
+  }, [answers, answersHydrated, live, paper]);
   const answered = Object.keys(answers).length;
   const percent = Math.round((answered / questions.length) * 100);
 
@@ -107,12 +154,12 @@ function McqPaper({ subject, chapterId, paper, onDone }: { subject: string; chap
       const timer = window.setInterval(() => setElapsed(value => value + 1), 1000);
       return () => window.clearInterval(timer);
     }
-    const deadline = new Date(paper.started_at).getTime() + paper.duration_minutes * 60_000;
-    const update = () => setLeft(Math.max(0, Math.ceil((deadline - Date.now()) / 1000)));
+    const deadline = Date.parse(paper.deadline_at);
+    const update = () => setLeft(Math.max(0, Math.ceil((deadline - (Date.now() + serverOffset)) / 1000)));
     update();
     const timer = window.setInterval(update, 1000);
     return () => window.clearInterval(timer);
-  }, [live, paper]);
+  }, [live, paper, serverOffset]);
 
   useEffect(() => {
     if (live && left === 0 && !sent.current) void submit(true);
@@ -120,7 +167,9 @@ function McqPaper({ subject, chapterId, paper, onDone }: { subject: string; chap
 
   const choose = async (option: number) => {
     if (busy || !q) return;
-    setAnswers(previous => ({ ...previous, [q.id]: option }));
+    const next = { ...answerRef.current, [q.id]: option };
+    answerRef.current = next;
+    setAnswers(next);
     if (!live) {
       const { data, error } = await supabase.rpc("check_practice_answer", { _question_id: q.id, _picked: option });
       if (!error && data) setFeedback(previous => ({ ...previous, [q.id]: data as unknown as Feedback }));
@@ -139,7 +188,7 @@ function McqPaper({ subject, chapterId, paper, onDone }: { subject: string; chap
             <div><div className="font-display text-base font-extrabold tracking-tight text-foreground sm:text-lg">{live && paper.mode === "live" ? paper.title : (paper.mode === "practice" ? paper.chapterTitle : "")}</div><div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground"><span>{subjectName(subject,lang)}</span><span className="h-1 w-1 rounded-full bg-muted-foreground/50"/><span className={live ? "text-blue-600" : "text-emerald-600"}>{live ? "LIVE EXAM" : "PRACTICE MODE"}</span></div></div>
           </div>
           <div className="flex items-center gap-3">
-            <div className="rounded-xl border border-border/70 bg-card px-3 py-2 text-right shadow-sm"><div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{live ? "Time remaining" : "Time spent"}</div><div className={`flex items-center gap-1 font-mono text-lg font-bold ${live && left < 60 ? "text-destructive" : live && left < 300 ? "text-amber-600" : "text-primary"}`}><Clock className="h-4 w-4"/>{formatTime(live ? left : elapsed)}</div></div>
+            <div className="rounded-xl border border-border/70 bg-card px-3 py-2 text-right shadow-sm"><div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{live ? "Time remaining" : "Time spent"}</div><div className={`flex items-center gap-1 font-mono text-lg font-bold ${live && left < 60 ? "text-destructive" : live && left < 300 ? "text-amber-600" : "text-primary"}`}><Clock className="h-4 w-4"/>{formatTime(live ? left : elapsed)}</div>{live && <div className={`mt-1 text-[10px] font-semibold ${saveState === "saved" ? "text-emerald-600" : saveState === "offline" ? "text-destructive" : "text-amber-600"}`}>{saveState === "saved" ? "Answers saved" : saveState === "offline" ? "Save pending — check connection" : "Saving answers…"}</div>}</div>
             <button disabled={busy} onClick={() => void submit(false)} className={btn+" hidden sm:inline-flex"}><Send className="h-4 w-4"/>{live ? "Submit Exam" : "Finish Practice"}</button>
           </div>
         </div>
