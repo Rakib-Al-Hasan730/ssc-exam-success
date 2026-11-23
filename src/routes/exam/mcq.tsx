@@ -19,6 +19,7 @@ export const Route = createFileRoute("/exam/mcq")({
     s: typeof q["s"] === "string" ? q["s"] : "physics",
     chapter: typeof q["chapter"] === "string" ? q["chapter"] : undefined,
     exam: typeof q["exam"] === "string" ? q["exam"] : undefined,
+    mode: q["mode"] === "timed" ? "timed" : "practice",
   }),
   head: () => meta("MCQ Examination", "Chapter-wise practice and scheduled live MCQ exams."),
   component: () => <RequireAuth><Mcq /></RequireAuth>,
@@ -26,7 +27,7 @@ export const Route = createFileRoute("/exam/mcq")({
 
 function Mcq() {
   const { t, lang } = useLang();
-  const { s, chapter, exam } = Route.useSearch();
+  const { s, chapter, exam, mode } = Route.useSearch();
   const nav = useNavigate();
   const { data: paper, isLoading, error } = useQuery({
     queryKey: ["mcq-paper", s, chapter, exam],
@@ -53,7 +54,73 @@ function Mcq() {
 
   if (isLoading) return <div className="mx-auto max-w-3xl px-4 py-24 text-center"><div className="mx-auto mb-3 h-10 w-10 animate-spin rounded-full border-4 border-primary/20 border-t-primary"/><p className="text-sm text-muted-foreground">পরীক্ষার প্রশ্ন প্রস্তুত হচ্ছে…</p></div>;
   if (error || !paper) return <div className="mx-auto max-w-xl px-4 py-16"><div className={card+" text-center"}><p className="font-semibold text-primary">{error?.message || "পরীক্ষা লোড করা যায়নি।"}</p><Link to="/subjects" search={{s}} className={btn+" mt-5"}>ফিরে যাও</Link></div></div>;
+  if (mode === "timed" && paper.mode === "practice") return <TimedChapterExam key={chapter || s} subject={s} chapterId={chapter ?? null} paper={paper} onDone={id => nav({ to: "/result", search: { id, live: false, timed: true } })} />;
   return <McqPaper key={exam || chapter || s} subject={s} chapterId={chapter ?? null} paper={paper} onDone={(id, live) => nav({ to: "/result", search: { id, live } })} />;
+}
+
+
+function TimedChapterExam({ subject, chapterId, paper, onDone }: { subject: string; chapterId: string | null; paper: Extract<Paper, { mode: "practice" }>; onDone: (id: string) => void }) {
+  const { t } = useLang();
+  const questions = paper.questions;
+  const duration = Math.max(10, questions.length) * 60;
+  const [remaining, setRemaining] = useState(duration);
+  const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [busy, setBusy] = useState(false);
+  const answerRef = useRef(answers);
+  const sent = useRef(false);
+  answerRef.current = answers;
+  const submit = useCallback(async (automatic = false) => {
+    if (sent.current) return;
+    if (!automatic && !window.confirm("পরীক্ষা Submit করবে? Submit করার পর আর পরিবর্তন করা যাবে না।")) return;
+    sent.current = true;
+    setBusy(true);
+    try {
+      const { data, error } = await supabase.rpc("submit_practice_mcq", {
+        _subject: subject,
+        _chapter_id: chapterId,
+        _question_ids: questions.map(item => item.id),
+        _answers: answerRef.current,
+        _duration_seconds: duration - remaining,
+      });
+      if (error) throw error;
+      onDone(data);
+    } catch (err) {
+      sent.current = false;
+      setBusy(false);
+      toast.error(err instanceof Error ? err.message : "Submit করা যায়নি।");
+    }
+  }, [subject, chapterId, questions, duration, remaining, onDone]);
+  useEffect(() => {
+    const timer = window.setInterval(() => setRemaining(value => Math.max(0, value - 1)), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  useEffect(() => {
+    if (remaining === 0 && !sent.current) void submit(true);
+  }, [remaining, submit]);
+  const formatTime = (seconds: number) => `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+  const answered = Object.keys(answers).length;
+  return (
+    <main className="min-h-screen bg-[radial-gradient(ellipse_at_top,_rgba(29,78,216,0.10),_transparent_42%),var(--surface-muted)] px-4 pb-12">
+      <header className="sticky top-0 z-30 -mx-4 border-b border-border/70 bg-background/95 px-4 py-4 shadow-sm backdrop-blur-xl">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">
+          <div><p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-blue-600">CHAPTER LIVE EXAM</p><h1 className="font-display text-lg font-extrabold text-primary">{paper.chapterTitle}</h1><p className="text-xs text-muted-foreground">{subjectName(subject, "en")} · {questions.length} questions · {answered} answered</p></div>
+          <div className={`rounded-xl border px-4 py-2 text-right shadow-sm ${remaining < 60 ? "border-rose-300 bg-rose-50 text-rose-700" : "border-blue-200 bg-blue-50 text-blue-800"}`}><p className="text-[10px] font-bold uppercase tracking-wider">{t("Time remaining", "সময় বাকি")}</p><p className="font-mono text-2xl font-extrabold">{formatTime(remaining)}</p></div>
+          <button type="button" disabled={busy} onClick={() => void submit(false)} className={btn}><Send className="h-4 w-4"/> {t("Submit Exam", "পরীক্ষা জমা দাও")}</button>
+        </div>
+        <div className="mx-auto mt-3 h-1.5 max-w-5xl overflow-hidden rounded-full bg-muted"><div className="h-full bg-blue-600 transition-all" style={{ width: `${(answered / questions.length) * 100}%` }}/></div>
+      </header>
+      <section className="mx-auto mt-6 max-w-5xl space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-bold text-primary">{t("All Questions", "সব প্রশ্ন")}</h2><span className="text-xs text-muted-foreground">{answered}/{questions.length} {t("answered", "উত্তর দেওয়া হয়েছে")}</span></div>
+        {questions.map((question, index) => <article key={question.id} className="rounded-2xl border border-border/70 bg-card p-5 shadow-sm sm:p-6">
+          <div className="mb-4 flex items-center justify-between gap-3"><span className="rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-extrabold text-blue-700">QUESTION {String(index + 1).padStart(2, "0")}</span><span className="text-xs text-muted-foreground">{answers[question.id] === undefined ? t("Not answered", "উত্তর দেওয়া হয়নি") : t("Answered", "উত্তর দেওয়া হয়েছে")}</span></div>
+          <h3 className="font-semibold leading-relaxed text-foreground">{question.question}</h3>
+          <div className="mt-4 grid gap-2 sm:grid-cols-2">{question.options.map((option, optionIndex) => <button key={optionIndex} type="button" disabled={busy} onClick={() => setAnswers(previous => { const next = { ...previous, [question.id]: optionIndex }; answerRef.current = next; return next; })} className={`flex items-center gap-3 rounded-xl border p-3 text-left text-sm transition ${answers[question.id] === optionIndex ? "border-blue-500 bg-blue-50 text-blue-900 ring-2 ring-blue-100" : "border-border bg-background hover:border-blue-300"}`}><span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border text-xs font-bold">{"ABCD"[optionIndex]}</span><span>{option}</span></button>)}</div>
+        </article>)}
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-5"><p className="text-sm text-muted-foreground">{t("Review your answers, then submit the exam.", "উত্তরগুলো দেখে নিয়ে পরীক্ষা Submit করো।")}</p><button type="button" disabled={busy} onClick={() => void submit(false)} className={btn}><Send className="h-4 w-4"/> {t("Submit Exam", "পরীক্ষা জমা দাও")}</button></div>
+        {busy && <p className="text-center text-sm text-muted-foreground">{t("Preparing your result…", "ফলাফল তৈরি হচ্ছে…")}</p>}
+      </section>
+    </main>
+  );
 }
 
 function McqPaper({ subject, chapterId, paper, onDone }: { subject: string; chapterId: string | null; paper: Paper; onDone: (id: string, live: boolean) => void }) {
