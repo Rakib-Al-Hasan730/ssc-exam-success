@@ -77,7 +77,7 @@ function Register() {
           <div className="grid gap-4">
             <p className="text-sm text-muted-foreground">{t("Enter the 6-digit SMS code sent to", "ফোনে পাঠানো ৬ সংখ্যার SMS কোডটি লিখো")} <span className="font-semibold text-foreground">{pendingPhone}</span></p>
             <label htmlFor="register-otp" className="text-sm font-semibold">{t("Verification code", "যাচাইকরণ কোড")}</label>
-            <input id="register-otp" value={otp} onChange={e=>setOtp(e.target.value.replace(/\\D/g,"").slice(0,6))} inputMode="numeric" autoComplete="one-time-code" maxLength={6} className={input+" h-12 rounded-xl text-center text-xl tracking-[.35em]"} placeholder="••••••" />
+            <input id="register-otp" value={otp} onChange={e=>setOtp(e.target.value.replace(/\D/g,"").slice(0,6))} inputMode="numeric" autoComplete="one-time-code" maxLength={6} className={input+" h-12 rounded-xl text-center text-xl tracking-[.35em]"} placeholder="••••••" />
             <button type="submit" disabled={busy||otp.length!==6} className={btn+" h-12 w-full justify-center rounded-xl text-sm font-extrabold disabled:opacity-60"}>{busy?t("Verifying…","যাচাই হচ্ছে…"):t("Verify phone number","ফোন নম্বর যাচাই করো")}</button>
             <button type="button" disabled={busy} className="text-sm font-semibold text-accent" onClick={async()=>{setBusy(true);const {error}=await supabase.auth.resend({type:"sms",phone:pendingPhone});setBusy(false);if(error)toast.error(error.message);else toast.success(t("A new code has been sent.","নতুন কোড পাঠানো হয়েছে।"));}}>{t("Resend code","আবার কোড পাঠাও")}</button>
           </div>
