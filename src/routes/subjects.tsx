@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   BookOpen, BookText, Languages, Calculator, Atom, FlaskConical, Dna, Monitor, Ruler,
@@ -21,9 +21,7 @@ const subjectIcons: Record<string, typeof BookOpen> = { bangla: BookText, englis
 
 function Subjects() {
   const { t, lang } = useLang();
-  const [sel, setSel] = useState(Route.useSearch().s ?? "chemistry");
-  const [chapterSearch, setChapterSearch] = useState("");
-  const [rulesChapter, setRulesChapter] = useState<{ id: string; chapter_no: number; title: string; title_bn: string | null } | null>(null);
+  const sel = Route.useSearch().s ?? "chemistry";
   const { user } = useAuth();
   const { data, isLoading, error } = useQuery({
     queryKey: ["chapter-explorer", sel, user?.id],
@@ -59,10 +57,6 @@ function Subjects() {
   const SelectedSubjectIcon = subjectIcons[selected?.id ?? ""] ?? BookOpen;
   const now = Date.now();
   const liveExams = (data?.exams ?? []).filter(ex => new Date(ex.ends_at).getTime() >= now);
-  const filteredChapters = useMemo(() => (data?.chapters ?? []).filter(ch => {
-    const title = lang === "bn" ? (ch.title_bn || ch.title) : ch.title;
-    return `${title} ${ch.title} ${ch.title_bn || ""} ${ch.chapter_no}`.toLowerCase().includes(chapterSearch.toLowerCase());
-  }), [data?.chapters, chapterSearch, lang]);
 
   return (
     <>
@@ -78,8 +72,8 @@ function Subjects() {
               const active = sel === s.id;
               const SubjectIcon = subjectIcons[s.id] ?? BookOpen;
               return (
-                <button key={s.id} type="button" onClick={() => { setSel(s.id); setChapterSearch(""); }} aria-pressed={active}
-                  className={`subject-choice-card subject-tone-${index % 8} ${active ? "subject-choice-active" : ""} group relative min-h-[142px] overflow-hidden rounded-2xl border p-4 text-left transition-all duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2`}>
+                <Link key={s.id} to="/subjects/chapters" search={{ s: s.id }}
+                  className={`subject-choice-card subject-tone-${index % 8} ${active ? "subject-choice-active" : ""} group relative flex min-h-[142px] flex-col overflow-hidden rounded-2xl border p-4 text-left transition-all duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2`}>
                   {!active && <span className="subject-choice-number">{String(index + 1).padStart(2, "0")}</span>}
                   {active && <span className="subject-choice-check" aria-hidden="true"><CheckCircle2 className="h-4 w-4" /></span>}
                   <span className="subject-choice-icon"><SubjectIcon className="h-[26px] w-[26px]" strokeWidth={1.9} /></span>
@@ -87,7 +81,7 @@ function Subjects() {
                   <span className="subject-choice-description mt-2">{t("Explore lessons and build confidence in this subject.", "এই বিষয়ের পাঠ অন্বেষণ করো এবং আত্মবিশ্বাস বাড়াও।")}</span>
                   <span className="subject-choice-chips mt-4 flex flex-wrap gap-2"><span>{t("Chapters", "অধ্যায়")}</span><span>{t("MCQ practice", "MCQ অনুশীলন")}</span></span>
                   <span className="subject-choice-meta mt-auto flex items-center gap-1 pt-5 text-sm font-semibold">{active ? <><CheckCircle2 className="h-4 w-4"/> Selected</> : <>Explore <ArrowUpRight className="h-4 w-4"/></>}</span>
-                </button>
+                </Link>
               );
             })}
           </div>
@@ -113,28 +107,6 @@ function Subjects() {
 
         <section>
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-            <div><p className="eyebrow mb-2">PRACTICE BY CHAPTER</p><h2 className="font-display text-2xl font-extrabold tracking-tight text-primary">Chapter-wise practice</h2><p className="mt-1 text-sm text-muted-foreground">প্রতিটি অধ্যায়ের MCQ আলাদাভাবে অনুশীলন করো।</p></div>
-            <span className="rounded-full bg-secondary px-3 py-1.5 text-xs font-bold text-primary">{data?.chapters.length ?? 0} chapters</span>
-          </div>
-          <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="relative w-full sm:max-w-sm"><Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"/><input value={chapterSearch} onChange={e => setChapterSearch(e.target.value)} placeholder="Search chapters..." aria-label="Search chapters" className="form-control-premium w-full pl-10"/></div>
-            <p className="text-xs text-muted-foreground">{filteredChapters.length} of {data?.chapters.length ?? 0} chapters shown</p>
-          </div>
-          {isLoading ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{[1,2,3].map(n => <div key={n} className="h-48 animate-pulse rounded-2xl border border-border bg-muted/60"/>)}</div> : error ? <div className={card + " border-destructive/30 text-sm text-destructive"}>{error.message}</div> : !data?.chapters.length ? <div className={card + " py-12 text-center"}><span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-secondary text-primary"><FlaskConical className="h-7 w-7"/></span><p className="mt-4 font-bold text-primary">এখনো কোনো Chapter যোগ করা হয়নি।</p><p className="mt-1 text-sm text-muted-foreground">Admin Panel → Chapters থেকে প্রথমে অধ্যায়গুলো তৈরি করতে হবে।</p></div> : !filteredChapters.length ? <div className={card + " py-10 text-center text-sm text-muted-foreground"}>No chapters match “{chapterSearch}”. Try another search.</div> : <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredChapters.map(ch => {
-              const count = data.questionCounts[ch.id] ?? 0;
-              return <button key={ch.id} type="button" onClick={() => setRulesChapter(ch)} className="group flex min-h-[104px] w-full flex-col rounded-xl border border-border bg-card p-3 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:min-h-[112px] sm:p-3.5">
-                <div className="flex w-full items-center justify-between gap-2"><span className="inline-flex items-center gap-1.5 rounded-lg bg-secondary px-2 py-1 text-[10px] font-bold text-primary"><BookOpen className="h-3 w-3"/> {t("Chapter", "অধ্যায়")} {ch.chapter_no}</span><ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"/></div>
-                <h3 className="mt-2 line-clamp-2 w-full font-display text-sm font-bold leading-snug text-primary">{lang === "bn" ? (ch.title_bn || ch.title) : ch.title}</h3>
-                {lang === "bn" && ch.title_bn && <p className="mt-0.5 w-full truncate text-[10px] text-muted-foreground">{ch.title}</p>}
-                <div className="mt-auto flex w-full items-center gap-1.5 pt-2 text-[10px] font-medium text-muted-foreground"><Target className="h-3 w-3"/>{count} {t("MCQ questions", "টি MCQ প্রশ্ন")}</div>
-              </button>;
-            })}
-          </div>}
-        </section>
-
-        <section>
-          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <div><p className="eyebrow mb-2">TEST YOUR READINESS</p><h2 className="font-display text-2xl font-extrabold tracking-tight text-primary">Scheduled live exams</h2><p className="mt-1 text-sm text-muted-foreground">নির্ধারিত সময়ে সবার সঙ্গে পরীক্ষা দাও।</p></div>
             <span className="inline-flex items-center gap-2 rounded-full border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-600"><span className="h-2 w-2 animate-pulse rounded-full bg-rose-500"/><Radio className="h-3.5 w-3.5"/> LIVE ARENA</span>
           </div>
@@ -153,24 +125,6 @@ function Subjects() {
         </section>
       </div>
 
-      {rulesChapter && <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-slate-950/65 px-4 py-6 backdrop-blur-sm" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setRulesChapter(null); }}>
-        <section role="dialog" aria-modal="true" aria-labelledby="exam-rules-title" className="my-auto w-full max-w-md overflow-hidden rounded-3xl border border-white/15 bg-card shadow-2xl">
-          <div className="relative overflow-hidden bg-hero px-5 py-6 text-white sm:px-6">
-            <div className="pointer-events-none absolute -right-10 -top-14 h-40 w-40 rounded-full border border-white/10"/>
-            <div className="relative flex items-start justify-between gap-3"><div><span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white/85"><ShieldCheck className="h-3 w-3"/> {t("Before you begin", "শুরু করার আগে")}</span><h2 id="exam-rules-title" className="mt-3 font-display text-xl font-extrabold">{t("Exam Rules", "পরীক্ষার নিয়মাবলি")}</h2><p className="mt-1 text-sm text-white/75">{lang === "bn" ? (rulesChapter.title_bn || rulesChapter.title) : rulesChapter.title}</p></div><button type="button" onClick={() => setRulesChapter(null)} aria-label={t("Close", "বন্ধ করো")} className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-white/20 bg-white/10 text-white transition hover:bg-white/20">×</button></div>
-          </div>
-          <div className="space-y-3 p-5 sm:p-6">
-            <p className="text-sm font-semibold text-foreground">{t("Please read these rules before starting.", "শুরু করার আগে নিয়মগুলো পড়ে নাও।")}</p>
-            <ul className="space-y-2.5 text-sm leading-relaxed text-muted-foreground">
-              <li className="flex gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"/>{t("The practice timer starts only after you click Start Exam.", "Start Exam চাপার পরই অনুশীলনের সময় গণনা শুরু হবে।")}</li>
-              <li className="flex gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"/>{t("Choose one answer for each MCQ question.", "প্রতিটি MCQ প্রশ্নের জন্য একটি উত্তর নির্বাচন করো।")}</li>
-              <li className="flex gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"/>{t("You can move between questions and review your answers.", "প্রশ্নগুলোর মধ্যে যাওয়া এবং উত্তর পুনরায় দেখা যাবে।")}</li>
-              <li className="flex gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"/>{t("Submit when finished to view your result.", "শেষ হলে Submit করে ফলাফল দেখো।")}</li>
-            </ul>
-            <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row"><button type="button" onClick={() => setRulesChapter(null)} className={btnLight + " flex-1 justify-center"}>{t("Not now", "এখন নয়")}</button><Link to="/exam/mcq" search={{ s: sel, chapter: rulesChapter.id, exam: undefined }} onClick={() => setRulesChapter(null)} className={btn + " flex-1 justify-center"}>{t("Start Exam", "পরীক্ষা শুরু করো")} <ChevronRight className="h-4 w-4"/></Link></div>
-          </div>
-        </section>
-      </div>}
     </>
   );
 }
