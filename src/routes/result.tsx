@@ -22,7 +22,7 @@ function Result() {
   const practiceQuery = useQuery({
     queryKey: ["attempt", id], enabled: !!id && !!user?.id && !live,
     queryFn: async () => {
-      const { data, error } = await supabase.from("exam_attempts").select("*").eq("id", id).eq("user_id", user!.id).maybeSingle();
+      const { data, error } = await supabase.from("exam_attempts").select("*").eq("id", id).eq("user_id", user!.id).not("submitted_at", "is", null).maybeSingle();
       if (error) throw error; return data;
     },
   });
