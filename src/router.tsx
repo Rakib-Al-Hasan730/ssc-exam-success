@@ -13,13 +13,14 @@ function RoutePending() {
   );
 }
 
-function RouteError({ error, reset }: { error: Error; reset: () => void }) {
+function RouteError({ error, reset }: { error: unknown; reset: () => void }) {
   console.error("Route rendering failed:", error);
+  const message = error instanceof Error ? error.message : String(error ?? "");
   return (
     <div className="grid min-h-[60vh] place-items-center px-4">
       <div className="max-w-sm text-center">
         <h2 className="text-lg font-bold text-foreground">এই পেজটি লোড হয়নি</h2>
-        <p className="mt-2 break-words text-sm text-muted-foreground">{error.message || "একটি অপ্রত্যাশিত সমস্যা হয়েছে।"}</p>
+        <p className="mt-2 break-words text-sm text-muted-foreground">{message || "একটি অপ্রত্যাশিত সমস্যা হয়েছে।"}</p>
         <button type="button" onClick={reset} className="mt-5 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground">
           আবার চেষ্টা করো
         </button>
