@@ -372,6 +372,65 @@
   box-shadow: var(--shadow-focus);
 }
 
+/* Learning path cards: soft color fields with smooth lift and layered hover */
+.learning-path-card {
+  isolation: isolate;
+  border-color: var(--path-border);
+  background: var(--path-bg);
+  color: var(--path-text);
+  box-shadow: 0 8px 24px -18px var(--path-shadow);
+  transform: translate3d(0, 0, 0);
+  transition:
+    transform .55s cubic-bezier(.2, .8, .2, 1),
+    box-shadow .55s cubic-bezier(.2, .8, .2, 1),
+    border-color .35s ease,
+    background .35s ease;
+  will-change: transform;
+}
+.learning-path-card::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(255,255,255,.42), transparent 58%);
+  content: "";
+  opacity: .65;
+  pointer-events: none;
+  transition: opacity .45s ease;
+}
+.learning-path-card:hover {
+  transform: translate3d(0, -10px, 0) scale(1.015);
+  border-color: var(--path-border-hover);
+  box-shadow: 0 25px 48px -25px var(--path-shadow), 0 10px 24px -18px var(--path-shadow);
+}
+.learning-path-card:hover::after { opacity: 1; }
+.learning-path-orb {
+  z-index: -1;
+  background: var(--path-orb);
+  filter: blur(1px);
+  transition: transform .7s cubic-bezier(.2,.8,.2,1), opacity .4s ease;
+}
+.learning-path-card:hover .learning-path-orb { transform: translate(-12px, 12px) scale(1.28); }
+.learning-path-icon {
+  background: var(--path-icon-bg);
+  color: var(--path-accent);
+  box-shadow: inset 0 0 0 1px var(--path-border);
+}
+.learning-path-card:hover .learning-path-icon { transform: translateY(-3px) rotate(-5deg) scale(1.06); }
+.learning-path-arrow {
+  background: var(--path-arrow-bg);
+  color: var(--path-accent);
+}
+.learning-path-card:hover .learning-path-arrow { transform: translate(3px, -3px); background: var(--path-accent); color: white; }
+.learning-path-blue { --path-bg: linear-gradient(145deg,#eff6ff 0%,#e0edff 100%); --path-text:#102b57; --path-accent:#2563eb; --path-icon-bg:rgba(255,255,255,.78); --path-arrow-bg:rgba(255,255,255,.72); --path-orb:rgba(96,165,250,.22); --path-border:rgba(59,130,246,.13); --path-border-hover:rgba(37,99,235,.42); --path-shadow:rgba(37,99,235,.25); }
+.learning-path-violet { --path-bg:linear-gradient(145deg,#f5f3ff 0%,#ede9fe 100%); --path-text:#30205f; --path-accent:#7c3aed; --path-icon-bg:rgba(255,255,255,.8); --path-arrow-bg:rgba(255,255,255,.72); --path-orb:rgba(167,139,250,.24); --path-border:rgba(139,92,246,.14); --path-border-hover:rgba(124,58,237,.42); --path-shadow:rgba(124,58,237,.23); }
+.learning-path-teal { --path-bg:linear-gradient(145deg,#ecfdf8 0%,#d8f7ed 100%); --path-text:#123e3a; --path-accent:#0f9f82; --path-icon-bg:rgba(255,255,255,.8); --path-arrow-bg:rgba(255,255,255,.72); --path-orb:rgba(45,212,191,.23); --path-border:rgba(20,184,166,.14); --path-border-hover:rgba(13,148,136,.4); --path-shadow:rgba(13,148,136,.22); }
+.learning-path-amber { --path-bg:linear-gradient(145deg,#fffaeb 0%,#fef0c7 100%); --path-text:#513713; --path-accent:#d97706; --path-icon-bg:rgba(255,255,255,.8); --path-arrow-bg:rgba(255,255,255,.72); --path-orb:rgba(251,191,36,.25); --path-border:rgba(245,158,11,.16); --path-border-hover:rgba(217,119,6,.42); --path-shadow:rgba(217,119,6,.22); }
+.dark .learning-path-blue { --path-bg:linear-gradient(145deg,#142b4b 0%,#172f55 100%); --path-text:#e5f0ff; --path-accent:#7db5ff; --path-icon-bg:rgba(255,255,255,.08); --path-arrow-bg:rgba(255,255,255,.08); --path-orb:rgba(59,130,246,.18); --path-border:rgba(147,197,253,.12); --path-border-hover:rgba(96,165,250,.48); --path-shadow:rgba(0,0,0,.35); }
+.dark .learning-path-violet { --path-bg:linear-gradient(145deg,#292044 0%,#332452 100%); --path-text:#f0eaff; --path-accent:#c4a5ff; --path-icon-bg:rgba(255,255,255,.08); --path-arrow-bg:rgba(255,255,255,.08); --path-orb:rgba(167,139,250,.16); --path-border:rgba(196,181,253,.12); --path-border-hover:rgba(167,139,250,.48); --path-shadow:rgba(0,0,0,.35); }
+.dark .learning-path-teal { --path-bg:linear-gradient(145deg,#123b3b 0%,#164b46 100%); --path-text:#ddfff4; --path-accent:#5eead4; --path-icon-bg:rgba(255,255,255,.08); --path-arrow-bg:rgba(255,255,255,.08); --path-orb:rgba(45,212,191,.16); --path-border:rgba(94,234,212,.12); --path-border-hover:rgba(45,212,191,.45); --path-shadow:rgba(0,0,0,.35); }
+.dark .learning-path-amber { --path-bg:linear-gradient(145deg,#49351b 0%,#59401b 100%); --path-text:#fff4d7; --path-accent:#fbbf24; --path-icon-bg:rgba(255,255,255,.08); --path-arrow-bg:rgba(255,255,255,.08); --path-orb:rgba(251,191,36,.16); --path-border:rgba(251,191,36,.13); --path-border-hover:rgba(245,158,11,.48); --path-shadow:rgba(0,0,0,.35); }
+
 /* Subject cards: deep navy base, animated gradient reveal and light sweep */
 .subject-card {
   position: relative;
