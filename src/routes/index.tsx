@@ -97,13 +97,33 @@ function Home() {
         </div>
       </section>
 
+      <section className="page-container py-16 sm:py-20">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="eyebrow">{t("A SIMPLE WAY TO GET BETTER", "সহজ তিন ধাপে আরও ভালো প্রস্তুতি")}</p>
+          <h2 className="mt-3 font-display text-2xl font-extrabold tracking-[-.04em] text-foreground sm:text-3xl">{t("How your preparation works", "যেভাবে এগোবে তোমার প্রস্তুতি")}</h2>
+          <p className="mt-3 text-sm leading-7 text-muted-foreground">{t("A clear routine that turns practice into measurable progress.", "নিয়মিত অনুশীলনকে ধাপে ধাপে উন্নতিতে বদলে দেওয়ার সহজ পদ্ধতি।")}</p>
+        </div>
+        <div className="mt-9 grid gap-4 md:grid-cols-3">
+          {features.map(({ icon: Icon, number, title, desc, tone }) => (
+            <article key={number} className="how-step-card group relative overflow-hidden rounded-[22px] border border-border/70 bg-card p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl">
+              <div className="flex items-center justify-between">
+                <span className={`how-step-icon how-step-${tone} grid h-12 w-12 place-items-center rounded-2xl text-white shadow-lg`}><Icon className="h-5 w-5" /></span>
+                <span className="font-display text-3xl font-extrabold tracking-tight text-slate-200">{number}</span>
+              </div>
+              <h3 className="mt-6 font-display text-lg font-extrabold text-foreground">{title}</h3>
+              <p className="mt-2 text-[14px] leading-7 text-muted-foreground">{desc}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
       <section className="section-tint border-y border-border/60">
         <div className="page-container py-16 sm:py-20">
           <div className="flex flex-wrap items-end justify-between gap-5">
             <div><p className="eyebrow">{t("EXPLORE YOUR SUBJECTS", "বিষয় বেছে নাও")}</p><h2 className="mt-3 font-display text-2xl font-extrabold tracking-[-.035em] text-foreground sm:text-3xl">{t("Choose where to begin", "শুরু করো তোমার পছন্দের বিষয় দিয়ে")}</h2><p className="mt-2 text-sm text-muted-foreground">{t("Your next study session is just one click away.", "তোমার পরবর্তী পড়া শুরু করতে আর মাত্র এক ক্লিক।")}</p></div>
             <Link to="/subjects" search={{ s: undefined }} className="group inline-flex items-center gap-2 rounded-xl border border-border/70 bg-card px-4 py-2.5 text-xs font-extrabold text-foreground shadow-sm transition hover:border-primary/25 hover:text-primary">{t("View all subjects", "সব বিষয় দেখো")}<ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-1" /></Link>
           </div>
-          <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
+          <div className="home-subject-grid mt-8 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4">
             {subjects.map((s, index) => <Link key={s.id} to="/subjects" search={{ s: s.id }} className={`subject-mini-card subject-tone-${index % 8} interactive-card group rounded-2xl border p-4 transition duration-300 hover:-translate-y-1 hover:shadow-lg`}>
               <div className="subject-mini-icon grid h-11 w-11 place-items-center rounded-xl text-2xl transition duration-300 group-hover:scale-110">{s.icon}</div>
               <div className="mt-3 text-[13px] font-extrabold leading-snug">{lang === "bn" ? s.bn : s.en}</div>
@@ -118,7 +138,7 @@ function Home() {
           <div className="pointer-events-none absolute -right-20 -top-32 h-80 w-80 rounded-full border border-white/10" /><div className="pointer-events-none absolute right-20 top-0 h-64 w-64 rounded-full bg-cyan-300/10 blur-3xl" />
           <div className="relative flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
             <div className="max-w-xl"><div className="inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[.16em] text-cyan-200"><BarChart3 className="h-4 w-4" />{t("YOUR JOURNEY STARTS HERE", "তোমার যাত্রা শুরু এখানেই")}</div><h2 className="mt-3 font-display text-2xl font-extrabold tracking-[-.035em] sm:text-3xl">{t("Your SSC success story starts today.", "তোমার এসএসসি সাফল্যের যাত্রা শুরু হোক আজই।")}</h2><p className="mt-2 text-sm leading-6 text-white/65">{t("Create your free account and make every practice count.", "ফ্রি অ্যাকাউন্ট খুলে প্রতিটি অনুশীলনকে কাজে লাগাও।")}</p></div>
-            <Link to="/register" className="group inline-flex shrink-0 items-center gap-2.5 rounded-xl bg-white px-5 py-3.5 text-sm font-extrabold text-slate-950 shadow-lg transition hover:-translate-y-1 hover:bg-cyan-50">{t("Get started free", "ফ্রি শুরু করো")}<ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></Link>
+            <Link to={user ? "/dashboard" : "/register"} className="group inline-flex shrink-0 items-center gap-2.5 rounded-xl bg-white px-5 py-3.5 text-sm font-extrabold text-[#12306E] shadow-lg transition hover:-translate-y-1 hover:bg-cyan-50">{user ? t("Go to dashboard", "ড্যাশবোর্ডে যাও") : t("Get started free", "ফ্রি শুরু করো")}<ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></Link>
           </div>
         </div>
       </section>
