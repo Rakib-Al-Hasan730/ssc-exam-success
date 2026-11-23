@@ -2,8 +2,8 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
-import { useEffect, useState } from "react";
-import { ArrowRight, ArrowUp, BookOpen, ChevronDown, GraduationCap, LayoutDashboard, LogIn, LogOut, Menu, ShieldCheck, Sparkles, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight, ArrowUp, BookOpen, ChevronDown, GraduationCap, Home, LayoutDashboard, LogIn, LogOut, Menu, ShieldCheck, Sparkles, X, UserRound, Languages } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 
 export function SiteHeader() {
@@ -12,11 +12,13 @@ export function SiteHeader() {
   const [accountOpen, setAccountOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [showBackToTop, setShowBackToTop] = useState(false);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const accountTriggerRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const updateScrollState = () => {
       const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
       setScrollProgress(scrollableHeight > 0 ? (window.scrollY / scrollableHeight) * 100 : 0);
-      setShowBackToTop(window.scrollY > 480);
+      setShowBackToTop(window.scrollY > 600);
     };
     updateScrollState();
     window.addEventListener("scroll", updateScrollState, { passive: true });
@@ -27,6 +29,8 @@ export function SiteHeader() {
     };
   }, []);
   const { user } = useAuth();
+  const pathname = typeof window !== "undefined" ? window.location.pathname : "/";
+  const hideMobileTabs = /^\/exam\//.test(pathname) || ["/login", "/register"].includes(pathname);
   const nav = useNavigate();
   const qc = useQueryClient();
   const logout = async () => { await qc.cancelQueries(); qc.clear(); await supabase.auth.signOut(); setOpen(false); setAccountOpen(false); nav({ to: "/login", replace: true }); };
@@ -37,6 +41,17 @@ export function SiteHeader() {
     ...(user ? [{ to: "/admin", l: t("Admin", "অ্যাডমিন") }] : []),
   ] as const;
   const initial = user?.email?.trim()?.charAt(0)?.toUpperCase() || "S";
+  useEffect(() => {
+    if (!accountOpen) return;
+    const getItems = () => Array.from(sheetRef.current?.querySelectorAll<HTMLElement>('a,button,[tabindex="0"]') ?? []);
+    getItems()[0]?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") { setAccountOpen(false); accountTriggerRef.current?.focus(); }
+      if (event.key === "Tab") { const items=getItems(); if(!items.length)return; const first=items[0],last=items[items.length-1]; if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();} }
+    };
+    document.addEventListener("keydown",onKeyDown);
+    return () => document.removeEventListener("keydown",onKeyDown);
+  }, [accountOpen]);
 
   return (<>
     <div className="site-scroll-progress" role="progressbar" aria-label={t("Page scroll progress", "পেজে পড়ার অগ্রগতি")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(scrollProgress)}><span style={{ width: `${scrollProgress}%` }} /></div>
@@ -52,7 +67,7 @@ export function SiteHeader() {
         <div className="flex shrink-0 items-center gap-2">
           <button onClick={() => setLang(lang === "en" ? "bn" : "en")} className="rounded-xl border border-border/70 bg-card/80 px-3 py-2 text-[11px] font-extrabold text-foreground shadow-sm transition hover:border-primary/30 hover:bg-secondary" aria-label="Change language">{lang === "en" ? "বাং" : "EN"}</button>
           {user ? <div className="relative hidden sm:block">
-            <button onClick={() => setAccountOpen(!accountOpen)} aria-expanded={accountOpen} aria-label="Account menu" className="flex items-center gap-2 rounded-xl border border-border/70 bg-card p-1.5 pr-2.5 shadow-sm transition hover:border-primary/25 hover:shadow-md">
+            <button ref={accountTriggerRef} onClick={() => setAccountOpen(!accountOpen)} aria-expanded={accountOpen} aria-label="Account menu" className="flex items-center gap-2 rounded-xl border border-border/70 bg-card p-1.5 pr-2.5 shadow-sm transition hover:border-primary/25 hover:shadow-md">
               <span className="grid h-8 w-8 place-items-center rounded-lg bg-hero text-xs font-extrabold text-white">{initial}</span><span className="max-w-[108px] truncate text-[11px] font-bold text-foreground">{user.email?.split("@")[0] || t("My account", "আমার অ্যাকাউন্ট")}</span><ChevronDown className={`h-3.5 w-3.5 text-muted-foreground transition ${accountOpen ? "rotate-180" : ""}`} />
             </button>
             {accountOpen && <div className="absolute right-0 top-[calc(100%+10px)] z-50 w-56 rounded-2xl border border-border/80 bg-card p-2 shadow-[0_20px_60px_-20px_rgba(8,27,63,.3)]">
@@ -61,7 +76,7 @@ export function SiteHeader() {
               <button onClick={logout} className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-xs font-bold text-destructive transition hover:bg-destructive/5"><LogOut className="h-4 w-4" />{t("Logout", "লগআউট")}</button>
             </div>}
           </div> : <Link to="/login" className="hidden items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-extrabold text-primary-foreground shadow-md shadow-primary/15 transition hover:-translate-y-0.5 hover:bg-primary/90 hover:shadow-lg sm:inline-flex"><LogIn className="h-3.5 w-3.5" />{t("Login", "লগইন")}</Link>}
-          <button className="grid h-10 w-10 place-items-center rounded-xl border border-border/70 bg-card text-foreground shadow-sm transition hover:bg-secondary md:hidden" onClick={() => setOpen(!open)} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open}>{open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
+          <button className="site-mobile-menu-toggle grid h-10 w-10 place-items-center rounded-xl border border-border/70 bg-card text-foreground shadow-sm transition hover:bg-secondary md:hidden" onClick={() => setOpen(!open)} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open}>{open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
         </div>
       </div>
       {open && <nav aria-label="Mobile navigation" className="border-t border-border/70 bg-background/95 px-4 py-4 shadow-xl backdrop-blur-xl md:hidden"><div className="page-container grid gap-1.5">
@@ -69,6 +84,8 @@ export function SiteHeader() {
         {user ? <button onClick={logout} className="mt-1 flex items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-bold text-destructive transition hover:bg-destructive/5"><span className="grid h-9 w-9 place-items-center rounded-xl bg-destructive/5"><LogOut className="h-4 w-4" /></span>{t("Logout", "লগআউট")}</button> : <Link to="/login" onClick={() => setOpen(false)} className="mt-1 flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-bold text-primary transition hover:bg-secondary"><span className="grid h-9 w-9 place-items-center rounded-xl bg-secondary"><LogIn className="h-4 w-4" /></span>{t("Student Login", "শিক্ষার্থী লগইন")}<ArrowRight className="ml-auto h-4 w-4" /></Link>}
       </div></nav>}
     </header>
+    {accountOpen && <div className="mobile-account-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) setAccountOpen(false); }}><section ref={sheetRef} className="mobile-account-sheet" role="dialog" aria-modal="true" aria-label={t("Account menu", "অ্যাকাউন্ট মেনু")}><div className="mobile-sheet-handle" /><h2>{t("Your account", "তোমার অ্যাকাউন্ট")}</h2>{user ? <><Link to="/dashboard" onClick={() => setAccountOpen(false)}><UserRound />{t("My account", "আমার অ্যাকাউন্ট")}</Link><button type="button" onClick={() => setLang(lang === "en" ? "bn" : "en")}><Languages />{t("Language", "ভাষা")}<span>{lang === "en" ? "EN | বাং" : "বাং | EN"}</span></button><button type="button" className="mobile-sheet-logout" onClick={logout}><LogOut />{t("Logout", "লগআউট")}</button></> : <Link to="/login" onClick={() => setAccountOpen(false)}><LogIn />{t("Login", "লগইন")}</Link>}</section></div>}
+    {!hideMobileTabs && <nav className="mobile-bottom-nav" aria-label="Mobile navigation">{[{to:"/",label:t("Home","হোম"),icon:Home},{to:"/subjects",label:t("Subjects","বিষয়"),icon:BookOpen},...(user ? [{to:"/dashboard",label:t("Dashboard","ড্যাশবোর্ড"),icon:LayoutDashboard}] : [{to:"/login",label:t("Login","লগইন"),icon:LogIn}])].map(item => {const Icon=item.icon;return <Link key={item.to} to={item.to} search={item.to==="/subjects"?{s:undefined}:{}} activeOptions={{exact:item.to==="/"}} activeProps={{className:"is-active"}} className="mobile-bottom-nav-item"><span className="mobile-bottom-nav-icon"><Icon size={22}/></span><span>{item.label}</span></Link>;})}{user && <button type="button" className="mobile-bottom-nav-item" onClick={() => setAccountOpen(true)}><span className="mobile-bottom-nav-icon"><UserRound size={22}/></span><span>{t("Account","অ্যাকাউন্ট")}</span></button>}</nav>}
     {showBackToTop && <button type="button" className="site-back-to-top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label={t("Back to top", "উপরে ফিরে যাও")}><ArrowUp className="h-4 w-4" /><span>{t("Top", "উপরে")}</span></button>}
   </>);
 }
