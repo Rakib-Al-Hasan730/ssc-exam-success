@@ -3,12 +3,11 @@ import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, ArrowUp, BookOpen, ChevronDown, GraduationCap, Home, LayoutDashboard, LogIn, LogOut, Menu, ShieldCheck, Sparkles, X, UserRound, Languages } from "lucide-react";
+import { ArrowRight, ArrowUp, BookOpen, BarChart3, ChevronDown, ClipboardList, GraduationCap, Home, LayoutDashboard, LogIn, LogOut, Library, ShieldCheck, Sparkles, UserRound, Languages } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 
 export function SiteHeader() {
   const { t, lang, setLang } = useLang();
-  const [open, setOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [showBackToTop, setShowBackToTop] = useState(false);
@@ -45,13 +44,14 @@ export function SiteHeader() {
   const hideMobileTabs = /^\/exam\//.test(pathname) || ["/login", "/register"].includes(pathname);
   const nav = useNavigate();
   const qc = useQueryClient();
-  const logout = async () => { await qc.cancelQueries(); qc.clear(); await supabase.auth.signOut(); setOpen(false); setAccountOpen(false); nav({ to: "/login", replace: true }); };
-  const links = [
-    { to: "/", l: t("Home", "হোম") },
-    { to: "/subjects", l: t("Subjects", "বিষয়সমূহ"), search: { s: undefined } },
-    ...(user ? [{ to: "/dashboard", l: t("Dashboard", "ড্যাশবোর্ড") }] : []),
-    ...(user ? [{ to: "/admin", l: t("Admin", "অ্যাডমিন") }] : []),
+  const logout = async () => { await qc.cancelQueries(); qc.clear(); await supabase.auth.signOut(); setAccountOpen(false); nav({ to: "/login", replace: true }); };
+  const primaryLinks = [
+    { to: "/", l: t("Home", "হোম"), icon: Home },
+    { to: "/exam/mcq", l: t("Exams", "পরীক্ষা"), icon: ClipboardList },
+    { to: "/subjects", l: t("Learn", "শেখো"), search: { s: undefined }, icon: Library },
+    { to: "/dashboard", l: t("Results", "ফলাফল"), icon: BarChart3 },
   ] as const;
+  const desktopLinks = [...primaryLinks, ...(isAdmin ? [{ to: "/admin", l: t("Admin", "অ্যাডমিন"), icon: ShieldCheck }] : [])];
   const initial = user?.email?.trim()?.charAt(0)?.toUpperCase() || "S";
   useEffect(() => {
     if (!accountOpen) return;
@@ -69,35 +69,35 @@ export function SiteHeader() {
     <div className="site-scroll-progress" role="progressbar" aria-label={t("Page scroll progress", "পেজে পড়ার অগ্রগতি")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(scrollProgress)}><span style={{ width: `${scrollProgress}%` }} /></div>
     <header className="site-header sticky top-0 z-50 border-b border-white/60 bg-background/85 shadow-[0_8px_30px_-24px_rgba(8,27,63,.35)] backdrop-blur-2xl">
       <div className="page-container flex h-[4.5rem] items-center justify-between gap-3">
-        <Link to="/" onClick={() => setOpen(false)} className="group flex min-w-0 items-center gap-3">
+        <Link to="/" className="group flex min-w-0 items-center gap-3">
           <span className="relative grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-[15px] bg-hero text-white shadow-lg shadow-primary/20 transition duration-300 group-hover:-rotate-6 group-hover:scale-105"><GraduationCap className="h-[21px] w-[21px]" /><span className="absolute -right-1 -top-1 h-4 w-4 rounded-full bg-white/20 blur-sm" /></span>
           <span className="min-w-0"><span className="block truncate font-display text-[15px] font-extrabold leading-tight tracking-[-.04em] text-foreground sm:text-[17px]">SSC Exam Success</span><span className="mt-1 hidden items-center gap-1 text-[9px] font-bold uppercase tracking-[.19em] text-muted-foreground sm:flex"><Sparkles className="h-3 w-3 text-amber-500" /> Learn · Practice · Succeed</span></span>
         </Link>
-        <nav aria-label="Main navigation" className="hidden items-center gap-1 rounded-2xl border border-border/60 bg-muted/45 p-1 md:flex">
-          {links.map(x => <Link key={x.to} to={x.to} search={"search" in x ? x.search : {}} activeOptions={{ exact: x.to === "/" }} activeProps={{ className: "bg-card text-primary shadow-sm ring-1 ring-border/70" }} className="rounded-xl px-3.5 py-2 text-[12px] font-bold text-muted-foreground transition duration-200 hover:bg-card/80 hover:text-foreground">{x.l}</Link>)}
+        <nav aria-label="Main navigation" className="site-primary-nav hidden items-center gap-1 rounded-2xl border border-border/60 bg-muted/45 p-1 md:flex">
+          {desktopLinks.map(x => <Link key={x.to} to={x.to} search={"search" in x ? x.search : {}} activeOptions={{ exact: x.to === "/" }} activeProps={{ className: "is-active" }} className="site-primary-nav-link">{x.l}</Link>)}
         </nav>
-        <div className="flex shrink-0 items-center gap-2">
-          <button onClick={() => setLang(lang === "en" ? "bn" : "en")} className="rounded-xl border border-border/70 bg-card/80 px-3 py-2 text-[11px] font-extrabold text-foreground shadow-sm transition hover:border-primary/30 hover:bg-secondary" aria-label="Change language">{lang === "en" ? "বাং" : "EN"}</button>
-          {user ? <div className="relative hidden sm:block">
-            <button ref={accountTriggerRef} onClick={() => setAccountOpen(!accountOpen)} aria-expanded={accountOpen} aria-label="Account menu" className="flex items-center gap-2 rounded-xl border border-border/70 bg-card p-1.5 pr-2.5 shadow-sm transition hover:border-primary/25 hover:shadow-md">
-              <span className="grid h-8 w-8 place-items-center rounded-lg bg-hero text-xs font-extrabold text-white">{initial}</span><span className="max-w-[108px] truncate text-[11px] font-bold text-foreground">{user.email?.split("@")[0] || t("My account", "আমার অ্যাকাউন্ট")}</span><ChevronDown className={`h-3.5 w-3.5 text-muted-foreground transition ${accountOpen ? "rotate-180" : ""}`} />
+        <div className="site-header-actions flex shrink-0 items-center gap-2">
+          <button onClick={() => setLang(lang === "en" ? "bn" : "en")} className="site-language-toggle rounded-xl border border-border/70 bg-card/80 px-3 py-2 text-[11px] font-extrabold text-foreground shadow-sm" aria-label={t("Change language", "ভাষা পরিবর্তন")}>{lang === "en" ? "বাং" : "EN"}</button>
+          {user ? <div className="relative">
+            <button ref={accountTriggerRef} onClick={() => setAccountOpen(!accountOpen)} aria-expanded={accountOpen} aria-label={t("Account menu", "অ্যাকাউন্ট মেনু")} className="site-account-trigger flex items-center gap-2 rounded-xl border border-border/70 bg-card p-1.5 pr-2.5 shadow-sm">
+              <span className="site-avatar grid h-9 w-9 place-items-center rounded-xl bg-hero text-xs font-extrabold text-white">{initial}</span><span className="site-account-name max-w-[108px] truncate text-[11px] font-bold text-foreground">{user.email?.split("@")[0] || t("My account", "আমার অ্যাকাউন্ট")}</span><ChevronDown className={`h-3.5 w-3.5 text-muted-foreground transition ${accountOpen ? "rotate-180" : ""}`} />
             </button>
-            {accountOpen && <div className="absolute right-0 top-[calc(100%+10px)] z-50 w-56 rounded-2xl border border-border/80 bg-card p-2 shadow-[0_20px_60px_-20px_rgba(8,27,63,.3)]">
-              <div className="border-b border-border/70 px-3 py-2.5"><p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{t("Signed in as", "লগইন করেছেন")}</p><p className="mt-1 truncate text-xs font-semibold text-foreground">{user.email}</p></div>
-              <Link to="/dashboard" onClick={() => setAccountOpen(false)} className="mt-1 flex items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-bold text-foreground transition hover:bg-secondary"><LayoutDashboard className="h-4 w-4 text-primary" />{t("My dashboard", "আমার ড্যাশবোর্ড")}</Link>
-              <button onClick={logout} className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-xs font-bold text-destructive transition hover:bg-destructive/5"><LogOut className="h-4 w-4" />{t("Logout", "লগআউট")}</button>
+            {accountOpen && <div className="site-account-dropdown absolute right-0 top-[calc(100%+10px)] z-50 w-60 rounded-2xl border border-border/80 bg-card p-2 shadow-[0_20px_60px_-20px_rgba(8,27,63,.3)]">
+              <div className="border-b border-border/70 px-3 py-2.5"><p className="text-[10px] font-bold text-muted-foreground">{t("Signed in as", "লগইন করেছেন")}</p><p className="mt-1 truncate text-xs font-semibold text-foreground">{user.email}</p></div>
+              <Link to="/dashboard" onClick={() => setAccountOpen(false)} className="site-account-action"><UserRound />{t("My account", "আমার অ্যাকাউন্ট")}</Link>
+              {isAdmin && <Link to="/admin" onClick={() => setAccountOpen(false)} className="site-account-action"><ShieldCheck />{t("Admin panel", "অ্যাডমিন প্যানেল")}</Link>}
+              <button type="button" onClick={() => setLang(lang === "en" ? "bn" : "en")} className="site-account-action"><Languages />{t("Language", "ভাষা")}<span>{lang === "en" ? "EN | বাং" : "বাং | EN"}</span></button>
+              <button onClick={logout} className="site-account-action is-danger"><LogOut />{t("Logout", "লগআউট")}</button>
             </div>}
-          </div> : <Link to="/login" className="hidden items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-extrabold text-primary-foreground shadow-md shadow-primary/15 transition hover:-translate-y-0.5 hover:bg-primary/90 hover:shadow-lg sm:inline-flex"><LogIn className="h-3.5 w-3.5" />{t("Login", "লগইন")}</Link>}
-          <button className="site-mobile-menu-toggle grid h-10 w-10 place-items-center rounded-xl border border-border/70 bg-card text-foreground shadow-sm transition hover:bg-secondary md:hidden" onClick={() => setOpen(!open)} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open}>{open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
+          </div> : <Link to="/login" className="site-login-link hidden items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-extrabold text-primary-foreground sm:inline-flex"><LogIn className="h-3.5 w-3.5" />{t("Login", "লগইন")}</Link>}
+          {!user && <button type="button" onClick={() => setAccountOpen(true)} className="site-mobile-account-trigger" aria-label={t("Open account menu", "অ্যাকাউন্ট মেনু খুলুন")}><UserRound size={19}/></button>}
+          {user && <button type="button" onClick={() => setAccountOpen(true)} className="site-mobile-account-trigger" aria-label={t("Open account menu", "অ্যাকাউন্ট মেনু খুলুন")}><span>{initial}</span></button>}
         </div>
       </div>
-      {open && <nav aria-label="Mobile navigation" className="border-t border-border/70 bg-background/95 px-4 py-4 shadow-xl backdrop-blur-xl md:hidden"><div className="page-container grid gap-1.5">
-        {links.map(x => <Link key={x.to} to={x.to} search={"search" in x ? x.search : {}} onClick={() => setOpen(false)} activeProps={{ className: "bg-secondary text-primary" }} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-bold text-foreground transition hover:bg-secondary"><span className="grid h-9 w-9 place-items-center rounded-xl bg-muted text-primary">{x.to === "/" ? <GraduationCap className="h-4 w-4" /> : x.to === "/subjects" ? <BookOpen className="h-4 w-4" /> : x.to === "/admin" ? <ShieldCheck className="h-4 w-4" /> : <LayoutDashboard className="h-4 w-4" />}</span>{x.l}<ArrowRight className="ml-auto h-4 w-4 opacity-35" /></Link>)}
-        {user ? <button onClick={logout} className="mt-1 flex items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-bold text-destructive transition hover:bg-destructive/5"><span className="grid h-9 w-9 place-items-center rounded-xl bg-destructive/5"><LogOut className="h-4 w-4" /></span>{t("Logout", "লগআউট")}</button> : <Link to="/login" onClick={() => setOpen(false)} className="mt-1 flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-bold text-primary transition hover:bg-secondary"><span className="grid h-9 w-9 place-items-center rounded-xl bg-secondary"><LogIn className="h-4 w-4" /></span>{t("Student Login", "শিক্ষার্থী লগইন")}<ArrowRight className="ml-auto h-4 w-4" /></Link>}
-      </div></nav>}
+
     </header>
-    {accountOpen && <div className="mobile-account-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) setAccountOpen(false); }}><section ref={sheetRef} className="mobile-account-sheet" role="dialog" aria-modal="true" aria-label={t("Account menu", "অ্যাকাউন্ট মেনু")}><div className="mobile-sheet-handle" /><h2>{t("Your account", "তোমার অ্যাকাউন্ট")}</h2>{user ? <><Link to="/dashboard" onClick={() => setAccountOpen(false)}><UserRound />{t("My account", "আমার অ্যাকাউন্ট")}</Link>{isAdmin && <Link to="/admin" onClick={() => setAccountOpen(false)}><ShieldCheck />{t("Admin panel", "অ্যাডমিন প্যানেল")}</Link>}<button type="button" onClick={() => setLang(lang === "en" ? "bn" : "en")}><Languages />{t("Language", "ভাষা")}<span>{lang === "en" ? "EN | বাং" : "বাং | EN"}</span></button><button type="button" className="mobile-sheet-logout" onClick={logout}><LogOut />{t("Logout", "লগআউট")}</button></> : <Link to="/login" onClick={() => setAccountOpen(false)}><LogIn />{t("Login", "লগইন")}</Link>}</section></div>}
-    {!hideMobileTabs && <nav className="mobile-bottom-nav" aria-label="Mobile navigation">{[{to:"/",label:t("Home","হোম"),icon:Home},{to:"/subjects",label:t("Subjects","বিষয়"),icon:BookOpen},...(user ? [{to:"/dashboard",label:t("Dashboard","ড্যাশবোর্ড"),icon:LayoutDashboard}] : [{to:"/login",label:t("Login","লগইন"),icon:LogIn}])].map(item => {const Icon=item.icon;return <Link key={item.to} to={item.to} search={item.to==="/subjects"?{s:undefined}:{}} activeOptions={{exact:item.to==="/"}} activeProps={{className:"is-active"}} className="mobile-bottom-nav-item"><span className="mobile-bottom-nav-icon"><Icon size={22}/></span><span>{item.label}</span></Link>;})}{user && <button type="button" className="mobile-bottom-nav-item" onClick={() => setAccountOpen(true)}><span className="mobile-bottom-nav-icon"><UserRound size={22}/></span><span>{t("Account","অ্যাকাউন্ট")}</span></button>}</nav>}
+    {accountOpen && <div className="mobile-account-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) setAccountOpen(false); }}><section ref={sheetRef} className="mobile-account-sheet" role="dialog" aria-modal="true" aria-label={t("Account menu", "অ্যাকাউন্ট মেনু")}><div className="mobile-sheet-handle" /><div className="mobile-account-identity"><span className="site-avatar">{initial}</span><div><h2>{user?.email?.split("@")[0] || t("Welcome", "স্বাগতম")}</h2><p>{user?.email || t("Your SSC study space", "তোমার এসএসসি প্রস্তুতির জায়গা")}</p></div></div>{user ? <><Link to="/dashboard" onClick={() => setAccountOpen(false)}><UserRound />{t("My account", "আমার অ্যাকাউন্ট")}</Link>{isAdmin && <Link to="/admin" onClick={() => setAccountOpen(false)}><ShieldCheck />{t("Admin panel", "অ্যাডমিন প্যানেল")}</Link>}<button type="button" onClick={() => setLang(lang === "en" ? "bn" : "en")}><Languages />{t("Language", "ভাষা")}<span>{lang === "en" ? "EN | বাং" : "বাং | EN"}</span></button><button type="button" className="mobile-sheet-logout" onClick={logout}><LogOut />{t("Logout", "লগআউট")}</button></> : <><Link to="/login" onClick={() => setAccountOpen(false)}><LogIn />{t("Login", "লগইন")}</Link><Link to="/register" onClick={() => setAccountOpen(false)}><UserRound />{t("Create account", "অ্যাকাউন্ট তৈরি")}</Link><button type="button" onClick={() => setLang(lang === "en" ? "bn" : "en")}><Languages />{t("Language", "ভাষা")}<span>{lang === "en" ? "EN | বাং" : "বাং | EN"}</span></button></>}</section></div>}
+    {!hideMobileTabs && <nav className="mobile-bottom-nav" aria-label="Primary navigation">{primaryLinks.map(item => {const Icon=item.icon;return <Link key={item.to} to={item.to} search={"search" in item ? item.search : {}} activeOptions={{exact:item.to==="/"}} activeProps={{className:"is-active"}} className="mobile-bottom-nav-item"><span className="mobile-bottom-nav-icon"><Icon size={22}/></span><span>{item.l}</span></Link>;})}</nav>
     {showBackToTop && <button type="button" className="site-back-to-top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label={t("Back to top", "উপরে ফিরে যাও")}><ArrowUp className="h-4 w-4" /><span>{t("Top", "উপরে")}</span></button>}
   </>);
 }
