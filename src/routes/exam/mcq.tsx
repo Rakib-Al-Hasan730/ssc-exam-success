@@ -61,49 +61,95 @@ function Mcq() {
 
 function TimedChapterExam({ subject, chapterId, paper, onDone }: { subject: string; chapterId: string | null; paper: Extract<Paper, { mode: "practice" }>; onDone: (id: string) => void }) {
   const { t, lang } = useLang();
-  const questions = paper.questions;
-  const duration = Math.max(10, questions.length) * 60;
-  const [remaining, setRemaining] = useState(duration);
+  const [session, setSession] = useState<{ attempt_id: string; deadline_at: string; server_time: string; questions: Question[] } | null>(null);
   const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [remaining, setRemaining] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [starting, setStarting] = useState(true);
+  const [saveState, setSaveState] = useState<"saved" | "saving" | "offline">("saved");
   const answerRef = useRef(answers);
   const sent = useRef(false);
+  const serverOffset = useRef(0);
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   answerRef.current = answers;
+
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      try {
+        if (!chapterId) throw new Error("A chapter must be selected for a timed exam.");
+        const { data, error } = await supabase.rpc("start_timed_chapter_exam", {
+          _subject: subject, _chapter_id: chapterId, _duration_seconds: 1800,
+        });
+        if (error) throw error;
+        if (!active) return;
+        const payload = data as unknown as { attempt_id: string; deadline_at: string; server_time: string; questions: Question[] };
+        if (!payload?.attempt_id || !payload.deadline_at || !payload.questions?.length) throw new Error("Timed exam could not be started.");
+        serverOffset.current = Date.parse(payload.server_time) - Date.now();
+        setSession(payload);
+        setRemaining(Math.max(0, Math.ceil((Date.parse(payload.deadline_at) - (Date.now() + serverOffset.current)) / 1000)));
+      } catch (error) {
+        if (active) toast.error(error instanceof Error ? error.message : "পরীক্ষা শুরু করা যায়নি।");
+      } finally {
+        if (active) setStarting(false);
+      }
+    })();
+    return () => { active = false; if (saveTimer.current) clearTimeout(saveTimer.current); };
+  }, [subject, chapterId]);
+
+  useEffect(() => {
+    if (!session) return;
+    const tick = () => setRemaining(Math.max(0, Math.ceil((Date.parse(session.deadline_at) - (Date.now() + serverOffset.current)) / 1000)));
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    return () => window.clearInterval(timer);
+  }, [session]);
+
+  useEffect(() => {
+    if (!session || !Object.keys(answers).length || sent.current) return;
+    setSaveState("saving");
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => {
+      void supabase.rpc("save_timed_chapter_answers", {
+        _attempt_id: session.attempt_id, _answers: answerRef.current,
+      }).then(({ error }) => setSaveState(error ? "offline" : "saved"));
+    }, 500);
+    return () => { if (saveTimer.current) clearTimeout(saveTimer.current); };
+  }, [answers, session]);
+
   const submit = useCallback(async (automatic = false) => {
-    if (sent.current) return;
+    if (!session || sent.current) return;
     if (!automatic && !window.confirm("পরীক্ষা Submit করবে? Submit করার পর আর পরিবর্তন করা যাবে না।")) return;
     sent.current = true;
     setBusy(true);
     try {
-      const { data, error } = await supabase.rpc("submit_practice_mcq", {
-        _subject: subject,
-        _chapter_id: chapterId as string,
-        _question_ids: questions.map(item => item.id),
-        _answers: answerRef.current,
-        _duration_seconds: duration - remaining,
+      const { data, error } = await supabase.rpc("submit_timed_chapter_exam", {
+        _attempt_id: session.attempt_id, _answers: answerRef.current,
       });
       if (error) throw error;
       onDone(data);
-    } catch (err) {
+    } catch (error) {
       sent.current = false;
       setBusy(false);
-      toast.error(err instanceof Error ? err.message : "Submit করা যায়নি।");
+      toast.error(error instanceof Error ? error.message : "Submit করা যায়নি।");
     }
-  }, [subject, chapterId, questions, duration, remaining, onDone]);
+  }, [session, onDone]);
+
   useEffect(() => {
-    const timer = window.setInterval(() => setRemaining(value => Math.max(0, value - 1)), 1000);
-    return () => window.clearInterval(timer);
-  }, []);
-  useEffect(() => {
-    if (remaining === 0 && !sent.current) void submit(true);
-  }, [remaining, submit]);
-  const formatTime = (seconds: number) => `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+    if (session && remaining === 0 && !starting && !sent.current) void submit(true);
+  }, [remaining, session, starting, submit]);
+
+  if (starting) return <div className="mx-auto max-w-3xl px-4 py-24 text-center"><div className="mx-auto mb-3 h-10 w-10 animate-spin rounded-full border-4 border-primary/20 border-t-primary"/><p className="text-sm text-muted-foreground">নিরাপদ পরীক্ষা প্রস্তুত হচ্ছে…</p></div>;
+  if (!session) return <div className="mx-auto max-w-xl px-4 py-16"><div className={card+" text-center"}><p className="font-semibold text-primary">Timed exam শুরু করা যায়নি। আবার Subjects থেকে Chapter নির্বাচন করো।</p><Link to="/subjects/chapters" search={{ s: subject }} className={btn+" mt-5"}>ফিরে যাও</Link></div></div>;
+
+  const questions = session.questions;
   const answered = Object.keys(answers).length;
+  const formatTime = (seconds: number) => `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
   return (
     <main className="min-h-screen bg-[radial-gradient(ellipse_at_top,_rgba(29,78,216,0.10),_transparent_42%),var(--surface-muted)] px-4 pb-12">
       <header className="sticky top-0 z-30 -mx-4 border-b border-border/70 bg-background/95 px-4 py-4 shadow-sm backdrop-blur-xl">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">
-          <div><p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-blue-600">CHAPTER LIVE EXAM</p><h1 className="font-display text-lg font-extrabold text-primary">{paper.chapterTitle}</h1><p className="text-xs text-muted-foreground">{subjectName(subject, lang)} · {questions.length} questions · {answered} answered</p></div>
+          <div><p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-blue-600">TIMED CHAPTER EXAM</p><h1 className="font-display text-lg font-extrabold text-primary">{paper.chapterTitle}</h1><p className="text-xs text-muted-foreground">{subjectName(subject, lang)} · {questions.length} questions · {answered} answered</p><p className={`text-[10px] font-semibold ${saveState === "saved" ? "text-emerald-600" : saveState === "offline" ? "text-destructive" : "text-amber-600"}`}>{saveState === "saved" ? "Answers saved" : saveState === "offline" ? "Save pending — check connection" : "Saving answers…"}</p></div>
           <div className={`rounded-xl border px-4 py-2 text-right shadow-sm ${remaining < 60 ? "border-rose-300 bg-rose-50 text-rose-700" : "border-blue-200 bg-blue-50 text-blue-800"}`}><p className="text-[10px] font-bold uppercase tracking-wider">{t("Time remaining", "সময় বাকি")}</p><p className="font-mono text-2xl font-extrabold">{formatTime(remaining)}</p></div>
           <button type="button" disabled={busy} onClick={() => void submit(false)} className={btn}><Send className="h-4 w-4"/> {t("Submit Exam", "পরীক্ষা জমা দাও")}</button>
         </div>
@@ -122,6 +168,7 @@ function TimedChapterExam({ subject, chapterId, paper, onDone }: { subject: stri
     </main>
   );
 }
+
 
 function McqPaper({ subject, chapterId, paper, onDone }: { subject: string; chapterId: string | null; paper: Paper; onDone: (id: string, live: boolean) => void }) {
   const { t, lang } = useLang();
