@@ -2676,3 +2676,110 @@ p { text-wrap:pretty;letter-spacing:0; }
   .home-hero::after { opacity:.07; }
   .home-study-wrap { animation:none!important; }
 }
+
+
+/* =========================================================
+   MOBILE FOUNDATION — Part 1: type, spacing and Home hero
+   ========================================================= */
+@media (max-width:767px) {
+  html,body,#root { max-width:100%; overflow-x:clip; }
+  body { font-size:16px;line-height:1.6;letter-spacing:0; }
+  :lang(bn),[lang="bn"] { font-size:16px;line-height:1.7;letter-spacing:0!important; }
+  .page-container { width:100%;max-width:100%;padding-left:16px!important;padding-right:16px!important; }
+  input,textarea,select { min-height:48px;font-size:16px!important; }
+  button,.btn-primary,.btn-secondary { min-height:48px;font-size:15px;font-weight:600; }
+  .home-hero { border-radius:0!important; }
+  .home-hero .page-container {
+    display:flex!important;flex-direction:column;align-items:stretch;gap:22px!important;
+    padding:26px 16px 48px!important;
+  }
+  .home-hero-copy { width:100%;min-width:0; }
+  .home-hero-copy>div:first-child {
+    display:inline-flex;max-width:100%;flex-wrap:nowrap;white-space:nowrap;
+    gap:7px;padding:7px 12px;font-size:12px;line-height:1.2;
+    letter-spacing:.06em!important;overflow:hidden;text-overflow:ellipsis;
+  }
+  .home-hero-copy>div:first-child svg { width:13px;height:13px;flex:0 0 auto; }
+  .home-hero-copy h1 {
+    max-width:100%;margin-top:18px!important;
+    font-size:clamp(30px,8.6vw,36px)!important;
+    line-height:1.12!important;font-weight:800;letter-spacing:-.01em!important;
+  }
+  .home-hero-copy>p {
+    max-width:100%;margin-top:14px!important;
+    font-size:15px!important;line-height:1.6!important;
+  }
+  .home-hero-copy>div:nth-of-type(2) {
+    display:flex!important;flex-direction:column;flex-wrap:nowrap;
+    width:100%;gap:10px!important;margin-top:20px!important;
+  }
+  .home-hero-copy .home-hero-cta {
+    display:flex!important;align-items:center;justify-content:center;
+    width:100%!important;min-width:0;height:52px;min-height:52px;
+    padding:0 16px!important;border-radius:999px!important;
+    font-size:15px!important;font-weight:600!important;line-height:1.2;
+    white-space:nowrap;
+  }
+  .home-hero-copy .home-hero-cta-primary {
+    background:#fff!important;color:#4338CA!important;border-color:#fff!important;
+  }
+  .home-hero-copy .home-hero-cta-secondary {
+    background:rgba(255,255,255,.13)!important;color:#fff!important;
+    border:1px solid rgba(255,255,255,.48)!important;
+  }
+  .home-hero-copy .home-hero-trust-row {
+    display:flex;align-items:center;flex-wrap:wrap;gap:8px!important;
+    margin-top:16px!important;font-size:13px!important;line-height:1.35;
+  }
+  .home-hero-trust-row>span {
+    display:inline-flex;align-items:center;gap:6px;min-height:30px;
+    padding:6px 9px;border:1px solid rgba(255,255,255,.22);
+    border-radius:999px;background:rgba(255,255,255,.10);
+    font-size:12px!important;white-space:normal;
+  }
+  .home-hero-trust-row svg { width:14px;height:14px;flex:0 0 auto; }
+  .home-subject-count-pill {
+    min-height:30px!important;padding:6px 9px!important;
+    font-size:12px!important;line-height:1.25;
+  }
+  .home-study-wrap {
+    display:flex!important;flex-direction:column;align-items:stretch;
+    width:100%!important;max-width:none!important;gap:8px;
+  }
+  .home-study-wrap>.absolute { display:none!important; }
+  .home-goal-chip,.home-motto-chip {
+    position:static!important;inset:auto!important;display:flex!important;
+    width:fit-content;max-width:100%;margin:0!important;
+    padding:7px 10px!important;border-radius:12px!important;
+    box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  }
+  .home-goal-chip { order:0;align-self:flex-start; }
+  .home-study-panel {
+    order:1;width:100%;padding:16px!important;border-radius:20px!important;
+    background:rgba(255,255,255,.17)!important;
+    backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  }
+  .home-motto-chip { order:2;align-self:flex-end; }
+  .home-study-panel>div:first-child { padding-bottom:12px!important; }
+  .home-study-panel .home-focus-panel { margin-top:12px!important;padding:12px!important; }
+  .home-study-panel .home-focus-panel>div:nth-child(2) { margin-top:8px!important;font-size:19px!important; }
+  .home-study-panel .home-focus-panel>div:nth-child(3) { margin-top:10px!important; }
+  .home-study-panel .grid.grid-cols-2 { gap:8px!important;margin-top:10px!important; }
+  .home-study-panel .grid.grid-cols-2>div { padding:10px!important;border-radius:14px!important; }
+  .home-study-panel .grid.grid-cols-2>div>div:nth-of-type(1) { margin-top:7px!important; }
+  .home-study-panel .grid.grid-cols-2>div>div:nth-of-type(2) { font-size:12px!important;line-height:1.4; }
+  .home-study-panel>div:last-child { margin-top:10px!important;padding:9px 10px!important;font-size:12px!important; }
+  .home-hero::before {
+    left:0!important;right:0!important;bottom:0!important;
+    height:24px!important;clip-path:ellipse(70% 55% at 50% 100%)!important;
+  }
+  .home-hero::after { opacity:.08!important; }
+  .home-hero>.page-container>.pointer-events-none { display:none!important; }
+  .home-subject-count-pill { -webkit-backdrop-filter:none!important;backdrop-filter:none!important; }
+  .learning-path-stage,.page-container.py-16 { padding-top:40px!important;padding-bottom:40px!important; }
+  .learning-path-stage h2,.page-container h2 { font-size:clamp(22px,6vw,24px)!important;line-height:1.25!important;letter-spacing:-.02em!important; }
+  .home-hero a:active,.home-study-panel button:active { transform:scale(.98); }
+}
+@media (max-width:767px) and (prefers-reduced-motion:reduce) {
+  .home-hero,.home-study-wrap,.home-study-panel * { animation:none!important;transition:none!important; }
+}
