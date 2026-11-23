@@ -243,6 +243,7 @@ export type Database = {
     Functions: {
       check_practice_answer: { Args: { _question_id: string; _picked: number }; Returns: Json }
       submit_practice_mcq: { Args: { _subject: string; _chapter_id: string | null; _question_ids: string[]; _answers: Json; _duration_seconds?: number }; Returns: string }
+      save_live_exam_answers: { Args: { _attempt_id: string; _answers: Json }; Returns: string }
       start_live_exam: { Args: { _exam_id: string }; Returns: Json }
       submit_live_exam: { Args: { _attempt_id: string; _answers: Json }; Returns: string }
       get_live_exam_leaderboard: { Args: { _exam_id: string }; Returns: Json }
