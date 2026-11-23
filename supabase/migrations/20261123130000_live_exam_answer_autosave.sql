@@ -202,12 +202,74 @@ BEGIN
     END IF;
 
     IF jsonb_typeof(v_item.value) <> 'number'
-       OR (v_item.value #>> '{}') !~ '^[0-3]$' THEN
+       OR (v_item.value #>> '{}') !~ '^[0-3]
+    v_attempt.started_at + make_interval(mins => v_exam.duration_minutes),
+    v_exam.ends_at
+  ) + interval '5 seconds' THEN
+    v_validated := '{}'::jsonb;
+  END IF;
+
+  FOR v_item IN
+    SELECT q.id, q.question, q.options, a.correct, leq.points
+    FROM public.live_exam_questions leq
+    JOIN public.mcq_questions q ON q.id = leq.question_id
+    JOIN public.mcq_answers a ON a.question_id = q.id
+    WHERE leq.exam_id = v_attempt.exam_id
+    ORDER BY md5(q.id::text || v_uid::text)
+  LOOP
+    v_pick := NULLIF(v_validated->>(v_item.id::text), '')::integer;
+    v_total := v_total + v_item.points;
+
+    IF v_pick IS NULL THEN
+      v_skip := v_skip + 1;
+    ELSIF v_pick = v_item.correct THEN
+      v_correct := v_correct + 1;
+      v_score := v_score + v_item.points;
+    ELSE
+      v_wrong := v_wrong + 1;
+      v_score := v_score - (v_exam.negative_mark * v_item.points);
+    END IF;
+
+    v_details := v_details || jsonb_build_object(
+      'id', v_item.id,
+      'question', v_item.question,
+      'options', to_jsonb(v_item.options),
+      'correct', v_item.correct,
+      'picked', v_pick,
+      'points', v_item.points
+    );
+  END LOOP;
+
+  v_score := GREATEST(v_score, 0);
+
+  UPDATE public.live_exam_attempts
+  SET submitted_at = now(),
+      answers = v_validated,
+      correct = v_correct,
+      incorrect = v_wrong,
+      unanswered = v_skip,
+      total = v_total,
+      score = v_score,
+      details = v_details
+  WHERE id = _attempt_id;
+
+  RETURN _attempt_id;
+END;
+$function$;
+
+REVOKE EXECUTE ON FUNCTION public.submit_live_exam(uuid, jsonb) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.submit_live_exam(uuid, jsonb) TO authenticated, service_role;
+
+COMMIT;
+ THEN
       RAISE EXCEPTION 'Invalid answer option';
     END IF;
 
     v_validated := v_validated || jsonb_build_object(v_question_id::text, (v_item.value #>> '{}')::integer);
   END LOOP;
+
+  -- Keep server-autosaved choices when the final submit payload is incomplete.
+  v_validated := COALESCE(v_attempt.answers, '{}'::jsonb) || v_validated;
 
   IF now() > LEAST(
     v_attempt.started_at + make_interval(mins => v_exam.duration_minutes),
