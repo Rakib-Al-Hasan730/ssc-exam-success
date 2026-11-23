@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { ArrowRight, ArrowUpRight, BookOpen, BookText, Languages, Calculator, Atom, FlaskConical, Dna, Monitor, Ruler, CheckCircle2, GraduationCap, PlayCircle, ShieldCheck, Sparkles, Target, Trophy, Zap, Clock3, BarChart3, Star, FileText } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { subjects } from "@/lib/data";
@@ -11,6 +12,23 @@ export const Route = createFileRoute("/")({
 });
 
 const subjectIcons: Record<string, typeof BookOpen> = { bangla: BookText, english: Languages, math: Calculator, physics: Atom, chemistry: FlaskConical, biology: Dna, ict: Monitor, hmath: Ruler };
+
+
+function HomeStatCount({ value }: { value: number }) {
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setCount(value); return; }
+    let frame = 0;
+    const steps = 24;
+    const timer = window.setInterval(() => {
+      frame += 1;
+      setCount(Math.round(value * Math.min(frame / steps, 1)));
+      if (frame >= steps) window.clearInterval(timer);
+    }, 28);
+    return () => window.clearInterval(timer);
+  }, [value]);
+  return <span className="tabular-nums">{count.toLocaleString()}</span>;
+}
 
 function Home() {
   const { t, lang } = useLang();
@@ -29,7 +47,7 @@ function Home() {
         <div className="page-container relative grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.05fr_.95fr] lg:gap-12 lg:py-[4.5rem]">
           <div className="home-hero-copy relative z-10">
             <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[.08] px-3.5 py-2 text-[10px] font-extrabold tracking-[.13em] text-white/85 shadow-inner shadow-white/5 backdrop-blur"><Sparkles className="h-3.5 w-3.5 text-amber-300" />{t("YOUR SMART SSC PREPARATION PARTNER", "তোমার স্মার্ট এসএসসি প্রস্তুতির সঙ্গী")}</div>
-            <h1 className="mt-7 max-w-2xl font-display text-[2.65rem] font-extrabold leading-[1.08] tracking-[-.055em] sm:text-5xl lg:text-[3.65rem]">
+            <h1 className="mt-7 max-w-2xl font-display text-[2.65rem] font-extrabold leading-[1.08] tracking-[-.01em] sm:text-5xl lg:text-[3.65rem] home-hero-title">
               {t("Prepare smarter.", "প্রস্তুতি হোক ")}<span className="block bg-gradient-to-r from-cyan-200 via-sky-200 to-emerald-200 bg-clip-text text-transparent">{t("Perform better.", "আরও স্মার্ট।")}</span>
             </h1>
             <p className="mt-6 max-w-xl text-[15px] leading-7 text-white/70 sm:text-base sm:leading-8">{t("Practice SSC MCQs chapter by chapter, take timed exams and see exactly how far you have improved.", "অধ্যায়ভিত্তিক MCQ অনুশীলন করো, সময় ধরে পরীক্ষা দাও, আর নিজের উন্নতি নিজেই দেখো।")}</p>
@@ -66,9 +84,17 @@ function Home() {
             <div className="home-motto-chip absolute -bottom-4 left-5 z-20 hidden items-center gap-2 rounded-xl border px-3.5 py-2.5 shadow-lg sm:flex"><span className="grid h-8 w-8 place-items-center rounded-xl bg-amber-300/15 text-amber-200"><Star className="h-4 w-4 fill-current" /></span><span className="text-xs font-extrabold text-white">{t("Earn your first badge", "তোমার প্রথম ব্যাজ অর্জন করো")}</span></div>
           </div>
         </div>
-        <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-slate-300/70 to-transparent" />
+        <div className="home-hero-fade pointer-events-none absolute inset-x-0 bottom-0 h-12" />
       </section>
 
+      <section className="home-stats-overlap page-container" aria-label={t("Platform statistics", "প্ল্যাটফর্মের পরিসংখ্যান")}>
+        <div className="home-stats-strip">
+          <div className="home-stat-item">
+            <span className="home-stat-icon"><BookOpen className="h-5 w-5" /></span>
+            <span className="home-stat-copy"><span className="home-stat-value"><HomeStatCount value={subjects.length} /></span><span className="home-stat-label">{t("Subjects", "বিষয়")}</span></span>
+          </div>
+        </div>
+      </section>
       <section className="learning-path-stage page-container py-16 sm:py-20">
         <div className="mx-auto max-w-2xl text-center">
           <p className="eyebrow">{t("FIND YOUR BEST WAY TO LEARN", "তোমার শেখার পথ বেছে নাও")}</p>
