@@ -9,7 +9,7 @@ import { RequireAuth, useAuth } from "@/hooks/use-auth";
 import { PageTitle, btnLight, card, meta } from "@/components/site-shell";
 
 export const Route = createFileRoute("/subjects/chapters")({
-  validateSearch: (q: Record<string, unknown>) => ({ s: typeof q["s"] === "string" ? q["s"] : "physics", chapter: typeof q["chapter"] === "string" ? q["chapter"] : undefined }),
+  validateSearch: (q: Record<string, unknown>) => ({ s: typeof q["s"] === "string" ? q["s"] : "physics" }),
   head: () => meta("Explore Chapters", "Browse subject chapters and start chapter-wise MCQ practice."),
   component: () => <RequireAuth><ChapterExplorer /></RequireAuth>,
 });
@@ -24,7 +24,7 @@ const chapterTones = [
 
 function ChapterExplorer() {
   const { t, lang } = useLang();
-  const { s, chapter } = Route.useSearch();
+  const { s } = Route.useSearch();
   const { user } = useAuth();
   const [search, setSearch] = useState("");
 
@@ -105,7 +105,7 @@ function ChapterExplorer() {
 
         <section>
           <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-            <div><p className="mb-1 text-[10px] font-extrabold tracking-[.18em] text-indigo-500">{t("YOUR LEARNING PATH", "তোমার পড়াশোনার পথ")}</p><h2 className="font-display text-xl font-extrabold tracking-tight text-primary sm:text-2xl">{t("All Chapters", "সকল অধ্যায়")}</h2><p className="mt-1 text-sm text-muted-foreground">{t("Select any chapter to view the exam rules.", "পরীক্ষার নিয়ম দেখতে যেকোনো অধ্যায় নির্বাচন করো।")}</p></div>
+            <div><p className="mb-1 text-[10px] font-extrabold tracking-[.18em] text-indigo-500">{t("YOUR LEARNING PATH", "তোমার পড়াশোনার পথ")}</p><h2 className="font-display text-xl font-extrabold tracking-tight text-primary sm:text-2xl">{t("All Chapters", "সকল অধ্যায়")}</h2><p className="mt-1 text-sm text-muted-foreground">{t("Select any chapter to choose Live Exam or Practice Exam.", "Live Exam অথবা Practice Exam বেছে নিতে একটি অধ্যায় নির্বাচন করো।")}</p></div>
             <div className="relative w-full sm:max-w-xs"><Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"/><input value={search} onChange={event => setSearch(event.target.value)} placeholder={t("Search chapter name or number...", "অধ্যায়ের নাম বা নম্বর খুঁজুন...")} aria-label={t("Search chapters", "অধ্যায় খুঁজুন")} className="form-control-premium w-full pl-10"/></div>
           </div>
 
@@ -114,7 +114,7 @@ function ChapterExplorer() {
           : !data?.chapters.length ? <div className={card + " py-14 text-center"}><BookOpen className="mx-auto h-10 w-10 text-indigo-400"/><p className="mt-4 font-bold text-primary">{t("No chapters added yet.", "এখনো কোনো অধ্যায় যোগ করা হয়নি।")}</p><p className="mt-1 text-sm text-muted-foreground">{t("Chapters will appear here once they are added from the Admin Panel.", "Admin Panel থেকে অধ্যায় যোগ করলে এখানে দেখা যাবে।")}</p></div>
           : !filtered.length ? <div className={card + " py-10 text-center text-sm text-muted-foreground"}>{t("No chapters match your search.", "তোমার খোঁজার সঙ্গে মিলে এমন অধ্যায় নেই।")}</div>
           : <div className="grid grid-cols-1 gap-3 min-[460px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {filtered.map((ch, index) => <Link key={ch.id} to="/subjects/chapters" search={{ s, chapter: ch.id }} className={`group relative isolate flex min-h-[164px] w-full flex-col overflow-hidden rounded-[22px] border border-white/70 bg-gradient-to-br ${chapterTones[index % chapterTones.length]} p-4 text-left shadow-[0_10px_32px_-20px_rgba(30,41,100,.35)] backdrop-blur-2xl transition-all duration-300 hover:-translate-y-1 hover:border-indigo-300/80 hover:shadow-[0_20px_42px_-22px_rgba(79,70,229,.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 sm:min-h-[176px] sm:p-5`}>
+              {filtered.map((ch, index) => <Link key={ch.id} to="/subjects/chapters/$chapterId" params={{ chapterId: ch.id }} className={`group relative isolate flex min-h-[164px] w-full flex-col overflow-hidden rounded-[22px] border border-white/70 bg-gradient-to-br ${chapterTones[index % chapterTones.length]} p-4 text-left shadow-[0_10px_32px_-20px_rgba(30,41,100,.35)] backdrop-blur-2xl transition-all duration-300 hover:-translate-y-1 hover:border-indigo-300/80 hover:shadow-[0_20px_42px_-22px_rgba(79,70,229,.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 sm:min-h-[176px] sm:p-5`}>
                 <span className="pointer-events-none absolute -right-7 -top-9 z-0 h-28 w-28 rounded-full border border-white/60 bg-white/15 blur-[1px]"/>
                 <span className="relative z-10 flex w-full items-center justify-between gap-2"><span className="inline-flex items-center gap-2 rounded-xl border border-white/80 bg-white/65 px-2.5 py-1.5 text-[10px] font-extrabold tracking-wide text-indigo-700 shadow-sm backdrop-blur-lg"><BookOpen className="h-3.5 w-3.5"/>{t("CHAPTER", "অধ্যায়")} {displayNumber(ch.chapter_no)}</span><span className="grid h-8 w-8 place-items-center rounded-full border border-white/80 bg-white/60 text-indigo-600 shadow-sm transition group-hover:translate-x-0.5"><ChevronRight className="h-4 w-4"/></span></span>
                 <span className="relative z-10 mt-4 block font-display text-base font-extrabold leading-snug text-slate-800 sm:text-[17px]">{lang === "bn" ? (ch.title_bn || ch.title) : ch.title}</span>
