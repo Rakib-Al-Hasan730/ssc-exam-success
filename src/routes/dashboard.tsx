@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowUpRight, BookOpen, CalendarDays, ChartNoAxesCombined, ClipboardCheck, Sparkles, Trophy } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BookOpen, CalendarDays, ChartNoAxesCombined, ClipboardCheck, Sparkles, Trophy, Target, TrendingUp, RefreshCw, AlertCircle, GraduationCap } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { useAuth, RequireAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
@@ -21,13 +21,13 @@ function Dashboard() {
   const school = String(profile.school ?? profile.college ?? profile.institution ?? "").trim();
   const profileDetails = [group, school].filter(Boolean).join(" · ");
 
-  const { data: attempts = [], isLoading, error } = useQuery({
+  const { data: attempts = [], isLoading, error, refetch, isFetching } = useQuery({
     queryKey: ["student-attempts", user?.id],
     enabled: !!user?.id,
     queryFn: async () => {
       const [practice, live] = await Promise.all([
         supabase.from("exam_attempts").select("id, subject, correct, incorrect, unanswered, total, created_at").eq("user_id", user!.id).order("created_at", { ascending: false }),
-        supabase.from("live_exam_attempts").select("id, exam_id, correct, incorrect, unanswered, score, total, created_at").eq("user_id", user!.id).not("submitted_at", "is", null).order("created_at", { ascending: false }),
+        supabase.from("live_exam_attempts").select("id, exam_id, correct, incorrect, unanswered, score, total, started_at").eq("user_id", user!.id).not("submitted_at", "is", null).order("started_at", { ascending: false }),
       ]);
       if (practice.error) throw practice.error;
       if (live.error) throw live.error;
@@ -39,7 +39,7 @@ function Dashboard() {
       const examMap = new Map((exams ?? []).map(ex => [ex.id, ex] as const));
       return [
         ...(practice.data ?? []).map(row => ({ ...row, title: "", live: false, score: row.correct })),
-        ...(live.data ?? []).map(row => ({ ...row, subject: examMap.get(row.exam_id)?.subject ?? "", title: examMap.get(row.exam_id)?.title ?? "Live Exam", live: true })),
+        ...(live.data ?? []).map(row => ({ ...row, created_at: row.started_at, subject: examMap.get(row.exam_id)?.subject ?? "", title: examMap.get(row.exam_id)?.title ?? "Live Exam", live: true })),
       ].sort((a,b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
     },
   });
@@ -48,67 +48,183 @@ function Dashboard() {
   const average = totalExams
     ? Math.round(attempts.reduce((sum, a) => sum + (a.total ? (Number(a.score) / Number(a.total)) * 100 : 0), 0) / totalExams)
     : 0;
+  const bestScore = totalExams
+    ? Math.max(...attempts.map(a => a.total ? Math.round((Number(a.score) / Number(a.total)) * 100) : 0))
+    : null;
+  const firstName = studentName.split(/\\s+/)[0] || "";
+  const number = (value: number) => new Intl.NumberFormat(lang === "bn" ? "bn-BD" : "en-US").format(value);
+  const subjectColors: Record<string, string> = {
+    bangla: "#F97316", english: "#1D4ED8", math: "#7C3AED", physics: "#4F46E5",
+    chemistry: "#16A34A", biology: "#DB2777", ict: "#0284C7", hmath: "#334155",
+  };
+  const subjectStats = Object.entries(attempts.reduce<Record<string, { total: number; score: number; count: number }>>((acc, a) => {
+    const key = String(a.subject || "").toLowerCase();
+    if (!key) return acc;
+    const percent = a.total ? (Number(a.score) / Number(a.total)) * 100 : 0;
+    acc[key] ??= { total: 0, score: 0, count: 0 };
+    acc[key].total += Number(a.total) || 0;
+    acc[key].score += percent;
+    acc[key].count += 1;
+    return acc;
+  }, {})).map(([subject, stats]) => ({ subject, average: Math.round(stats.score / stats.count), count: stats.count }));
+  const chartValues = [...attempts].slice(0, 8).reverse().map(a => a.total ? Math.max(0, Math.min(100, (Number(a.score) / Number(a.total)) * 100)) : 0);
+  const chartPoints = chartValues.map((value, index) => {
+    const x = chartValues.length < 2 ? 50 : 8 + (index / (chartValues.length - 1)) * 84;
+    const y = 92 - (value / 100) * 76;
+    return `${x},${y}`;
+  }).join(" ");
 
   return (
-    <div className="min-h-[85vh] bg-[radial-gradient(ellipse_at_top,_rgba(29,78,216,0.08),_transparent_42%),var(--surface-muted)]">
-      <div className="mx-auto max-w-6xl px-4 pb-12 pt-8 sm:px-6 sm:pt-12">
-        <section className="relative mb-7 overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#081B3F] via-[#12306E] to-[#1D4ED8] p-6 text-white shadow-[0_24px_70px_-28px_rgba(8,27,63,0.65)] sm:p-9">
-          <div className="pointer-events-none absolute -right-12 -top-24 h-72 w-72 rounded-full border border-white/10"/>
-          <div className="pointer-events-none absolute -right-1 -top-14 h-52 w-52 rounded-full border border-white/10"/>
-          <div className="relative flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
-            <div className="min-w-0">
-              <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.18em] text-blue-100"><Sparkles className="h-3.5 w-3.5"/> Student workspace</div>
-              <h1 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">{studentName ? t(`Welcome back, ${studentName}`, `স্বাগতম, ${studentName}`) : t("Welcome to your Dashboard", "তোমার ড্যাশবোর্ডে স্বাগতম")}</h1>
-              <p className="mt-2 text-sm text-blue-100">{profileDetails || t("Your personal exam progress", "তোমার ব্যক্তিগত পরীক্ষার অগ্রগতি")}</p>
+    <div className="dashboard-page relative min-h-[85vh] overflow-hidden">
+      <div className="dashboard-ambient dashboard-ambient-one" aria-hidden="true" />
+      <div className="dashboard-ambient dashboard-ambient-two" aria-hidden="true" />
+      <div className="relative mx-auto w-full max-w-6xl px-4 pb-14 pt-7 sm:px-6 sm:pt-10">
+        <section className="dashboard-hero mb-7 grid gap-7 p-6 text-white sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(260px,.72fr)] lg:items-center">
+          <div className="relative z-10 min-w-0">
+            <div className="dashboard-eyebrow mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[13px] font-bold uppercase tracking-[.12em] text-white/90">
+              <Sparkles className="h-4 w-4" /> {t("Student workspace", "শিক্ষার্থী ওয়ার্কস্পেস")}
             </div>
-            <Link to="/subjects" search={{ s: undefined }} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-extrabold text-[#12306E] shadow-lg transition hover:-translate-y-0.5 hover:bg-blue-50">{t("Explore subjects", "বিষয় বেছে নাও")}<ArrowUpRight className="h-4 w-4"/></Link>
+            <h1 className="dashboard-hero-title font-display text-[clamp(28px,4vw,40px)] font-bold leading-tight tracking-[-.02em] text-white">
+              {firstName ? t(`Welcome back, ${firstName}`, `স্বাগতম, ${firstName}`) : t("Welcome to your Dashboard", "তোমার ড্যাশবোর্ডে স্বাগতম")}
+            </h1>
+            <p className="mt-3 max-w-xl text-base leading-7 text-white/88">
+              {profileDetails || t("Your personal exam progress, all in one place.", "তোমার পরীক্ষার অগ্রগতি—সব এক জায়গায়।")}
+            </p>
+            <div className="mt-6 flex flex-wrap gap-x-5 gap-y-3">
+              <Link to="/subjects" search={{ s: undefined }} className="dashboard-hero-link"><BookOpen className="h-4 w-4" />{t("Practice & learn", "অনুশীলন ও শেখা")}<ArrowUpRight className="h-3.5 w-3.5" /></Link>
+              <a href="#exam-results" className="dashboard-hero-link"><TrendingUp className="h-4 w-4" />{t("Track your results", "ফলাফল দেখো")}<ArrowUpRight className="h-3.5 w-3.5" /></a>
+            </div>
           </div>
-          <div className="relative mt-7 flex flex-wrap gap-4 border-t border-white/15 pt-5 text-xs text-blue-100"><span className="inline-flex items-center gap-2"><BookOpen className="h-4 w-4"/> Practice & learn</span><span className="inline-flex items-center gap-2"><Trophy className="h-4 w-4"/> Track your results</span></div>
-        </section>
-
-        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <div className="group rounded-2xl border border-border/70 bg-card p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
-            <div className="flex items-center justify-between"><span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{t("Exams Taken", "সম্পন্ন পরীক্ষা")}</span><span className="grid h-10 w-10 place-items-center rounded-xl bg-blue-50 text-blue-700"><ClipboardCheck className="h-5 w-5"/></span></div>
-            <div className="mt-4 font-display text-3xl font-extrabold tracking-tight text-foreground">{isLoading ? "…" : totalExams}</div><p className="mt-1 text-xs text-muted-foreground">{t("Completed practice and live exams", "সম্পন্ন প্র্যাকটিস ও লাইভ পরীক্ষা")}</p>
-          </div>
-          <div className="group rounded-2xl border border-border/70 bg-card p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
-            <div className="flex items-center justify-between"><span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{t("Average Score", "গড় নম্বর")}</span><span className="grid h-10 w-10 place-items-center rounded-xl bg-emerald-50 text-emerald-700"><ChartNoAxesCombined className="h-5 w-5"/></span></div>
-            <div className="mt-4 font-display text-3xl font-extrabold tracking-tight text-foreground">{isLoading ? "…" : `${average}%`}</div><p className="mt-1 text-xs text-muted-foreground">{t("Average across all completed exams", "সব পরীক্ষার গড় ফলাফল")}</p>
-          </div>
-          <div className="group rounded-2xl border border-border/70 bg-card p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg sm:col-span-2 lg:col-span-1">
-            <div className="flex items-center justify-between"><span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{t("Account", "অ্যাকাউন্ট")}</span><span className="grid h-10 w-10 place-items-center rounded-xl bg-violet-50 text-violet-700"><Trophy className="h-5 w-5"/></span></div>
-            <div className="mt-4 truncate font-display text-lg font-extrabold text-foreground">{user?.phone ?? "—"}</div><p className="mt-1 text-xs text-muted-foreground">{t("Your registered mobile number", "তোমার নিবন্ধিত মোবাইল নম্বর")}</p>
-          </div>
-        </section>
-
-        <section className="mt-7 overflow-hidden rounded-3xl border border-border/70 bg-card shadow-[0_16px_50px_-35px_rgba(8,27,63,0.35)]">
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border/70 px-5 py-5 sm:px-7">
-            <div><div className="flex items-center gap-2"><span className="grid h-9 w-9 place-items-center rounded-xl bg-primary/8 text-primary"><CalendarDays className="h-4 w-4"/></span><h2 className="font-display text-lg font-extrabold tracking-tight text-foreground">{t("Your Exam Results", "তোমার পরীক্ষার ফলাফল")}</h2></div><p className="mt-1 text-xs text-muted-foreground">{t("A history of your learning progress", "তোমার শেখার অগ্রগতির ইতিহাস")}</p></div>
-            <Link to="/subjects" search={{ s: undefined }} className={btn}>{t("Take an Exam", "পরীক্ষা দাও")}<ArrowUpRight className="h-4 w-4"/></Link>
-          </div>
-          <div className="p-5 sm:px-7 sm:py-3">
-            {isLoading ? (
-              <div className="space-y-3 py-3">{[1,2,3].map(i=><div key={i} className="h-16 animate-pulse rounded-xl bg-muted"/>)}</div>
-            ) : error ? (
-              <p className="my-3 rounded-xl border border-destructive/20 bg-destructive/5 p-4 text-sm text-destructive">{t("Could not load results. Please refresh.", "ফলাফল আনা যায়নি। আবার চেষ্টা করো।")}</p>
-            ) : attempts.length === 0 ? (
-              <div className="py-12 text-center"><span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-primary/8 text-primary"><BookOpen className="h-7 w-7"/></span><p className="mt-4 font-bold text-foreground">{t("Your learning journey starts here", "তোমার শেখার যাত্রা এখান থেকে শুরু")}</p><p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">{t("You have not completed any MCQ exam yet. Your results will appear here after you submit an exam.", "তুমি এখনো কোনো MCQ পরীক্ষা দাওনি। পরীক্ষা জমা দিলে ফলাফল এখানে দেখা যাবে।")}</p><Link to="/subjects" search={{ s: undefined }} className={btn+" mt-5"}>{t("Find your first exam", "প্রথম পরীক্ষা শুরু করো")}<ArrowUpRight className="h-4 w-4"/></Link></div>
+          <div className="relative z-10 flex h-full items-center">
+            {attempts.length > 0 && !isLoading ? (
+              <div className="dashboard-continue w-full rounded-2xl border border-white/20 bg-white/10 p-5 shadow-lg backdrop-blur-xl">
+                <div className="flex items-center gap-2 text-sm font-semibold text-white/80"><Target className="h-4 w-4" />{t("Continue where you left off", "আগের অনুশীলন থেকে চালিয়ে যাও")}</div>
+                <p className="mt-3 text-lg font-bold text-white">{attempts[0].live ? attempts[0].title : subjectName(attempts[0].subject, lang) + " · Practice"}</p>
+                <p className="mt-1 text-sm text-white/75">{new Date(attempts[0].created_at).toLocaleDateString(lang === "bn" ? "bn-BD" : "en-US")}</p>
+                <Link to="/result" search={{ id: attempts[0].id, live: attempts[0].live }} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-blue-800 transition hover:-translate-y-0.5 hover:bg-blue-50">
+                  {t("View last result", "শেষ ফলাফল দেখো")}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </Link>
+              </div>
             ) : (
-              <div className="divide-y divide-border/70">
-                {attempts.map((a) => {
-                  const percent = a.total ? Math.round((Number(a.score) / Number(a.total)) * 100) : 0;
-                  return (
-                    <div key={a.id} className="flex flex-col gap-3 py-4 transition sm:flex-row sm:items-center sm:justify-between">
-                      <div className="flex min-w-0 items-center gap-3"><span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${a.live ? "bg-blue-50 text-blue-700" : "bg-emerald-50 text-emerald-700"}`}>{a.live ? <Trophy className="h-5 w-5"/> : <BookOpen className="h-5 w-5"/>}</span><div className="min-w-0"><div className="truncate text-sm font-bold text-foreground">{a.live ? a.title : subjectName(a.subject, lang)+" · Practice MCQ"}</div><div className="mt-1 text-xs text-muted-foreground">{new Date(a.created_at).toLocaleString(lang === "bn" ? "bn-BD" : "en-US")}</div></div></div>
-                      <div className="flex items-center justify-between gap-4 sm:justify-end"><div className="min-w-[100px] text-right"><div className="font-display text-base font-extrabold text-foreground">{a.live ? Number(a.score) : a.correct}<span className="text-muted-foreground">/{a.total}</span></div><div className="mt-1 h-1.5 w-24 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-emerald-500" style={{width:`${Math.min(100,Math.max(0,percent))}%`}}/></div></div><span className={`rounded-full px-2.5 py-1 text-xs font-bold ${percent>=80?"bg-emerald-50 text-emerald-700":percent>=50?"bg-amber-50 text-amber-700":"bg-rose-50 text-rose-700"}`}>{percent}%</span><Link to="/result" search={{ id: a.id, live: a.live }} className="inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline">{t("Details", "বিস্তারিত")}<ArrowUpRight className="h-3.5 w-3.5"/></Link></div>
+              <Link to="/subjects" search={{ s: undefined }} className="dashboard-explore-button group inline-flex items-center gap-3 rounded-full bg-white px-5 py-3.5 text-sm font-bold text-blue-800 shadow-lg transition hover:-translate-y-0.5 hover:bg-blue-50">
+                <span className="grid h-9 w-9 place-items-center rounded-full bg-blue-50 text-blue-700"><BookOpen className="h-4 w-4" /></span>
+                {t("Explore subjects", "বিষয় বেছে নাও")}
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </Link>
+            )}
+          </div>
+          <div className="dashboard-hero-orbit dashboard-orbit-one" aria-hidden="true" />
+          <div className="dashboard-hero-orbit dashboard-orbit-two" aria-hidden="true" />
+        </section>
+
+        <section aria-label={t("Your statistics", "তোমার পরিসংখ্যান")} className="dashboard-stat-grid mb-8 grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {[
+            { label: t("Exams taken", "সম্পন্ন পরীক্ষা"), value: number(totalExams), caption: t("Completed practice and live exams", "সম্পন্ন প্র্যাকটিস ও লাইভ পরীক্ষা"), icon: ClipboardCheck, tone: "blue" },
+            { label: t("Average score", "গড় নম্বর"), value: isLoading ? "—" : `${number(average)}%`, caption: totalExams ? t("Across all completed exams", "সব সম্পন্ন পরীক্ষার গড়") : t("Your score average will appear here", "পরীক্ষা দিলে গড় নম্বর দেখা যাবে"), icon: ChartNoAxesCombined, tone: "green" },
+            { label: t("Best score", "সর্বোচ্চ নম্বর"), value: isLoading ? "—" : bestScore === null ? "—" : `${number(bestScore)}%`, caption: bestScore === null ? t("Complete an exam to set your best", "সর্বোচ্চ নম্বর পেতে একটি পরীক্ষা দাও") : t("Your highest exam percentage", "তোমার সর্বোচ্চ পরীক্ষার শতাংশ"), icon: Trophy, tone: "amber" },
+          ].map((stat) => {
+            const Icon = stat.icon;
+            return (
+              <article key={stat.label} className="dashboard-stat-card">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="dashboard-stat-label">{stat.label}</span>
+                  <span className={`dashboard-stat-icon dashboard-stat-icon-${stat.tone}`}><Icon className="h-5 w-5" /></span>
+                </div>
+                {isLoading ? <div className="dashboard-skeleton mt-5 h-11 w-28" /> : <div className="dashboard-stat-value mt-4 tabular-nums">{stat.value}</div>}
+                <p className="dashboard-stat-caption mt-2">{stat.caption}</p>
+              </article>
+            );
+          })}
+        </section>
+
+        <section id="exam-results" className="dashboard-results-card scroll-mt-24">
+          <div className="flex flex-col gap-4 border-b border-slate-200 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+            <div>
+              <div className="flex items-center gap-3">
+                <span className="dashboard-results-icon"><CalendarDays className="h-5 w-5" /></span>
+                <h2 className="font-display text-[23px] font-bold tracking-tight text-slate-900">{t("Your Exam Results", "তোমার পরীক্ষার ফলাফল")}</h2>
+              </div>
+              <p className="mt-2 text-sm text-slate-500">{t("A clear history of your learning progress.", "তোমার শেখার অগ্রগতির সংক্ষিপ্ত ইতিহাস।")}</p>
+            </div>
+            <Link to="/subjects" search={{ s: undefined }} className="dashboard-primary-button">{t("Take an Exam", "পরীক্ষা দাও")}<ArrowUpRight className="h-4 w-4" /></Link>
+          </div>
+          <div className="p-5 sm:p-7">
+            {isLoading ? (
+              <div className="space-y-4" aria-label={t("Loading exam results", "ফলাফল লোড হচ্ছে")}>
+                <div className="dashboard-skeleton h-24 w-full" />
+                <div className="dashboard-skeleton h-12 w-full" />
+                {[1,2,3].map(i => <div key={i} className="dashboard-skeleton h-16 w-full" />)}
+              </div>
+            ) : error ? (
+              <div className="dashboard-error-state" role="alert">
+                <span className="dashboard-error-icon"><AlertCircle className="h-5 w-5" /></span>
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-base font-bold text-red-900">{t("We couldn’t load your results", "তোমার ফলাফল আনা যায়নি")}</h3>
+                  <p className="mt-1 text-sm leading-6 text-red-800">{t("Please check your connection and try again. Your saved exam results have not been changed.", "ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করো। তোমার সংরক্ষিত ফলাফল পরিবর্তন হয়নি।")}</p>
+                </div>
+                <button type="button" onClick={() => refetch()} disabled={isFetching} className="dashboard-retry-button"><RefreshCw className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`} />{t("Try again", "আবার চেষ্টা করো")}</button>
+              </div>
+            ) : attempts.length === 0 ? (
+              <div className="dashboard-empty-state">
+                <span className="dashboard-empty-icon"><GraduationCap className="h-8 w-8" /></span>
+                <h3 className="mt-5 text-xl font-bold text-slate-900">{t("No exams yet", "এখনো কোনো পরীক্ষা নেই")}</h3>
+                <p className="mx-auto mt-2 max-w-md text-sm leading-7 text-slate-600">{t("Start your first practice and your progress will appear here.", "প্রথম অনুশীলনটি শুরু করো—তোমার অগ্রগতি এখানে দেখা যাবে।")}</p>
+                <Link to="/subjects" search={{ s: undefined }} className="dashboard-primary-button mt-5">{t("Start practicing", "অনুশীলন শুরু করো")}<ArrowRight className="h-4 w-4" /></Link>
+              </div>
+            ) : (
+              <div className="space-y-8">
+                {chartValues.length >= 2 && (
+                  <div className="dashboard-chart-wrap">
+                    <div className="mb-3 flex items-center justify-between gap-3"><h3 className="text-sm font-bold text-slate-800">{t("Score trend", "নম্বরের অগ্রগতি")}</h3><span className="text-xs text-slate-500">{t("Latest", "সর্বশেষ")} {number(chartValues.length)} {t("exams", "টি পরীক্ষা")}</span></div>
+                    <svg viewBox="0 0 100 100" role="img" aria-label={t("Recent exam score trend", "সাম্প্রতিক পরীক্ষার নম্বরের অগ্রগতি")} className="dashboard-score-chart">
+                      <defs><linearGradient id="dashboard-chart-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#3B82F6" stopOpacity=".22" /><stop offset="100%" stopColor="#3B82F6" stopOpacity="0" /></linearGradient></defs>
+                      {[16,54,92].map(y => <line key={y} x1="8" x2="92" y1={y} y2={y} stroke="#E2E8F0" strokeDasharray="1.5 2" />)}
+                      <polygon points={`8,96 ${chartPoints} 92,96`} fill="url(#dashboard-chart-fill)" />
+                      <polyline points={chartPoints} fill="none" stroke="#2563EB" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+                      {chartValues.map((value,index) => { const x=chartValues.length<2?50:8+(index/(chartValues.length-1))*84; const y=92-(value/100)*76; return <circle key={index} cx={x} cy={y} r="1.8" fill="#fff" stroke="#2563EB" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />; })}
+                    </svg>
+                  </div>
+                )}
+                {subjectStats.length > 0 && (
+                  <div>
+                    <h3 className="mb-4 text-sm font-bold text-slate-800">{t("Subject progress", "বিষয়ভিত্তিক অগ্রগতি")}</h3>
+                    <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+                      {subjectStats.map(item => <div key={item.subject}>
+                        <div className="mb-2 flex items-center justify-between gap-3 text-sm"><span className="font-semibold text-slate-700">{subjectName(item.subject,lang)}</span><span className="tabular-nums text-xs font-bold text-slate-500">{number(item.average)}%</span></div>
+                        <div className="h-2.5 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full transition-[width] duration-700" style={{ width: `${Math.max(0,Math.min(100,item.average))}%`, backgroundColor: subjectColors[item.subject] || "#2563EB" }} /></div>
+                      </div>)}
                     </div>
-                  );
-                })}
+                  </div>
+                )}
+                <div className="overflow-hidden rounded-2xl border border-slate-200">
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[680px] border-collapse text-left">
+                      <thead className="sticky top-0 z-10 bg-slate-50">
+                        <tr>{[t("Date","তারিখ"),t("Exam / Chapter","পরীক্ষা / অধ্যায়"),t("Subject","বিষয়"),t("Score","নম্বর"),t("","")].map((heading,index)=><th key={index} className="px-4 py-3 text-xs font-bold uppercase tracking-wider text-slate-500">{heading}</th>)}</tr>
+                      </thead>
+                      <tbody>
+                        {attempts.map(a => {
+                          const percent = a.total ? Math.round((Number(a.score) / Number(a.total)) * 100) : 0;
+                          const scoreTone = percent >= 70 ? "good" : percent >= 40 ? "warn" : "bad";
+                          const subjectKey = String(a.subject || "").toLowerCase();
+                          return <tr key={a.id} className="border-t border-slate-100 transition-colors hover:bg-[#F1F5FF]">
+                            <td className="whitespace-nowrap px-4 py-4 text-sm text-slate-600">{new Date(a.created_at).toLocaleDateString(lang === "bn" ? "bn-BD" : "en-US",{day:"numeric",month:"short",year:"numeric"})}</td>
+                            <td className="max-w-[240px] px-4 py-4 text-sm font-semibold text-slate-800">{a.live ? a.title : t("Practice MCQ","অনুশীলন MCQ")}</td>
+                            <td className="px-4 py-4"><span className="dashboard-subject-badge" style={{ color: subjectColors[subjectKey] || "#1D4ED8", backgroundColor: `${subjectColors[subjectKey] || "#1D4ED8"}14` }}>{subjectName(a.subject,lang)}</span></td>
+                            <td className="px-4 py-4"><span className={`dashboard-score-pill dashboard-score-${scoreTone} tabular-nums`}>{number(percent)}%</span><span className="ml-2 whitespace-nowrap text-xs text-slate-500">{number(Number(a.score)||0)}/{number(Number(a.total)||0)}</span></td>
+                            <td className="px-4 py-4 text-right"><Link to="/result" search={{ id:a.id, live:a.live }} className="dashboard-review-link">{t("Review","দেখো")}<ArrowUpRight className="h-3.5 w-3.5" /></Link></td>
+                          </tr>;
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
               </div>
             )}
           </div>
         </section>
+        <p className="mt-6 text-center text-xs text-slate-500">{t("Keep practicing consistently. Every completed exam helps you see your progress.", "নিয়মিত অনুশীলন করো। প্রতিটি পরীক্ষা তোমার অগ্রগতি বুঝতে সাহায্য করবে।")}</p>
       </div>
     </div>
   );
-}
+}}
