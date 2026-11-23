@@ -102,10 +102,10 @@ function Home() {
             <Link to="/subjects" search={{ s: undefined }} className="group inline-flex items-center gap-2 rounded-xl border border-border/70 bg-card px-4 py-2.5 text-xs font-extrabold text-foreground shadow-sm transition hover:border-primary/25 hover:text-primary">{t("View all subjects", "সব বিষয় দেখো")}<ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-1" /></Link>
           </div>
           <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
-            {subjects.map(s => <Link key={s.id} to="/subjects" search={{ s: s.id }} className="interactive-card group rounded-2xl border border-border/70 bg-card p-4 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg">
-              <div className="grid h-11 w-11 place-items-center rounded-xl bg-secondary text-2xl transition duration-300 group-hover:scale-110 group-hover:bg-primary/10">{s.icon}</div>
-              <div className="mt-3 text-[13px] font-extrabold leading-snug text-foreground">{lang === "bn" ? s.bn : s.en}</div>
-              <div className="mt-2 inline-flex items-center gap-1 text-[10px] font-bold text-muted-foreground transition group-hover:text-primary">{t("Explore", "দেখো")}<ArrowRight className="h-3 w-3 transition group-hover:translate-x-0.5" /></div>
+            {subjects.map((s, index) => <Link key={s.id} to="/subjects" search={{ s: s.id }} className={`subject-mini-card subject-tone-${index % 8} interactive-card group rounded-2xl border p-4 transition duration-300 hover:-translate-y-1 hover:shadow-lg`}>
+              <div className="subject-mini-icon grid h-11 w-11 place-items-center rounded-xl text-2xl transition duration-300 group-hover:scale-110">{s.icon}</div>
+              <div className="mt-3 text-[13px] font-extrabold leading-snug">{lang === "bn" ? s.bn : s.en}</div>
+              <div className="subject-mini-meta mt-2 inline-flex items-center gap-1 text-[10px] font-bold transition">{t("Explore", "দেখো")}<ArrowRight className="h-3 w-3 transition group-hover:translate-x-0.5" /></div>
             </Link>)}
           </div>
         </div>
