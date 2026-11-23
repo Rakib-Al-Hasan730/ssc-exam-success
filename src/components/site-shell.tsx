@@ -68,7 +68,8 @@ export function SiteHeader() {
         {user ? <button onClick={logout} className="mt-1 flex items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-bold text-destructive transition hover:bg-destructive/5"><span className="grid h-9 w-9 place-items-center rounded-xl bg-destructive/5"><LogOut className="h-4 w-4" /></span>{t("Logout", "লগআউট")}</button> : <Link to="/login" onClick={() => setOpen(false)} className="mt-1 flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-bold text-primary transition hover:bg-secondary"><span className="grid h-9 w-9 place-items-center rounded-xl bg-secondary"><LogIn className="h-4 w-4" /></span>{t("Student Login", "শিক্ষার্থী লগইন")}<ArrowRight className="ml-auto h-4 w-4" /></Link>}
       </div></nav>}
     </header>
-  );
+    {showBackToTop && <button type="button" className="site-back-to-top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label={t("Back to top", "উপরে ফিরে যাও")}><ArrowUp className="h-4 w-4" /><span>{t("Top", "উপরে")}</span></button>}
+  </>);
 }
 
 export function SiteFooter() {
