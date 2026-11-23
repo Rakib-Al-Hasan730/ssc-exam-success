@@ -11,6 +11,10 @@ export const legacyPhoneLogin = createServerFn({ method: "POST" })
     return { phone: normalizeBangladeshPhone(d.phone), password: d.password };
   })
   .handler(async ({ data }) => {
+    // Legacy phone lookup requires a server-only service key. If it is not configured
+    // (for example in a local checkout), skip this optional fallback instead of
+    // crashing the app. Email/password and current phone auth continue to work.
+    if (!process.env["SUPABASE_SERVICE_ROLE_KEY"]) return null;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const local = "0" + data.phone.slice(4);
     const variants = [data.phone, data.phone.slice(1), local];
