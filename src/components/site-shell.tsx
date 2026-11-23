@@ -2,14 +2,30 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
-import { useState } from "react";
-import { ArrowRight, BookOpen, ChevronDown, GraduationCap, LayoutDashboard, LogIn, LogOut, Menu, ShieldCheck, Sparkles, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowRight, ArrowUp, BookOpen, ChevronDown, GraduationCap, LayoutDashboard, LogIn, LogOut, Menu, ShieldCheck, Sparkles, X } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 
 export function SiteHeader() {
   const { t, lang, setLang } = useLang();
   const [open, setOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [showBackToTop, setShowBackToTop] = useState(false);
+  useEffect(() => {
+    const updateScrollState = () => {
+      const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+      setScrollProgress(scrollableHeight > 0 ? (window.scrollY / scrollableHeight) * 100 : 0);
+      setShowBackToTop(window.scrollY > 480);
+    };
+    updateScrollState();
+    window.addEventListener("scroll", updateScrollState, { passive: true });
+    window.addEventListener("resize", updateScrollState);
+    return () => {
+      window.removeEventListener("scroll", updateScrollState);
+      window.removeEventListener("resize", updateScrollState);
+    };
+  }, []);
   const { user } = useAuth();
   const nav = useNavigate();
   const qc = useQueryClient();
@@ -57,7 +73,7 @@ export function SiteHeader() {
 
 export function SiteFooter() {
   const { t } = useLang();
-  return <footer className="relative mt-16 overflow-hidden border-t border-border/70 bg-card">
+  return <footer className="site-footer relative mt-16 overflow-hidden border-t border-border/70 bg-card">
     <div className="pointer-events-none absolute -right-24 -top-28 h-72 w-72 rounded-full bg-sky-400/10 blur-3xl" />
     <div className="page-container relative grid gap-10 py-10 sm:grid-cols-[1.5fr_1fr_1fr] sm:py-12">
       <div><Link to="/" className="inline-flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-[15px] bg-hero text-white shadow-md shadow-primary/15"><GraduationCap className="h-5 w-5" /></span><span className="font-display text-base font-extrabold tracking-tight text-foreground">SSC Exam Success</span></Link>
