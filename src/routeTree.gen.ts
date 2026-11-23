@@ -107,6 +107,7 @@ export interface FileRoutesByTo {
   '/register': typeof RegisterRoute
   '/result': typeof ResultRoute
   '/subjects': typeof SubjectsRoute
+  '/subjects/chapters': typeof SubjectsChaptersRoute
   '/exam/cq': typeof ExamCqRoute
   '/exam/mcq': typeof ExamMcqRoute
   '/exams': typeof ExamsRoute
@@ -121,6 +122,7 @@ export interface FileRoutesById {
   '/register': typeof RegisterRoute
   '/result': typeof ResultRoute
   '/subjects': typeof SubjectsRoute
+  '/subjects/chapters': typeof SubjectsChaptersRoute
   '/exam/cq': typeof ExamCqRoute
   '/exam/mcq': typeof ExamMcqRoute
 }
@@ -135,6 +137,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/result'
     | '/subjects'
+    | '/subjects/chapters'
     | '/exam/cq'
     | '/exam/mcq'
     | '/exams'
@@ -148,6 +151,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/result'
     | '/subjects'
+    | '/subjects/chapters'
     | '/exam/cq'
     | '/exam/mcq'
   id:
@@ -160,6 +164,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/result'
     | '/subjects'
+    | '/subjects/chapters'
     | '/exam/cq'
     | '/exam/mcq'
   fileRoutesById: FileRoutesById
