@@ -5,7 +5,7 @@ import { useLang } from "@/lib/i18n";
 import { useAuth, RequireAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { subjectName } from "@/lib/data";
-import { btn, meta } from "@/components/site-shell";
+import { meta } from "@/components/site-shell";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => meta("Student Dashboard", "Your exams, scores and progress at a glance."),
@@ -51,7 +51,7 @@ function Dashboard() {
   const bestScore = totalExams
     ? Math.max(...attempts.map(a => a.total ? Math.round((Number(a.score) / Number(a.total)) * 100) : 0))
     : null;
-  const firstName = studentName.split(/\\s+/)[0] || "";
+  const firstName = studentName.split(/\s+/)[0] || "";
   const number = (value: number) => new Intl.NumberFormat(lang === "bn" ? "bn-BD" : "en-US").format(value);
   const subjectColors: Record<string, string> = {
     bangla: "#F97316", english: "#1D4ED8", math: "#7C3AED", physics: "#4F46E5",
