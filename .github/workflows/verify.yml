@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 jobs:
-  build:
+  verify:
     runs-on: ubuntu-latest
     env:
       VITE_SUPABASE_URL: https://example.supabase.co
@@ -25,11 +25,11 @@ jobs:
         uses: oven-sh/setup-bun@v2
       - name: Install dependencies
         run: bun install --frozen-lockfile
+      - name: Build application and generate route tree
+        run: bun run build
       - name: Type check
         run: bun run typecheck
       - name: Lint
         run: bun run lint
       - name: Unit tests
         run: bun run test
-      - name: Build application
-        run: bun run build
