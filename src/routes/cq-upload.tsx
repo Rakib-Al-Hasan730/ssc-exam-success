@@ -35,7 +35,7 @@ function CqUpload() {
     const paths: string[] = [];
     try {
       for (const file of files) {
-        const path = `${user.id}/${crypto.randomUUID()}-${file.name.replace(/[^\\w.-]/g, "_")}`;
+        const path = `${user.id}/${crypto.randomUUID()}-${file.name.replace(/[^\w.-]/g, "_")}`;
         const { error } = await supabase.storage.from("cq-answers").upload(path, file, { contentType: file.type });
         if (error) throw error;
         paths.push(path);
