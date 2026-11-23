@@ -1418,8 +1418,8 @@ section.bg-hero h1,section.bg-hero h2 { color:#fff; }
   mask-image:linear-gradient(90deg,transparent,#000 18%,#000 78%,transparent);
 }
 .eyebrow { font-size:13px; }
-.text-\\[9px\\],.text-\\[10px\\],.text-\\[11px\\],.text-\\[12px\\] { font-size:13px !important; }
-.text-\\[9px\\] svg,.text-\\[10px\\] svg,.text-\\[11px\\] svg { flex-shrink:0; }
+.text-\[9px\],.text-\[10px\],.text-\[11px\],.text-\[12px\] { font-size:13px !important; }
+.text-\[9px\] svg,.text-\[10px\] svg,.text-\[11px\] svg { flex-shrink:0; }
 button,a,[role="button"] { -webkit-tap-highlight-color:transparent; }
 button:focus-visible,a:focus-visible,[role="button"]:focus-visible { outline:3px solid #38BDF8; outline-offset:3px; }
 .btn-secondary { background:#fff; color:#12306E; border-color:#AFC1D8; }
@@ -1456,7 +1456,7 @@ main { scroll-margin-top:6rem; }
 }
 .subject-choice-card .subject-choice-meta,.subject-mini-card .subject-mini-meta,
 .subject-choice-card .text-muted-foreground { color:rgba(255,255,255,.86) !important; font-size:13px !important; }
-.subject-choice-card .text-\\[10px\\],.subject-choice-card .text-\\[11px\\] { color:rgba(255,255,255,.86) !important; font-size:13px !important; }
+.subject-choice-card .text-\[10px\],.subject-choice-card .text-\[11px\] { color:rgba(255,255,255,.86) !important; font-size:13px !important; }
 .subject-choice-card.subject-choice-active {
   transform:translateY(-4px);
   border-color:rgba(255,255,255,.48) !important;
@@ -1481,8 +1481,8 @@ section.bg-hero .text-primary,section.bg-hero .text-foreground { color:#fff !imp
 .subjects-page .bg-hero h1,.subjects-page .bg-hero h2 { color:#fff !important; }
 
 /* Keep dense controls readable and touch-friendly. */
-.min-h-\\[85vh\\] button.rounded-xl.border { min-height:56px; }
-.min-h-\\[82vh\\] form button[type="submit"] { min-height:48px; }
+.min-h-\[85vh\] button.rounded-xl.border { min-height:56px; }
+.min-h-\[82vh\] form button[type="submit"] { min-height:48px; }
 @media (max-width:639px) {
   .subject-choice-card { min-height:205px; }
   .subject-mini-card { min-height:150px; }
