@@ -16,6 +16,9 @@ function Register() {
   const { t } = useLang();
   const nav = useNavigate();
   const [busy, setBusy] = useState(false);
+  const [awaitingOtp, setAwaitingOtp] = useState(false);
+  const [pendingPhone, setPendingPhone] = useState("");
+  const [otp, setOtp] = useState("");
   return (
     <div className="register-page min-h-[82vh] bg-[radial-gradient(ellipse_at_top_left,_rgba(29,78,216,0.10),_transparent_40%),var(--surface-muted)] px-4 py-10 sm:py-16">
       <div className="mx-auto grid max-w-5xl overflow-hidden rounded-[2rem] border border-border/70 bg-card shadow-[0_28px_90px_-38px_rgba(8,27,63,0.4)] md:grid-cols-[0.9fr_1.1fr]">
@@ -31,6 +34,14 @@ function Register() {
       <div className="mb-7 flex items-center gap-2 text-sm font-extrabold text-primary md:hidden"><GraduationCap className="h-6 w-6"/> SSC Exam Success</div>
       <form className="mx-auto grid max-w-md gap-5" onSubmit={async (e) => {
         e.preventDefault();
+        if (awaitingOtp) {
+          setBusy(true);
+          const { error } = await supabase.auth.verifyOtp({ phone: pendingPhone, token: otp.trim(), type: "sms" });
+          setBusy(false);
+          if (error) return void toast.error(t("The verification code is invalid or expired", "যাচাইকরণ কোডটি ভুল অথবা মেয়াদ শেষ"));
+          nav({ to: "/dashboard" });
+          return;
+        }
         const f = new FormData(e.currentTarget);
         const fullName = String(f.get("full_name") ?? "").trim();
         const rawPhone = String(f.get("mobile") ?? "").trim();
@@ -58,6 +69,15 @@ function Register() {
       }}>
         <div className="mb-1"><div className="mb-2 inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-primary/70"><ShieldCheck className="h-3.5 w-3.5"/> Secure student access</div><h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">{t("Student Registration", "শিক্ষার্থী রেজিস্ট্রেশন")}</h1></div>
 
+        {awaitingOtp ? (
+          <div className="grid gap-4">
+            <p className="text-sm text-muted-foreground">{t("Enter the 6-digit SMS code sent to", "ফোনে পাঠানো ৬ সংখ্যার SMS কোডটি লিখো")} <span className="font-semibold text-foreground">{pendingPhone}</span></p>
+            <label htmlFor="register-otp" className="text-sm font-semibold">{t("Verification code", "যাচাইকরণ কোড")}</label>
+            <input id="register-otp" value={otp} onChange={e=>setOtp(e.target.value.replace(/\\D/g,"").slice(0,6))} inputMode="numeric" autoComplete="one-time-code" maxLength={6} className={input+" h-12 rounded-xl text-center text-xl tracking-[.35em]"} placeholder="••••••" />
+            <button type="submit" disabled={busy||otp.length!==6} className={btn+" h-12 w-full justify-center rounded-xl text-sm font-extrabold disabled:opacity-60"}>{busy?t("Verifying…","যাচাই হচ্ছে…"):t("Verify phone number","ফোন নম্বর যাচাই করো")}</button>
+            <button type="button" disabled={busy} className="text-sm font-semibold text-accent" onClick={async()=>{setBusy(true);const {error}=await supabase.auth.resend({type:"sms",phone:pendingPhone});setBusy(false);if(error)toast.error(error.message);else toast.success(t("A new code has been sent.","নতুন কোড পাঠানো হয়েছে।"));}}>{t("Resend code","আবার কোড পাঠাও")}</button>
+          </div>
+        ) : (
         <div className="grid gap-1.5">
           <label htmlFor="register-name" className="text-sm font-semibold">{t("Enter your name", "তোমার নাম লিখো")}</label>
           <input id="register-name" required name="full_name" className={input+" h-12 rounded-xl"} autoComplete="name" placeholder={t("Your full name", "তোমার পুরো নাম")} />
@@ -81,6 +101,8 @@ function Register() {
         <button type="submit" disabled={busy} className={btn + " h-12 w-full justify-center rounded-xl text-sm font-extrabold shadow-lg shadow-primary/15 disabled:cursor-not-allowed disabled:opacity-60"}>
           {busy ? t("Creating account…", "অ্যাকাউন্ট তৈরি হচ্ছে…") : t("Create Account", "অ্যাকাউন্ট তৈরি করো")}
         </button>
+
+        ) }
         <p className="text-center text-sm text-muted-foreground">{t("Already registered?", "আগে থেকেই রেজিস্টার্ড?")} <Link to="/login" className="font-semibold text-accent">{t("Login", "লগইন")}</Link></p>
       </form>
       </div>
