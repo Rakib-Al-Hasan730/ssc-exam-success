@@ -2,8 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
-  BookOpen, Clock3, FlaskConical, Radio, ChevronRight, Sparkles,
-  Search, CheckCircle2, Layers3, Target, ArrowUpRight, CalendarClock,
+  BookOpen, BookText, Languages, Calculator, Atom, FlaskConical, Dna, Monitor, Ruler,
+  Clock3, Radio, ChevronRight, Sparkles, Search, CheckCircle2, Layers3, Target, ArrowUpRight, CalendarClock,
 } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { subjects } from "@/lib/data";
@@ -16,6 +16,8 @@ export const Route = createFileRoute("/subjects")({
   head: () => meta("Select Subject", "Choose a subject, chapter and practice or live exam."),
   component: () => <RequireAuth><Subjects /></RequireAuth>,
 });
+
+const subjectIcons: Record<string, typeof BookOpen> = { bangla: BookText, english: Languages, math: Calculator, physics: Atom, chemistry: FlaskConical, biology: Dna, ict: Monitor, hmath: Ruler };
 
 function Subjects() {
   const { t, lang } = useLang();
@@ -38,6 +40,7 @@ function Subjects() {
     },
   });
   const selected = subjects.find(x => x.id === sel);
+  const SelectedSubjectIcon = subjectIcons[selected?.id ?? ""] ?? BookOpen;
   const now = Date.now();
   const liveExams = (data?.exams ?? []).filter(ex => new Date(ex.ends_at).getTime() >= now);
   const filteredChapters = useMemo(() => (data?.chapters ?? []).filter(ch => {
@@ -48,8 +51,8 @@ function Subjects() {
   return (
     <>
       <PageTitle title={t("Choose Your Subject", "বিষয় নির্বাচন করো")} sub={t("Learn chapter by chapter. Practice anytime or join a scheduled live exam.", "অধ্যায়ভিত্তিক প্রস্তুতি নাও। নিজের মতো Practice করো অথবা Live Exam-এ অংশ নাও।")} />
-      <main className="mx-auto max-w-7xl space-y-9 px-4 py-8 sm:px-6 lg:px-8">
-        <section>
+      <main className="subjects-page-stage mx-auto max-w-7xl space-y-9 px-4 py-8 sm:px-6 lg:px-8">
+        <section className="subject-card-stage">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <div><p className="eyebrow mb-2">{t("YOUR LEARNING PATH", "তোমার পড়াশোনার পথ")}</p><h2 className="font-display text-2xl font-extrabold tracking-tight text-primary">{t("Explore subjects", "বিষয়গুলো দেখো")}</h2><p className="mt-1 text-sm text-muted-foreground">{t("Choose a subject to unlock its chapters and exams.", "অধ্যায় ও পরীক্ষা দেখতে একটি বিষয় বেছে নাও।")}</p></div>
             <span className="rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-muted-foreground">SSC 2027 · {subjects.length} subjects</span>
@@ -57,13 +60,15 @@ function Subjects() {
           <div className="subject-grid grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4">
             {subjects.map((s, index) => {
               const active = sel === s.id;
+              const SubjectIcon = subjectIcons[s.id] ?? BookOpen;
               return (
                 <button key={s.id} type="button" onClick={() => { setSel(s.id); setChapterSearch(""); }} aria-pressed={active}
                   className={`subject-choice-card subject-tone-${index % 8} ${active ? "subject-choice-active" : ""} group relative min-h-[142px] overflow-hidden rounded-2xl border p-4 text-left transition-all duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2`}>
-                  <span className={`absolute right-3 top-3 text-[10px] font-bold tabular-nums ${active ? "text-white/55" : "text-muted-foreground/60"}`}>{String(index + 1).padStart(2, "0")}</span>
-                  <span className="subject-choice-icon grid h-12 w-12 place-items-center rounded-2xl text-3xl transition-transform duration-300 group-hover:scale-110">{s.icon}</span>
-                  <span className="mt-4 block text-sm font-bold leading-snug">{lang === "bn" ? s.bn : s.en}</span>
-                  <span className="subject-choice-meta mt-1.5 flex items-center gap-1 text-[11px] font-semibold">{active ? <><CheckCircle2 className="h-3 w-3"/> Selected</> : <>Explore <ArrowUpRight className="h-3 w-3"/></>}</span>
+                  <span className="subject-choice-number">{String(index + 1).padStart(2, "0")}</span>
+                  {active && <span className="subject-choice-check" aria-hidden="true"><CheckCircle2 className="h-4 w-4" /></span>}
+                  <span className="subject-choice-icon"><SubjectIcon className="h-[26px] w-[26px]" strokeWidth={1.9} /></span>
+                  <span className="subject-choice-title mt-4 block text-xl font-bold leading-snug">{lang === "bn" ? s.bn : s.en}</span>
+                  <span className="subject-choice-meta mt-auto flex items-center gap-1 pt-5 text-sm font-semibold">{active ? <><CheckCircle2 className="h-4 w-4"/> Selected</> : <>Explore <ArrowUpRight className="h-4 w-4"/></>}</span>
                 </button>
               );
             })}
@@ -76,7 +81,7 @@ function Subjects() {
           <div className="relative grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
             <div>
               <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white/90"><Sparkles className="h-3.5 w-3.5"/> Smart Learning Space</div>
-              <div className="flex items-center gap-3"><span className="grid h-14 w-14 place-items-center rounded-2xl border border-white/15 bg-white/10 text-3xl">{selected?.icon}</span><div><p className="text-xs font-semibold uppercase tracking-[.16em] text-white/60">Currently exploring</p><h2 className="mt-1 font-display text-2xl font-extrabold sm:text-3xl">{lang === "bn" ? selected?.bn : selected?.en}</h2></div></div>
+              <div className="flex items-center gap-3"><span className="grid h-14 w-14 place-items-center rounded-2xl border border-white/15 bg-white/10"><SelectedSubjectIcon className="h-7 w-7" /></span><div><p className="text-xs font-semibold uppercase tracking-[.16em] text-white/60">Currently exploring</p><h2 className="mt-1 font-display text-2xl font-extrabold sm:text-3xl">{lang === "bn" ? selected?.bn : selected?.en}</h2></div></div>
               <p className="mt-4 max-w-xl text-sm leading-6 text-white/75">{t("Build confidence one chapter at a time. Practice the full question bank or prepare for a live challenge.", "একটি একটি অধ্যায় শেষ করে আত্মবিশ্বাস বাড়াও। সব MCQ অনুশীলন করো অথবা Live Exam-এর প্রস্তুতি নাও।")}</p>
               <Link to="/exam/mcq" search={{ s: sel, chapter: undefined, exam: undefined }} className="mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-primary shadow-lg transition hover:-translate-y-0.5 hover:bg-white/90"><BookOpen className="h-4 w-4"/> Practice all questions <ChevronRight className="h-4 w-4"/></Link>
             </div>
