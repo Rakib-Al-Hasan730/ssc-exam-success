@@ -42,9 +42,9 @@ function Dashboard() {
   const { t, lang } = useLang();
   const { user } = useAuth();
   const profile = user?.user_metadata ?? {};
-  const studentName = String(profile.full_name ?? profile.name ?? "").trim();
-  const group = String(profile.group ?? "").trim();
-  const school = String(profile.school ?? profile.college ?? profile.institution ?? "").trim();
+  const studentName = String(profile["full_name"] ?? profile["name"] ?? "").trim();
+  const group = String(profile["group"] ?? "").trim();
+  const school = String(profile["school"] ?? profile["college"] ?? profile["institution"] ?? "").trim();
   const profileDetails = [group, school].filter(Boolean).join(" · ");
 
   const { data: attempts = [], isLoading, error, refetch, isFetching } = useQuery({
@@ -70,6 +70,7 @@ function Dashboard() {
     },
   });
 
+  const latestAttempt = attempts[0];
   const totalExams = attempts.length;
   const average = totalExams
     ? Math.round(attempts.reduce((sum, a) => sum + (a.total ? (Number(a.score) / Number(a.total)) * 100 : 0), 0) / totalExams)
@@ -122,12 +123,12 @@ function Dashboard() {
             </div>
           </div>
           <div className="relative z-10 flex h-full items-center">
-            {attempts.length > 0 && !isLoading ? (
+            {latestAttempt && !isLoading ? (
               <div className="dashboard-continue w-full rounded-2xl border border-white/20 bg-white/10 p-5 shadow-lg backdrop-blur-xl">
                 <div className="flex items-center gap-2 text-sm font-semibold text-white/80"><Target className="h-4 w-4" />{t("Continue where you left off", "আগের অনুশীলন থেকে চালিয়ে যাও")}</div>
-                <p className="mt-3 text-lg font-bold text-white">{attempts[0].live ? attempts[0].title : subjectName(attempts[0].subject, lang) + " · Practice"}</p>
-                <p className="mt-1 text-sm text-white/75">{new Date(attempts[0].created_at).toLocaleDateString(lang === "bn" ? "bn-BD" : "en-US")}</p>
-                <Link to="/result" search={{ id: attempts[0].id, live: attempts[0].live }} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-blue-800 transition hover:-translate-y-0.5 hover:bg-blue-50">
+                <p className="mt-3 text-lg font-bold text-white">{latestAttempt.live ? latestAttempt.title : subjectName(latestAttempt.subject, lang) + " · Practice"}</p>
+                <p className="mt-1 text-sm text-white/75">{new Date(latestAttempt.created_at).toLocaleDateString(lang === "bn" ? "bn-BD" : "en-US")}</p>
+                <Link to="/result" search={{ id: latestAttempt.id, live: latestAttempt.live }} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-blue-800 transition hover:-translate-y-0.5 hover:bg-blue-50">
                   {t("View last result", "শেষ ফলাফল দেখো")}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </Link>
               </div>
