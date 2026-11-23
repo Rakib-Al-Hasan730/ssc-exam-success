@@ -13,8 +13,9 @@ export const Route = createFileRoute("/dashboard")({
   component: () => <RequireAuth><Dashboard /></RequireAuth>,
 });
 
-function CountUpValue({ value }: { value: string }) {
-  const numeric = Number.parseInt(value.replace(/[^0-9-]/g, ""), 10);
+function CountUpValue({ value, locale }: { value: string; locale: string }) {
+  const normalized = value.replace(/[০-৯]/g, digit => String("০১২৩৪৫৬৭৮৯".indexOf(digit)));
+  const numeric = Number.parseInt(normalized.replace(/[^0-9-]/g, ""), 10);
   const suffix = value.endsWith("%") ? "%" : "";
   const [shown, setShown] = useState(Number.isFinite(numeric) ? 0 : value);
   useEffect(() => {
@@ -28,12 +29,12 @@ function CountUpValue({ value }: { value: string }) {
       const progress = Math.min(1, (now - start) / duration);
       const eased = 1 - Math.pow(1 - progress, 3);
       const current = Math.round(numeric * eased);
-      setShown(new Intl.NumberFormat().format(current) + suffix);
+      setShown(new Intl.NumberFormat(locale).format(current) + suffix);
       if (progress < 1) frame = window.requestAnimationFrame(tick);
     };
     frame = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(frame);
-  }, [numeric, suffix, value]);
+  }, [numeric, suffix, value, locale]);
   return <>{shown}</>;
 }
 
@@ -155,7 +156,7 @@ function Dashboard() {
                   <span className="dashboard-stat-label">{stat.label}</span>
                   <span className={`dashboard-stat-icon dashboard-stat-icon-${stat.tone}`}><Icon className="h-5 w-5" /></span>
                 </div>
-                {isLoading ? <div className="dashboard-skeleton mt-5 h-11 w-28" /> : <div className="dashboard-stat-value mt-4 tabular-nums"><CountUpValue value={stat.value} /></div>}
+                {isLoading ? <div className="dashboard-skeleton mt-5 h-11 w-28" /> : <div className="dashboard-stat-value mt-4 tabular-nums"><CountUpValue value={stat.value} locale={lang === "bn" ? "bn-BD" : "en-US"} /></div>}
                 <p className="dashboard-stat-caption mt-2">{stat.caption}</p>
               </article>
             );
