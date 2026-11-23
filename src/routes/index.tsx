@@ -33,7 +33,7 @@ function Home() {
               <Link to="/subjects" search={{ s: undefined }} className="group inline-flex items-center gap-2.5 rounded-xl bg-white px-5 py-3.5 text-sm font-extrabold text-slate-950 shadow-xl shadow-black/15 transition duration-300 hover:-translate-y-1 hover:bg-cyan-50 hover:shadow-2xl"><PlayCircle className="h-4 w-4 text-blue-700" />{t("Start practicing", "অনুশীলন শুরু করো")}<ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></Link>
               <Link to="/register" className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/[.06] px-5 py-3.5 text-sm font-bold text-white backdrop-blur transition hover:-translate-y-1 hover:border-white/35 hover:bg-white/[.12]">{t("Create free account", "ফ্রি অ্যাকাউন্ট খোলো")}</Link>
             </div>
-            <div className="mt-9 flex flex-wrap gap-x-6 gap-y-3 text-[11px] font-semibold text-white/60 sm:text-xs">
+            <div className="home-hero-trust-row mt-9 flex flex-wrap gap-x-6 gap-y-3 text-[11px] font-semibold sm:text-xs">
               <span className="inline-flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-emerald-300" />{t("Student-focused learning", "শিক্ষার্থীদের জন্য তৈরি")}</span>
               <span className="inline-flex items-center gap-2"><Zap className="h-4 w-4 text-amber-300" />{t("Instant exam feedback", "সাথে সাথে ফলাফল")}</span>
             </div>
