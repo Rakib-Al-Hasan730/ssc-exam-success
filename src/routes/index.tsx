@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, BookOpen, CheckCircle2, GraduationCap, PlayCircle, ShieldCheck, Sparkles, Target, Trophy, Zap, Clock3, BarChart3, Star } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BookOpen, CheckCircle2, GraduationCap, PlayCircle, ShieldCheck, Sparkles, Target, Trophy, Zap, Clock3, BarChart3, Star, FileText } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { subjects } from "@/lib/data";
 import { meta } from "@/components/site-shell";
@@ -66,14 +66,32 @@ function Home() {
       </section>
 
       <section className="page-container py-16 sm:py-20">
-        <div className="mx-auto max-w-2xl text-center"><p className="eyebrow">{t("A BETTER WAY TO PREPARE", "প্রস্তুতির নতুন অভিজ্ঞতা")}</p><h2 className="mt-3 font-display text-2xl font-extrabold tracking-[-.035em] text-foreground sm:text-3xl">{t("Everything you need to study with confidence", "আত্মবিশ্বাসের সঙ্গে প্রস্তুতির জন্য যা প্রয়োজন")}</h2><p className="mt-3 text-sm leading-7 text-muted-foreground">{t("A focused learning experience designed around the way SSC students prepare.", "এসএসসি শিক্ষার্থীদের প্রস্তুতির কথা মাথায় রেখে সাজানো একটি সহজ ও কার্যকর প্ল্যাটফর্ম।")}</p></div>
-        <div className="mt-10 grid gap-4 md:grid-cols-3">
-          {features.map(({ icon: Icon, number, title, desc, tone }) => <article key={title} className="surface-card group relative overflow-hidden rounded-2xl border border-border/70 bg-card p-6 transition duration-300 hover:-translate-y-1.5 hover:shadow-xl">
-            <div className="absolute right-5 top-5 font-display text-3xl font-extrabold tracking-tight text-muted/70">{number}</div>
-            <div className={`grid h-12 w-12 place-items-center rounded-2xl transition duration-300 group-hover:scale-110 ${tone === "blue" ? "bg-blue-500/10 text-blue-600 dark:text-blue-300" : tone === "cyan" ? "bg-cyan-500/10 text-cyan-700 dark:text-cyan-300" : "bg-amber-500/10 text-amber-700 dark:text-amber-300"}`}><Icon className="h-5 w-5" /></div>
-            <h3 className="mt-5 text-base font-extrabold tracking-tight text-foreground">{title}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{desc}</p>
-            <div className="mt-5 inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[.13em] text-primary">{t("MADE FOR YOUR SUCCESS", "তোমার সাফল্যের জন্য")}<ArrowRight className="h-3 w-3 transition group-hover:translate-x-1" /></div>
-          </article>)}
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="eyebrow">{t("FIND YOUR BEST WAY TO LEARN", "তোমার শেখার পথ বেছে নাও")}</p>
+          <h2 className="mt-3 font-display text-2xl font-extrabold tracking-[-.04em] text-foreground sm:text-3xl">{t("Choose Your Learning Path", "তোমার পছন্দের শেখার পথ বেছে নাও")}</h2>
+          <p className="mt-3 text-sm leading-7 text-muted-foreground">{t("Whether you want to practice, take an exam or track your progress — start your journey here.", "অনুশীলন, পরীক্ষা কিংবা নিজের অগ্রগতি দেখা—তোমার প্রস্তুতি শুরু হোক এখান থেকে।")}</p>
+        </div>
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+          {[
+            { icon: BookOpen, number: "01", title: t("Subject-wise Practice", "বিষয়ভিত্তিক অনুশীলন"), desc: t("Explore your SSC subjects and build a strong foundation.", "এসএসসির বিষয়গুলো বেছে নিয়ে প্রস্তুতির ভিত্তি মজবুত করো।"), note: t("Explore all subjects", "সব বিষয় দেখো"), to: "/subjects" as const, search: { s: undefined }, theme: "blue" },
+            { icon: Target, number: "02", title: t("Chapter-wise MCQ", "অধ্যায়ভিত্তিক MCQ"), desc: t("Focus on one chapter, practice questions and improve step by step.", "একটি অধ্যায় ধরে MCQ অনুশীলন করো, ধাপে ধাপে উন্নতি করো।"), note: t("Start practicing", "অনুশীলন শুরু করো"), to: "/subjects" as const, search: { s: undefined }, theme: "violet" },
+            { icon: Clock3, number: "03", title: t("Live Examination", "লাইভ পরীক্ষা"), desc: t("Challenge yourself with timed exams and a real exam environment.", "সময় ধরে পরীক্ষা দিয়ে বাস্তব পরীক্ষার অভিজ্ঞতা নাও।"), note: t("Find an exam", "পরীক্ষা খুঁজে নাও"), to: "/subjects" as const, search: { s: undefined }, theme: "teal" },
+            { icon: FileText, number: "04", title: t("Creative Questions", "সৃজনশীল প্রশ্ন"), desc: t("Practice CQ questions and prepare structured written answers.", "সৃজনশীল প্রশ্ন অনুশীলন করে লিখিত উত্তরের প্রস্তুতি নাও।"), note: t("Explore CQ practice", "CQ অনুশীলন করো"), to: "/exam/cq" as const, search: { s: "physics" }, theme: "amber" },
+          ].map(({ icon: Icon, number, title, desc, note, to, search, theme }) => (
+            <Link key={number} to={to} search={search} className={`learning-path-card learning-path-${theme} group relative flex min-h-[260px] flex-col overflow-hidden rounded-[1.6rem] border p-6 sm:p-7`}>
+              <span className="learning-path-orb pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full" />
+              <span className="relative flex items-center justify-between">
+                <span className="learning-path-icon grid h-14 w-14 place-items-center rounded-2xl shadow-sm transition duration-500"><Icon className="h-6 w-6" /></span>
+                <span className="font-display text-3xl font-extrabold tracking-tight opacity-20">{number}</span>
+              </span>
+              <span className="relative mt-7 block font-display text-lg font-extrabold tracking-tight">{title}</span>
+              <span className="relative mt-2 block text-[13px] leading-6 opacity-70">{desc}</span>
+              <span className="relative mt-auto flex items-center justify-between pt-6 text-xs font-extrabold">
+                <span>{note}</span>
+                <span className="learning-path-arrow grid h-9 w-9 place-items-center rounded-full transition duration-500"><ArrowUpRight className="h-4 w-4" /></span>
+              </span>
+            </Link>
+          ))}
         </div>
       </section>
 
