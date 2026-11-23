@@ -1,8 +1,13 @@
--- Restore the missing admin grading UPDATE policy for CQ submissions.
--- The live database has grading columns but no UPDATE policy, so admin grading
--- requests currently affect zero rows under RLS.
+-- Restore the complete admin CQ grading schema and its UPDATE policy.
+-- The live database currently lacks status/marks/feedback columns as well.
 
 BEGIN;
+
+ALTER TABLE public.cq_submissions
+  ADD COLUMN IF NOT EXISTS status text NOT NULL DEFAULT 'pending'
+    CHECK (status IN ('pending','graded')),
+  ADD COLUMN IF NOT EXISTS marks numeric(6,2),
+  ADD COLUMN IF NOT EXISTS feedback text NOT NULL DEFAULT '';
 
 GRANT UPDATE ON public.cq_submissions TO authenticated;
 
