@@ -153,6 +153,8 @@ BEGIN
     OR NEW.starts_at IS DISTINCT FROM OLD.starts_at
     OR NEW.ends_at IS DISTINCT FROM OLD.ends_at
     OR NEW.negative_mark IS DISTINCT FROM OLD.negative_mark
+    OR NEW.status IS DISTINCT FROM OLD.status
+    OR NEW.show_result IS DISTINCT FROM OLD.show_result
     OR NEW.created_by IS DISTINCT FROM OLD.created_by
   ) AND EXISTS (
     SELECT 1 FROM public.live_exam_attempts a WHERE a.exam_id = OLD.id
