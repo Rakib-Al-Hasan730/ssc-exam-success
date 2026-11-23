@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, ArrowUpRight, BookOpen, CheckCircle2, GraduationCap, PlayCircle, ShieldCheck, Sparkles, Target, Trophy, Zap, Clock3, BarChart3, Star, FileText } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BookOpen, BookText, Languages, Calculator, Atom, FlaskConical, Dna, Monitor, Ruler, CheckCircle2, GraduationCap, PlayCircle, ShieldCheck, Sparkles, Target, Trophy, Zap, Clock3, BarChart3, Star, FileText } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { subjects } from "@/lib/data";
 import { meta } from "@/components/site-shell";
@@ -9,6 +9,8 @@ export const Route = createFileRoute("/")({
   head: () => meta("Online SSC Exams", "Smart chapter-wise MCQ practice and creative question exams for SSC students in Bangladesh."),
   component: Home,
 });
+
+const subjectIcons: Record<string, typeof BookOpen> = { bangla: BookText, english: Languages, math: Calculator, physics: Atom, chemistry: FlaskConical, biology: Dna, ict: Monitor, hmath: Ruler };
 
 function Home() {
   const { t, lang } = useLang();
@@ -67,7 +69,7 @@ function Home() {
         <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-slate-300/70 to-transparent" />
       </section>
 
-      <section className="page-container py-16 sm:py-20">
+      <section className="learning-path-stage page-container py-16 sm:py-20">
         <div className="mx-auto max-w-2xl text-center">
           <p className="eyebrow">{t("FIND YOUR BEST WAY TO LEARN", "তোমার শেখার পথ বেছে নাও")}</p>
           <h2 className="mt-3 font-display text-2xl font-extrabold tracking-[-.04em] text-foreground sm:text-3xl">{t("Choose Your Learning Path", "তোমার পছন্দের শেখার পথ বেছে নাও")}</h2>
@@ -117,18 +119,19 @@ function Home() {
         </div>
       </section>
 
-      <section className="section-tint border-y border-border/60">
+      <section className="subject-card-stage section-tint border-y border-border/60">
         <div className="page-container py-16 sm:py-20">
           <div className="flex flex-wrap items-end justify-between gap-5">
             <div><p className="eyebrow">{t("EXPLORE YOUR SUBJECTS", "বিষয় বেছে নাও")}</p><h2 className="mt-3 font-display text-2xl font-extrabold tracking-[-.035em] text-foreground sm:text-3xl">{t("Choose where to begin", "শুরু করো তোমার পছন্দের বিষয় দিয়ে")}</h2><p className="mt-2 text-sm text-muted-foreground">{t("Your next study session is just one click away.", "তোমার পরবর্তী পড়া শুরু করতে আর মাত্র এক ক্লিক।")}</p></div>
             <Link to="/subjects" search={{ s: undefined }} className="group inline-flex items-center gap-2 rounded-xl border border-border/70 bg-card px-4 py-2.5 text-xs font-extrabold text-foreground shadow-sm transition hover:border-primary/25 hover:text-primary">{t("View all subjects", "সব বিষয় দেখো")}<ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-1" /></Link>
           </div>
           <div className="home-subject-grid mt-8 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4">
-            {subjects.map((s, index) => <Link key={s.id} to="/subjects" search={{ s: s.id }} className={`subject-mini-card subject-tone-${index % 8} interactive-card group rounded-2xl border p-4 transition duration-300 hover:-translate-y-1 hover:shadow-lg`}>
-              <div className="subject-mini-icon grid h-11 w-11 place-items-center rounded-xl text-2xl transition duration-300 group-hover:scale-110">{s.icon}</div>
-              <div className="mt-3 text-[13px] font-extrabold leading-snug">{lang === "bn" ? s.bn : s.en}</div>
-              <div className="subject-mini-meta mt-2 inline-flex items-center gap-1 text-[10px] font-bold transition">{t("Explore", "দেখো")}<ArrowRight className="h-3 w-3 transition group-hover:translate-x-0.5" /></div>
-            </Link>)}
+            {subjects.map((s, index) => { const SubjectIcon = subjectIcons[s.id] ?? BookOpen; return <Link key={s.id} to="/subjects" search={{ s: s.id }} className={`subject-mini-card subject-tone-${index % 8} interactive-card group rounded-2xl border p-4 transition duration-300 hover:-translate-y-1 hover:shadow-lg`}>
+              <span className="subject-mini-number">{String(index + 1).padStart(2, "0")}</span>
+              <div className="subject-mini-icon"><SubjectIcon className="h-[26px] w-[26px]" strokeWidth={1.9} /></div>
+              <div className="mt-4 text-xl font-bold leading-snug">{lang === "bn" ? s.bn : s.en}</div>
+              <div className="subject-mini-meta mt-auto inline-flex items-center gap-1 pt-5 text-sm font-bold transition">{t("Explore", "দেখো")}<ArrowRight className="h-4 w-4 transition group-hover:translate-x-1.5" /></div>
+            </Link>; })}
           </div>
         </div>
       </section>
