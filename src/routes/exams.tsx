@@ -24,15 +24,22 @@ function Exams() {
     queryKey: ["exam-hub", user?.id],
     enabled: !!user?.id,
     queryFn: async () => {
-      const [questions, chapters, exams, attempts] = await Promise.all([
-        supabase.from("mcq_questions").select("id, subject, chapter_id"),
+      const [questionCounts, chapters, exams, attempts] = await Promise.all([
+        Promise.all(subjects.map(subject =>
+          supabase.from("mcq_questions").select("id", { count: "exact", head: true }).eq("subject", subject.id)
+        )),
         supabase.from("chapters").select("id, subject"),
-        supabase.from("live_exams").select("id, title, subject, duration_minutes, starts_at, ends_at, negative_mark").eq("status", "published").order("starts_at"),
+        supabase.from("live_exams").select("id, title, subject, duration_minutes, starts_at, ends_at, negative_mark").eq("status", "published").order("starts_at").limit(100),
         supabase.from("live_exam_attempts").select("id, exam_id, submitted_at, score").eq("user_id", user!.id),
       ]);
-      const failure = questions.error ?? chapters.error ?? exams.error ?? attempts.error;
+      const questionCountError = questionCounts.find(result => result.error)?.error;
+      const failure = questionCountError ?? chapters.error ?? exams.error ?? attempts.error;
       if (failure) throw failure;
-      return { questions: questions.data ?? [], chapters: chapters.data ?? [], exams: exams.data ?? [], attempts: attempts.data ?? [] };
+      const questionCountBySubject = Object.fromEntries(subjects.map((subject, index) => [
+        subject.id,
+        questionCounts[index]?.count ?? 0,
+      ]));
+      return { questionCountBySubject, chapters: chapters.data ?? [], exams: exams.data ?? [], attempts: attempts.data ?? [] };
     },
   });
   const now = Date.now();
@@ -45,7 +52,7 @@ function Exams() {
     return name.toLowerCase().includes(search.toLowerCase()) || subject.en.toLowerCase().includes(search.toLowerCase());
   });
   const counts = (id: string) => ({
-    questions: data?.questions.filter(q => q.subject === id).length ?? 0,
+    questions: data?.questionCountBySubject[id] ?? 0,
     chapters: data?.chapters.filter(ch => ch.subject === id).length ?? 0,
   });
   const completed = data?.attempts.filter(a => a.submitted_at).length ?? 0;
@@ -54,7 +61,7 @@ function Exams() {
     <PageTitle title={t("Exams & Practice", "পরীক্ষা ও অনুশীলন")} sub={t("Choose a subject to practise chapter-wise, or join a scheduled live exam.", "বিষয় বেছে অধ্যায়ভিত্তিক অনুশীলন করো অথবা নির্ধারিত Live Exam-এ অংশ নাও।")} />
     <main className="exam-hub mx-auto max-w-7xl space-y-7 px-4 py-7 sm:px-6 lg:px-8">
       <section className="exam-hub-overview grid grid-cols-3 gap-3 sm:gap-4">
-        <div className="exam-hub-stat"><span className="exam-hub-stat-icon"><BookOpen /></span><strong>{data?.questions.length ?? "—"}</strong><span>{t("MCQ questions", "MCQ প্রশ্ন")}</span></div>
+        <div className="exam-hub-stat"><span className="exam-hub-stat-icon"><BookOpen /></span><strong>{data ? Object.values(data.questionCountBySubject).reduce((sum, count) => sum + count, 0) : "—"}</strong><span>{t("MCQ questions", "MCQ প্রশ্ন")}</span></div>
         <div className="exam-hub-stat"><span className="exam-hub-stat-icon"><CalendarClock /></span><strong>{liveExams.length}</strong><span>{t("Live exams", "লাইভ পরীক্ষা")}</span></div>
         <div className="exam-hub-stat"><span className="exam-hub-stat-icon"><Trophy /></span><strong>{completed}</strong><span>{t("Completed", "সম্পন্ন")}</span></div>
       </section>
