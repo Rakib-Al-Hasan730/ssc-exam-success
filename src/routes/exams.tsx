@@ -36,7 +36,10 @@ function Exams() {
     },
   });
   const now = Date.now();
-  const liveExams = useMemo(() => (data?.exams ?? []).filter(ex => new Date(ex.ends_at).getTime() >= now), [data?.exams, now]);
+  const liveExams = useMemo(() => (data?.exams ?? []).filter(ex =>
+    new Date(ex.ends_at).getTime() >= now ||
+    data?.attempts.some(attempt => attempt.exam_id === ex.id && !attempt.submitted_at)
+  ), [data?.exams, data?.attempts, now]);
   const filteredSubjects = subjects.filter(subject => {
     const name = lang === "bn" ? subject.bn : subject.en;
     return name.toLowerCase().includes(search.toLowerCase()) || subject.en.toLowerCase().includes(search.toLowerCase());
@@ -85,8 +88,9 @@ function Exams() {
         : error ? <div className="error-state">{error.message}</div>
         : liveExams.length ? <div className="grid gap-4 md:grid-cols-2">{liveExams.map(ex => {
           const start = new Date(ex.starts_at).getTime(), end = new Date(ex.ends_at).getTime();
-          const active = now >= start && now <= end;
           const attempt = data?.attempts.find(a => a.exam_id === ex.id);
+          const resumable = !!attempt && !attempt.submitted_at;
+          const active = resumable || (now >= start && now <= end);
           return <article key={ex.id} className="exam-live-card">
             <div className="flex items-center justify-between gap-3"><span className={`exam-live-status ${attempt?.submitted_at ? "is-done" : active ? "is-live" : "is-upcoming"}`}>{attempt?.submitted_at ? t("COMPLETED","সম্পন্ন") : active ? t("LIVE NOW","চলছে") : t("UPCOMING","আসন্ন")}</span><span className="exam-live-duration"><Clock3 />{ex.duration_minutes} min</span></div>
             <h3>{ex.title}</h3>
