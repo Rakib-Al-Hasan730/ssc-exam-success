@@ -4511,3 +4511,19 @@ img,svg,video,canvas{max-width:100%}
   color:#111827 !important;
   box-shadow:0 14px 30px rgba(15,23,42,.26) !important;
 }
+
+
+/* Continue practicing matches the Go to dashboard white CTA */
+.home-hero-actions .home-hero-cta-primary {
+  background:#fff !important;
+  color:#12306E !important;
+  border:1px solid rgba(255,255,255,.9) !important;
+  border-radius:12px !important;
+  box-shadow:0 10px 24px rgba(5,18,48,.20) !important;
+}
+.home-hero-actions .home-hero-cta-primary svg { color:#12306E !important; }
+.home-hero-actions .home-hero-cta-primary:hover {
+  background:#ECFEFF !important;
+  color:#12306E !important;
+  box-shadow:0 14px 28px rgba(5,18,48,.24) !important;
+}
