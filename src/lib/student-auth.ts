@@ -11,3 +11,18 @@ export function normalizeBangladeshPhone(value: string): string {
 export function phoneToAuthEmail(phone: string): string {
   return phone.replace(/[^0-9]/g, "") + "@phone.ssc-exam-success.com";
 }
+
+// Shows only the last 3 digits, e.g. "01*******678", so full numbers are never displayed.
+export function maskPhone(value: string): string {
+  const d = value.replace(/[^0-9]/g, "");
+  const local = d.startsWith("880") ? "0" + d.slice(3) : d;
+  if (local.length < 6) return local ? "***" : "";
+  return local.slice(0, 2) + "*".repeat(local.length - 5) + local.slice(-3);
+}
+
+// Display label for the signed-in account without leaking the phone or internal login id.
+export function accountLabel(email: string | undefined): string {
+  if (!email) return "";
+  if (email.endsWith("@phone.ssc-exam-success.com")) return maskPhone(email.split("@")[0] ?? "");
+  return email;
+}

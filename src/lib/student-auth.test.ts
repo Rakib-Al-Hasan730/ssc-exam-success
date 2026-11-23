@@ -30,3 +30,14 @@ describe("phoneToAuthEmail", () => {
     expect(phoneToAuthEmail("+8801712345678")).toBe("8801712345678@phone.ssc-exam-success.com");
   });
 });
+
+import { maskPhone, accountLabel } from "./student-auth";
+describe("maskPhone", () => {
+  it("hides all but the last 3 digits", () => {
+    expect(maskPhone("+8801712345678")).toBe("01******678");
+    expect(maskPhone("01712345678")).toBe("01******678");
+  });
+  it("masks the internal phone login id", () => {
+    expect(accountLabel("8801712345678@phone.ssc-exam-success.com")).toBe("01******678");
+  });
+});
