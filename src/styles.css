@@ -1348,3 +1348,21 @@ main > *, #root > * { animation:ssc-fade-up .48s cubic-bezier(.22,1,.36,1) both;
 @media (prefers-reduced-motion:reduce) {
   *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
 }
+
+
+/* Guided learning cards and consistent subject grid breakpoints */
+.how-step-card { min-height:218px; }
+.how-step-icon { background:linear-gradient(135deg,#2563EB,#38BDF8); }
+.how-step-cyan { background:linear-gradient(135deg,#0891B2,#22D3EE); }
+.how-step-amber { background:linear-gradient(135deg,#D97706,#F5B942); }
+.how-step-card::after {
+  content:""; position:absolute; width:150px; height:150px; right:-85px; bottom:-90px;
+  border-radius:50%; background:rgba(56,189,248,.10); transition:transform .5s cubic-bezier(.22,1,.36,1);
+}
+.how-step-card:hover::after { transform:scale(1.8); }
+.home-subject-grid { grid-template-columns:repeat(1,minmax(0,1fr)); }
+@media (min-width:420px) { .home-subject-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (min-width:1024px) { .home-subject-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+.subject-grid { grid-template-columns:repeat(1,minmax(0,1fr)); }
+@media (min-width:420px) { .subject-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (min-width:1024px) { .subject-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
