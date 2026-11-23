@@ -128,7 +128,7 @@ function Dashboard() {
                 <div className="flex items-center gap-2 text-sm font-semibold text-white/80"><Target className="h-4 w-4" />{t("Continue where you left off", "আগের অনুশীলন থেকে চালিয়ে যাও")}</div>
                 <p className="mt-3 text-lg font-bold text-white">{latestAttempt.live ? latestAttempt.title : subjectName(latestAttempt.subject, lang) + " · Practice"}</p>
                 <p className="mt-1 text-sm text-white/75">{new Date(latestAttempt.created_at).toLocaleDateString(lang === "bn" ? "bn-BD" : "en-US")}</p>
-                <Link to="/result" search={{ id: latestAttempt.id, live: latestAttempt.live }} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-blue-800 transition hover:-translate-y-0.5 hover:bg-blue-50">
+                <Link to="/result" search={{ id: latestAttempt.id, live: latestAttempt.live, timed: false }} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-blue-800 transition hover:-translate-y-0.5 hover:bg-blue-50">
                   {t("View last result", "শেষ ফলাফল দেখো")}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </Link>
               </div>
@@ -239,7 +239,7 @@ function Dashboard() {
                             <td className="max-w-[240px] px-4 py-4 text-sm font-semibold text-slate-800">{a.live ? a.title : t("Practice MCQ","অনুশীলন MCQ")}</td>
                             <td className="px-4 py-4"><span className="dashboard-subject-badge" style={{ color: subjectColors[subjectKey] || "#1D4ED8", backgroundColor: `${subjectColors[subjectKey] || "#1D4ED8"}14` }}>{subjectName(a.subject,lang)}</span></td>
                             <td className="px-4 py-4"><span className={`dashboard-score-pill dashboard-score-${scoreTone} tabular-nums`}>{number(percent)}%</span><span className="ml-2 whitespace-nowrap text-xs text-slate-500">{number(Number(a.score)||0)}/{number(Number(a.total)||0)}</span></td>
-                            <td className="px-4 py-4 text-right"><Link to="/result" search={{ id:a.id, live:a.live }} className="dashboard-review-link">{t("Review","দেখো")}<ArrowUpRight className="h-3.5 w-3.5" /></Link></td>
+                            <td className="px-4 py-4 text-right"><Link to="/result" search={{ id:a.id, live:a.live, timed: false }} className="dashboard-review-link">{t("Review","দেখো")}<ArrowUpRight className="h-3.5 w-3.5" /></Link></td>
                           </tr>;
                         })}
                       </tbody>
