@@ -38,10 +38,7 @@ BEGIN
 
   SELECT * INTO v_exam FROM public.live_exams WHERE id = v_attempt.exam_id;
   IF NOT FOUND THEN RAISE EXCEPTION 'Live exam not found'; END IF;
-  IF now() > LEAST(
-    v_attempt.started_at + make_interval(mins => v_exam.duration_minutes),
-    v_exam.ends_at
-  ) + interval '5 seconds' THEN
+  IF now() > v_attempt.started_at + make_interval(mins => v_exam.duration_minutes) + interval '5 seconds' THEN
     RAISE EXCEPTION 'Exam time has expired';
   END IF;
 
@@ -117,10 +114,7 @@ BEGIN
   END IF;
 
   IF v_attempt.submitted_at IS NOT NULL THEN RAISE EXCEPTION 'You have already submitted this exam'; END IF;
-  IF now() > LEAST(
-    v_attempt.started_at + make_interval(mins => v_exam.duration_minutes),
-    v_exam.ends_at
-  ) + interval '5 seconds' THEN
+  IF now() > v_attempt.started_at + make_interval(mins => v_exam.duration_minutes) + interval '5 seconds' THEN
     RAISE EXCEPTION 'Your exam time has expired';
   END IF;
 
@@ -146,10 +140,7 @@ BEGIN
     'negative_mark', v_exam.negative_mark,
     'started_at', v_attempt.started_at,
     'server_time', now(),
-    'deadline_at', LEAST(
-      v_attempt.started_at + make_interval(mins => v_exam.duration_minutes),
-      v_exam.ends_at
-    ),
+    'deadline_at', v_attempt.started_at + make_interval(mins => v_exam.duration_minutes),
     'saved_answers', COALESCE(v_attempt.answers, '{}'::jsonb),
     'questions', v_paper
   );
