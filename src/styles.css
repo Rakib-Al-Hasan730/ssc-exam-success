@@ -4432,3 +4432,16 @@ img,svg,video,canvas{max-width:100%}
   .mobile-bottom-nav-item { gap:4px !important; padding:0 5px !important; font-size:10px !important; }
   .mobile-bottom-nav-icon { flex-basis:18px !important; width:18px !important; }
 }
+
+
+/* Keep desktop header navigation hidden on phones; use bottom nav only. */
+@media (max-width:767px) {
+  .site-header .site-primary-nav {
+    display:none !important;
+  }
+}
+@media (min-width:768px) {
+  .site-header .site-primary-nav {
+    display:flex !important;
+  }
+}
