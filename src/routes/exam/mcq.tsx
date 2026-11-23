@@ -74,7 +74,7 @@ function McqPaper({ subject, chapterId, paper, onDone }: { subject: string; chap
   const sent = useRef(false);
   const answerRef = useRef(answers);
   answerRef.current = answers;
-  const q = questions[current];
+  const q = questions[current] ?? questions[0];
 
   useEffect(() => {
     if (!live || paper.mode !== "live") return;
@@ -205,6 +205,7 @@ function McqPaper({ subject, chapterId, paper, onDone }: { subject: string; chap
   };
   const toggleMark = () => setMarked(previous => previous.includes(q.id) ? previous.filter(id => id !== q.id) : [...previous, q.id]);
   const formatTime = (seconds: number) => `${String(Math.floor(seconds / 60)).padStart(2,"0")}:${String(seconds % 60).padStart(2,"0")}`;
+  if (!q) return <div className="mx-auto max-w-xl px-4 py-16"><div className={card+" text-center"}>No questions are available for this exam.</div></div>;
   const activeFeedback = feedback[q.id];
 
   return (
