@@ -2990,3 +2990,179 @@ img,svg,video,canvas{max-width:100%}
 .dashboard-hero{background:linear-gradient(120deg,#4338CA,#7C3AED 50%,#06B6D4)!important}
 [class*="whatsapp"],[aria-label*="WhatsApp"],[aria-label*="whatsapp"]{bottom:calc(148px + env(safe-area-inset-bottom))!important}
 }
+
+
+/* MOBILE FIX GROUP 1 — learning-path card grid and readable study panel */
+@media (max-width: 767px) {
+  .learning-path-stage > div.mt-10 {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 12px !important;
+    margin-top: 20px !important;
+  }
+  .learning-path-card {
+    position: relative !important;
+    display: grid !important;
+    grid-template-columns: 52px minmax(0, 1fr) 36px !important;
+    grid-template-rows: auto auto auto auto !important;
+    align-items: center !important;
+    column-gap: 14px !important;
+    row-gap: 4px !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+    padding: 16px !important;
+    border-radius: 20px !important;
+    overflow: visible !important;
+    letter-spacing: 0 !important;
+  }
+  .learning-path-card > .learning-path-orb { display: none !important; }
+  .learning-path-card > span:nth-child(2) { display: contents !important; }
+  .learning-path-card > span:nth-child(2) > .learning-path-icon {
+    position: static !important;
+    grid-column: 1 !important;
+    grid-row: 1 / span 4 !important;
+    width: 52px !important;
+    height: 52px !important;
+    min-width: 52px !important;
+    margin: 0 !important;
+    transform: none !important;
+    border-radius: 15px !important;
+    align-self: center !important;
+  }
+  .learning-path-card > span:nth-child(2) > span:last-child {
+    position: static !important;
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    justify-self: start !important;
+    display: inline-flex !important;
+    width: auto !important;
+    margin: 0 0 2px !important;
+    padding: 3px 7px !important;
+    border-radius: 999px !important;
+    background: rgba(255,255,255,.76) !important;
+    color: #475569 !important;
+    font-size: 12px !important;
+    font-weight: 800 !important;
+    line-height: 1.2 !important;
+    letter-spacing: 0 !important;
+    opacity: 1 !important;
+  }
+  .learning-path-card > span:nth-child(3) {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    color: inherit !important;
+    font-size: 17px !important;
+    font-weight: 700 !important;
+    line-height: 1.25 !important;
+    letter-spacing: 0 !important;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+    hyphens: none !important;
+  }
+  .learning-path-card > span:nth-child(4) {
+    grid-column: 2 !important;
+    grid-row: 3 !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    color: #475569 !important;
+    font-size: 14px !important;
+    font-weight: 400 !important;
+    line-height: 1.5 !important;
+    letter-spacing: 0 !important;
+    opacity: 1 !important;
+    display: -webkit-box !important;
+    -webkit-box-orient: vertical !important;
+    -webkit-line-clamp: 2 !important;
+    overflow: hidden !important;
+  }
+  .learning-path-card > span:nth-child(5) {
+    display: contents !important;
+  }
+  .learning-path-card > span:nth-child(5) > span:first-child {
+    grid-column: 2 !important;
+    grid-row: 4 !important;
+    min-width: 0 !important;
+    margin: 2px 0 0 !important;
+    padding: 0 !important;
+    color: inherit !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    line-height: 1.35 !important;
+    letter-spacing: 0 !important;
+  }
+  .learning-path-card > span:nth-child(5) > .learning-path-arrow {
+    grid-column: 3 !important;
+    grid-row: 1 / span 4 !important;
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    margin: 0 !important;
+    align-self: center !important;
+    transform: none !important;
+  }
+  .learning-path-card :is(h3,h4,p,span,a) { letter-spacing: 0 !important; }
+  .learning-path-blue { color: #4338CA !important; }
+  .learning-path-violet { color: #7E22CE !important; }
+  .learning-path-teal { color: #15803D !important; }
+  .learning-path-amber { color: #C2410C !important; }
+  .learning-path-pink { color: #BE185D !important; }
+  .learning-path-card > span:nth-child(5) > .learning-path-arrow {
+    background: rgba(255,255,255,.78) !important;
+    color: inherit !important;
+  }
+
+  .home-study-wrap { width: 100% !important; max-width: none !important; }
+  .home-study-panel {
+    width: 100% !important;
+    padding: 16px !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 20px !important;
+    background: rgba(255,255,255,.96) !important;
+    color: #0F172A !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: 0 14px 36px rgba(15,23,42,.10) !important;
+  }
+  .home-study-panel > div:first-child {
+    border-color: #E2E8F0 !important;
+    padding-bottom: 12px !important;
+  }
+  .home-study-panel > div:first-child > div:first-child > div:first-child {
+    color: #4F46E5 !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    letter-spacing: .08em !important;
+  }
+  .home-study-panel > div:first-child > div:first-child > div:last-child {
+    color: #0F172A !important;
+    font-size: 19px !important;
+    line-height: 1.3 !important;
+    letter-spacing: 0 !important;
+  }
+  .home-study-panel > div:first-child > div:last-child {
+    background: linear-gradient(135deg,#6366F1,#8B5CF6) !important;
+    color: #FFFFFF !important;
+  }
+  .home-study-panel .home-focus-panel {
+    margin-top: 12px !important;
+    padding: 13px !important;
+    border-color: rgba(255,255,255,.2) !important;
+    background: linear-gradient(125deg,#4338CA 0%,#7C3AED 52%,#0891B2 100%) !important;
+    color: #FFFFFF !important;
+  }
+  .home-study-panel .home-focus-panel :is(span,div) { color: #FFFFFF !important; }
+  .home-study-panel .grid.grid-cols-2 > div {
+    background: #F8FAFC !important;
+    border-color: #E2E8F0 !important;
+    color: #0F172A !important;
+  }
+  .home-study-panel .grid.grid-cols-2 > div :is(div,span) { color: #334155 !important; }
+  .home-study-panel > div:last-child {
+    color: #166534 !important;
+    background: #F0FDF4 !important;
+    border-color: #DCFCE7 !important;
+  }
+}
