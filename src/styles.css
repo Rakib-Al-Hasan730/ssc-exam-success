@@ -5606,3 +5606,42 @@ select:focus-visible {
 @media (prefers-reduced-motion:reduce) {
   .mobile-bottom-nav-item { transition:none !important; }
 }
+
+
+/* RAKIB EDUCATION — pearl-white premium glass mobile navigation */
+@media (max-width:767px) {
+  .mobile-bottom-nav {
+    background:
+      radial-gradient(ellipse at 12% 0%, rgba(255,255,255,.98) 0%, rgba(255,255,255,0) 48%),
+      linear-gradient(115deg, rgba(255,255,255,.96) 0%, rgba(246,249,255,.95) 52%, rgba(239,248,255,.96) 100%) !important;
+    border-top:1px solid rgba(148,163,184,.24) !important;
+    -webkit-backdrop-filter:blur(26px) saturate(175%) !important;
+    backdrop-filter:blur(26px) saturate(175%) !important;
+    box-shadow:0 -10px 32px rgba(35,55,95,.10),inset 0 1px 0 rgba(255,255,255,.98) !important;
+  }
+  .mobile-bottom-nav-item {
+    color:#53627D !important;
+    background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(239,244,252,.68)) !important;
+    border:1px solid rgba(148,163,184,.12) !important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.96),0 2px 7px rgba(30,50,85,.035) !important;
+    font-weight:750 !important;
+  }
+  .mobile-bottom-nav-icon {
+    color:#7183A5 !important;
+    background:rgba(255,255,255,.58) !important;
+    box-shadow:inset 0 0 0 1px rgba(148,163,184,.10) !important;
+  }
+  .mobile-bottom-nav-item.is-active,
+  .mobile-bottom-nav-item[aria-current="page"] {
+    color:#fff !important;
+    border-color:rgba(255,255,255,.82) !important;
+    background:linear-gradient(130deg,#4267E8 0%,#5579F2 52%,#38A6C8 100%) !important;
+    box-shadow:0 6px 17px rgba(66,103,232,.22),inset 0 1px 0 rgba(255,255,255,.48),inset 0 -1px 0 rgba(32,65,150,.10) !important;
+  }
+  .mobile-bottom-nav-item.is-active .mobile-bottom-nav-icon,
+  .mobile-bottom-nav-item[aria-current="page"] .mobile-bottom-nav-icon {
+    color:#fff !important;
+    background:rgba(255,255,255,.17) !important;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.14) !important;
+  }
+}
