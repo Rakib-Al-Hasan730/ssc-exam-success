@@ -36,7 +36,7 @@ function ChapterExamMode() {
         const name = row.set_name || "Set 1";
         counts.set(name, (counts.get(name) ?? 0) + 1);
       }
-      const sets = [...counts.entries()].sort(([a], [b]) => a.localeCompare(b));
+      const sets = [...counts.entries()].sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" }));
       return { ...data, sets, questionCount: questionRows?.length ?? 0 };
     },
   });
@@ -56,17 +56,17 @@ function ChapterExamMode() {
     <>
       <PageTitle title={t("Choose Exam Mode", "পরীক্ষার ধরন বেছে নাও")} sub={t("Choose a question set, then select Live Exam or Practice.", "প্রথমে প্রশ্নের Set বেছে নাও, তারপর Live Exam অথবা Practice নির্বাচন করো।")} />
       <main className="mx-auto max-w-5xl px-4 pb-12">
-        <div className="mb-6 rounded-2xl border bg-card p-4 sm:p-5">
+        <div className="chapter-summary-glass mb-6 rounded-2xl border p-4 sm:p-5">
           <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Chapter {number}</div>
           <h1 className="mt-1 text-2xl font-extrabold text-primary">{title}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{chapter.questionCount}টি MCQ · {chapter.sets.length}টি Set</p>
         </div>
         {chapter.sets.length ? <div className="space-y-5">
-          {chapter.sets.map(([setName, count]) => <section key={setName} className="rounded-2xl border bg-card p-5 shadow-sm">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2"><div><h2 className="text-xl font-bold text-primary">{setName}</h2><p className="text-sm text-muted-foreground">{count}টি প্রশ্ন</p></div><span className="rounded-full bg-muted px-3 py-1 text-xs font-semibold">Question Set</span></div>
+          {chapter.sets.map(([setName, count]) => <section key={setName} className="chapter-set-card rounded-2xl border p-5">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2"><div><h2 className="text-xl font-bold text-primary">{setName}</h2><p className="text-sm text-muted-foreground">{count}টি প্রশ্ন</p></div><span className="chapter-set-badge rounded-full px-3 py-1 text-xs font-semibold">Question Set</span></div>
             <div className="grid gap-3 sm:grid-cols-2">
-              <Link to="/exam/mcq" search={{ s: chapter.subject, chapter: chapter.id, set: setName, exam: undefined, mode: "timed" }} className="flex items-center justify-between rounded-xl border border-blue-200 bg-blue-50 p-4 text-blue-900 transition hover:shadow-md"><span><b className="block">Live Exam</b><span className="text-xs">সব প্রশ্ন এক পেজে · Timer</span></span><Radio className="h-5 w-5"/></Link>
-              <Link to="/exam/mcq" search={{ s: chapter.subject, chapter: chapter.id, set: setName, exam: undefined, mode: "practice" }} className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-900 transition hover:shadow-md"><span><b className="block">Practice</b><span className="text-xs">একটি করে প্রশ্ন · Next</span></span><BookOpen className="h-5 w-5"/></Link>
+              <Link to="/exam/mcq" search={{ s: chapter.subject, chapter: chapter.id, set: setName, exam: undefined, mode: "timed" }} className="chapter-mode-link chapter-mode-live flex items-center justify-between rounded-xl border p-4 transition"><span><b className="block">Live Exam</b><span className="text-xs">সব প্রশ্ন এক পেজে · Timer</span></span><Radio className="h-5 w-5"/></Link>
+              <Link to="/exam/mcq" search={{ s: chapter.subject, chapter: chapter.id, set: setName, exam: undefined, mode: "practice" }} className="chapter-mode-link chapter-mode-practice flex items-center justify-between rounded-xl border p-4 transition"><span><b className="block">Practice</b><span className="text-xs">একটি করে প্রশ্ন · Next</span></span><BookOpen className="h-5 w-5"/></Link>
             </div>
           </section>)}
         </div> : <div className={card+" p-6 text-center text-sm text-muted-foreground"}>এই অধ্যায়ে এখনো কোনো MCQ নেই।</div>}
