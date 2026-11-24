@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { BookOpen, CalendarClock, CheckCircle2, ChevronRight, Clock3, Radio, Search, Sparkles, Target, Trophy } from "lucide-react";
 import { useLang } from "@/lib/i18n";
@@ -9,6 +9,7 @@ import { RequireAuth, useAuth } from "@/hooks/use-auth";
 import { PageTitle, btn, btnLight, card, meta } from "@/components/site-shell";
 
 export const Route = createFileRoute("/exams")({
+  validateSearch: (search: Record<string, unknown>) => ({ mode: search.mode === "live" ? "live" as const : "practice" as const }),
   head: () => meta("Exams", "Explore chapter practice and scheduled live exams."),
   component: () => <RequireAuth><Exams /></RequireAuth>,
 });
@@ -18,7 +19,9 @@ type ExamMode = "practice" | "live";
 function Exams() {
   const { t, lang } = useLang();
   const { user } = useAuth();
-  const { mode } = Route.useSearch();\n  const navigate = Route.useNavigate();\n  const setMode = (nextMode: ExamMode) => navigate({ search: { mode: nextMode } });
+  const { mode } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const setMode = (nextMode: ExamMode) => navigate({ search: { mode: nextMode } });
   const [search, setSearch] = useState("");
   const { data, isLoading, error } = useQuery({
     queryKey: ["exam-hub", user?.id],
