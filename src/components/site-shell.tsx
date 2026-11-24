@@ -115,7 +115,7 @@ export function SiteFooter() {
   return <footer id="help" className="site-footer relative mt-16 overflow-hidden border-t border-border/70 bg-card">
     <div className="pointer-events-none absolute -right-24 -top-28 h-72 w-72 rounded-full bg-sky-400/10 blur-3xl" />
     <div className="page-container relative grid gap-10 py-10 sm:grid-cols-[1.5fr_1fr_1fr] sm:py-12">
-      <div><Link to="/" className="inline-flex items-center gap-3"><img src="/rakibs-education-logo.svg" alt="RAKIB’S EDUCATION" className="h-11 w-auto max-w-[245px] object-contain" /></Link>
+      <div><Link to="/" className="inline-flex items-center gap-3"><img src="/rakibs-education-footer.svg" alt="RAKIB’S EDUCATION" className="h-11 w-auto max-w-[245px] object-contain" /></Link>
         <p className="mt-4 max-w-sm text-sm leading-6 text-muted-foreground">{t("Learn with purpose. Practice with confidence. Make every exam count.", "লক্ষ্য নিয়ে শেখো, আত্মবিশ্বাসের সঙ্গে অনুশীলন করো, প্রতিটি পরীক্ষায় এগিয়ে যাও।")}</p>
         <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-emerald-500/15 bg-emerald-500/5 px-3 py-1.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />{t("Made for SSC learners", "এসএসসি শিক্ষার্থীদের জন্য")}</div>
       </div>
