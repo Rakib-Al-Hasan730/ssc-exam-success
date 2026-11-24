@@ -5499,3 +5499,110 @@ select:focus-visible {
     transition:none !important;
   }
 }
+
+
+/* RAKIB EDUCATION — mobile navigation spacing + premium glass finish */
+@media (max-width: 767px) {
+  .mobile-bottom-nav {
+    display:grid !important;
+    grid-template-columns:repeat(5,minmax(0,1fr)) !important;
+    align-items:center !important;
+    gap:7px !important;
+    min-height:calc(76px + env(safe-area-inset-bottom)) !important;
+    padding:9px 10px calc(9px + env(safe-area-inset-bottom)) !important;
+    overflow:hidden !important;
+    border-top:1px solid rgba(165,190,255,.28) !important;
+    background:
+      linear-gradient(115deg,rgba(10,24,55,.96) 0%,rgba(24,35,82,.94) 48%,rgba(8,54,78,.94) 100%) !important;
+    -webkit-backdrop-filter:blur(24px) saturate(165%) !important;
+    backdrop-filter:blur(24px) saturate(165%) !important;
+    box-shadow:0 -12px 36px rgba(7,18,46,.24),inset 0 1px 0 rgba(255,255,255,.16) !important;
+  }
+  .mobile-bottom-nav-item {
+    position:relative !important;
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:center !important;
+    justify-content:center !important;
+    justify-self:stretch !important;
+    gap:5px !important;
+    width:100% !important;
+    min-width:0 !important;
+    min-height:56px !important;
+    height:56px !important;
+    padding:5px 2px !important;
+    border:1px solid transparent !important;
+    border-radius:15px !important;
+    overflow:hidden !important;
+    white-space:nowrap !important;
+    color:rgba(235,242,255,.82) !important;
+    font-size:clamp(8px,2.45vw,10px) !important;
+    font-weight:750 !important;
+    line-height:1.1 !important;
+    letter-spacing:-.01em !important;
+    text-decoration:none !important;
+    background:rgba(255,255,255,.045) !important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.07) !important;
+    -webkit-tap-highlight-color:transparent !important;
+  }
+  .mobile-bottom-nav-icon {
+    display:grid !important;
+    place-items:center !important;
+    flex:0 0 23px !important;
+    width:23px !important;
+    height:23px !important;
+    border-radius:8px !important;
+    color:#9EB8E9 !important;
+    background:transparent !important;
+  }
+  .mobile-bottom-nav-icon svg {
+    display:block !important;
+    width:19px !important;
+    height:19px !important;
+    stroke-width:2.1 !important;
+  }
+  .mobile-bottom-nav-item > span:last-child {
+    display:block !important;
+    width:100% !important;
+    max-width:100% !important;
+    overflow:hidden !important;
+    text-align:center !important;
+    text-overflow:ellipsis !important;
+    white-space:nowrap !important;
+  }
+  .mobile-bottom-nav-item.is-active,
+  .mobile-bottom-nav-item[aria-current="page"] {
+    color:#fff !important;
+    border-color:rgba(255,255,255,.28) !important;
+    background:linear-gradient(145deg,#536BFF 0%,#4354D9 52%,#087F9C 100%) !important;
+    box-shadow:0 6px 18px rgba(44,91,225,.34),inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 0 rgba(8,22,68,.14) !important;
+  }
+  .mobile-bottom-nav-item.is-active .mobile-bottom-nav-icon,
+  .mobile-bottom-nav-item[aria-current="page"] .mobile-bottom-nav-icon {
+    color:#fff !important;
+    background:rgba(255,255,255,.14) !important;
+  }
+  .mobile-bottom-nav-item:active {
+    transform:scale(.96) !important;
+  }
+  body:has(.mobile-bottom-nav) main {
+    padding-bottom:calc(88px + env(safe-area-inset-bottom)) !important;
+  }
+  body:has(.mobile-bottom-nav) .site-footer {
+    margin-bottom:calc(76px + env(safe-area-inset-bottom)) !important;
+  }
+}
+@media (max-width:360px) {
+  .mobile-bottom-nav {
+    gap:5px !important;
+    padding-left:7px !important;
+    padding-right:7px !important;
+  }
+  .mobile-bottom-nav-item {
+    font-size:8px !important;
+    border-radius:13px !important;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .mobile-bottom-nav-item { transition:none !important; }
+}
