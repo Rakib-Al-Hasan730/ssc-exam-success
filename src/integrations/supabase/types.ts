@@ -341,6 +341,7 @@ export type Database = {
           options?: string[]
           question?: string
           subject?: string
+          set_name?: string
         }
         Relationships: [
           {
