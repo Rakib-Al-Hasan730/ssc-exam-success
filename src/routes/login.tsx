@@ -92,7 +92,7 @@ function Login() {
               <form className="grid gap-5" onSubmit={async (e) => {
                 e.preventDefault();
                 const code = recoveryCode.trim();
-                if (!/^\\d{6}$/.test(code)) return void toast.error(t("Enter the 6-digit code.", "৬ সংখ্যার কোড লিখো।"));
+                if (!/^\d{6}$/.test(code)) return void toast.error(t("Enter the 6-digit code.", "৬ সংখ্যার কোড লিখো।"));
                 setBusy(true);
                 const { error } = await supabase.auth.verifyOtp({
                   email: email.trim().toLowerCase(),
@@ -106,7 +106,7 @@ function Login() {
                 toast.success(t("Email verified. Set your new password.", "ইমেইল যাচাই হয়েছে। নতুন পাসওয়ার্ড দাও।"));
               }}>
                 <div><button type="button" onClick={() => setMode("forgot")} className="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-primary"><ArrowLeft className="h-4 w-4"/> {t("Back", "ফিরে যাও")}</button><h1 className="font-display text-2xl font-extrabold">{t("Enter verification code", "ভেরিফিকেশন কোড দাও")}</h1><p className="mt-2 text-sm text-muted-foreground">{t("Enter the 6-digit code sent to your email address.", "তোমার ইমেইলে পাঠানো ৬ সংখ্যার কোডটি লিখো।")}</p></div>
-                <div className="grid gap-1.5"><label htmlFor="recovery-code" className="text-sm font-semibold">{t("6-digit code", "৬ সংখ্যার কোড")}</label><input id="recovery-code" required inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={recoveryCode} onChange={e => setRecoveryCode(e.target.value.replace(/\\D/g, "").slice(0, 6))} className={input+" h-12 rounded-xl text-center text-xl tracking-[0.35em]"} placeholder="000000"/></div>
+                <div className="grid gap-1.5"><label htmlFor="recovery-code" className="text-sm font-semibold">{t("6-digit code", "৬ সংখ্যার কোড")}</label><input id="recovery-code" required inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={recoveryCode} onChange={e => setRecoveryCode(e.target.value.replace(/\D/g, "").slice(0, 6))} className={input+" h-12 rounded-xl text-center text-xl tracking-[0.35em]"} placeholder="000000"/></div>
                 <button type="submit" disabled={busy || recoveryCode.length !== 6} className={btn+" h-12 w-full justify-center rounded-xl text-sm font-extrabold disabled:opacity-60"}>{busy ? t("Verifying…", "যাচাই হচ্ছে…") : t("Verify code", "কোড যাচাই করো")}</button>
               </form>
             ) : mode === "update" ? (
