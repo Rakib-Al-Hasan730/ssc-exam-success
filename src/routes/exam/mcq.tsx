@@ -288,7 +288,7 @@ function McqPaper({ subject, chapterId, paper, onDone }: { subject: string; chap
           <div className="mx-auto mt-3 h-1.5 max-w-4xl overflow-hidden rounded-full bg-muted"><div className="h-full bg-blue-600 transition-all" style={{width: percent + "%"}}/></div>
         </header>
         <section className="mx-auto max-w-4xl space-y-4 px-4 py-6">
-          {questions.map((question,index)=><article key={question.id} className="rounded-2xl border border-border/70 bg-card p-5 shadow-sm sm:p-6">
+          {questions.map((question,index)=><article key={question.id} className="mcq-question-card rounded-2xl border border-border/70 bg-card p-5 shadow-sm sm:p-6">
             <div className="mb-4 flex items-center justify-between gap-3"><span className="rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-extrabold text-blue-700">QUESTION {String(index+1).padStart(2,"0")}</span><span className="text-xs text-muted-foreground">{answers[question.id] === undefined ? "Not answered" : "Answered"}</span></div>
             <h2 className="font-semibold leading-relaxed text-foreground">{question.question}</h2>
             <div className="mt-4 grid gap-2 sm:grid-cols-2">{question.options.map((option,optionIndex)=><button key={optionIndex} type="button" disabled={busy || !answersHydrated} onClick={()=>{const next={...answerRef.current,[question.id]:optionIndex};answerRef.current=next;setAnswers(next);}} aria-pressed={answers[question.id]===optionIndex} className={"mcq-option flex items-center gap-3 rounded-xl border p-3 text-left text-sm transition " + (answers[question.id]===optionIndex ? "border-blue-500 bg-blue-50 text-blue-900 ring-2 ring-blue-100" : "border-border bg-background hover:border-blue-300")}><span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border text-xs font-bold">{"ABCD"[optionIndex]}</span><span>{option}</span></button>)}</div>
@@ -318,7 +318,7 @@ function McqPaper({ subject, chapterId, paper, onDone }: { subject: string; chap
       <div className="mx-auto max-w-3xl px-4 py-7 sm:px-6">
         <section className="min-w-0">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-sm"><span className="font-semibold text-primary">Question {current+1} <span className="font-normal text-muted-foreground">of {questions.length}</span></span><span className="text-muted-foreground">{answered} answered</span></div>
-          <div className="exam-question rounded-[1.75rem] border border-border/70 bg-card p-5 shadow-[0_16px_50px_-28px_rgba(8,27,63,0.28)] sm:p-8">
+          <div className="exam-question mcq-question-card rounded-[1.75rem] border border-border/70 bg-card p-5 shadow-[0_16px_50px_-28px_rgba(8,27,63,0.28)] sm:p-8">
             <div className="mb-5"><span className="rounded-full bg-primary/8 px-3 py-1.5 text-[10px] font-extrabold tracking-[0.16em] text-primary">QUESTION {String(current+1).padStart(2,"0")}</span></div>
 
             <h2 className="text-lg font-semibold leading-relaxed text-foreground sm:text-xl">{q.question}</h2>
