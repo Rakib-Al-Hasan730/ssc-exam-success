@@ -48,7 +48,7 @@ export function SiteHeader() {
   const logout = async () => { await qc.cancelQueries(); qc.clear(); await supabase.auth.signOut(); setAccountOpen(false); nav({ to: "/login", replace: true }); };
   const primaryLinks = [
     { to: "/", l: t("Home", "হোম"), icon: Home },
-    { to: "/exams", search: { mode: "practice" }, l: t("Practice", "অনুশীলন"), icon: ClipboardList },
+    { to: "/exams", search: { mode: "practice" }, l: t("Practice Exam", "অনুশীলন পরীক্ষা"), icon: ClipboardList },
     { to: "/subjects", l: t("Subjects", "বিষয়সমূহ"), search: { s: undefined }, icon: Library },
     { to: "/dashboard", l: t("Progress", "অগ্রগতি"), icon: BarChart3 },
   ] as const;
