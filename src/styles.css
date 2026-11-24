@@ -6252,3 +6252,35 @@ textarea,select,[contenteditable="true"]) {
     max-width: 1840px !important;
   }
 }
+
+
+/* Widen only the Subject, Progress dashboard and Admin workspaces on desktop.
+   Home and the already-approved Practice page retain their current dimensions. */
+@media (min-width: 1024px) {
+  .subjects-page-stage {
+    width: min(96vw, 1760px) !important;
+    max-width: 1760px !important;
+    padding-left: clamp(28px, 2.4vw, 48px) !important;
+    padding-right: clamp(28px, 2.4vw, 48px) !important;
+  }
+  .dashboard-page > .relative.mx-auto.w-full.max-w-6xl {
+    width: min(96vw, 1760px) !important;
+    max-width: 1760px !important;
+    padding-left: clamp(28px, 2.4vw, 48px) !important;
+    padding-right: clamp(28px, 2.4vw, 48px) !important;
+  }
+  .admin-page > .admin-content {
+    width: min(96vw, 1760px) !important;
+    max-width: 1760px !important;
+    padding-left: clamp(28px, 2.4vw, 48px) !important;
+    padding-right: clamp(28px, 2.4vw, 48px) !important;
+  }
+}
+@media (min-width: 1600px) {
+  .subjects-page-stage,
+  .dashboard-page > .relative.mx-auto.w-full.max-w-6xl,
+  .admin-page > .admin-content {
+    width: min(94vw, 1840px) !important;
+    max-width: 1840px !important;
+  }
+}
