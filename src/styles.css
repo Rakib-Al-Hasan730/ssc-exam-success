@@ -6284,3 +6284,24 @@ textarea,select,[contenteditable="true"]) {
     max-width: 1840px !important;
   }
 }
+
+
+/* Final desktop width balance: reduce side-to-side stretch slightly across all pages. */
+@media (min-width: 1024px) {
+  .page-container,
+  .subjects-page-stage,
+  .dashboard-page > .relative.mx-auto.w-full.max-w-6xl,
+  .admin-page > .admin-content {
+    width: min(93vw, 1680px) !important;
+    max-width: 1680px !important;
+  }
+}
+@media (min-width: 1600px) {
+  .page-container,
+  .subjects-page-stage,
+  .dashboard-page > .relative.mx-auto.w-full.max-w-6xl,
+  .admin-page > .admin-content {
+    width: min(92vw, 1760px) !important;
+    max-width: 1760px !important;
+  }
+}
