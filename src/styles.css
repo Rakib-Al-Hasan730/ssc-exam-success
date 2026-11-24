@@ -4703,8 +4703,8 @@ img,svg,video,canvas{max-width:100%}
   /* Home hero: remove the oversized decorative dashboard and keep only essentials. */
   .home-hero .page-container {
     display: block !important;
-    padding-top: 24px !important;
-    padding-bottom: 25px !important;
+    padding-top: 22px !important;
+    padding-bottom: 22px !important;
   }
   .home-hero-decoration,
   .home-hero::before,
