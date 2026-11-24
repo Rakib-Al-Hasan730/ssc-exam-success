@@ -4650,3 +4650,75 @@ img,svg,video,canvas{max-width:100%}
   .chapter-set-card,.chapter-mode-link { transition:none!important; }
   .chapter-set-card:hover,.chapter-mode-link:hover { transform:none!important; }
 }
+
+
+/* Mobile-only compact layout: preserve the desktop composition. */
+@media (max-width: 767px) {
+  /* Subject tiles: tighter height and less supporting copy. */
+  .subject-grid { gap: 10px !important; }
+  .subject-choice-card {
+    min-height: 0 !important;
+    padding: 12px !important;
+    border-radius: 16px !important;
+  }
+  .subject-choice-card .subject-choice-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+  }
+  .subject-choice-card .subject-choice-icon svg { width: 21px; height: 21px; }
+  .subject-choice-card .subject-choice-title {
+    margin-top: 9px !important;
+    font-size: 15px !important;
+    line-height: 1.3 !important;
+  }
+  .subject-choice-card .subject-choice-description,
+  .subject-choice-card .subject-choice-chips { display: none !important; }
+  .subject-choice-card .subject-choice-meta {
+    padding-top: 9px !important;
+    font-size: 11px !important;
+  }
+
+  /* Chapter library cards: compact but keep chapter number, title and MCQ count. */
+  .chapter-library-card {
+    min-height: 112px !important;
+    padding: 11px !important;
+    border-radius: 16px !important;
+  }
+  .chapter-library-card > span:nth-of-type(2) { margin-top: 9px !important; font-size: 14px !important; }
+  .chapter-library-card > span:last-child { padding-top: 8px !important; font-size: 10px !important; }
+  .chapter-library-card > span:first-of-type > span:first-child { padding: 5px 8px !important; font-size: 9px !important; }
+  .chapter-library-card > span:first-of-type > span:last-child { width: 27px !important; height: 27px !important; }
+
+  /* Chapter set cards and exam-mode actions. */
+  .chapter-summary-glass { margin-bottom: 12px !important; padding: 12px !important; border-radius: 15px !important; }
+  .chapter-summary-glass h1 { font-size: 19px !important; }
+  .chapter-set-card { padding: 12px !important; border-radius: 16px !important; }
+  .chapter-set-card h2 { font-size: 16px !important; }
+  .chapter-set-card .mb-4 { margin-bottom: 10px !important; }
+  .chapter-mode-link { min-height: 54px !important; padding: 9px 10px !important; border-radius: 12px !important; font-size: 12px !important; }
+  .chapter-mode-link b { font-size: 12px !important; }
+  .chapter-mode-link span span { font-size: 10px !important; }
+
+  /* Home hero: remove the oversized decorative dashboard and keep only essentials. */
+  .home-hero .page-container {
+    display: block !important;
+    padding-top: 24px !important;
+    padding-bottom: 25px !important;
+  }
+  .home-hero-decoration,
+  .home-hero::before,
+  .home-study-wrap,
+  .home-hero-fade { display: none !important; }
+  .home-hero-copy > div:first-child { display: none !important; }
+  .home-hero-copy h1 {
+    margin-top: 0 !important;
+    font-size: clamp(30px, 8vw, 38px) !important;
+    line-height: 1.12 !important;
+  }
+  .home-hero-copy > p { display: none !important; }
+  .home-hero-actions { margin-top: 17px !important; gap: 8px !important; }
+  .home-hero-actions > a { padding: 10px 14px !important; font-size: 12px !important; }
+  .home-hero-actions > a:not(.home-hero-cta-primary) { display: none !important; }
+  .home-benefit-strip { margin-top: 0 !important; }
+}
