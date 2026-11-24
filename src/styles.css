@@ -6482,3 +6482,110 @@ textarea,select,[contenteditable="true"]) {
   }
   .mobile-bottom-nav-icon svg { width: 19px !important; height: 19px !important; }
 }
+
+
+/* Stronger visual emphasis for Chapter Practice and Live Exam mode cards. */
+.exam-hub-switch button {
+  min-height: 116px;
+  overflow: hidden;
+  isolation: isolate;
+  border-width: 1.5px;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: -.01em;
+  box-shadow: 0 12px 28px rgba(15,23,42,.10), inset 0 1px 0 rgba(255,255,255,.95);
+}
+.exam-hub-switch button::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(112deg, transparent 15%, rgba(255,255,255,.52) 43%, transparent 66%);
+  transform: translateX(-115%);
+  transition: transform .55s ease;
+}
+.exam-hub-switch button:hover::before { transform: translateX(115%); }
+.exam-hub-switch button:first-child {
+  color: #065f46;
+  border-color: rgba(5,150,105,.42);
+  background: linear-gradient(125deg,#d1fae5 0%,#a7f3d0 45%,#ccfbf1 100%);
+  box-shadow: 0 12px 30px rgba(5,150,105,.16), inset 0 1px 0 rgba(255,255,255,.9);
+}
+.exam-hub-switch button:first-child svg {
+  width: 30px;
+  height: 30px;
+  padding: 7px;
+  border-radius: 13px;
+  color: #047857;
+  background: rgba(255,255,255,.78);
+}
+.exam-hub-switch button:first-child span {
+  color: #065f46;
+  background: rgba(255,255,255,.78);
+  font-weight: 900;
+}
+.exam-hub-switch button:last-child {
+  color: #312e81;
+  border-color: rgba(79,70,229,.42);
+  background: linear-gradient(125deg,#e0e7ff 0%,#c7d2fe 48%,#bfdbfe 100%);
+  box-shadow: 0 12px 30px rgba(79,70,229,.16), inset 0 1px 0 rgba(255,255,255,.92);
+}
+.exam-hub-switch button:last-child svg {
+  width: 30px;
+  height: 30px;
+  padding: 7px;
+  border-radius: 13px;
+  color: #4338ca;
+  background: rgba(255,255,255,.8);
+}
+.exam-hub-switch button:last-child span {
+  color: #312e81;
+  background: rgba(255,255,255,.8);
+  font-weight: 900;
+}
+.exam-hub-switch button:first-child.is-active {
+  color: #fff;
+  border-color: #047857;
+  outline: 3px solid rgba(5,150,105,.22);
+  background: linear-gradient(125deg,#047857 0%,#059669 52%,#0d9488 100%);
+  box-shadow: 0 16px 34px rgba(5,150,105,.30), inset 0 1px 0 rgba(255,255,255,.28);
+}
+.exam-hub-switch button:first-child.is-active svg,
+.exam-hub-switch button:first-child.is-active span {
+  color: #fff;
+  background: rgba(255,255,255,.2);
+}
+.exam-hub-switch button:last-child.is-active {
+  color: #fff;
+  border-color: #4338ca;
+  outline: 3px solid rgba(79,70,229,.22);
+  background: linear-gradient(125deg,#4338ca 0%,#4f46e5 52%,#2563eb 100%);
+  box-shadow: 0 16px 34px rgba(79,70,229,.30), inset 0 1px 0 rgba(255,255,255,.28);
+}
+.exam-hub-switch button:last-child.is-active svg,
+.exam-hub-switch button:last-child.is-active span {
+  color: #fff;
+  background: rgba(255,255,255,.2);
+}
+.exam-hub-switch button.is-active { transform: translateY(-3px); }
+.exam-hub-switch button:focus-visible {
+  outline: 3px solid #f59e0b;
+  outline-offset: 4px;
+}
+@media (max-width: 767px) {
+  .exam-hub-switch { gap: 10px; }
+  .exam-hub-switch button {
+    min-height: 104px;
+    padding: 13px 10px;
+    gap: 8px;
+    border-radius: 18px;
+    font-size: 12px;
+    line-height: 1.25;
+  }
+  .exam-hub-switch button svg { width: 23px; height: 23px; }
+  .exam-hub-switch button span { min-width: 25px; height: 25px; font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .exam-hub-switch button::before { transition: none; }
+}
