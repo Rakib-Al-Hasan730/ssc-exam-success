@@ -57,19 +57,27 @@ function Home() {
             </div>
           </div>
 
-          <div className="home-study-wrap home-founder-hero relative mx-auto w-full max-w-[440px] lg:mr-0">
-            <div className="home-founder-photo-shell relative overflow-hidden rounded-[2rem] border border-white/20 shadow-[0_28px_80px_-28px_rgba(3,15,38,.72)]">
-              <img src="/rakib-portrait.webp" alt="RAKIB’S EDUCATION founder" className="home-founder-photo block aspect-[4/5] w-full object-cover object-[center_38%]" fetchPriority="high" />
-              <div className="home-founder-photo-shade pointer-events-none absolute inset-0" />
-              <div className="absolute inset-x-0 bottom-0 z-10 p-5 sm:p-6">
-                <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-slate-950/25 px-3 py-1.5 text-[10px] font-bold tracking-[.14em] text-white/90 backdrop-blur-md"><GraduationCap className="h-3.5 w-3.5 text-cyan-200" /> RAKIB’S EDUCATION</span>
-                <p className="mt-3 font-display text-xl font-extrabold tracking-tight text-white sm:text-2xl">{t("Learning with purpose.", "লক্ষ্য নিয়ে শেখা।")}</p>
-                <p className="mt-1 text-xs font-medium text-white/75">{t("A platform built for focused preparation.", "মনোযোগী প্রস্তুতির জন্য তৈরি একটি প্ল্যাটফর্ম।")}</p>
+          <div className="home-study-wrap relative mx-auto w-full max-w-[440px] lg:mr-0">
+            <div className="absolute -inset-7 rounded-[2.5rem] bg-cyan-300/10 blur-3xl" />
+            <div className="home-goal-chip absolute right-4 top-4 z-20 flex items-center gap-2 rounded-xl border px-3 py-2 shadow-lg"><span className="grid h-8 w-8 place-items-center rounded-xl bg-emerald-300/15 text-emerald-200"><CheckCircle2 className="h-4 w-4" /></span><span><span className="block text-[13px] font-bold text-white/70">{t("Your next goal", "পরবর্তী লক্ষ্য")}</span><span className="mt-0.5 block text-xs font-extrabold text-white">{t("Keep improving", "এগিয়ে যেতে থাকো")}</span></span></div>
+            <div className="home-study-panel relative rounded-[1.8rem] border p-5 pt-16 shadow-[0_24px_65px_-35px_rgba(25,55,95,.35)] sm:p-6 sm:pt-[4.5rem]">
+              <div className="flex items-center justify-between border-b border-white/10 pb-4">
+                <div><div className="text-[10px] font-extrabold uppercase tracking-[.17em] text-white/45">{t("YOUR STUDY SPACE", "তোমার পড়ার জায়গা")}</div><div className="mt-1.5 font-display text-lg font-extrabold tracking-tight">{t("Ready to level up?", "এগিয়ে যেতে প্রস্তুত?")}</div></div>
+                <div className="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-cyan-300/25 to-blue-300/10 text-cyan-100 ring-1 ring-white/10"><GraduationCap className="h-6 w-6" /></div>
               </div>
+              <div className="home-focus-panel mt-4 rounded-2xl border p-4 sm:p-5">
+                <div className="flex items-center justify-between text-[11px] font-semibold text-white/55"><span>{t("Today's focus", "আজকের লক্ষ্য")}</span><span className="rounded-full bg-emerald-300/10 px-2.5 py-1 text-[10px] font-bold text-emerald-200">{t("Start now", "এখনই শুরু")}</span></div>
+                <div className="mt-3 text-[22px] font-extrabold leading-tight tracking-tight sm:text-2xl">{t("One chapter at a time.", "একবারে একটি অধ্যায়।")}</div>
+                <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full w-0 rounded-full bg-gradient-to-r from-cyan-300 via-sky-300 to-emerald-300" /></div>
+                <div className="mt-2 text-right text-[10px] font-medium text-white/40">{t("Start your first chapter", "প্রথম অধ্যায় শুরু করো")}</div>
+              </div>
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <div className="rounded-2xl border border-white/10 bg-white/[.045] p-4 transition hover:bg-white/[.08]"><span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-blue-600 to-sky-400 text-white shadow-lg shadow-blue-500/20"><BookOpen className="h-[18px] w-[18px]" /></span><div className="mt-3 text-sm font-extrabold">{t("Practice", "অনুশীলন")}</div><div className="mt-1 text-[13px] text-white/65">{t("Learn at your pace", "নিজের গতিতে শেখো")}</div></div>
+                <div className="rounded-2xl border border-white/10 bg-white/[.045] p-4 transition hover:bg-white/[.08]"><span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-amber-500 to-orange-400 text-white shadow-lg shadow-amber-500/20"><Trophy className="h-[18px] w-[18px]" /></span><div className="mt-3 text-sm font-extrabold">{t("Exams", "পরীক্ষা")}</div><div className="mt-1 text-[11px] text-white/45">{t("Test your skills", "নিজেকে যাচাই করো")}</div></div>
+              </div>
+              <div className="mt-3 flex items-center gap-2.5 rounded-xl border border-emerald-300/10 bg-emerald-300/[.07] px-3.5 py-3 text-[11px] font-semibold text-emerald-100/80"><CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-300" />{t("Every attempt helps you improve.", "প্রতিটি চেষ্টাই তোমাকে এগিয়ে নেবে।")}</div>
             </div>
-            <div className="home-founder-floating-note absolute -left-3 top-7 z-20 rounded-2xl border border-white/20 bg-white/90 px-3.5 py-3 shadow-xl backdrop-blur-xl sm:-left-6">
-              <span className="flex items-center gap-2 text-xs font-extrabold text-slate-800"><CheckCircle2 className="h-4 w-4 text-emerald-600" /> {t("Study. Practice. Improve.", "পড়ো। অনুশীলন করো। এগিয়ে যাও।")}</span>
-            </div>
+            <div className="home-motto-chip absolute -bottom-4 left-5 z-20 hidden items-center gap-2 rounded-xl border px-3.5 py-2.5 shadow-lg sm:flex"><span className="grid h-8 w-8 place-items-center rounded-xl bg-amber-300/15 text-amber-200"><Star className="h-4 w-4 fill-current" /></span><span className="text-xs font-extrabold text-white">{t("Earn your first badge", "তোমার প্রথম ব্যাজ অর্জন করো")}</span></div>
           </div>
         </div>
         <div className="home-hero-fade pointer-events-none absolute inset-x-0 bottom-0 h-12" />
