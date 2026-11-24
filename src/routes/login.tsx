@@ -37,29 +37,29 @@ function Login() {
         const password = String(f.get("password") ?? "");
         if (!identifier) return void toast.error(t("Enter your email or phone number", "ইমেইল অথবা ফোন নম্বর লিখো"));
         setBusy(true);
-        let error: { message: string } | null = null;
+        let errorMessage: string | null = null;
         if (identifier.includes("@")) {
           const result = await supabase.auth.signInWithPassword({ email: identifier.toLowerCase(), password });
-          error = result.error;
+          errorMessage = result.error?.message ?? null;
         } else {
           try {
             const phone = normalizeBangladeshPhone(identifier);
             const result = await supabase.auth.signInWithPassword({ phone, password });
             error = result.error;
-            if (error) {
+            if (errorMessage) {
               const legacyResult = await supabase.auth.signInWithPassword({ email: phoneToAuthEmail(phone), password });
-              error = legacyResult.error;
+              errorMessage = legacyResult.error?.message ?? null;
             }
             if (error) {
               const legacy = await legacyPhoneLogin({ data: { phone, password } }).catch(() => null);
-              if (legacy) ({ error } = await supabase.auth.setSession(legacy));
+              if (legacy) { const sessionResult = await supabase.auth.setSession(legacy); errorMessage = sessionResult.error?.message ?? null; }
             }
           } catch {
-            error = { message: "Invalid email or phone number" };
+            errorMessage = "Invalid email or phone number";
           }
         }
         setBusy(false);
-        if (error) return void toast.error(t("Email/phone or password is incorrect", "ইমেইল/ফোন নম্বর অথবা পাসওয়ার্ড ভুল"));
+        if (errorMessage) return void toast.error(t("Email/phone or password is incorrect", "ইমেইল/ফোন নম্বর অথবা পাসওয়ার্ড ভুল"));
         nav({ to: "/dashboard" });
       }}>
         <div className="mb-1"><div className="mb-2 inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-primary/70"><ShieldCheck className="h-3.5 w-3.5"/> Secure student access</div><h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">{t("Student Login", "শিক্ষার্থী লগইন")}</h1></div>
