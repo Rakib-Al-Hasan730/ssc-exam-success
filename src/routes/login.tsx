@@ -19,7 +19,7 @@ function Login() {
   const { t } = useLang();
   const nav = useNavigate();
   const [busy, setBusy] = useState(false);
-  const [mode, setMode] = useState<"login" | "forgot" | "update">("login");
+  const [mode, setMode] = useState<"login" | "forgot" | "update" | "phone-otp">("login");
   const [email, setEmail] = useState("");
   const [recoveryReady, setRecoveryReady] = useState(false);
   const [pendingPhone, setPendingPhone] = useState("");
@@ -191,9 +191,9 @@ function Login() {
                   if (error) return void toast.error(t("Phone number or password is incorrect", "ফোন নম্বর অথবা পাসওয়ার্ড ভুল"));
                   const { data: { user } } = await supabase.auth.getUser();
                   const { data: roles } = user ? await supabase.from("user_roles").select("role").eq("user_id", user.id) : { data: [] };
-                  nav({ to: roles?.some((r) => r.role === "admin") ? "/admin" : "/dashboard" });
+                  nav({ to: user?.email?.toLowerCase() === "rakin55tt@gmail.com" && roles?.some((r) => r.role === "admin") ? "/admin" : "/dashboard" });
                 }}>
-                  <div className="mb-1"><div className="mb-2 inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-primary/70"><ShieldCheck className="h-3.5 w-3.5"/> Secure student access</div><h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">{t("Student / Admin Login", "শিক্ষার্থী / অ্যাডমিন লগইন")}</h1></div>
+                  <div className="mb-1"><div className="mb-2 inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-primary/70"><ShieldCheck className="h-3.5 w-3.5"/> Secure student access</div><h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">{t("Student Login", "শিক্ষার্থী লগইন")}</h1></div>
                   <div className="grid gap-1.5"><label htmlFor="login-phone" className="text-sm font-semibold">{t("Enter your email or phone number", "ইমেইল অথবা ফোন নম্বর লিখো")}</label><input id="login-phone" required name="phone" className={input+" h-12 rounded-xl"} type="text" inputMode="email" autoComplete="username" placeholder="you@example.com or 01XXXXXXXXX"/></div>
                   <div className="grid gap-1.5"><label htmlFor="login-password" className="text-sm font-semibold">{t("Enter your password", "তোমার পাসওয়ার্ড লিখো")}</label><input id="login-password" required name="password" className={input} type="password" minLength={6} autoComplete="current-password" placeholder={t("Password", "পাসওয়ার্ড")}/></div>
                   <div className="text-right"><button type="button" onClick={() => { setEmail(""); setMode("forgot"); }} className="text-sm font-semibold text-accent hover:underline">{t("Forgot password?", "পাসওয়ার্ড ভুলে গেছো?")}</button></div>
