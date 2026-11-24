@@ -6439,3 +6439,46 @@ textarea,select,[contenteditable="true"]) {
 .exam-hub-switch button:hover { transform:translateY(-3px); box-shadow:0 16px 34px rgba(49,46,129,.14),inset 0 1px 0 #fff; }
 @media(max-width:767px) { .mobile-bottom-nav { grid-template-columns:repeat(5,minmax(0,1fr)); } .mobile-bottom-nav-item { min-width:0; font-size:9px; gap:1px; } .mobile-bottom-nav-icon { width:34px; height:28px; } .exam-hub-switch { gap:9px; } .exam-hub-switch button { min-height:94px; padding:12px 11px; gap:8px; border-radius:17px; font-size:12px; } .exam-hub-switch button svg { width:22px; height:22px; padding:4px; } .exam-hub-switch button span { min-width:25px; height:25px; padding:0 6px; font-size:10px; } }
 @media(prefers-reduced-motion:reduce) { .exam-hub-switch button { transition:none; } .exam-hub-switch button:hover,.exam-hub-switch button.is-active { transform:none; } }
+
+
+/* Fix mobile navigation: show all five destinations, including both exam modes. */
+@media (max-width: 767px) {
+  .mobile-bottom-nav {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    align-items: center !important;
+    justify-items: stretch !important;
+    gap: 2px !important;
+  }
+  .mobile-bottom-nav-item {
+    display: flex !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    min-height: 50px !important;
+    height: 50px !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 2px !important;
+    padding: 3px 1px !important;
+    white-space: nowrap !important;
+    font-size: 9px !important;
+  }
+  .mobile-bottom-nav-item > span:last-child {
+    display: block !important;
+    width: 100% !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    text-align: center !important;
+    font-size: 9px !important;
+    line-height: 1.1 !important;
+  }
+  .mobile-bottom-nav-icon {
+    display: grid !important;
+    width: 24px !important;
+    height: 24px !important;
+    flex: 0 0 24px !important;
+  }
+  .mobile-bottom-nav-icon svg { width: 19px !important; height: 19px !important; }
+}
