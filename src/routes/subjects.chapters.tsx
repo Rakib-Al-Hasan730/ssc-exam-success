@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Atom, BookOpen, BookText, Calculator, ChevronRight, FlaskConical, Languages, Monitor, Search, Target, Dna, Ruler } from "lucide-react";
@@ -25,6 +25,7 @@ const chapterTones = [
 function ChapterExplorer() {
   const { t, lang } = useLang();
   const { s } = Route.useSearch();
+  const pathname = useRouterState({ select: state => state.location.pathname });
   const { user } = useAuth();
   const [search, setSearch] = useState("");
 
@@ -54,6 +55,7 @@ function ChapterExplorer() {
     return `${title} ${ch.title} ${ch.title_bn || ""} ${ch.chapter_no}`.toLowerCase().includes(search.toLowerCase());
   }), [data?.chapters, lang, search]);
   const displayNumber = (value: number) => lang === "bn" ? value.toLocaleString("bn-BD") : String(value);
+  if (pathname !== "/subjects/chapters") return <Outlet />;
   return (
     <>
       <PageTitle title={t("Explore Chapters", "অধ্যায়গুলো দেখো")} sub={t("Choose a chapter and begin focused MCQ practice.", "একটি অধ্যায় বেছে নিয়ে MCQ অনুশীলন শুরু করো।")} />
