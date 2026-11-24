@@ -5568,3 +5568,79 @@ textarea,select,[contenteditable="true"]) {
     line-height:1.5 !important;
   }
 }
+
+
+/* Final chapter card correction: saturated glass colours, clear white text, wide mobile tiles. */
+.chapter-library-card {
+  min-height:104px !important;
+  padding:11px 13px !important;
+  color:#FFFFFF !important;
+  border:1px solid rgba(255,255,255,.34) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.30),0 8px 20px rgba(12,27,58,.22) !important;
+}
+.chapter-library-card.chapter-glass-blue {
+  --chapter-accent:#D9E9FF;
+  background:linear-gradient(128deg,#12366F 0%,#155B9B 56%,#087F9A 100%) !important;
+}
+.chapter-library-card.chapter-glass-violet {
+  --chapter-accent:#E9DCFF;
+  background:linear-gradient(128deg,#35245F 0%,#60418D 55%,#315D9A 100%) !important;
+}
+.chapter-library-card.chapter-glass-teal {
+  --chapter-accent:#C8FFF0;
+  background:linear-gradient(128deg,#10464D 0%,#08766F 56%,#176C91 100%) !important;
+}
+.chapter-library-card.chapter-glass-cyan {
+  --chapter-accent:#D4F4FF;
+  background:linear-gradient(128deg,#153B68 0%,#126A91 56%,#16818D 100%) !important;
+}
+.chapter-library-card > span:first-of-type > span:first-child {
+  color:#17345E !important;
+  background:rgba(255,255,255,.94) !important;
+  border:1px solid rgba(255,255,255,.98) !important;
+  font-weight:900 !important;
+}
+.chapter-library-card > span:first-of-type > span:last-child {
+  color:#17345E !important;
+  background:rgba(255,255,255,.90) !important;
+  border:1px solid rgba(255,255,255,.95) !important;
+}
+.chapter-library-card > span:nth-of-type(2) {
+  color:#FFFFFF !important;
+  font-size:15px !important;
+  font-weight:850 !important;
+  line-height:1.35 !important;
+  text-shadow:0 1px 3px rgba(0,0,0,.30) !important;
+}
+.chapter-library-card > span:nth-of-type(3),
+.chapter-library-card > span:last-child {
+  color:rgba(255,255,255,.90) !important;
+  font-size:11px !important;
+  font-weight:700 !important;
+  text-shadow:0 1px 2px rgba(0,0,0,.20);
+}
+.chapter-library-card > span:last-child svg { color:var(--chapter-accent) !important; }
+.chapter-library-card::before {
+  background:radial-gradient(ellipse at 12% 0%,rgba(255,255,255,.34),transparent 48%),
+    linear-gradient(125deg,rgba(255,255,255,.12),transparent 58%,rgba(255,255,255,.08)) !important;
+}
+.chapter-library-card::after {
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.72),rgba(255,255,255,.16),transparent) !important;
+}
+@media (hover:hover) and (pointer:fine) {
+  .chapter-library-card:hover {
+    filter:saturate(1.12) brightness(1.08);
+    transform:translateY(-3px) !important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.42),0 15px 28px rgba(12,27,58,.30) !important;
+  }
+}
+@media (max-width:767px) {
+  .chapter-library-card {
+    min-height:96px !important;
+    padding:9px 10px !important;
+    border-radius:14px !important;
+  }
+  .chapter-library-card > span:nth-of-type(2) { font-size:14px !important; line-height:1.32 !important; }
+  .chapter-library-card > span:nth-of-type(3),
+  .chapter-library-card > span:last-child { font-size:10px !important; }
+}
