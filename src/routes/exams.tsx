@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { BookOpen, CalendarClock, CheckCircle2, ChevronRight, Clock3, Radio, Search, Sparkles, Target, Trophy } from "lucide-react";
 import { useLang } from "@/lib/i18n";
@@ -18,7 +18,7 @@ type ExamMode = "practice" | "live";
 function Exams() {
   const { t, lang } = useLang();
   const { user } = useAuth();
-  const [mode, setMode] = useState<ExamMode>("practice");
+  const { mode } = Route.useSearch();\n  const navigate = Route.useNavigate();\n  const setMode = (nextMode: ExamMode) => navigate({ search: { mode: nextMode } });
   const [search, setSearch] = useState("");
   const { data, isLoading, error } = useQuery({
     queryKey: ["exam-hub", user?.id],
