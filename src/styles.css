@@ -5539,3 +5539,115 @@ select:focus-visible {
     bottom: calc(72px + env(safe-area-inset-bottom)) !important;
   }
 }
+
+
+/* REGRESSION GUARD — mobile navigation is never visible outside phone widths. */
+.mobile-bottom-nav {
+  display: none;
+}
+@media (min-width: 768px) {
+  .mobile-bottom-nav,
+  .mobile-account-backdrop {
+    display: none !important;
+  }
+}
+
+/* Desktop-only home hero actions: restore clear contrast and full-size controls. */
+@media (min-width: 768px) {
+  .home-hero-copy .home-hero-actions > a.home-hero-cta-primary,
+  .home-hero-copy .home-hero-actions > a.home-hero-cta-primary:visited,
+  .home-hero-copy .home-hero-actions > a.home-hero-cta-primary:hover,
+  .home-hero-copy .home-hero-actions > a.home-hero-cta-primary:active {
+    display: inline-flex !important;
+    min-height: 52px !important;
+    height: 52px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 10px !important;
+    padding: 0 20px !important;
+    border: 1px solid rgba(255,255,255,.9) !important;
+    border-radius: 12px !important;
+    background: #FFFFFF !important;
+    background-image: none !important;
+    color: #4F46E5 !important;
+    font-size: 14px !important;
+    font-weight: 800 !important;
+    line-height: 1.2 !important;
+    text-decoration: none !important;
+    box-shadow: 0 10px 24px rgba(5,18,48,.20) !important;
+  }
+  .home-hero-copy .home-hero-actions > a.home-hero-cta-primary svg {
+    flex: 0 0 auto !important;
+    width: 16px !important;
+    height: 16px !important;
+    color: #4F46E5 !important;
+  }
+  .home-hero-copy .home-hero-actions > a.home-hero-cta-secondary,
+  .home-hero-copy .home-hero-actions > a.home-hero-cta-secondary:visited,
+  .home-hero-copy .home-hero-actions > a.home-hero-cta-secondary:hover,
+  .home-hero-copy .home-hero-actions > a.home-hero-cta-secondary:active {
+    display: inline-flex !important;
+    min-height: 52px !important;
+    height: 52px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 10px !important;
+    padding: 0 20px !important;
+    border: 1.5px solid rgba(255,255,255,.5) !important;
+    border-radius: 9999px !important;
+    background: rgba(255,255,255,.09) !important;
+    color: #FFFFFF !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    text-decoration: none !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+    backdrop-filter: blur(10px) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.16) !important;
+  }
+  .home-hero-copy .home-hero-actions > a.home-hero-cta-secondary svg {
+    flex: 0 0 auto !important;
+    width: 16px !important;
+    height: 16px !important;
+    color: #FFFFFF !important;
+  }
+  .home-hero-decoration {
+    top: auto !important;
+    right: -12rem !important;
+    bottom: -19rem !important;
+    z-index: 0 !important;
+    pointer-events: none !important;
+  }
+}
+
+/* Plain, readable study-card labels; keep the focus label free of highlight styling. */
+.home-study-panel > div:first-child > div:first-child > div:first-child {
+  color: #4F46E5 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
+.home-focus-panel > div:first-child {
+  background: transparent !important;
+  box-shadow: none !important;
+  color: rgba(255,255,255,.85) !important;
+  font-size: 13px !important;
+}
+.home-focus-panel > div:first-child > span:first-child {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  color: rgba(255,255,255,.85) !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  font-size: 13px !important;
+}
+.home-focus-panel > div:first-child > span:first-child::before,
+.home-focus-panel > div:first-child > span:first-child::after {
+  display: none !important;
+  content: none !important;
+}
