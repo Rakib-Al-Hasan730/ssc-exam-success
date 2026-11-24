@@ -6177,11 +6177,11 @@ textarea,select,[contenteditable="true"]) {
     padding-left: clamp(28px, 3.2vw, 64px) !important;
     padding-right: clamp(28px, 3.2vw, 64px) !important;
   }
-  .exam-hub > .grid.gap-4.sm\\:grid-cols-2.lg\\:grid-cols-3 {
+  .exam-hub > .grid.gap-4.sm\:grid-cols-2.lg\:grid-cols-3 {
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
     gap: 22px !important;
   }
-  .exam-hub > .grid.gap-4.md\\:grid-cols-2 {
+  .exam-hub > .grid.gap-4.md\:grid-cols-2 {
     gap: 22px !important;
   }
   .exam-subject-card {
@@ -6194,7 +6194,7 @@ textarea,select,[contenteditable="true"]) {
     padding-left: clamp(52px, 4vw, 88px) !important;
     padding-right: clamp(52px, 4vw, 88px) !important;
   }
-  .exam-hub > .grid.gap-4.sm\\:grid-cols-2.lg\\:grid-cols-3 {
+  .exam-hub > .grid.gap-4.sm\:grid-cols-2.lg\:grid-cols-3 {
     grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
     gap: 24px !important;
   }
