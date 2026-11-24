@@ -6677,3 +6677,37 @@ textarea,select,[contenteditable="true"]) {
  .home-founder-about-image img { aspect-ratio:4/4.5; }
  .home-founder-signoff { padding-bottom:24px; }
 }
+
+
+/* Keep the founder portrait visible in the Home hero on phones.
+   Older compact-mobile rules hid the entire study/hero visual wrapper. */
+@media (max-width: 767px) {
+  .home-hero .home-study-wrap.home-founder-hero {
+    display: block !important;
+    visibility: visible !important;
+    position: relative !important;
+    width: min(100%, 320px) !important;
+    max-width: 320px !important;
+    margin: 24px auto 0 !important;
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+  .home-hero .home-founder-photo-shell {
+    display: block !important;
+    width: 100% !important;
+    overflow: hidden !important;
+    border-radius: 24px !important;
+  }
+  .home-hero .home-founder-photo {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    aspect-ratio: 4 / 5 !important;
+    object-fit: cover !important;
+    object-position: center 38% !important;
+  }
+  .home-hero .home-founder-photo-shade { display: block !important; }
+}
