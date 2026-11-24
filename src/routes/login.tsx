@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import { normalizeBangladeshPhone, phoneToAuthEmail } from "@/lib/student-auth";
-import { legacyPhoneLogin } from "@/lib/legacy-login.functions";
+import { legacyPhoneLogin, sendLegacyPhonePasswordReset } from "@/lib/legacy-login.functions";
 import { btn, input, meta } from "@/components/site-shell";
 
 const PASSWORD_RESET_REDIRECT = "https://rakibeducation.vercel.app/login";
@@ -22,6 +22,7 @@ function Login() {
   const [mode, setMode] = useState<"login" | "forgot" | "update">("login");
   const [email, setEmail] = useState("");
   const [recoveryReady, setRecoveryReady] = useState(false);
+  const [pendingPhone, setPendingPhone] = useState("");
 
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
@@ -35,18 +36,75 @@ function Login() {
 
   const sendReset = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const address = email.trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) {
-      toast.error(t("Enter a valid email address", "সঠিক ইমেইল ঠিকানা লিখো"));
+    const identifier = email.trim();
+    setBusy(true);
+    if (identifier.includes("@")) {
+      const address = identifier.toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) {
+        setBusy(false);
+        toast.error(t("Enter a valid email address", "সঠিক ইমেইল ঠিকানা লিখো"));
+        return;
+      }
+      const { error } = await supabase.auth.resetPasswordForEmail(address, {
+        redirectTo: PASSWORD_RESET_REDIRECT,
+      });
+      setBusy(false);
+      if (error) return void toast.error(error.message);
+      toast.success(t("If an account exists, a password reset link has been sent to its email.", "অ্যাকাউন্ট থাকলে তার ইমেইলে পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে।"));
       return;
     }
-    setBusy(true);
-    const { error } = await supabase.auth.resetPasswordForEmail(address, {
-      redirectTo: PASSWORD_RESET_REDIRECT,
+
+    let phone = "";
+    try { phone = normalizeBangladeshPhone(identifier); }
+    catch {
+      setBusy(false);
+      toast.error(t("Enter your registered email or Bangladeshi mobile number.", "রেজিস্টার করা ইমেইল অথবা বাংলাদেশি মোবাইল নম্বর দাও।"));
+      return;
+    }
+    const { error } = await supabase.auth.signInWithOtp({
+      phone,
+      options: { shouldCreateUser: false },
     });
+    if (!error) {
+      setPendingPhone(phone);
+      setMode("phone-otp");
+      setBusy(false);
+      toast.success(t("A verification code has been sent to your registered phone.", "রেজিস্টার করা ফোনে যাচাইকরণ কোড পাঠানো হয়েছে।"));
+      return;
+    }
+
+    // Older accounts used a real email with the phone saved only in the profile.
+    const legacy = await sendLegacyPhonePasswordReset({ data: { phone } }).catch(() => ({ sent: false }));
+    setBusy(false);
+    if (legacy.sent) {
+      toast.success(t("A password reset link has been sent to the email linked to this phone.", "এই ফোনের অ্যাকাউন্টে যুক্ত ইমেইলে রিসেট লিংক পাঠানো হয়েছে।"));
+    } else {
+      toast.error(t("Could not start recovery. Check the number or contact the administrator.", "রিসেট শুরু করা যায়নি। নম্বরটি যাচাই করো অথবা অ্যাডমিনের সঙ্গে যোগাযোগ করো।"));
+    }
+  };
+
+  const resetWithPhoneOtp = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    const token = String(form.get("otp") ?? "").trim();
+    const password = String(form.get("new-password") ?? "");
+    const confirm = String(form.get("confirm-password") ?? "");
+    if (!/^\d{6}$/.test(token)) return void toast.error(t("Enter the 6-digit code.", "৬ সংখ্যার কোডটি দাও।"));
+    if (password.length < 6) return void toast.error(t("Password must be at least 6 characters.", "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।"));
+    if (password !== confirm) return void toast.error(t("Passwords do not match.", "দুটি পাসওয়ার্ড মিলছে না।"));
+    setBusy(true);
+    const { error: verifyError } = await supabase.auth.verifyOtp({ phone: pendingPhone, token, type: "sms" });
+    if (verifyError) {
+      setBusy(false);
+      return void toast.error(t("The code is invalid or expired.", "কোডটি ভুল অথবা মেয়াদ শেষ হয়েছে।"));
+    }
+    const { error } = await supabase.auth.updateUser({ password });
     setBusy(false);
     if (error) return void toast.error(error.message);
-    toast.success(t("A password reset link has been sent. Open the link in your email to continue.", "পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে। ইমেইল থেকে লিংকটি খুলে পরবর্তী ধাপে যাও।"));
+    toast.success(t("Password updated. You can now log in.", "পাসওয়ার্ড পরিবর্তন হয়েছে। এখন লগইন করো।"));
+    await supabase.auth.signOut();
+    setMode("login");
+    setPendingPhone("");
   };
 
   const updatePassword = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -83,8 +141,16 @@ function Login() {
             {mode === "forgot" ? (
               <form className="grid gap-5" onSubmit={sendReset}>
                 <div><button type="button" onClick={() => setMode("login")} className="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-primary"><ArrowLeft className="h-4 w-4"/> {t("Back to login", "লগইনে ফিরে যাও")}</button><h1 className="font-display text-2xl font-extrabold">{t("Reset your password", "পাসওয়ার্ড রিসেট করো")}</h1><p className="mt-2 text-sm text-muted-foreground">{t("Enter your account email. We will send you a password reset link.", "তোমার অ্যাকাউন্টের ইমেইল দাও। সেখানে পাসওয়ার্ড রিসেট লিংক পাঠানো হবে।")}</p></div>
-                <div className="grid gap-1.5"><label htmlFor="reset-email" className="text-sm font-semibold">{t("Email address", "ইমেইল ঠিকানা")}</label><input id="reset-email" required type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} className={input+" h-12 rounded-xl"} placeholder="you@example.com"/></div>
+                <div className="grid gap-1.5"><label htmlFor="reset-email" className="text-sm font-semibold">{t("Email or mobile number", "ইমেইল অথবা মোবাইল নম্বর")}</label><input id="reset-email" required type="text" autoComplete="username" value={email} onChange={e => setEmail(e.target.value)} className={input+" h-12 rounded-xl"} placeholder="you@example.com or 01XXXXXXXXX"/></div>
                 <button type="submit" disabled={busy} className={btn+" h-12 w-full justify-center rounded-xl text-sm font-extrabold disabled:opacity-60"}>{busy ? t("Sending…", "পাঠানো হচ্ছে…") : t("Send reset link", "রিসেট লিংক পাঠাও")}</button>
+              </form>
+            ) : mode === "phone-otp" ? (
+              <form className="grid gap-5" onSubmit={resetWithPhoneOtp}>
+                <div><button type="button" onClick={() => setMode("forgot")} className="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-primary"><ArrowLeft className="h-4 w-4"/> {t("Back", "ফিরে যাও")}</button><h1 className="font-display text-2xl font-extrabold">{t("Reset with phone code", "ফোনের কোড দিয়ে পাসওয়ার্ড রিসেট")}</h1><p className="mt-2 text-sm text-muted-foreground">{t("Enter the 6-digit SMS code sent to", "ফোনে পাঠানো ৬ সংখ্যার SMS কোডটি দাও")} {pendingPhone}</p></div>
+                <div className="grid gap-1.5"><label htmlFor="reset-otp" className="text-sm font-semibold">{t("Verification code", "যাচাইকরণ কোড")}</label><input id="reset-otp" name="otp" required inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="[0-9]{6}" className={input+" h-12 rounded-xl text-center text-xl tracking-[.35em]"} placeholder="••••••"/></div>
+                <div className="grid gap-1.5"><label htmlFor="phone-new-password" className="text-sm font-semibold">{t("New password", "নতুন পাসওয়ার্ড")}</label><input id="phone-new-password" name="new-password" required minLength={6} type="password" autoComplete="new-password" className={input+" h-12 rounded-xl"}/></div>
+                <div className="grid gap-1.5"><label htmlFor="phone-confirm-password" className="text-sm font-semibold">{t("Confirm password", "পাসওয়ার্ড আবার লিখো")}</label><input id="phone-confirm-password" name="confirm-password" required minLength={6} type="password" autoComplete="new-password" className={input+" h-12 rounded-xl"}/></div>
+                <button type="submit" disabled={busy} className={btn+" h-12 w-full justify-center rounded-xl text-sm font-extrabold disabled:opacity-60"}>{busy ? t("Updating…", "আপডেট হচ্ছে…") : t("Verify & update password", "যাচাই করে পাসওয়ার্ড পরিবর্তন করো")}</button>
               </form>
             ) : mode === "update" ? (
               <form className="grid gap-5" onSubmit={updatePassword}>
