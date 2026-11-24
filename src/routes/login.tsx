@@ -21,6 +21,7 @@ function Login() {
   const [busy, setBusy] = useState(false);
   const [mode, setMode] = useState<"login" | "forgot" | "update">("login");
   const [email, setEmail] = useState("");
+  const [recoveryCode, setRecoveryCode] = useState("");
   const [recoveryReady, setRecoveryReady] = useState(false);
 
   useEffect(() => {
@@ -46,7 +47,8 @@ function Login() {
     });
     setBusy(false);
     if (error) return void toast.error(error.message);
-    toast.success(t("Password reset link sent. Check your inbox and spam folder.", "পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে। Inbox ও Spam folder দেখো।"));
+    setMode("verify");
+    toast.success(t("A 6-digit recovery code has been sent. Check your inbox.", "৬ সংখ্যার কোড পাঠানো হয়েছে। Inbox দেখো।"));
   };
 
   const updatePassword = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -82,14 +84,35 @@ function Login() {
           <div className="mx-auto grid max-w-md gap-5">
             {mode === "forgot" ? (
               <form className="grid gap-5" onSubmit={sendReset}>
-                <div><button type="button" onClick={() => setMode("login")} className="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-primary"><ArrowLeft className="h-4 w-4"/> {t("Back to login", "লগইনে ফিরে যাও")}</button><h1 className="font-display text-2xl font-extrabold">{t("Reset your password", "পাসওয়ার্ড রিসেট করো")}</h1><p className="mt-2 text-sm text-muted-foreground">{t("Enter your account email. We will send you a secure reset link.", "তোমার অ্যাকাউন্টের ইমেইল দাও। সেখানে একটি রিসেট লিংক পাঠানো হবে।")}</p></div>
+                <div><button type="button" onClick={() => setMode("login")} className="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-primary"><ArrowLeft className="h-4 w-4"/> {t("Back to login", "লগইনে ফিরে যাও")}</button><h1 className="font-display text-2xl font-extrabold">{t("Reset your password", "পাসওয়ার্ড রিসেট করো")}</h1><p className="mt-2 text-sm text-muted-foreground">{t("Enter your account email. We will send you a 6-digit verification code.", "তোমার অ্যাকাউন্টের ইমেইল দাও। সেখানে ৬ সংখ্যার verification code পাঠানো হবে।")}</p></div>
                 <div className="grid gap-1.5"><label htmlFor="reset-email" className="text-sm font-semibold">{t("Email address", "ইমেইল ঠিকানা")}</label><input id="reset-email" required type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} className={input+" h-12 rounded-xl"} placeholder="you@example.com"/></div>
-                <button type="submit" disabled={busy} className={btn+" h-12 w-full justify-center rounded-xl text-sm font-extrabold disabled:opacity-60"}>{busy ? t("Sending…", "পাঠানো হচ্ছে…") : t("Send reset link", "রিসেট লিংক পাঠাও")}</button>
+                <button type="submit" disabled={busy} className={btn+" h-12 w-full justify-center rounded-xl text-sm font-extrabold disabled:opacity-60"}>{busy ? t("Sending…", "পাঠানো হচ্ছে…") : t("Send verification code", "ভেরিফিকেশন কোড পাঠাও")}</button>
+              </form>
+            ) : mode === "verify" ? (
+              <form className="grid gap-5" onSubmit={async (e) => {
+                e.preventDefault();
+                const code = recoveryCode.trim();
+                if (!/^\\d{6}$/.test(code)) return void toast.error(t("Enter the 6-digit code.", "৬ সংখ্যার কোড লিখো।"));
+                setBusy(true);
+                const { error } = await supabase.auth.verifyOtp({
+                  email: email.trim().toLowerCase(),
+                  token: code,
+                  type: "recovery",
+                });
+                setBusy(false);
+                if (error) return void toast.error(t("Invalid or expired code. Request a new one.", "কোডটি ভুল অথবা মেয়াদ শেষ। নতুন কোড নাও।"));
+                setRecoveryReady(true);
+                setMode("update");
+                toast.success(t("Email verified. Set your new password.", "ইমেইল যাচাই হয়েছে। নতুন পাসওয়ার্ড দাও।"));
+              }}>
+                <div><button type="button" onClick={() => setMode("forgot")} className="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-primary"><ArrowLeft className="h-4 w-4"/> {t("Back", "ফিরে যাও")}</button><h1 className="font-display text-2xl font-extrabold">{t("Enter verification code", "ভেরিফিকেশন কোড দাও")}</h1><p className="mt-2 text-sm text-muted-foreground">{t("Enter the 6-digit code sent to your email address.", "তোমার ইমেইলে পাঠানো ৬ সংখ্যার কোডটি লিখো।")}</p></div>
+                <div className="grid gap-1.5"><label htmlFor="recovery-code" className="text-sm font-semibold">{t("6-digit code", "৬ সংখ্যার কোড")}</label><input id="recovery-code" required inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={recoveryCode} onChange={e => setRecoveryCode(e.target.value.replace(/\\D/g, "").slice(0, 6))} className={input+" h-12 rounded-xl text-center text-xl tracking-[0.35em]"} placeholder="000000"/></div>
+                <button type="submit" disabled={busy || recoveryCode.length !== 6} className={btn+" h-12 w-full justify-center rounded-xl text-sm font-extrabold disabled:opacity-60"}>{busy ? t("Verifying…", "যাচাই হচ্ছে…") : t("Verify code", "কোড যাচাই করো")}</button>
               </form>
             ) : mode === "update" ? (
               <form className="grid gap-5" onSubmit={updatePassword}>
                 <div><h1 className="font-display text-2xl font-extrabold">{t("Set a new password", "নতুন পাসওয়ার্ড দাও")}</h1><p className="mt-2 text-sm text-muted-foreground">{t("Choose a new password for your account.", "তোমার অ্যাকাউন্টের জন্য নতুন পাসওয়ার্ড সেট করো।")}</p></div>
-                {!recoveryReady && <p className="text-sm text-amber-600">{t("Open the reset link from your email first.", "আগে ইমেইলে আসা রিসেট লিংকটি খোলো।")}</p>}
+                {!recoveryReady && <p className="text-sm text-amber-600">{t("Verify the email code first.", "আগে ইমেইলের কোড যাচাই করো।")}</p>}
                 <div className="grid gap-1.5"><label className="text-sm font-semibold" htmlFor="new-password">{t("New password", "নতুন পাসওয়ার্ড")}</label><input id="new-password" required minLength={6} name="new-password" type="password" autoComplete="new-password" className={input+" h-12 rounded-xl"}/></div>
                 <div className="grid gap-1.5"><label className="text-sm font-semibold" htmlFor="confirm-password">{t("Confirm password", "পাসওয়ার্ড আবার লিখো")}</label><input id="confirm-password" required minLength={6} name="confirm-password" type="password" autoComplete="new-password" className={input+" h-12 rounded-xl"}/></div>
                 <button type="submit" disabled={busy || !recoveryReady} className={btn+" h-12 w-full justify-center rounded-xl text-sm font-extrabold disabled:opacity-60"}>{busy ? t("Updating…", "আপডেট হচ্ছে…") : t("Update password", "পাসওয়ার্ড পরিবর্তন করো")}</button>
