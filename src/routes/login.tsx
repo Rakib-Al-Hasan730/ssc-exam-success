@@ -40,7 +40,7 @@ function Login() {
     }
     setBusy(true);
     const { error } = await supabase.auth.resetPasswordForEmail(address, {
-      redirectTo: `${window.location.origin}/login`,
+      redirectTo: "https://rakibeducation.vercel.app/login",
     });
     setBusy(false);
     if (error) return void toast.error(error.message);
