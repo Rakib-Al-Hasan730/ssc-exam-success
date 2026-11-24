@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Clock, Flag, ChevronLeft, ChevronRight, Send, CheckCircle2, Circle, BookOpen, ShieldCheck } from "lucide-react";
+import { Clock, ChevronLeft, ChevronRight, Send, CheckCircle2, Circle, BookOpen, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
@@ -38,15 +38,17 @@ function Mcq() {
         if (error) throw error;
         return { mode: "live", ...(data as unknown as LivePayload) };
       }
-      let query = supabase.from("mcq_questions").select("id, question, options, chapter_id").eq("subject", s);
+      let query = supabase.from("mcq_questions").select("id, question, options, chapter_id, set_name").eq("subject", s);
       if (chapter) query = query.eq("chapter_id", chapter);
+      if (set) query = query.eq("set_name", set);
       const { data: questions, error: questionError } = await query.order("created_at").limit(500);
       if (questionError) throw questionError;
       if (!questions?.length) throw new Error("এই Chapter-এ এখনো কোনো MCQ নেই।");
       let chapterTitle = "All Chapters";
       if (chapter) {
         const { data: ch } = await supabase.from("chapters").select("title, title_bn").eq("id", chapter).maybeSingle();
-        chapterTitle = lang === "bn" ? (ch?.title_bn || ch?.title || "Chapter Practice") : (ch?.title || "Chapter Practice");\n        if (set) chapterTitle += ` · ${set}`;
+        chapterTitle = lang === "bn" ? (ch?.title_bn || ch?.title || "Chapter Practice") : (ch?.title || "Chapter Practice");
+        if (set) chapterTitle += ` · ${set}`;
       }
       return { mode: "practice", questions, chapterTitle };
     },
