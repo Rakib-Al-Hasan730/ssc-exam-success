@@ -18,6 +18,7 @@ export const Route = createFileRoute("/exam/mcq")({
   validateSearch: (q: Record<string, unknown>) => ({
     s: typeof q["s"] === "string" ? q["s"] : "physics",
     chapter: typeof q["chapter"] === "string" ? q["chapter"] : undefined,
+    set: typeof q["set"] === "string" ? q["set"] : undefined,
     exam: typeof q["exam"] === "string" ? q["exam"] : undefined,
     mode: q["mode"] === "timed" ? "timed" : "practice",
   }),
@@ -27,10 +28,10 @@ export const Route = createFileRoute("/exam/mcq")({
 
 function Mcq() {
   const { t, lang } = useLang();
-  const { s, chapter, exam, mode } = Route.useSearch();
+  const { s, chapter, set, exam, mode } = Route.useSearch();
   const nav = useNavigate();
   const { data: paper, isLoading, error } = useQuery({
-    queryKey: ["mcq-paper", s, chapter, exam],
+    queryKey: ["mcq-paper", s, chapter, set, exam],
     queryFn: async (): Promise<Paper> => {
       if (exam) {
         const { data, error } = await supabase.rpc("start_live_exam", { _exam_id: exam });
@@ -45,7 +46,7 @@ function Mcq() {
       let chapterTitle = "All Chapters";
       if (chapter) {
         const { data: ch } = await supabase.from("chapters").select("title, title_bn").eq("id", chapter).maybeSingle();
-        chapterTitle = lang === "bn" ? (ch?.title_bn || ch?.title || "Chapter Practice") : (ch?.title || "Chapter Practice");
+        chapterTitle = lang === "bn" ? (ch?.title_bn || ch?.title || "Chapter Practice") : (ch?.title || "Chapter Practice");\n        if (set) chapterTitle += ` · ${set}`;
       }
       return { mode: "practice", questions, chapterTitle };
     },
@@ -54,8 +55,8 @@ function Mcq() {
 
   if (isLoading) return <div className="mx-auto max-w-3xl px-4 py-24 text-center"><div className="mx-auto mb-3 h-10 w-10 animate-spin rounded-full border-4 border-primary/20 border-t-primary"/><p className="text-sm text-muted-foreground">পরীক্ষার প্রশ্ন প্রস্তুত হচ্ছে…</p></div>;
   if (error || !paper) return <div className="mx-auto max-w-xl px-4 py-16"><div className={card+" text-center"}><p className="font-semibold text-primary">{error?.message || "পরীক্ষা লোড করা যায়নি।"}</p><Link to="/subjects" search={{s}} className={btn+" mt-5"}>ফিরে যাও</Link></div></div>;
-  if (mode === "timed" && paper.mode === "practice") return <TimedChapterExam key={chapter || s} subject={s} chapterId={chapter ?? null} paper={paper} onDone={id => nav({ to: "/result", search: { id, live: false, timed: true } })} />;
-  return <McqPaper key={exam || chapter || s} subject={s} chapterId={chapter ?? null} paper={paper} onDone={(id, live) => nav({ to: "/result", search: { id, live, timed: false } })} />;
+  if (mode === "timed" && paper.mode === "practice") return <TimedChapterExam key={`${chapter || s}-${set || "all"}`} subject={s} chapterId={chapter ?? null} paper={paper} onDone={id => nav({ to: "/result", search: { id, live: false, timed: true } })} />;
+  return <McqPaper key={exam || `${chapter || s}-${set || "all"}`} subject={s} chapterId={chapter ?? null} paper={paper} onDone={(id, live) => nav({ to: "/result", search: { id, live, timed: false } })} />;
 }
 
 
