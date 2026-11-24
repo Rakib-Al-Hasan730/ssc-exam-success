@@ -4,7 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, ArrowUp, BookOpen, BarChart3, ChevronDown, ClipboardList, GraduationCap, Home, LayoutDashboard, LogIn, LogOut, Library, ShieldCheck, Sparkles, UserRound, Languages } from "lucide-react";
+import { ArrowRight, ArrowUp, BookOpen, BarChart3, ChevronDown, ClipboardList, GraduationCap, Home, LayoutDashboard, LogIn, LogOut, Library, ShieldCheck, Sparkles, UserRound, Languages, Trophy } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { subjects } from "@/lib/data";
 
@@ -52,6 +52,7 @@ export function SiteHeader() {
     { to: "/", l: t("Home", "হোম"), mobileL: t("Home", "হোম"), icon: Home },
     { to: "/subjects", l: t("Subjects", "বিষয়সমূহ"), mobileL: t("Subjects", "বিষয়"), search: { s: undefined }, icon: Library },
     { to: "/exams", l: t("Practice & Exams", "অনুশীলন ও পরীক্ষা"), mobileL: t("Exams", "পরীক্ষা"), icon: ClipboardList },
+    { to: "/result", l: t("Results", "ফলাফল"), mobileL: t("Results", "রেজাল্ট"), icon: Trophy },
     { to: "/dashboard", l: t("My Progress", "আমার অগ্রগতি"), mobileL: t("Progress", "অগ্রগতি"), icon: BarChart3 },
   ] as const;
   const desktopLinks = [...primaryLinks, ...(isAdmin ? [{ to: "/admin", l: t("Admin", "অ্যাডমিন"), icon: ShieldCheck }] : [])];
