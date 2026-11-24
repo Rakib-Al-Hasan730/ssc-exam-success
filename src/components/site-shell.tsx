@@ -48,9 +48,9 @@ export function SiteHeader() {
   const logout = async () => { await qc.cancelQueries(); qc.clear(); await supabase.auth.signOut(); setAccountOpen(false); nav({ to: "/login", replace: true }); };
   const primaryLinks = [
     { to: "/", l: t("Home", "হোম"), icon: Home },
-    { to: "/exams", l: t("Exams", "পরীক্ষা"), icon: ClipboardList },
-    { to: "/subjects", l: t("Learn", "শেখো"), search: { s: undefined }, icon: Library },
-    { to: "/dashboard", l: t("Results", "ফলাফল"), icon: BarChart3 },
+    { to: "/exams", l: t("Practice", "অনুশীলন"), icon: ClipboardList },
+    { to: "/subjects", l: t("Subjects", "বিষয়সমূহ"), search: { s: undefined }, icon: Library },
+    { to: "/dashboard", l: t("Progress", "অগ্রগতি"), icon: BarChart3 },
   ] as const;
   const desktopLinks = [...primaryLinks, ...(isAdmin ? [{ to: "/admin", l: t("Admin", "অ্যাডমিন"), icon: ShieldCheck }] : [])];
   const initial = user?.email?.trim()?.charAt(0)?.toUpperCase() || "S";
