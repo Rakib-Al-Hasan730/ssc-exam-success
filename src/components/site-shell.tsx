@@ -48,14 +48,14 @@ export function SiteHeader() {
   const logout = async () => { await qc.cancelQueries(); qc.clear(); await supabase.auth.signOut(); setAccountOpen(false); nav({ to: "/login", replace: true }); };
   const primaryLinks = [
     { to: "/", l: t("Home", "হোম"), icon: Home },
-    { to: "/exams", search: { mode: "practice" }, l: t("Practice Exam", "অনুশীলন পরীক্ষা"), icon: ClipboardList },
+    { to: "/exams", l: t("Practice Exam", "অনুশীলন পরীক্ষা"), icon: ClipboardList },
     { to: "/subjects", l: t("Subjects", "বিষয়সমূহ"), search: { s: undefined }, icon: Library },
     { to: "/dashboard", l: t("Progress", "অগ্রগতি"), icon: BarChart3 },
   ] as const;
   // These shortcuts intentionally lead to existing, working destinations.
   const desktopLinks = [
     ...primaryLinks,
-    { to: "/exams", search: { mode: "live" }, l: t("Live Exam", "লাইভ পরীক্ষা"), icon: Radio },
+    { to: "/live-exams", l: t("Live Exam", "লাইভ পরীক্ষা"), icon: Radio },
     { to: "/dashboard", l: t("Results", "ফলাফল"), icon: BarChart3 },
     { to: "/dashboard", l: t("Profile", "প্রোফাইল"), icon: UserRound },
     { to: "/#help", l: t("Help", "সহায়তা"), icon: BookOpen },
@@ -80,7 +80,7 @@ export function SiteHeader() {
       <div className="page-container flex h-[4.5rem] items-center justify-between gap-3">
         <Link to="/" className="group flex min-w-0 items-center gap-3">
           <span className="relative grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-[15px] bg-hero text-white shadow-lg shadow-primary/20 transition duration-300 group-hover:-rotate-6 group-hover:scale-105"><GraduationCap className="h-[21px] w-[21px]" /><span className="absolute -right-1 -top-1 h-4 w-4 rounded-full bg-white/20 blur-sm" /></span>
-          <span className="min-w-0"><span className="block truncate font-display text-[15px] font-extrabold leading-tight tracking-[-.04em] text-foreground sm:text-[17px]">SSC Exam Success</span><span className="mt-1 hidden items-center gap-1 text-[9px] font-bold uppercase tracking-[.19em] text-muted-foreground sm:flex"><Sparkles className="h-3 w-3 text-amber-500" /> Learn · Practice · Succeed</span></span>
+          <span className="min-w-0"><span className="block truncate font-display text-[15px] font-extrabold leading-tight tracking-[-.04em] text-foreground sm:text-[17px]">RAKIB EDUCATION</span><span className="mt-1 hidden items-center gap-1 text-[9px] font-bold uppercase tracking-[.19em] text-muted-foreground sm:flex"><Sparkles className="h-3 w-3 text-amber-500" /> Learn · Practice · Succeed</span></span>
         </Link>
         <nav aria-label="Main navigation" className="site-primary-nav hidden items-center gap-1 rounded-2xl border border-border/60 bg-muted/45 p-1 md:flex">
           {desktopLinks.map(x => <Link key={x.to} to={x.to} search={"search" in x ? x.search : {}} activeOptions={{ exact: x.to === "/" }} activeProps={{ className: "is-active" }} className="site-primary-nav-link">{x.l}</Link>)}
@@ -106,7 +106,7 @@ export function SiteHeader() {
 
     </header>
     {accountOpen && <div className="mobile-account-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) setAccountOpen(false); }}><section ref={sheetRef} className="mobile-account-sheet" role="dialog" aria-modal="true" aria-label={t("Account menu", "অ্যাকাউন্ট মেনু")}><div className="mobile-sheet-handle" /><div className="mobile-account-identity"><span className="site-avatar">{initial}</span><div><h2>{(user?.email?.endsWith("@phone.ssc-exam-success.com") ? accountLabel(user.email) : user?.email?.split("@")[0]) || t("Welcome", "স্বাগতম")}</h2><p>{accountLabel(user?.email) || t("Your SSC study space", "তোমার এসএসসি প্রস্তুতির জায়গা")}</p></div></div>{user ? <><Link to="/dashboard" onClick={() => setAccountOpen(false)}><UserRound />{t("My account", "আমার অ্যাকাউন্ট")}</Link>{isAdmin && <Link to="/admin" onClick={() => setAccountOpen(false)}><ShieldCheck />{t("Admin panel", "অ্যাডমিন প্যানেল")}</Link>}<button type="button" onClick={() => setLang(lang === "en" ? "bn" : "en")}><Languages />{t("Language", "ভাষা")}<span>{lang === "en" ? "EN | বাং" : "বাং | EN"}</span></button><button type="button" className="mobile-sheet-logout" onClick={logout}><LogOut />{t("Logout", "লগআউট")}</button></> : <><Link to="/login" onClick={() => setAccountOpen(false)}><LogIn />{t("Login", "লগইন")}</Link><Link to="/register" onClick={() => setAccountOpen(false)}><UserRound />{t("Create account", "অ্যাকাউন্ট তৈরি")}</Link><button type="button" onClick={() => setLang(lang === "en" ? "bn" : "en")}><Languages />{t("Language", "ভাষা")}<span>{lang === "en" ? "EN | বাং" : "বাং | EN"}</span></button></>}</section></div>}
-    {!hideMobileTabs && <nav className="mobile-bottom-nav" aria-label="Primary navigation">{[...primaryLinks, { to: "/exams", search: { mode: "live" }, l: t("Live Exam", "লাইভ পরীক্ষা"), icon: Radio }].map((item, index) => {const Icon=item.icon;return <Link key={`${item.to}-${index}`} to={item.to} search={"search" in item ? item.search : {}} activeOptions={{exact:item.to==="/"}} activeProps={{className:"is-active"}} className="mobile-bottom-nav-item"><span className="mobile-bottom-nav-icon"><Icon size={21}/></span><span>{item.l}</span></Link>;})}</nav>}
+    {!hideMobileTabs && <nav className="mobile-bottom-nav" aria-label="Primary navigation">{[...primaryLinks, { to: "/live-exams", l: t("Live Exam", "লাইভ পরীক্ষা"), icon: Radio }].map((item, index) => {const Icon=item.icon;return <Link key={`${item.to}-${index}`} to={item.to} search={"search" in item ? item.search : {}} activeOptions={{exact:item.to==="/"}} activeProps={{className:"is-active"}} className="mobile-bottom-nav-item"><span className="mobile-bottom-nav-icon"><Icon size={21}/></span><span>{item.l}</span></Link>;})}</nav>}
     {showBackToTop && <button type="button" className="site-back-to-top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label={t("Back to top", "উপরে ফিরে যাও")}><ArrowUp className="h-4 w-4" /><span>{t("Top", "উপরে")}</span></button>}
   </>);
 }
@@ -116,14 +116,14 @@ export function SiteFooter() {
   return <footer id="help" className="site-footer relative mt-16 overflow-hidden border-t border-border/70 bg-card">
     <div className="pointer-events-none absolute -right-24 -top-28 h-72 w-72 rounded-full bg-sky-400/10 blur-3xl" />
     <div className="page-container relative grid gap-10 py-10 sm:grid-cols-[1.5fr_1fr_1fr] sm:py-12">
-      <div><Link to="/" className="inline-flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-[15px] bg-hero text-white shadow-md shadow-primary/15"><GraduationCap className="h-5 w-5" /></span><span className="font-display text-base font-extrabold tracking-tight text-foreground">SSC Exam Success</span></Link>
+      <div><Link to="/" className="inline-flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-[15px] bg-hero text-white shadow-md shadow-primary/15"><GraduationCap className="h-5 w-5" /></span><span className="font-display text-base font-extrabold tracking-tight text-foreground">RAKIB EDUCATION</span></Link>
         <p className="mt-4 max-w-sm text-sm leading-6 text-muted-foreground">{t("Learn with purpose. Practice with confidence. Make every exam count.", "লক্ষ্য নিয়ে শেখো, আত্মবিশ্বাসের সঙ্গে অনুশীলন করো, প্রতিটি পরীক্ষায় এগিয়ে যাও।")}</p>
         <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-emerald-500/15 bg-emerald-500/5 px-3 py-1.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />{t("Made for SSC learners", "এসএসসি শিক্ষার্থীদের জন্য")}</div>
       </div>
       <div><h3 className="text-[11px] font-extrabold uppercase tracking-[.16em] text-foreground">{t("Explore", "এক্সপ্লোর")}</h3><div className="footer-link-list mt-4 grid gap-3 text-sm font-medium text-muted-foreground"><Link to="/">{t("Home", "হোম")}</Link><Link to="/subjects" search={{ s: undefined }}>{t("Subjects & Chapters", "বিষয় ও অধ্যায়")}</Link><Link to="/exams">{t("Examinations", "পরীক্ষাসমূহ")}</Link><Link to="/dashboard">{t("Results & Progress", "ফলাফল ও অগ্রগতি")}</Link><Link to="/login">{t("Student Login", "শিক্ষার্থী লগইন")}</Link></div></div>
       <div><h3 className="text-[11px] font-extrabold uppercase tracking-[.16em] text-foreground">{t("Your next step", "পরবর্তী ধাপ")}</h3><p className="mt-4 text-sm leading-6 text-muted-foreground">{t("Build a daily practice habit and track your progress as you prepare for the SSC exam.", "এসএসসি পরীক্ষার প্রস্তুতিতে প্রতিদিন অনুশীলন করো এবং নিজের অগ্রগতি দেখো।")}</p><Link to="/subjects" search={{ s: undefined }} className="mt-4 inline-flex items-center gap-2 text-xs font-extrabold text-primary transition hover:gap-3">{t("Start learning", "শেখা শুরু করো")}<ArrowRight className="h-3.5 w-3.5" /></Link></div>
     </div>
-    <div className="border-t border-border/70"><div className="page-container flex flex-col items-center justify-between gap-2 py-4 text-center text-[11px] text-muted-foreground sm:flex-row sm:text-left"><span>© {new Date().getFullYear()} SSC Exam Success. {t("All rights reserved.", "সর্বস্বত্ব সংরক্ষিত।")}</span><span>{t("Made for focused learning.", "মনোযোগী শিক্ষার্থীদের জন্য তৈরি।")}</span></div></div>
+    <div className="border-t border-border/70"><div className="page-container flex flex-col items-center justify-between gap-2 py-4 text-center text-[11px] text-muted-foreground sm:flex-row sm:text-left"><span>© {new Date().getFullYear()} RAKIB EDUCATION. {t("All rights reserved.", "সর্বস্বত্ব সংরক্ষিত।")}</span><span>{t("Made for focused learning.", "মনোযোগী শিক্ষার্থীদের জন্য তৈরি।")}</span></div></div>
   </footer>;
 }
 
