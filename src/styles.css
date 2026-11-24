@@ -5892,3 +5892,90 @@ textarea,select,[contenteditable="true"]) {
     font-size: 9px !important;
   }
 }
+
+
+/* Screenshot-driven fix: pin card header, headline and MCQ count to separate zones.
+   Absolute zones prevent the chapter heading from flowing underneath the badge. */
+.chapter-library-card {
+  position: relative !important;
+  display: block !important;
+  aspect-ratio: 4 / 3 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+.chapter-library-card .chapter-card-header {
+  position: absolute !important;
+  top: 10px !important;
+  left: 10px !important;
+  right: 10px !important;
+  z-index: 5 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+}
+.chapter-library-card .chapter-card-title {
+  position: absolute !important;
+  z-index: 3 !important;
+  top: 28px !important;
+  right: 9px !important;
+  bottom: 27px !important;
+  left: 9px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 4px !important;
+  color: #fff !important;
+  text-align: center !important;
+  font-size: clamp(17px, 4.2vw, 21px) !important;
+  font-weight: 950 !important;
+  line-height: 1.2 !important;
+  letter-spacing: -.025em !important;
+  text-shadow: 0 2px 5px rgba(0,0,0,.42) !important;
+  overflow-wrap: anywhere !important;
+}
+.chapter-library-card .chapter-card-count {
+  position: absolute !important;
+  z-index: 5 !important;
+  right: 8px !important;
+  bottom: 8px !important;
+  left: 8px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  color: rgba(255,255,255,.94) !important;
+  font-size: 10px !important;
+  line-height: 1.1 !important;
+}
+.chapter-library-card .chapter-card-subtitle { display: none !important; }
+@media (max-width: 767px) {
+  .chapter-library-card .chapter-card-header {
+    top: 9px !important;
+    left: 9px !important;
+    right: 9px !important;
+  }
+  .chapter-library-card .chapter-card-title {
+    top: 30px !important;
+    right: 8px !important;
+    bottom: 26px !important;
+    left: 8px !important;
+    font-size: clamp(16px, 4.25vw, 20px) !important;
+    line-height: 1.18 !important;
+  }
+  .chapter-library-card .chapter-card-count {
+    right: 6px !important;
+    bottom: 7px !important;
+    left: 6px !important;
+    font-size: 9px !important;
+  }
+}
