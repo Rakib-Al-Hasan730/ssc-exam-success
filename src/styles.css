@@ -5698,3 +5698,33 @@ textarea,select,[contenteditable="true"]) {
     height:11px !important;
   }
 }
+
+
+/* Refined mobile chapter tile balance: slightly taller, centered content, stronger titles. */
+@media (max-width:767px) {
+  .chapter-library-card {
+    height:100px !important;
+    min-height:100px !important;
+    max-height:100px !important;
+    padding:9px 10px !important;
+    justify-content:center !important;
+    gap:0 !important;
+  }
+  .chapter-library-card > span:first-of-type {
+    flex:0 0 auto !important;
+    min-height:24px !important;
+  }
+  .chapter-library-card > span:nth-of-type(2) {
+    margin-top:6px !important;
+    font-size:14.5px !important;
+    line-height:1.28 !important;
+    font-weight:900 !important;
+    text-align:left !important;
+  }
+  .chapter-library-card > span:last-child {
+    margin-top:5px !important;
+    padding-top:0 !important;
+    font-size:10px !important;
+    line-height:1.15 !important;
+  }
+}
