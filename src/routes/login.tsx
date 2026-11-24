@@ -8,6 +8,8 @@ import { normalizeBangladeshPhone, phoneToAuthEmail } from "@/lib/student-auth";
 import { legacyPhoneLogin } from "@/lib/legacy-login.functions";
 import { btn, input, meta } from "@/components/site-shell";
 
+const PASSWORD_RESET_REDIRECT = "https://rakibeducation.vercel.app/login";
+
 export const Route = createFileRoute("/login")({
   head: () => meta("Account Login", "Log in to RAKIB EDUCATION."),
   component: Login,
@@ -40,7 +42,7 @@ function Login() {
     }
     setBusy(true);
     const { error } = await supabase.auth.resetPasswordForEmail(address, {
-      redirectTo: `${window.location.origin}/login`,
+      redirectTo: PASSWORD_RESET_REDIRECT,
     });
     setBusy(false);
     if (error) return void toast.error(error.message);
