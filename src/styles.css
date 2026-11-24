@@ -6203,3 +6203,52 @@ textarea,select,[contenteditable="true"]) {
     padding: 23px !important;
   }
 }
+
+
+/* Desktop-wide page layout: use the available monitor width across every route.
+   Mobile and tablet sizing is intentionally untouched. */
+@media (min-width: 1024px) {
+  .page-container {
+    width: min(96vw, 1760px) !important;
+    max-width: 1760px !important;
+  }
+  .exam-hub {
+    width: 100% !important;
+    max-width: none !important;
+    margin-inline: auto !important;
+    padding-left: clamp(30px, 2.6vw, 54px) !important;
+    padding-right: clamp(30px, 2.6vw, 54px) !important;
+  }
+  /* Four roomy subject cards on standard desktop screens. */
+  .exam-hub > div.grid.gap-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    column-gap: clamp(20px, 1.6vw, 30px) !important;
+    row-gap: 26px !important;
+  }
+  .exam-hub .exam-subject-card {
+    min-width: 0 !important;
+    min-height: 252px !important;
+    padding: clamp(20px, 1.6vw, 28px) !important;
+  }
+  .exam-hub .exam-subject-card h3 {
+    font-size: clamp(19px, 1.35vw, 23px) !important;
+  }
+}
+@media (min-width: 1600px) {
+  .exam-hub > div.grid.gap-4 {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    column-gap: 26px !important;
+    row-gap: 30px !important;
+  }
+  .exam-hub .exam-subject-card {
+    min-height: 270px !important;
+    padding: 26px !important;
+  }
+}
+/* Keep content centered and readable on very wide displays, not stretched edge-to-edge. */
+@media (min-width: 1920px) {
+  .page-container {
+    width: min(94vw, 1840px) !important;
+    max-width: 1840px !important;
+  }
+}
