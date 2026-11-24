@@ -52,7 +52,15 @@ export function SiteHeader() {
     { to: "/subjects", l: t("Subjects", "বিষয়সমূহ"), search: { s: undefined }, icon: Library },
     { to: "/dashboard", l: t("Progress", "অগ্রগতি"), icon: BarChart3 },
   ] as const;
-  const desktopLinks = [...primaryLinks, ...(isAdmin ? [{ to: "/admin", l: t("Admin", "অ্যাডমিন"), icon: ShieldCheck }] : [])];
+  // These shortcuts intentionally lead to existing, working destinations.
+  const desktopLinks = [
+    ...primaryLinks,
+    { to: "/exams", l: t("Live Exam", "লাইভ পরীক্ষা"), icon: GraduationCap },
+    { to: "/dashboard", l: t("Results", "ফলাফল"), icon: BarChart3 },
+    { to: "/dashboard", l: t("Profile", "প্রোফাইল"), icon: UserRound },
+    { to: "/#help", l: t("Help", "সহায়তা"), icon: BookOpen },
+    ...(isAdmin ? [{ to: "/admin", l: t("Admin", "অ্যাডমিন"), icon: ShieldCheck }] : []),
+  ];
   const initial = user?.email?.trim()?.charAt(0)?.toUpperCase() || "S";
   useEffect(() => {
     if (!accountOpen) return;
@@ -105,7 +113,7 @@ export function SiteHeader() {
 
 export function SiteFooter() {
   const { t } = useLang();
-  return <footer className="site-footer relative mt-16 overflow-hidden border-t border-border/70 bg-card">
+  return <footer id="help" className="site-footer relative mt-16 overflow-hidden border-t border-border/70 bg-card">
     <div className="pointer-events-none absolute -right-24 -top-28 h-72 w-72 rounded-full bg-sky-400/10 blur-3xl" />
     <div className="page-container relative grid gap-10 py-10 sm:grid-cols-[1.5fr_1fr_1fr] sm:py-12">
       <div><Link to="/" className="inline-flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-[15px] bg-hero text-white shadow-md shadow-primary/15"><GraduationCap className="h-5 w-5" /></span><span className="font-display text-base font-extrabold tracking-tight text-foreground">SSC Exam Success</span></Link>
