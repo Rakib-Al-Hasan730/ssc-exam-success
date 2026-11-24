@@ -4910,3 +4910,13 @@ a.subject-choice-card, a.chapter-library-card, a.subject-mini-card, a.learning-p
   .exam-subject-card, .exam-live-card, .dashboard-stat-card, .admin-stat-card,
   .how-step-card, .subject-mini-card, .learning-path-card { transition:none !important; }
 }
+
+/* Stretch the sole action link over its card so the full surface is tappable. */
+.exam-subject-card, .exam-live-card { position:relative; }
+.exam-subject-card > .exam-subject-link, .exam-live-card > a { position:static; }
+.exam-subject-card > .exam-subject-link::after, .exam-live-card > a::after {
+  content:""; position:absolute; inset:0; z-index:2; border-radius:inherit;
+}
+.exam-subject-card > .exam-subject-link:focus-visible::after, .exam-live-card > a:focus-visible::after {
+  outline:3px solid var(--premium-cyan); outline-offset:3px;
+}
