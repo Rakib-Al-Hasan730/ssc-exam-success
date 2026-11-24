@@ -5389,7 +5389,7 @@ select:focus-visible {
     position: fixed !important;
     z-index: 80 !important;
     right: 0 !important;
-    bottom: 16px !important;
+    bottom: 8px !important;
     left: 0 !important;
     display: grid !important;
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
