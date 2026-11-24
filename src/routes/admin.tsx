@@ -357,6 +357,7 @@ function Admin() {
         <form onSubmit={e=>void createLiveExam(e)} className={card+" grid gap-3"}>
           <h2 className="font-semibold text-primary">Create Scheduled Live Exam</h2>
           <input value={examTitle} onChange={e=>setExamTitle(e.target.value)} className={input} placeholder="Exam title (e.g. Chemistry Chapter 1 Live Test)"/>
+          <label className="grid gap-1 text-xs text-muted-foreground">Question Set<select value={examSetName} onChange={e=>setExamSetName(e.target.value)} className={input}><option value="__all__">All Sets</option>{Array.from(new Set((data?.questions ?? []).filter(q=>q.subject===subject && (chapterId==="__all__" || q.chapter_id===chapterId)).map(q=>q.set_name || "Set 1"))).sort().map(name=><option key={name} value={name}>{name}</option>)}</select></label>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="grid gap-1 text-xs text-muted-foreground">Start time<input type="datetime-local" value={examStart} onChange={e=>setExamStart(e.target.value)} className={input}/></label>
             <label className="grid gap-1 text-xs text-muted-foreground">Registration / exam closes<input type="datetime-local" value={examEnd} onChange={e=>setExamEnd(e.target.value)} className={input}/></label>
