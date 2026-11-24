@@ -33,31 +33,39 @@ function Login() {
       <form className="mx-auto grid max-w-md gap-5" onSubmit={async (e) => {
         e.preventDefault();
         const f = new FormData(e.currentTarget);
-        const rawPhone = String(f.get("phone") ?? "").trim();
+        const identifier = String(f.get("identifier") ?? "").trim();
         const password = String(f.get("password") ?? "");
-        let phone: string;
-        try {
-          phone = normalizeBangladeshPhone(rawPhone);
-        } catch {
-          return void toast.error(t("Enter a valid Bangladeshi mobile number", "সঠিক বাংলাদেশি মোবাইল নম্বর দাও"));
-        }
+        if (!identifier) return void toast.error(t("Enter your email or phone number", "ইমেইল অথবা ফোন নম্বর লিখো"));
         setBusy(true);
-        const { error: phoneError } = await supabase.auth.signInWithPassword({ phone, password });
-        let { error } = phoneError
-          ? await supabase.auth.signInWithPassword({ email: phoneToAuthEmail(phone), password })
-          : { error: null };
-        if (error) {
-          const legacy = await legacyPhoneLogin({ data: { phone, password } }).catch(() => null);
-          if (legacy) ({ error } = await supabase.auth.setSession(legacy));
+        let error: { message: string } | null = null;
+        if (identifier.includes("@")) {
+          const result = await supabase.auth.signInWithPassword({ email: identifier.toLowerCase(), password });
+          error = result.error;
+        } else {
+          try {
+            const phone = normalizeBangladeshPhone(identifier);
+            const result = await supabase.auth.signInWithPassword({ phone, password });
+            error = result.error;
+            if (error) {
+              const legacyResult = await supabase.auth.signInWithPassword({ email: phoneToAuthEmail(phone), password });
+              error = legacyResult.error;
+            }
+            if (error) {
+              const legacy = await legacyPhoneLogin({ data: { phone, password } }).catch(() => null);
+              if (legacy) ({ error } = await supabase.auth.setSession(legacy));
+            }
+          } catch {
+            error = { message: "Invalid email or phone number" };
+          }
         }
         setBusy(false);
-        if (error) return void toast.error(t("Phone number or password is incorrect", "ফোন নম্বর অথবা পাসওয়ার্ড ভুল"));
+        if (error) return void toast.error(t("Email/phone or password is incorrect", "ইমেইল/ফোন নম্বর অথবা পাসওয়ার্ড ভুল"));
         nav({ to: "/dashboard" });
       }}>
         <div className="mb-1"><div className="mb-2 inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-primary/70"><ShieldCheck className="h-3.5 w-3.5"/> Secure student access</div><h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">{t("Student Login", "শিক্ষার্থী লগইন")}</h1></div>
         <div className="grid gap-1.5">
-          <label htmlFor="login-phone" className="text-sm font-semibold">{t("Enter your phone number", "তোমার ফোন নম্বর লিখো")}</label>
-          <input id="login-phone" required name="phone" className={input+" h-12 rounded-xl"} type="tel" inputMode="tel" autoComplete="tel" placeholder="01XXXXXXXXX" />
+          <label htmlFor="login-identifier" className="text-sm font-semibold">{t("Email address or phone number", "ইমেইল অথবা ফোন নম্বর")}</label>
+          <input id="login-identifier" required name="identifier" className={input+" h-12 rounded-xl"} type="text" autoComplete="username" placeholder="name@example.com" />
         </div>
         <div className="grid gap-1.5">
           <label htmlFor="login-password" className="text-sm font-semibold">{t("Enter your password", "তোমার পাসওয়ার্ড লিখো")}</label>
