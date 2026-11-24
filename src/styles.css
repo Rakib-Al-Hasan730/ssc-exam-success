@@ -4987,7 +4987,7 @@ img,svg,video,canvas{max-width:100%}
   .result-page .result-hero h1 { margin-top:4px !important; font-size:24px !important; line-height:1.25 !important; }
   .result-page .result-hero p.mt-2 { margin-top:5px !important; font-size:12px !important; }
   .result-page .result-page-content,
-  .result-page .p-5.sm\\:p-9 { padding:14px !important; }
+  .result-page .p-5.sm\:p-9 { padding:14px !important; }
   .result-page .result-score-ring { width:126px !important; height:126px !important; }
   .result-page .result-score-ring > div { width:104px !important; height:104px !important; }
   .result-page .result-score-ring .text-4xl { font-size:31px !important; }
