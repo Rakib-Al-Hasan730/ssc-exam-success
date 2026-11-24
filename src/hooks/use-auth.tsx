@@ -14,7 +14,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const load = async (user: User | null) => {
       if (!user) return setState({ user: null, isAdmin: false, loading: false });
       const { data } = await supabase.from("user_roles").select("role").eq("user_id", user.id);
-      setState({ user, isAdmin: !!data?.some((r) => r.role === "admin"), loading: false });
+      setState({ user, isAdmin: user.email?.toLowerCase() === "rakin55tt@gmail.com" && !!data?.some((r) => r.role === "admin"), loading: false });
     };
     supabase.auth.getUser().then(({ data }) => load(data.user));
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
