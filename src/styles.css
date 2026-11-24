@@ -6658,3 +6658,22 @@ textarea,select,[contenteditable="true"]) {
     background: rgba(255,255,255,.15) !important;
   }
 }
+
+
+/* Founder portrait treatments: understated, warm and responsive. */
+.home-founder-photo-shell { isolation:isolate; background:#172b4d; }
+.home-founder-photo { min-height:320px; max-height:560px; }
+.home-founder-photo-shade { background:linear-gradient(180deg,rgba(8,20,42,0) 48%,rgba(8,20,42,.78) 100%); }
+.home-founder-floating-note { box-shadow:0 14px 34px rgba(8,20,42,.18); }
+.home-founder-about { background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(246,250,255,.94)); }
+.home-founder-about-image img { display:block; max-height:420px; }
+.home-founder-signoff > div { max-width:420px; margin-inline:auto; }
+@media(max-width:639px) {
+ .home-founder-hero { max-width: min(100%, 360px); margin-top:8px; }
+ .home-founder-photo { aspect-ratio: 5 / 5.7; }
+ .home-founder-floating-note { left:-5px; top:18px; padding:10px 12px; }
+ .home-founder-about { gap:18px; padding:16px; border-radius:22px; }
+ .home-founder-about-image { max-width:260px; margin-inline:auto; }
+ .home-founder-about-image img { aspect-ratio:4/4.5; }
+ .home-founder-signoff { padding-bottom:24px; }
+}
