@@ -2793,8 +2793,8 @@ p { text-wrap:pretty;letter-spacing:0; }
 .site-header .site-header-inner>a{gap:9px!important}
 .site-header .site-header-inner>a>span:first-child{width:36px!important;height:36px!important;border-radius:12px!important}
 .site-header .site-language-toggle{min-height:38px!important;padding:7px 11px!important;font-size:12px!important}
-.mobile-bottom-nav{position:fixed;z-index:80;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));min-height:calc(64px + env(safe-area-inset-bottom));padding:6px 8px calc(6px + env(safe-area-inset-bottom));border-top:1px solid rgba(148,163,184,.22);background:rgba(255,255,255,.95);box-shadow:0 -8px 28px rgba(15,23,42,.08)}
-.mobile-bottom-nav-item{min-width:48px;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:transparent;color:#64748B;font-size:12px;font-weight:700;line-height:1.2;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.mobile-bottom-nav{position:fixed;z-index:80;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));min-height:calc(66px + env(safe-area-inset-bottom));padding:6px 8px calc(6px + env(safe-area-inset-bottom));border-top:1px solid rgba(148,163,184,.22);background:rgba(255,255,255,.95);box-shadow:0 -8px 28px rgba(15,23,42,.08)}
+.mobile-bottom-nav-item{min-width:48px;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:transparent;color:#64748B;font-size:10px;font-weight:750;line-height:1.2;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .mobile-bottom-nav-icon{position:relative;display:grid;place-items:center;width:38px;height:30px;border-radius:999px}
 .mobile-bottom-nav-item.is-active{color:#4F46E5}.mobile-bottom-nav-item.is-active .mobile-bottom-nav-icon{background:#EEF0FF;color:#4F46E5}
 .mobile-bottom-nav-item.is-active .mobile-bottom-nav-icon:after{content:"";position:absolute;bottom:-3px;width:14px;height:3px;border-radius:99px;background:linear-gradient(90deg,#6366F1,#22D3EE)}
@@ -6424,3 +6424,18 @@ textarea,select,[contenteditable="true"]) {
     font-size: 15px !important;
   }
 }
+
+
+/* Clear, prominent exam-mode cards shared by desktop and mobile. */
+.exam-hub-switch { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; padding:0; background:transparent; border:0; }
+.exam-hub-switch button { position:relative; display:flex; min-height:104px; align-items:center; justify-content:flex-start; gap:13px; padding:18px 20px; border:1px solid rgba(99,102,241,.16); border-radius:22px; background:linear-gradient(135deg,#fff 0%,#f4f5ff 58%,#effaff 100%); color:#334155; text-align:left; font-size:15px; font-weight:800; box-shadow:0 10px 28px rgba(49,46,129,.08),inset 0 1px 0 #fff; transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease; }
+.exam-hub-switch button svg { width:27px; height:27px; flex:none; padding:5px; box-sizing:content-box; border-radius:13px; background:#e7eaff; color:#5145cd; }
+.exam-hub-switch button span { margin-left:auto; display:grid; min-width:32px; height:32px; place-items:center; padding:0 9px; border-radius:999px; background:rgba(99,102,241,.09); color:#5145cd; font-size:12px; }
+.exam-hub-switch button:first-child { background:linear-gradient(130deg,#ecfdf5 0%,#f0fdfa 54%,#eff6ff 100%); border-color:rgba(16,185,129,.2); }
+.exam-hub-switch button:first-child svg { background:#d1fae5; color:#047857; }
+.exam-hub-switch button:last-child { background:linear-gradient(130deg,#eef2ff 0%,#eff6ff 54%,#f0f9ff 100%); border-color:rgba(99,102,241,.22); }
+.exam-hub-switch button:last-child svg { background:#dbeafe; color:#1d4ed8; }
+.exam-hub-switch button.is-active { outline:2px solid rgba(79,70,229,.45); outline-offset:2px; box-shadow:0 14px 32px rgba(79,70,229,.15),inset 0 1px 0 #fff; transform:translateY(-2px); }
+.exam-hub-switch button:hover { transform:translateY(-3px); box-shadow:0 16px 34px rgba(49,46,129,.14),inset 0 1px 0 #fff; }
+@media(max-width:767px) { .mobile-bottom-nav { grid-template-columns:repeat(5,minmax(0,1fr)); } .mobile-bottom-nav-item { min-width:0; font-size:9px; gap:1px; } .mobile-bottom-nav-icon { width:34px; height:28px; } .exam-hub-switch { gap:9px; } .exam-hub-switch button { min-height:94px; padding:12px 11px; gap:8px; border-radius:17px; font-size:12px; } .exam-hub-switch button svg { width:22px; height:22px; padding:4px; } .exam-hub-switch button span { min-width:25px; height:25px; padding:0 6px; font-size:10px; } }
+@media(prefers-reduced-motion:reduce) { .exam-hub-switch button { transition:none; } .exam-hub-switch button:hover,.exam-hub-switch button.is-active { transform:none; } }
