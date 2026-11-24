@@ -6071,3 +6071,98 @@ textarea,select,[contenteditable="true"]) {
   .chapter-library-card:hover { transform: none !important; }
   .chapter-library-card:hover::after { animation: none !important; }
 }
+
+
+/* Premium practice hub: glass subject cards, readable contrast, shine and touch feedback. */
+.exam-subject-card {
+ position:relative!important; isolation:isolate!important; overflow:hidden!important;
+ min-height:224px!important; border:1px solid rgba(255,255,255,.46)!important;
+ border-radius:22px!important; color:#fff!important;
+ background:linear-gradient(135deg,#263B83 0%,#315CC0 55%,#087F9A 100%)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.48),0 10px 24px rgba(24,43,91,.22)!important;
+ transition:transform .28s cubic-bezier(.2,.75,.25,1),box-shadow .28s ease,filter .28s ease!important;
+}
+.exam-subject-card::before {
+ content:"";position:absolute;z-index:-1;width:190px;height:190px;right:-62px;top:-88px;
+ border:1px solid rgba(255,255,255,.34);border-radius:50%;
+ background:radial-gradient(circle at 35% 65%,rgba(255,255,255,.25),rgba(255,255,255,.035) 62%,transparent 70%);
+ box-shadow:0 0 0 12px rgba(255,255,255,.035),0 0 0 27px rgba(255,255,255,.025);pointer-events:none;
+}
+.exam-subject-card::after {
+ content:"";position:absolute;z-index:4;top:-35%;bottom:-35%;left:-78%;width:48%;
+ pointer-events:none;opacity:0;transform:skewX(-22deg);
+ background:linear-gradient(90deg,transparent,rgba(255,255,255,.62),rgba(255,255,255,.16),transparent);
+}
+.exam-subject-card.tone-violet{background:linear-gradient(132deg,#39236F,#6243A0 55%,#315C9C)!important}
+.exam-subject-card.tone-blue{background:linear-gradient(132deg,#183A78,#245DAA 55%,#087D9C)!important}
+.exam-subject-card.tone-cyan{background:linear-gradient(132deg,#16466F,#13799A 55%,#1595A0)!important}
+.exam-subject-card.tone-teal{background:linear-gradient(132deg,#104C4B,#08786F 55%,#176D91)!important}
+.exam-subject-card.tone-amber{background:linear-gradient(132deg,#70421B,#A76525 55%,#8B4770)!important}
+.exam-subject-card.tone-rose{background:linear-gradient(132deg,#762B55,#A13F70 55%,#634B9C)!important}
+.exam-subject-card.tone-indigo{background:linear-gradient(132deg,#282B70,#454AA5 55%,#176D91)!important}
+.exam-subject-card.tone-green{background:linear-gradient(132deg,#18553E,#23805C 55%,#176D91)!important}
+.exam-subject-card .exam-subject-emoji{
+ width:48px!important;height:48px!important;color:#fff!important;border:1px solid rgba(255,255,255,.4)!important;
+ border-radius:16px!important;background:linear-gradient(145deg,rgba(255,255,255,.3),rgba(255,255,255,.1))!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.42),0 5px 13px rgba(4,18,50,.18)!important;
+ backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+}
+.exam-subject-card .exam-subject-index{color:rgba(255,255,255,.78)!important;font-weight:900!important;text-shadow:0 1px 4px rgba(0,0,0,.25)}
+.exam-subject-card h3{
+ position:relative;z-index:2;margin-top:16px!important;color:#fff!important;
+ font-size:clamp(18px,1.5vw,21px)!important;font-weight:900!important;line-height:1.28!important;
+ letter-spacing:-.025em!important;text-shadow:0 2px 6px rgba(0,0,0,.36)!important;
+}
+.exam-subject-card .exam-subject-meta{
+ position:relative;z-index:2;gap:10px 15px!important;color:rgba(255,255,255,.94)!important;
+ font-size:12px!important;font-weight:750!important;text-shadow:0 1px 3px rgba(0,0,0,.28);
+}
+.exam-subject-card .exam-subject-meta svg{color:#D7F3FF!important;filter:drop-shadow(0 1px 2px rgba(0,0,0,.2))}
+.exam-subject-card .exam-subject-link{
+ position:relative;z-index:5;margin-top:auto!important;padding:12px 12px 0!important;
+ border-top:1px solid rgba(255,255,255,.24);color:#fff!important;font-size:13px!important;font-weight:900!important;
+ text-shadow:0 1px 3px rgba(0,0,0,.28);
+}
+.exam-subject-card .exam-subject-link svg{color:#D9F5FF!important}
+@keyframes exam-subject-glass-sweep{0%{left:-78%;opacity:0}12%{opacity:.92}100%{left:138%;opacity:0}}
+@media(hover:hover) and (pointer:fine){
+ .exam-subject-card:hover{transform:translateY(-5px) scale(1.018)!important;filter:saturate(1.12) brightness(1.07)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.66),0 18px 34px rgba(18,36,82,.32),0 0 0 1px rgba(255,255,255,.16)!important}
+ .exam-subject-card:hover::after{animation:exam-subject-glass-sweep .85s ease-out 1}
+ .exam-subject-card:hover .exam-subject-emoji{transform:translateY(-2px) rotate(-3deg)}
+}
+.exam-subject-card:active{transform:scale(.975)!important;filter:brightness(.98) saturate(1.05)!important;box-shadow:inset 0 2px 8px rgba(5,18,45,.2),0 4px 10px rgba(18,36,82,.18)!important}
+.exam-subject-card:focus-within{outline:2px solid #67E8F9!important;outline-offset:3px!important}
+
+/* Live exam cards and practice hub controls share the same refined depth. */
+.exam-live-card{
+ position:relative!important;overflow:hidden!important;border:1px solid rgba(99,135,205,.24)!important;border-radius:21px!important;
+ background:linear-gradient(145deg,rgba(255,255,255,.99),rgba(239,245,255,.97))!important;
+ box-shadow:inset 0 1px 0 #fff,0 9px 24px rgba(32,57,110,.11)!important;
+ transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease!important;
+}
+.exam-live-card h3{color:#172B4D!important;font-weight:900!important}
+.exam-live-card .exam-live-subject{color:#4F46B8!important}
+.exam-live-card .exam-live-details,.exam-live-card .exam-live-duration{color:#526582!important}
+@media(hover:hover) and (pointer:fine){
+ .exam-live-card:hover{transform:translateY(-4px)!important;border-color:rgba(88,119,205,.44)!important;box-shadow:inset 0 1px 0 #fff,0 16px 30px rgba(32,57,110,.17)!important}
+}
+.exam-live-card:active{transform:scale(.99)!important}
+.exam-hub-stat{border-color:rgba(120,145,205,.24)!important;background:linear-gradient(145deg,#fff,#EFF4FF)!important;box-shadow:inset 0 1px 0 #fff,0 7px 18px rgba(32,57,110,.09)!important}
+.exam-hub-stat strong{color:#172B4D!important}.exam-hub-stat>span:last-child{color:#526582!important}
+.exam-hub-switch{border-color:rgba(111,132,202,.26)!important;background:linear-gradient(120deg,#E8ECFF,#E1F2FF)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.9)!important}
+.exam-hub-switch button{color:#435575!important}
+.exam-hub-switch button.is-active{color:#263F8B!important;background:linear-gradient(145deg,#fff,#F2F6FF)!important;box-shadow:0 4px 13px rgba(51,73,140,.17),inset 0 1px 0 #fff!important}
+.exam-hub-search{border-color:#B8C9E8!important;background:linear-gradient(145deg,#fff,#F0F5FF)!important;box-shadow:inset 0 1px 0 #fff,0 4px 12px rgba(38,61,112,.07)!important}
+.exam-hub-search input{color:#1C2D50!important}.exam-hub-search input::placeholder{color:#7182A1!important}
+@media(max-width:767px){
+ .exam-subject-card{min-height:194px!important;padding:16px!important;border-radius:18px!important}
+ .exam-subject-card h3{margin-top:12px!important;font-size:17px!important}
+ .exam-subject-card .exam-subject-meta{gap:8px 10px!important;font-size:11px!important}
+ .exam-subject-card .exam-subject-link{padding-top:10px!important;font-size:12px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .exam-subject-card,.exam-live-card{transition:none!important}
+ .exam-subject-card:hover,.exam-live-card:hover,.exam-subject-card:active,.exam-live-card:active{transform:none!important}
+ .exam-subject-card:hover::after{animation:none!important}
+}
