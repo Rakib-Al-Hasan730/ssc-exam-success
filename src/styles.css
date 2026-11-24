@@ -5734,3 +5734,40 @@ select:focus-visible {
     font-size:8px !important;
   }
 }
+
+
+/* RAKIB EDUCATION — mobile bottom navigation visibility correction */
+@media (max-width:767px) {
+  .mobile-bottom-nav {
+    min-height:calc(68px + env(safe-area-inset-bottom)) !important;
+    padding:4px 9px calc(12px + env(safe-area-inset-bottom)) !important;
+    align-items:center !important;
+    overflow:visible !important;
+  }
+  .mobile-bottom-nav-item {
+    min-height:46px !important;
+    height:46px !important;
+    transform:translateY(-3px);
+    line-height:1.15 !important;
+  }
+  .mobile-bottom-nav-item:active {
+    transform:translateY(-3px) scale(.97) !important;
+  }
+  body:has(.mobile-bottom-nav) main {
+    padding-bottom:calc(82px + env(safe-area-inset-bottom)) !important;
+  }
+  body:has(.mobile-bottom-nav) .site-footer {
+    margin-bottom:calc(68px + env(safe-area-inset-bottom)) !important;
+  }
+}
+@media (max-width:360px) {
+  .mobile-bottom-nav {
+    min-height:calc(64px + env(safe-area-inset-bottom)) !important;
+    padding:4px 6px calc(10px + env(safe-area-inset-bottom)) !important;
+  }
+  .mobile-bottom-nav-item {
+    min-height:44px !important;
+    height:44px !important;
+    transform:translateY(-2px);
+  }
+}
