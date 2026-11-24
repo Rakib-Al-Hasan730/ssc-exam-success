@@ -4722,3 +4722,191 @@ img,svg,video,canvas{max-width:100%}
   .home-hero-actions > a:not(.home-hero-cta-primary) { display: none !important; }
   .home-benefit-strip { margin-top: 0 !important; }
 }
+
+
+/* ===== Premium redesign v2: cohesive glass surfaces, compact page headers ===== */
+:root {
+  --premium-blue: #3157D5;
+  --premium-violet: #7652D8;
+  --premium-cyan: #13A7C6;
+  --premium-teal: #0C9B87;
+  --premium-ink: #17264A;
+  --premium-card-shadow: 0 10px 28px rgba(38, 57, 112, .10), inset 0 1px 0 rgba(255,255,255,.82);
+}
+.page-hero .page-container { padding-block: clamp(1.15rem, 2.4vw, 1.8rem) !important; }
+.page-hero .page-hero-eyebrow { margin-bottom: .45rem !important; font-size: 10px !important; padding: 5px 10px !important; }
+.page-hero h1 { font-size: clamp(1.45rem, 2.6vw, 2.1rem) !important; line-height: 1.16 !important; }
+.page-hero p { margin-top: .4rem !important; max-width: 44rem; font-size: 13px !important; line-height: 1.55 !important; }
+.home-hero .page-container { padding-block: clamp(1.7rem, 3.4vw, 2.7rem) !important; gap: 1.8rem !important; }
+.home-hero-copy h1 { margin-top: 1rem !important; font-size: clamp(2rem, 4vw, 3.15rem) !important; }
+.home-hero-copy > p { margin-top: .8rem !important; font-size: 14px !important; line-height: 1.65 !important; }
+.home-hero-actions { margin-top: 1.2rem !important; }
+.home-study-panel { padding: 1.1rem !important; padding-top: 3.2rem !important; border-radius: 1.35rem !important; }
+.home-study-panel .home-focus-panel { padding: .85rem !important; }
+.home-study-panel .home-focus-panel > div:nth-child(3) { font-size: 19px !important; }
+.home-goal-chip { transform: scale(.88); transform-origin: top right; }
+.dashboard-hero { padding: clamp(1rem, 2.2vw, 1.55rem) !important; gap: 1rem !important; border-radius: 1.35rem !important; }
+.dashboard-hero-title { font-size: clamp(1.55rem, 2.7vw, 2.1rem) !important; }
+.dashboard-hero .dashboard-eyebrow { margin-bottom: .6rem !important; font-size: 10px !important; padding: 5px 9px !important; }
+.dashboard-hero p { margin-top: .45rem !important; font-size: 13px !important; line-height: 1.55 !important; }
+.dashboard-hero-link { font-size: 12px !important; }
+.result-hero { padding-block: clamp(1.35rem, 2.6vw, 2rem) !important; }
+.admin-hero { padding: clamp(1rem, 2.2vw, 1.6rem) !important; border-radius: 1.35rem !important; }
+.admin-hero-title { font-size: clamp(1.55rem, 2.7vw, 2.1rem) !important; }
+.admin-hero-subtitle { margin-top: .45rem !important; font-size: 13px !important; line-height: 1.55 !important; }
+
+/* Premium surface system for every major interactive card family. */
+.subject-choice-card, .chapter-library-card, .chapter-set-card, .exam-question,
+.exam-subject-card, .exam-live-card, .dashboard-stat-card, .dashboard-results-card,
+.admin-stat-card, .how-step-card, .subject-mini-card, .learning-path-card,
+.surface-card, .result-hero, .home-benefit-item {
+  -webkit-tap-highlight-color: transparent;
+}
+.subject-choice-card, .chapter-library-card, .chapter-set-card, .exam-question,
+.exam-subject-card, .exam-live-card, .dashboard-stat-card, .admin-stat-card,
+.how-step-card, .subject-mini-card, .learning-path-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  box-shadow: var(--premium-card-shadow);
+  transition: transform .28s cubic-bezier(.2,.8,.2,1), box-shadow .28s ease, border-color .25s ease, filter .25s ease;
+}
+.subject-choice-card::after, .chapter-library-card::after, .chapter-set-card::after,
+.exam-question::after, .exam-subject-card::after, .exam-live-card::after,
+.dashboard-stat-card::after, .admin-stat-card::after, .how-step-card::after,
+.subject-mini-card::after, .learning-path-card::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(118deg, rgba(255,255,255,.26), transparent 42%, rgba(255,255,255,.08));
+  opacity: .62;
+  transition: opacity .28s ease;
+}
+.subject-choice-card:hover, .chapter-library-card:hover, .chapter-set-card:hover,
+.exam-question:hover, .exam-subject-card:hover, .exam-live-card:hover,
+.dashboard-stat-card:hover, .admin-stat-card:hover, .how-step-card:hover,
+.subject-mini-card:hover, .learning-path-card:hover {
+  transform: translateY(-4px) scale(1.008);
+  box-shadow: 0 20px 42px rgba(38,57,112,.16), inset 0 1px 0 rgba(255,255,255,.9);
+  border-color: rgba(99,102,241,.36);
+}
+.subject-choice-card:hover::after, .chapter-library-card:hover::after, .chapter-set-card:hover::after,
+.exam-question:hover::after, .exam-subject-card:hover::after, .exam-live-card:hover::after,
+.dashboard-stat-card:hover::after, .admin-stat-card:hover::after, .how-step-card:hover::after,
+.subject-mini-card:hover::after, .learning-path-card:hover::after { opacity: 1; }
+.subject-choice-card:active, .chapter-library-card:active, .chapter-set-card:active,
+.exam-subject-card:active, .exam-live-card:active, .subject-mini-card:active,
+.learning-path-card:active { transform: scale(.985); }
+a.subject-choice-card, a.chapter-library-card, a.subject-mini-card, a.learning-path-card {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.subject-choice-card:focus-visible, .chapter-library-card:focus-visible,
+.subject-mini-card:focus-visible, .learning-path-card:focus-visible {
+  outline: 3px solid var(--premium-cyan);
+  outline-offset: 3px;
+}
+
+/* Avoid washed-out white tiles: intentional cool jewel-tone palettes and readable text. */
+.subject-choice-card.subject-tone-0, .subject-mini-card.subject-tone-0 { background:linear-gradient(145deg,#E7EDFF,#D6E2FF) !important; color:#1E3473 !important; }
+.subject-choice-card.subject-tone-1, .subject-mini-card.subject-tone-1 { background:linear-gradient(145deg,#EEE8FF,#DFD5FF) !important; color:#39236F !important; }
+.subject-choice-card.subject-tone-2, .subject-mini-card.subject-tone-2 { background:linear-gradient(145deg,#DFF7F5,#C9EFEB) !important; color:#124D4B !important; }
+.subject-choice-card.subject-tone-3, .subject-mini-card.subject-tone-3 { background:linear-gradient(145deg,#E1F2FF,#CDE9FF) !important; color:#16466E !important; }
+.subject-choice-card.subject-tone-4, .subject-mini-card.subject-tone-4 { background:linear-gradient(145deg,#FCEBD9,#F8DCC0) !important; color:#673A16 !important; }
+.subject-choice-card.subject-tone-5, .subject-mini-card.subject-tone-5 { background:linear-gradient(145deg,#FCE4EF,#F8D2E3) !important; color:#6E2348 !important; }
+.subject-choice-card.subject-tone-6, .subject-mini-card.subject-tone-6 { background:linear-gradient(145deg,#E4ECFF,#D3DFFF) !important; color:#243A78 !important; }
+.subject-choice-card.subject-tone-7, .subject-mini-card.subject-tone-7 { background:linear-gradient(145deg,#E1F5E8,#CDEDD9) !important; color:#185337 !important; }
+.subject-choice-card .subject-choice-title, .subject-mini-card .subject-mini-title { color:inherit !important; }
+.subject-choice-card .subject-choice-meta, .subject-mini-card .subject-mini-description,
+.subject-mini-card .subject-mini-meta { color:inherit !important; opacity:.78; }
+.chapter-library-card { border-color:rgba(99,102,241,.18) !important; box-shadow:0 10px 26px rgba(40,55,110,.12),inset 0 1px 0 rgba(255,255,255,.8) !important; }
+.chapter-set-card { background:linear-gradient(145deg,#F9FAFF 0%,#EEF3FF 55%,#EAF8FC 100%) !important; }
+.exam-question { border-color:rgba(99,102,241,.16) !important; background:linear-gradient(145deg,#FFFFFF,#F8FAFF 65%,#F2F8FF) !important; }
+.exam-subject-card, .exam-live-card { border:1px solid rgba(99,102,241,.18) !important; border-radius:20px !important; }
+.dashboard-stat-card, .admin-stat-card, .how-step-card { border:1px solid rgba(99,102,241,.15) !important; border-radius:20px !important; }
+.dark .subject-choice-card.subject-tone-0, .dark .subject-mini-card.subject-tone-0 { background:linear-gradient(145deg,#1D315C,#243D70) !important; color:#EAF0FF !important; }
+.dark .subject-choice-card.subject-tone-1, .dark .subject-mini-card.subject-tone-1 { background:linear-gradient(145deg,#30264F,#40316A) !important; color:#F1EAFF !important; }
+.dark .subject-choice-card.subject-tone-2, .dark .subject-mini-card.subject-tone-2 { background:linear-gradient(145deg,#173F43,#1D5555) !important; color:#E0FFFA !important; }
+.dark .subject-choice-card.subject-tone-3, .dark .subject-mini-card.subject-tone-3 { background:linear-gradient(145deg,#183B58,#205274) !important; color:#E2F4FF !important; }
+.dark .subject-choice-card.subject-tone-4, .dark .subject-mini-card.subject-tone-4 { background:linear-gradient(145deg,#50371F,#674725) !important; color:#FFF2DB !important; }
+.dark .subject-choice-card.subject-tone-5, .dark .subject-mini-card.subject-tone-5 { background:linear-gradient(145deg,#4C263F,#63304F) !important; color:#FFEAF4 !important; }
+.dark .subject-choice-card.subject-tone-6, .dark .subject-mini-card.subject-tone-6 { background:linear-gradient(145deg,#202F5B,#2A4075) !important; color:#E8EEFF !important; }
+.dark .subject-choice-card.subject-tone-7, .dark .subject-mini-card.subject-tone-7 { background:linear-gradient(145deg,#194334,#20583F) !important; color:#E5FFF0 !important; }
+.dark .chapter-set-card, .dark .exam-question { background:linear-gradient(145deg,#142747,#172F55 65%,#173A4B) !important; color:#F8FAFC !important; border-color:rgba(147,197,253,.16) !important; }
+.dark .exam-question h2, .dark .exam-question h3 { color:#F8FAFC !important; }
+
+/* Result and admin pages use smaller, denser card spacing. */
+.result-hero h1 { font-size:clamp(1.8rem,3vw,2.5rem) !important; }
+.admin-content { padding-top:1rem !important; }
+.exam-hub { padding-top:1.25rem !important; }
+.dashboard-page > div.relative.mx-auto { padding-top:1.1rem !important; }
+
+/* Mobile: compact MCQ questions and options without reducing tap targets too far. */
+.mcq-question-card { padding:clamp(12px,2vw,18px) !important; border-radius:16px !important; }
+.mcq-question-card h2, .mcq-question-card h3 { font-size:clamp(14px,3.7vw,16px) !important; line-height:1.55 !important; }
+.mcq-question-card .mcq-option {
+  min-height:42px;
+  padding:8px 10px !important;
+  gap:9px !important;
+  border-radius:11px !important;
+  font-size:13px !important;
+  line-height:1.45 !important;
+}
+.mcq-question-card .mcq-option > span:first-child { width:27px !important; height:27px !important; min-width:27px !important; font-size:11px !important; border-radius:8px !important; }
+.mcq-question-card .mcq-option[aria-pressed="true"] { border-color:#4169E1 !important; box-shadow:0 0 0 2px rgba(65,105,225,.13),0 5px 14px rgba(49,87,213,.10) !important; }
+@media (max-width:767px) {
+  .page-hero .page-container { padding-block:14px !important; }
+  .page-hero .page-hero-eyebrow { display:none !important; }
+  .page-hero h1 { font-size:20px !important; line-height:1.25 !important; }
+  .page-hero p { font-size:11px !important; line-height:1.45 !important; margin-top:5px !important; }
+  .home-hero .page-container { padding-top:18px !important; padding-bottom:18px !important; }
+  .home-hero-copy h1 { font-size:clamp(26px,7vw,34px) !important; margin-top:0 !important; }
+  .home-hero-copy > p { display:none !important; }
+  .home-hero .home-study-wrap { display:none !important; }
+  .home-hero-actions { margin-top:12px !important; }
+  .home-hero-actions > a { min-height:38px !important; padding:8px 11px !important; font-size:11px !important; }
+  .dashboard-hero { padding:14px !important; margin-bottom:14px !important; border-radius:16px !important; }
+  .dashboard-hero-title { font-size:20px !important; }
+  .dashboard-hero .dashboard-eyebrow { display:none !important; }
+  .dashboard-hero p { font-size:11px !important; line-height:1.45 !important; }
+  .dashboard-hero .dashboard-continue { padding:12px !important; }
+  .dashboard-hero .dashboard-hero-link { font-size:11px !important; }
+  .result-hero { padding:18px 14px !important; }
+  .result-hero h1 { font-size:22px !important; }
+  .admin-hero { padding:14px !important; border-radius:16px !important; }
+  .admin-hero-title { font-size:21px !important; }
+  .admin-hero-subtitle { display:none !important; }
+  .admin-hero .admin-workspace-chip { padding:8px 10px !important; }
+  .admin-content { gap:14px !important; padding-top:12px !important; }
+  .exam-hub { gap:16px !important; padding-top:12px !important; }
+  .mcq-question-card { padding:12px !important; margin-bottom:10px !important; }
+  .mcq-question-card .mcq-option { min-height:40px; padding:7px 9px !important; font-size:12px !important; }
+  .mcq-question-card .mcq-option > span:first-child { width:25px !important; height:25px !important; min-width:25px !important; }
+  .exam-toolbar { top:64px !important; }
+  .exam-toolbar .page-container { padding-top:9px !important; padding-bottom:9px !important; gap:8px !important; }
+  .exam-toolbar .grid.h-12.w-12 { width:36px !important; height:36px !important; border-radius:11px !important; }
+  .exam-toolbar .rounded-xl.border { padding:6px 9px !important; }
+  .exam-toolbar .font-mono { font-size:15px !important; }
+  .chapter-mode-link { min-height:46px !important; }
+  .dashboard-stat-card, .admin-stat-card, .exam-subject-card, .exam-live-card { border-radius:15px !important; }
+  .subject-choice-card:hover, .chapter-library-card:hover, .chapter-set-card:hover,
+  .exam-question:hover, .exam-subject-card:hover, .exam-live-card:hover,
+  .dashboard-stat-card:hover, .admin-stat-card:hover, .how-step-card:hover,
+  .subject-mini-card:hover, .learning-path-card:hover { transform:none; }
+  .subject-choice-card:active, .chapter-library-card:active, .chapter-set-card:active,
+  .exam-subject-card:active, .exam-live-card:active, .subject-mini-card:active,
+  .learning-path-card:active { transform:scale(.975); box-shadow:0 8px 22px rgba(38,57,112,.17); }
+}
+@media (hover:none) {
+  .subject-choice-card:active::after, .chapter-library-card:active::after,
+  .chapter-set-card:active::after, .subject-mini-card:active::after,
+  .learning-path-card:active::after { opacity:1; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .subject-choice-card, .chapter-library-card, .chapter-set-card, .exam-question,
+  .exam-subject-card, .exam-live-card, .dashboard-stat-card, .admin-stat-card,
+  .how-step-card, .subject-mini-card, .learning-path-card { transition:none !important; }
+}
