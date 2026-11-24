@@ -6628,3 +6628,33 @@ textarea,select,[contenteditable="true"]) {
     font-size: 12px;
   }
 }
+
+/* Mobile footer navigation: keep explore links in a compact horizontal flow. */
+@media (max-width: 639px) {
+  .site-footer .footer-link-list {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 8px !important;
+    margin-top: 12px !important;
+  }
+  .site-footer .footer-link-list a {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: auto !important;
+    min-height: 34px !important;
+    margin: 0 !important;
+    padding: 7px 11px !important;
+    border: 1px solid rgba(255,255,255,.18) !important;
+    border-radius: 999px !important;
+    background: rgba(255,255,255,.07) !important;
+    font-size: 12px !important;
+    line-height: 1.35 !important;
+    white-space: nowrap !important;
+  }
+  .site-footer .footer-link-list a:active {
+    background: rgba(255,255,255,.15) !important;
+  }
+}
