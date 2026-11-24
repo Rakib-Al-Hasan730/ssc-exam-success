@@ -5781,3 +5781,62 @@ textarea,select,[contenteditable="true"]) {
     color:#D9E9FF !important;
   }
 }
+
+
+/* Chapter cards: enforce the requested 3:4 height-to-width proportion. */
+.chapter-library-card {
+  aspect-ratio: 4 / 3 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  padding: 12px 13px !important;
+}
+.chapter-library-card .chapter-card-header {
+  flex: 0 0 auto !important;
+  min-height: 24px !important;
+}
+.chapter-library-card .chapter-card-title {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 !important;
+  padding: 8px 0 !important;
+  text-align: center !important;
+  font-size: clamp(14px, 1.25vw, 17px) !important;
+  line-height: 1.3 !important;
+}
+.chapter-library-card .chapter-card-subtitle {
+  display: none !important;
+}
+.chapter-library-card .chapter-card-count {
+  flex: 0 0 auto !important;
+  justify-content: center !important;
+  margin: 0 !important;
+  padding-top: 4px !important;
+}
+@media (max-width: 767px) {
+  .chapter-library-card {
+    aspect-ratio: 4 / 3 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    padding: 10px 9px !important;
+    border-radius: 14px !important;
+  }
+  .chapter-library-card .chapter-card-header { min-height: 22px !important; }
+  .chapter-library-card .chapter-card-title {
+    font-size: 14px !important;
+    line-height: 1.25 !important;
+    padding: 5px 0 !important;
+  }
+  .chapter-library-card .chapter-card-count {
+    font-size: 9px !important;
+    line-height: 1.1 !important;
+  }
+}
