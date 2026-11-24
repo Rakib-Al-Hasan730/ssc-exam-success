@@ -5179,3 +5179,183 @@ a.subject-choice-card, a.chapter-library-card, a.subject-mini-card, a.learning-p
   .chapter-library-card, .chapter-library-card::after { transition: none !important; animation: none !important; }
   .chapter-library-card:hover { transform: none !important; }
 }
+
+
+/* ===== Unified rich glass palette: subjects, chapters, cards and forms ===== */
+:root {
+  --premium-card-shadow: 0 12px 30px rgba(24, 43, 92, .16), inset 0 1px 0 rgba(255,255,255,.34);
+  --premium-outline: rgba(105, 151, 255, .34);
+}
+
+/* Subject tiles: saturated jewel gradients, not washed-out pastel. */
+.subject-choice-card.subject-tone-0, .subject-mini-card.subject-tone-0 {
+  background:linear-gradient(140deg,#25458F 0%,#315FC0 55%,#287FA9 100%) !important; color:#F7FAFF !important;
+  border-color:rgba(164,196,255,.42) !important;
+}
+.subject-choice-card.subject-tone-1, .subject-mini-card.subject-tone-1 {
+  background:linear-gradient(140deg,#49327F 0%,#6949B0 58%,#8153A6 100%) !important; color:#FCF9FF !important;
+  border-color:rgba(211,185,255,.38) !important;
+}
+.subject-choice-card.subject-tone-2, .subject-mini-card.subject-tone-2 {
+  background:linear-gradient(140deg,#145A60 0%,#168477 58%,#237D9A 100%) !important; color:#F1FFFC !important;
+  border-color:rgba(151,244,226,.36) !important;
+}
+.subject-choice-card.subject-tone-3, .subject-mini-card.subject-tone-3 {
+  background:linear-gradient(140deg,#174B78 0%,#176D9C 58%,#2789A5 100%) !important; color:#F2FBFF !important;
+  border-color:rgba(153,220,255,.38) !important;
+}
+.subject-choice-card.subject-tone-4, .subject-mini-card.subject-tone-4 {
+  background:linear-gradient(140deg,#79431F 0%,#A65D27 58%,#B47B32 100%) !important; color:#FFF9EF !important;
+  border-color:rgba(255,215,158,.4) !important;
+}
+.subject-choice-card.subject-tone-5, .subject-mini-card.subject-tone-5 {
+  background:linear-gradient(140deg,#71304F 0%,#A34270 58%,#9B4F91 100%) !important; color:#FFF5FA !important;
+  border-color:rgba(255,190,220,.38) !important;
+}
+.subject-choice-card.subject-tone-6, .subject-mini-card.subject-tone-6 {
+  background:linear-gradient(140deg,#283F83 0%,#3E5DB4 58%,#426FAD 100%) !important; color:#F5F8FF !important;
+  border-color:rgba(178,198,255,.4) !important;
+}
+.subject-choice-card.subject-tone-7, .subject-mini-card.subject-tone-7 {
+  background:linear-gradient(140deg,#20563D 0%,#287B53 58%,#36856D 100%) !important; color:#F2FFF6 !important;
+  border-color:rgba(172,239,195,.38) !important;
+}
+.subject-choice-card .subject-choice-title, .subject-choice-card .subject-choice-meta,
+.subject-choice-card .subject-choice-description, .subject-mini-card .subject-mini-title,
+.subject-mini-card .subject-mini-description, .subject-mini-card .subject-mini-meta {
+  color:inherit !important;
+}
+.subject-choice-card .subject-choice-description, .subject-mini-card .subject-mini-description { opacity:.82 !important; }
+.subject-choice-card .subject-choice-icon, .subject-mini-card .subject-mini-icon {
+  color:#fff !important; background:rgba(255,255,255,.15) !important;
+  border:1px solid rgba(255,255,255,.24) !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.24);
+}
+.subject-choice-card .subject-choice-number, .subject-choice-card .subject-choice-check,
+.subject-choice-card .subject-choice-chips span {
+  color:#fff !important; background:rgba(255,255,255,.14) !important;
+  border-color:rgba(255,255,255,.24) !important;
+}
+
+/* Chapter library: compact, rich glass tones with a real reflective sweep. */
+.chapter-library-card { color:#F7FAFF !important; border:1px solid rgba(255,255,255,.25) !important; }
+.chapter-library-card.chapter-glass-blue {
+  --chapter-from:#17366F; --chapter-to:#176F91; --chapter-ink:#F4F8FF; --chapter-accent:#A9D7FF;
+}
+.chapter-library-card.chapter-glass-violet {
+  --chapter-from:#382866; --chapter-to:#7650A5; --chapter-ink:#FFF8FF; --chapter-accent:#E0C7FF;
+}
+.chapter-library-card.chapter-glass-teal {
+  --chapter-from:#124D50; --chapter-to:#168477; --chapter-ink:#F0FFFB; --chapter-accent:#A6F2DF;
+}
+.chapter-library-card.chapter-glass-cyan {
+  --chapter-from:#17456F; --chapter-to:#1683A0; --chapter-ink:#F2FCFF; --chapter-accent:#B5EDFF;
+}
+.chapter-library-card {
+  background:linear-gradient(132deg,var(--chapter-from),var(--chapter-to)) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 9px 22px rgba(16,38,82,.2) !important;
+}
+.chapter-library-card::before {
+  background:radial-gradient(ellipse at 12% 0%,rgba(255,255,255,.25),transparent 48%),
+    linear-gradient(125deg,rgba(255,255,255,.13),transparent 52%,rgba(255,255,255,.07)) !important;
+  opacity:1 !important;
+}
+.chapter-library-card::after {
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.72),rgba(255,255,255,.16),transparent) !important;
+}
+.chapter-library-card > span:first-of-type > span:first-child,
+.chapter-library-card > span:first-of-type > span:last-child {
+  color:#fff !important; background:rgba(255,255,255,.14) !important;
+  border:1px solid rgba(255,255,255,.25) !important;
+}
+.chapter-library-card > span:nth-of-type(2) { color:#fff !important; }
+.chapter-library-card > span:nth-of-type(3),
+.chapter-library-card > span:last-child { color:rgba(248,251,255,.82) !important; }
+.chapter-library-card > span:last-child svg { color:var(--chapter-accent) !important; }
+.dark .chapter-library-card { color:#fff !important; }
+
+/* Set, exam, dashboard and admin cards share the same glass depth without becoming white tiles. */
+.chapter-set-card {
+  background:linear-gradient(135deg,#243E78 0%,#315D9A 58%,#286F86 100%) !important;
+  color:#F5FAFF !important; border:1px solid rgba(177,211,255,.28) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 10px 24px rgba(20,42,88,.2) !important;
+}
+.chapter-set-card :is(h1,h2,h3,h4,p,span,small,svg) { color:inherit; }
+.exam-subject-card, .exam-live-card {
+  background:linear-gradient(140deg,#253F79 0%,#315C98 58%,#287B91 100%) !important;
+  color:#F5FAFF !important; border-color:rgba(171,210,255,.3) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 10px 25px rgba(24,45,91,.18) !important;
+}
+.exam-subject-card :is(h1,h2,h3,h4,p,span,small,svg),
+.exam-live-card :is(h1,h2,h3,h4,p,span,small,svg) { color:inherit; }
+.dashboard-stat-card, .admin-stat-card, .how-step-card, .dashboard-results-card {
+  border:1px solid rgba(119,151,218,.28) !important;
+  background:linear-gradient(145deg,#E4ECFF 0%,#D4E2FA 58%,#D5EBF1 100%) !important;
+  color:#1D3566 !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.82),0 9px 22px rgba(35,57,111,.12) !important;
+}
+.dashboard-stat-card:nth-child(4n+2), .admin-stat-card:nth-child(4n+2), .how-step-card:nth-child(4n+2) {
+  background:linear-gradient(145deg,#EAE2FF,#DCD0F8 60%,#E7DDF5) !important; color:#402D70 !important;
+}
+.dashboard-stat-card:nth-child(4n+3), .admin-stat-card:nth-child(4n+3), .how-step-card:nth-child(4n+3) {
+  background:linear-gradient(145deg,#D8F1EC,#C5E8DE 60%,#D6ECEF) !important; color:#18534D !important;
+}
+.dashboard-stat-card:nth-child(4n+4), .admin-stat-card:nth-child(4n+4), .how-step-card:nth-child(4n+4) {
+  background:linear-gradient(145deg,#F8E7D5,#F0D7BE 60%,#F3E2CB) !important; color:#68401F !important;
+}
+.dashboard-stat-card :is(h1,h2,h3,h4,p,span,small),
+.admin-stat-card :is(h1,h2,h3,h4,p,span,small),
+.how-step-card :is(h1,h2,h3,h4,p,span,small) { color:inherit; }
+
+/* Consistent glossy interaction across the full card family. */
+:is(.subject-choice-card,.chapter-library-card,.chapter-set-card,.exam-subject-card,.exam-live-card,
+.dashboard-stat-card,.admin-stat-card,.how-step-card,.subject-mini-card,.learning-path-card) {
+  transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s ease,border-color .25s ease,filter .25s ease !important;
+}
+@media (hover:hover) and (pointer:fine) {
+  :is(.subject-choice-card,.chapter-library-card,.chapter-set-card,.exam-subject-card,.exam-live-card,
+  .dashboard-stat-card,.admin-stat-card,.how-step-card,.subject-mini-card,.learning-path-card):hover {
+    transform:translateY(-4px) scale(1.012) !important;
+    filter:saturate(1.12) brightness(1.035);
+    box-shadow:0 19px 38px rgba(21,42,91,.24),inset 0 1px 0 rgba(255,255,255,.48) !important;
+  }
+}
+:is(.subject-choice-card,.chapter-library-card,.chapter-set-card,.exam-subject-card,.exam-live-card,
+.dashboard-stat-card,.admin-stat-card,.how-step-card,.subject-mini-card,.learning-path-card)::after {
+  z-index:2 !important;
+  background:linear-gradient(112deg,transparent 18%,rgba(255,255,255,.3) 44%,transparent 68%) !important;
+}
+@keyframes unified-glass-shine {
+  from { transform:translateX(-140%) skewX(-18deg); opacity:0; }
+  18% { opacity:.95; }
+  to { transform:translateX(260%) skewX(-18deg); opacity:0; }
+}
+@media (hover:hover) and (pointer:fine) {
+  :is(.subject-choice-card,.chapter-set-card,.exam-subject-card,.exam-live-card,
+  .dashboard-stat-card,.admin-stat-card,.how-step-card,.subject-mini-card,.learning-path-card):hover::after {
+    animation:unified-glass-shine .78s ease-out 1 !important;
+  }
+}
+
+/* Forms: softly tinted controls, stronger borders and a clear focus state on every page. */
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]),
+textarea,select,[contenteditable="true"]) {
+  background-color:#F0F4FC !important;
+  border-color:#B9C9E5 !important;
+  color:#1C2D50 !important;
+  box-shadow:inset 0 1px 2px rgba(33,55,101,.045);
+}
+:where(input,textarea,select)::placeholder { color:#7182A1 !important; opacity:1; }
+:where(input:not([type="checkbox"]):not([type="radio"]),textarea,select):focus {
+  background-color:#F7FAFF !important;
+  border-color:#5278D5 !important;
+  outline:none !important;
+  box-shadow:0 0 0 3px rgba(67,111,211,.16),inset 0 1px 2px rgba(33,55,101,.035) !important;
+}
+.dark :where(input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]),textarea,select,[contenteditable="true"]) {
+  background-color:#172B4D !important; border-color:#47618A !important; color:#F1F6FF !important;
+}
+.dark :where(input,textarea,select)::placeholder { color:#A6B8D5 !important; }
+.dark :where(input:not([type="checkbox"]):not([type="radio"]),textarea,select):focus {
+  background-color:#1B345C !important; border-color:#69A8F5 !important;
+  box-shadow:0 0 0 3px rgba(75,145,235,.2) !important;
+}
