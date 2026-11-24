@@ -130,7 +130,7 @@ export function SiteFooter() {
 export function PageTitle({ title, sub }: { title: string; sub?: string }) {
   return <section className="page-hero relative isolate overflow-hidden bg-hero text-white">
     <div className="pointer-events-none absolute -right-16 -top-32 h-80 w-80 rounded-full border border-white/10" /><div className="pointer-events-none absolute -right-2 top-8 h-52 w-52 rounded-full bg-cyan-300/10 blur-3xl" />
-    <div className="page-container relative py-9 sm:py-12"><div className="page-hero-eyebrow mb-3 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[.10] px-3 py-1.5 text-[12px] font-bold uppercase tracking-[.14em] text-white/90"><Sparkles className="h-3 w-3 text-amber-300" /> SSC Exam Success</div><h1 className="font-display text-3xl font-bold tracking-[-.02em] sm:text-4xl">{title}</h1>{sub && <p className="mt-2 max-w-2xl text-base leading-7 text-white/88">{sub}</p>}</div>
+    <div className="page-container relative py-9 sm:py-12"><div className="page-hero-eyebrow mb-3 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[.10] px-3 py-1.5 text-[12px] font-bold uppercase tracking-[.14em] text-white/90"><Sparkles className="h-3 w-3 text-amber-300" /> RAKIB EDUCATION</div><h1 className="font-display text-3xl font-bold tracking-[-.02em] sm:text-4xl">{title}</h1>{sub && <p className="mt-2 max-w-2xl text-base leading-7 text-white/88">{sub}</p>}</div>
   </section>;
 }
 
@@ -141,9 +141,9 @@ export const input = "form-control-premium w-full rounded-xl border border-input
 
 export const meta = (title: string, description: string) => ({
   meta: [
-    { title: `${title} | SSC Exam Success` },
+    { title: `${title} | RAKIB EDUCATION` },
     { name: "description", content: description },
-    { property: "og:title", content: `${title} | SSC Exam Success` },
+    { property: "og:title", content: `${title} | RAKIB EDUCATION` },
     { property: "og:description", content: description },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
