@@ -6589,3 +6589,42 @@ textarea,select,[contenteditable="true"]) {
 @media (prefers-reduced-motion: reduce) {
   .exam-hub-switch button::before { transition: none; }
 }
+
+
+/* Keep Practice MCQ navigation within thumb reach while answering. */
+.exam-page { padding-bottom: 132px !important; }
+.exam-page .exam-action-bar {
+  position: fixed !important;
+  z-index: 45 !important;
+  left: 50% !important;
+  bottom: 16px !important;
+  width: min(720px, calc(100vw - 32px)) !important;
+  margin: 0 !important;
+  padding: 10px !important;
+  transform: translateX(-50%) !important;
+  border: 1px solid rgba(148,163,184,.35) !important;
+  border-radius: 18px !important;
+  background: rgba(255,255,255,.94) !important;
+  box-shadow: 0 12px 36px rgba(15,23,42,.16), inset 0 1px 0 rgba(255,255,255,.95) !important;
+  backdrop-filter: blur(16px) saturate(1.35) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.35) !important;
+}
+.exam-page .exam-action-bar button {
+  min-height: 44px;
+  justify-content: center;
+  font-weight: 800;
+}
+@media (max-width: 767px) {
+  .exam-page { padding-bottom: 168px !important; }
+  .exam-page .exam-action-bar {
+    bottom: calc(68px + env(safe-area-inset-bottom)) !important;
+    width: calc(100vw - 24px) !important;
+    padding: 8px !important;
+    border-radius: 16px !important;
+  }
+  .exam-page .exam-action-bar button {
+    min-height: 42px;
+    padding-inline: 12px;
+    font-size: 12px;
+  }
+}
