@@ -27,12 +27,18 @@ function ChapterExamMode() {
         .maybeSingle();
       if (error) throw error;
       if (!data) return null;
-      const { count, error: countError } = await supabase
+      const { data: questionRows, error: countError } = await supabase
         .from("mcq_questions")
-        .select("id", { count: "exact", head: true })
+        .select("id, set_name")
         .eq("chapter_id", data.id);
       if (countError) throw countError;
-      return { ...data, questionCount: count ?? 0 };
+      const counts = new Map<string, number>();
+      for (const row of questionRows ?? []) {
+        const name = row.set_name || "Set 1";
+        counts.set(name, (counts.get(name) ?? 0) + 1);
+      }
+      const sets = [...counts.entries()].sort(([a], [b]) => a.localeCompare(b));
+      return { ...data, sets, questionCount: questionRows?.length ?? 0 };
     },
   });
 
@@ -49,29 +55,22 @@ function ChapterExamMode() {
 
   return (
     <>
-      <PageTitle title={t("Choose Exam Mode", "পরীক্ষার ধরন বেছে নাও")} sub={t("Select how you want to take this chapter's exam.", "এই অধ্যায়ের পরীক্ষা কীভাবে দিতে চাও তা নির্বাচন করো।")} />
-      <main className="mx-auto w-full max-w-5xl space-y-7 px-4 py-7 sm:px-6 lg:px-8">
-        <Link to="/subjects/chapters" search={{ s: chapter.subject }} className={btnLight + " gap-2"}><ArrowLeft className="h-4 w-4"/>{t("Back to chapters", "অধ্যায় তালিকায় ফিরে যাও")}</Link>
-        <section className="relative overflow-hidden rounded-[28px] border border-white/20 bg-gradient-to-br from-[#172554] via-[#3730A3] to-[#0E7490] p-6 text-white shadow-xl sm:p-8">
-          <div className="flex items-center gap-4">
-            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-white/20 bg-white/10"><BookOpen className="h-7 w-7"/></span>
-            <div className="min-w-0"><p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-cyan-100/75">{t("SELECTED CHAPTER", "নির্বাচিত অধ্যায়")}</p><h1 className="mt-1 break-words text-2xl font-extrabold">{title}</h1><p className="mt-1 text-sm text-white/70">{subjectName(chapter.subject, lang)} · {t("Chapter", "অধ্যায়")} {number} · {chapter.questionCount.toLocaleString(lang === "bn" ? "bn-BD" : "en-US")} MCQ</p></div>
-          </div>
-        </section>
-        <div className="grid gap-5 md:grid-cols-2">
-          <Link to="/exam/mcq" search={{ s: chapter.subject, chapter: chapter.id, exam: undefined, mode: "timed" }} className="group relative overflow-hidden rounded-3xl border border-blue-200 bg-gradient-to-br from-blue-50 via-white to-indigo-100 p-6 shadow-lg transition hover:-translate-y-1 hover:shadow-xl sm:p-8">
-            <span className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-blue-300/20 blur-2xl"/>
-            <span className="relative grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white shadow-lg"><Radio className="h-7 w-7"/></span>
-            <h2 className="relative mt-5 text-2xl font-extrabold text-slate-900">{t("Live Exam", "লাইভ পরীক্ষা")}</h2><p className="relative mt-2 text-sm leading-6 text-slate-600">{t("Answer all chapter questions on one page with a countdown timer. Submit once and see your result.", "সব প্রশ্ন এক পেজে উত্তর দাও, টাইমারের মধ্যে পরীক্ষা শেষ করে Submit দিলে ফলাফল দেখবে।")}</p>
-            <span className="relative mt-6 inline-flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-3 text-sm font-bold text-white">{t("Start Live Exam", "লাইভ পরীক্ষা শুরু")}<ChevronRight className="h-4 w-4"/></span><span className="absolute right-6 top-6 text-blue-600"><Timer className="h-6 w-6"/></span>
-          </Link>
-          <Link to="/exam/mcq" search={{ s: chapter.subject, chapter: chapter.id, exam: undefined, mode: "practice" }} className="group relative overflow-hidden rounded-3xl border border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-teal-100 p-6 shadow-lg transition hover:-translate-y-1 hover:shadow-xl sm:p-8">
-            <span className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-emerald-300/20 blur-2xl"/>
-            <span className="relative grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white shadow-lg"><BookOpen className="h-7 w-7"/></span>
-            <h2 className="relative mt-5 text-2xl font-extrabold text-slate-900">{t("Practice Exam", "অনুশীলন পরীক্ষা")}</h2><p className="relative mt-2 text-sm leading-6 text-slate-600">{t("Practice question by question with instant correct-answer feedback and explanations.", "একটি একটি প্রশ্ন অনুশীলন করো এবং সঙ্গে সঙ্গে সঠিক উত্তর ও ব্যাখ্যা দেখো।")}</p>
-            <span className="relative mt-6 inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-3 text-sm font-bold text-white">{t("Start Practice", "অনুশীলন শুরু")}<ChevronRight className="h-4 w-4"/></span><span className="absolute right-6 top-6 text-emerald-600"><Sparkles className="h-6 w-6"/></span>
-          </Link>
+      <PageTitle title={t("Choose Exam Mode", "পরীক্ষার ধরন বেছে নাও")} sub={t("Choose a question set, then select Live Exam or Practice.", "প্রথমে প্রশ্নের Set বেছে নাও, তারপর Live Exam অথবা Practice নির্বাচন করো।")} />
+      <main className="mx-auto max-w-5xl px-4 pb-12">
+        <div className="mb-6 rounded-2xl border bg-card p-4 sm:p-5">
+          <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Chapter {number}</div>
+          <h1 className="mt-1 text-2xl font-extrabold text-primary">{title}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{chapter.questionCount}টি MCQ · {chapter.sets.length}টি Set</p>
         </div>
+        {chapter.sets.length ? <div className="space-y-5">
+          {chapter.sets.map(([setName, count]) => <section key={setName} className="rounded-2xl border bg-card p-5 shadow-sm">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2"><div><h2 className="text-xl font-bold text-primary">{setName}</h2><p className="text-sm text-muted-foreground">{count}টি প্রশ্ন</p></div><span className="rounded-full bg-muted px-3 py-1 text-xs font-semibold">Question Set</span></div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Link to="/exam/mcq" search={{ s: chapter.subject, chapter: chapter.id, set: setName, exam: undefined, mode: "timed" }} className="flex items-center justify-between rounded-xl border border-blue-200 bg-blue-50 p-4 text-blue-900 transition hover:shadow-md"><span><b className="block">Live Exam</b><span className="text-xs">সব প্রশ্ন এক পেজে · Timer</span></span><Radio className="h-5 w-5"/></Link>
+              <Link to="/exam/mcq" search={{ s: chapter.subject, chapter: chapter.id, set: setName, exam: undefined, mode: "practice" }} className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-900 transition hover:shadow-md"><span><b className="block">Practice</b><span className="text-xs">একটি করে প্রশ্ন · Next</span></span><BookOpen className="h-5 w-5"/></Link>
+            </div>
+          </section>)}
+        </div> : <div className={card+" p-6 text-center text-sm text-muted-foreground"}>এই অধ্যায়ে এখনো কোনো MCQ নেই।</div>}
       </main>
     </>
   );
