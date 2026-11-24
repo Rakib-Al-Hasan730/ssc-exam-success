@@ -5001,3 +5001,54 @@ img,svg,video,canvas{max-width:100%}
 @media (prefers-reduced-motion: reduce) {
   .exam-subject-card { transition:none !important; }
 }
+
+
+/* Learning subject cards: preserve readable contrast on hover */
+.subjects-page-stage .subject-choice-card:not(.chapter-explorer-card):hover,
+.subjects-page-stage .subject-choice-card:not(.chapter-explorer-card):focus-visible {
+  filter:none !important;
+  background-image:linear-gradient(
+    135deg,
+    color-mix(in srgb,var(--premium-from) 88%,#000 12%),
+    color-mix(in srgb,var(--premium-to) 88%,#000 12%)
+  ) !important;
+  color:#fff !important;
+  border-color:rgba(255,255,255,.42) !important;
+  box-shadow:
+    0 7px 16px rgba(15,23,42,.16),
+    0 22px 42px color-mix(in srgb,var(--premium-to) 32%,transparent),
+    inset 0 1px 0 rgba(255,255,255,.24) !important;
+}
+.subjects-page-stage .subject-choice-card:not(.chapter-explorer-card):hover .subject-choice-title,
+.subjects-page-stage .subject-choice-card:not(.chapter-explorer-card):hover .subject-choice-number,
+.subjects-page-stage .subject-choice-card:not(.chapter-explorer-card):hover .subject-choice-number-inline,
+.subjects-page-stage .subject-choice-card:not(.chapter-explorer-card):hover .subject-choice-meta,
+.subjects-page-stage .subject-choice-card:not(.chapter-explorer-card):hover .subject-choice-chips,
+.subjects-page-stage .subject-choice-card:not(.chapter-explorer-card):focus-visible .subject-choice-title,
+.subjects-page-stage .subject-choice-card:not(.chapter-explorer-card):focus-visible .subject-choice-number,
+.subjects-page-stage .subject-choice-card:not(.chapter-explorer-card):focus-visible .subject-choice-number-inline,
+.subjects-page-stage .subject-choice-card:not(.chapter-explorer-card):focus-visible .subject-choice-meta,
+.subjects-page-stage .subject-choice-card:not(.chapter-explorer-card):focus-visible .subject-choice-chips {
+  color:#fff !important;
+}
+.subjects-page-stage .subject-choice-card:not(.chapter-explorer-card):hover .subject-choice-description,
+.subjects-page-stage .subject-choice-card:not(.chapter-explorer-card):focus-visible .subject-choice-description {
+  color:rgba(255,255,255,.86) !important;
+}
+.subjects-page-stage .subject-choice-card:not(.chapter-explorer-card):hover .subject-choice-chips > span,
+.subjects-page-stage .subject-choice-card:not(.chapter-explorer-card):focus-visible .subject-choice-chips > span {
+  color:#fff !important;
+  background:rgba(255,255,255,.16) !important;
+  border-color:rgba(255,255,255,.32) !important;
+}
+.subjects-page-stage .subject-choice-card:not(.chapter-explorer-card):hover .subject-choice-icon,
+.subjects-page-stage .subject-choice-card:not(.chapter-explorer-card):focus-visible .subject-choice-icon {
+  color:#fff !important;
+  background:rgba(255,255,255,.2) !important;
+  border-color:rgba(255,255,255,.34) !important;
+}
+.subjects-page-stage .subject-choice-card:not(.chapter-explorer-card):hover .subject-choice-icon svg,
+.subjects-page-stage .subject-choice-card:not(.chapter-explorer-card):focus-visible .subject-choice-icon svg {
+  color:#fff !important;
+  stroke:#fff !important;
+}
