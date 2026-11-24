@@ -85,12 +85,14 @@ function Exams() {
         : <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{filteredSubjects.map((subject,index) => {
           const total = counts(subject.id);
           const colors = ["violet","blue","cyan","teal","amber","rose","indigo","green"];
-          return <article key={subject.id} className={`exam-subject-card tone-${colors[index % colors.length]}`}>
-            <div className="flex items-start justify-between gap-3"><span className="exam-subject-emoji">{subject.icon}</span><span className="exam-subject-index">{String(index + 1).padStart(2,"0")}</span></div>
-            <h3>{lang === "bn" ? subject.bn : subject.en}</h3>
-            <div className="exam-subject-meta"><span><BookOpen />{total.chapters} {t("chapters", "অধ্যায়")}</span><span><Target />{total.questions} MCQ</span></div>
-            <Link to="/subjects" search={{s:subject.id}} className="exam-subject-link">{t("Explore chapters", "অধ্যায় দেখো")}<ChevronRight /></Link>
-          </article>;
+          return <Link key={subject.id} to="/subjects" search={{s:subject.id}} className="exam-subject-card-link">
+            <article className={`exam-subject-card tone-${colors[index % colors.length]}`}>
+              <div className="flex items-start justify-between gap-3"><span className="exam-subject-emoji">{subject.icon}</span><span className="exam-subject-index">{String(index + 1).padStart(2,"0")}</span></div>
+              <h3>{lang === "bn" ? subject.bn : subject.en}</h3>
+              <div className="exam-subject-meta"><span><BookOpen />{total.chapters} {t("chapters", "অধ্যায়")}</span><span><Target />{total.questions} MCQ</span></div>
+              <span className="exam-subject-link">{t("Explore chapters", "অধ্যায় দেখো")}<ChevronRight /></span>
+            </article>
+          </Link>;
         })}</div>}
       </> : <>
         <section className="flex flex-wrap items-end justify-between gap-3"><div><p className="eyebrow mb-1">{t("TEST YOUR READINESS", "নিজেকে যাচাই করো")}</p><h2 className="font-display text-2xl font-extrabold text-foreground">{t("Scheduled live exams", "নির্ধারিত লাইভ পরীক্ষা")}</h2><p className="mt-1 text-sm text-muted-foreground">{t("Join when an exam is open. Your submitted results stay in your dashboard.", "পরীক্ষা চালু হলে অংশ নাও। জমা দেওয়া ফলাফল Dashboard-এ থাকবে।")}</p></div><span className="exam-live-indicator"><i />{t("LIVE ARENA", "লাইভ এরিনা")}</span></section>
