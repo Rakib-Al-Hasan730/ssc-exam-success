@@ -318,28 +318,28 @@ function McqPaper({ subject, chapterId, paper, onDone }: { subject: string; chap
       <div className="mx-auto max-w-3xl px-4 py-7 sm:px-6">
         <section className="min-w-0">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-sm"><span className="font-semibold text-primary">Question {current+1} <span className="font-normal text-muted-foreground">of {questions.length}</span></span><span className="text-muted-foreground">{answered} answered</span></div>
-          <div className="exam-question mcq-question-card rounded-[1.75rem] border border-border/70 bg-card p-5 shadow-[0_16px_50px_-28px_rgba(8,27,63,0.28)] sm:p-8">
-            <div className="mb-5"><span className="rounded-full bg-primary/8 px-3 py-1.5 text-[10px] font-extrabold tracking-[0.16em] text-primary">QUESTION {String(current+1).padStart(2,"0")}</span></div>
+          <div className="exam-question mcq-question-card rounded-2xl border border-border/70 bg-card p-3.5 shadow-[0_10px_28px_-20px_rgba(8,27,63,0.28)] sm:p-5">
+            
 
-            <h2 className="text-lg font-semibold leading-relaxed text-foreground sm:text-xl">{q.question}</h2>
-            <div className="mt-7 grid gap-3">
+            <h2 className="text-[15px] font-semibold leading-snug text-foreground sm:text-base">{q.question}</h2>
+            <div className="mt-3 grid gap-2">
               {q.options.map((option,index) => {
                 const selected = answers[q.id] === index;
                 const isCorrect = activeFeedback?.correct === index;
                 const isWrongPick = !!activeFeedback && selected && !activeFeedback.is_correct;
-                return <button key={index} disabled={busy} onClick={() => void choose(index)} aria-pressed={selected} className={`exam-option mcq-option group flex items-center gap-3 rounded-xl border p-4 text-left transition-all ${selected ? (!live && activeFeedback ? (activeFeedback.is_correct ? "border-emerald-500 bg-emerald-50 ring-2 ring-emerald-200" : "border-rose-400 bg-rose-50 ring-2 ring-rose-100") : "border-primary bg-primary/[0.06] shadow-[0_6px_20px_-12px_rgba(29,78,216,0.45)] ring-2 ring-primary/15") : (!live && activeFeedback && isCorrect ? "border-emerald-400 bg-emerald-50" : "border-border/70 bg-background/70 hover:-translate-y-0.5 hover:border-primary/40 hover:bg-primary/[0.025] hover:shadow-md")}`}>
-                  <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg border text-sm font-bold ${selected ? "border-primary bg-primary text-primary-foreground" : "bg-background text-muted-foreground group-hover:border-primary"}`}>{"ABCD"[index]}</span>
-                  <span className="flex-1 text-sm font-medium leading-relaxed">{option}</span>
+                return <button key={index} disabled={busy} onClick={() => void choose(index)} aria-pressed={selected} className={`exam-option mcq-option group flex items-center gap-2.5 rounded-lg border px-3 py-2.5 text-left transition-all ${selected ? (!live && activeFeedback ? (activeFeedback.is_correct ? "border-emerald-500 bg-emerald-50 ring-2 ring-emerald-200" : "border-rose-400 bg-rose-50 ring-2 ring-rose-100") : "border-primary bg-primary/[0.06] shadow-[0_6px_20px_-12px_rgba(29,78,216,0.45)] ring-2 ring-primary/15") : (!live && activeFeedback && isCorrect ? "border-emerald-400 bg-emerald-50" : "border-border/70 bg-background/70 hover:-translate-y-0.5 hover:border-primary/40 hover:bg-primary/[0.025] hover:shadow-md")}`}>
+                  <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-md border text-xs font-bold ${selected ? "border-primary bg-primary text-primary-foreground" : "bg-background text-muted-foreground group-hover:border-primary"}`}>{"ABCD"[index]}</span>
+                  <span className="flex-1 text-[13px] font-medium leading-snug">{option}</span>
                   {selected && !live && activeFeedback && (activeFeedback.is_correct ? <CheckCircle2 className="h-5 w-5 text-emerald-600"/> : <Circle className="h-5 w-5 text-rose-500"/>)}
                   {isWrongPick && <span className="sr-only">Incorrect</span>}
                 </button>;
               })}
             </div>
-            {!live && activeFeedback && <div className={`mt-5 rounded-xl border p-4 text-sm ${activeFeedback.is_correct ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-amber-200 bg-amber-50 text-amber-900"}`}><div className="font-bold">{activeFeedback.is_correct ? "সঠিক উত্তর! দারুণ!" : `সঠিক উত্তর: ${"ABCD"[activeFeedback.correct]}`}</div>{activeFeedback.explanation && <p className="mt-1 leading-relaxed">{activeFeedback.explanation}</p>}</div>}
+            {!live && activeFeedback && <div className={`mt-3 rounded-lg border p-3 text-[13px] ${activeFeedback.is_correct ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-amber-200 bg-amber-50 text-amber-900"}`}><div className="font-bold">{activeFeedback.is_correct ? "সঠিক উত্তর! দারুণ!" : `সঠিক উত্তর: ${"ABCD"[activeFeedback.correct]}`}</div>{activeFeedback.explanation && <p className="mt-1 leading-relaxed">{activeFeedback.explanation}</p>}</div>}
           </div>
-          <div className="exam-action-bar mt-5 flex items-center justify-between gap-3">
-            <button disabled={current===0} onClick={()=>setCurrent(value=>value-1)} className={btnLight+" disabled:opacity-40"}><ChevronLeft className="h-4 w-4"/>Previous</button>
-            {current < questions.length-1 ? <button onClick={()=>setCurrent(value=>value+1)} className={btn}>Next Question<ChevronRight className="h-4 w-4"/></button> : <button disabled={busy} onClick={()=>void submit(false)} className={btn}><Send className="h-4 w-4"/>Finish & Submit</button>}
+          <div className="exam-action-bar mt-3 flex items-center justify-between gap-2">
+            <button disabled={current===0} onClick={()=>{setCurrent(value=>value-1); window.scrollTo({top:0,behavior:"auto"});}} className={btnLight+" disabled:opacity-40"}><ChevronLeft className="h-4 w-4"/>Previous</button>
+            {current < questions.length-1 ? <button onClick={()=>{setCurrent(value=>value+1); window.scrollTo({top:0,behavior:"auto"});}} className={btn}>Next Question<ChevronRight className="h-4 w-4"/></button> : <button disabled={busy} onClick={()=>void submit(false)} className={btn}><Send className="h-4 w-4"/>Finish & Submit</button>}
           </div>
         </section>
 
