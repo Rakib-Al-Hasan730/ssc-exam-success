@@ -6166,3 +6166,40 @@ textarea,select,[contenteditable="true"]) {
  .exam-subject-card:hover,.exam-live-card:hover,.exam-subject-card:active,.exam-live-card:active{transform:none!important}
  .exam-subject-card:hover::after{animation:none!important}
 }
+
+
+/* Desktop-only practice hub width and subject grid refinement.
+   Mobile and tablet layouts intentionally remain unchanged. */
+@media (min-width: 1024px) {
+  .exam-hub {
+    width: 100% !important;
+    max-width: none !important;
+    padding-left: clamp(28px, 3.2vw, 64px) !important;
+    padding-right: clamp(28px, 3.2vw, 64px) !important;
+  }
+  .exam-hub > .grid.gap-4.sm\\:grid-cols-2.lg\\:grid-cols-3 {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 22px !important;
+  }
+  .exam-hub > .grid.gap-4.md\\:grid-cols-2 {
+    gap: 22px !important;
+  }
+  .exam-subject-card {
+    min-height: 244px !important;
+    padding: 21px !important;
+  }
+}
+@media (min-width: 1600px) {
+  .exam-hub {
+    padding-left: clamp(52px, 4vw, 88px) !important;
+    padding-right: clamp(52px, 4vw, 88px) !important;
+  }
+  .exam-hub > .grid.gap-4.sm\\:grid-cols-2.lg\\:grid-cols-3 {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 24px !important;
+  }
+  .exam-subject-card {
+    min-height: 258px !important;
+    padding: 23px !important;
+  }
+}
