@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
   BookOpen, BookText, Languages, Calculator, Atom, FlaskConical, Dna, Monitor, Ruler,
@@ -21,6 +21,7 @@ const subjectIcons: Record<string, typeof BookOpen> = { bangla: BookText, englis
 function Subjects() {
   const { t, lang } = useLang();
   const sel = Route.useSearch().s ?? "chemistry";
+  const pathname = useRouterState({ select: state => state.location.pathname });
   const { user } = useAuth();
   const { data, isLoading, error } = useQuery({
     queryKey: ["chapter-explorer", sel, user?.id],
@@ -56,6 +57,9 @@ function Subjects() {
   const SelectedSubjectIcon = subjectIcons[selected?.id ?? ""] ?? BookOpen;
   const now = Date.now();
   const liveExams = (data?.exams ?? []).filter(ex => new Date(ex.ends_at).getTime() >= now);
+
+  // Nested chapter routes must replace the subject explorer, not render below it.
+  if (pathname.startsWith("/subjects/chapters")) return <Outlet />;
 
   return (
     <>
