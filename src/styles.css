@@ -5215,3 +5215,41 @@ img,svg,video,canvas{max-width:100%}
   .mobile-bottom-nav-icon { width:27px !important; }
   .site-footer > .page-container { column-gap:10px !important; }
 }
+
+
+/* Chemistry subject card (subject-tone-6): strong contrast on its light cyan surface */
+.subjects-page-stage .subject-choice-card.subject-tone-6 {
+  color:#123047 !important;
+  background:linear-gradient(145deg,#E5F8FC 0%,#C9EDF5 100%) !important;
+  border-color:rgba(8,126,170,.28) !important;
+}
+.subjects-page-stage .subject-choice-card.subject-tone-6 .subject-choice-title,
+.subjects-page-stage .subject-choice-card.subject-tone-6 .subject-choice-number,
+.subjects-page-stage .subject-choice-card.subject-tone-6 .subject-choice-number-inline,
+.subjects-page-stage .subject-choice-card.subject-tone-6 .subject-choice-meta {
+  color:#123047 !important;
+  text-shadow:none !important;
+}
+.subjects-page-stage .subject-choice-card.subject-tone-6 .subject-choice-description {
+  color:#365568 !important;
+}
+.subjects-page-stage .subject-choice-card.subject-tone-6 .subject-choice-icon {
+  color:#075985 !important;
+  background:rgba(255,255,255,.92) !important;
+  border:1px solid rgba(8,126,170,.24) !important;
+  box-shadow:0 5px 14px rgba(8,126,170,.14) !important;
+}
+.subjects-page-stage .subject-choice-card.subject-tone-6 .subject-choice-icon svg {
+  color:#075985 !important;
+  stroke:#075985 !important;
+}
+.subjects-page-stage .subject-choice-card.subject-tone-6 .subject-choice-chips > span {
+  color:#16445b !important;
+  background:rgba(255,255,255,.82) !important;
+  border:1px solid rgba(8,126,170,.2) !important;
+}
+.subjects-page-stage .subject-choice-card.subject-tone-6:hover,
+.subjects-page-stage .subject-choice-card.subject-tone-6:focus-visible {
+  color:#123047 !important;
+  background:linear-gradient(145deg,#DDF7FF 0%,#BDEBFA 100%) !important;
+}
