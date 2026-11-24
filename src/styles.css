@@ -6305,3 +6305,87 @@ textarea,select,[contenteditable="true"]) {
     max-width: 1760px !important;
   }
 }
+
+/* Final desktop refinement: balanced page width and more legible premium navigation.
+   Tablet/mobile navigation and page sizing remain untouched. */
+@media (min-width: 1024px) {
+  .page-container,
+  .subjects-page-stage,
+  .dashboard-page > .relative.mx-auto.w-full.max-w-6xl,
+  .admin-page > .admin-content {
+    width: min(91vw, 1600px) !important;
+    max-width: 1600px !important;
+  }
+
+  .site-header > .page-container {
+    min-height: 78px !important;
+    height: 78px !important;
+    gap: clamp(14px, 1.6vw, 26px) !important;
+  }
+
+  .site-primary-nav {
+    flex: 1 1 auto !important;
+    width: auto !important;
+    max-width: none !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    padding: 5px !important;
+  }
+
+  .site-primary-nav-link {
+    min-height: 44px !important;
+    padding: 0 clamp(13px, 1.15vw, 19px) !important;
+    font-size: clamp(14px, .95vw, 16px) !important;
+    font-weight: 750 !important;
+    letter-spacing: -.01em !important;
+    border-radius: 12px !important;
+  }
+
+  .site-header button[aria-label="Change language"],
+  .site-header .site-language-toggle {
+    min-height: 44px !important;
+    min-width: 54px !important;
+    padding-inline: 14px !important;
+    font-size: 14px !important;
+  }
+
+  .site-header .site-login-link {
+    min-height: 44px !important;
+    padding: 0 18px !important;
+    font-size: 14px !important;
+  }
+
+  .site-header .site-account-trigger {
+    min-height: 44px !important;
+    padding: 4px 12px 4px 5px !important;
+  }
+
+  .site-header .site-account-name {
+    max-width: 150px !important;
+    font-size: 13px !important;
+  }
+}
+
+@media (min-width: 1600px) {
+  .page-container,
+  .subjects-page-stage,
+  .dashboard-page > .relative.mx-auto.w-full.max-w-6xl,
+  .admin-page > .admin-content {
+    width: min(90vw, 1660px) !important;
+    max-width: 1660px !important;
+  }
+
+  .site-header > .page-container {
+    gap: 28px !important;
+  }
+
+  .site-primary-nav {
+    gap: 8px !important;
+  }
+
+  .site-primary-nav-link {
+    min-height: 46px !important;
+    padding-inline: 18px !important;
+    font-size: 15px !important;
+  }
+}
