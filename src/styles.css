@@ -1365,6 +1365,7 @@ main > *, #root > * { animation:ssc-fade-up .48s cubic-bezier(.22,1,.36,1) both;
 .how-step-icon { background:linear-gradient(135deg,#2563EB,#38BDF8); }
 .how-step-cyan { background:linear-gradient(135deg,#0891B2,#22D3EE); }
 .how-step-amber { background:linear-gradient(135deg,#D97706,#F5B942); }
+.how-step-green { background:linear-gradient(135deg,#059669,#34D399); }
 .how-step-card::after {
   content:""; position:absolute; width:150px; height:150px; right:-85px; bottom:-90px;
   border-radius:50%; background:rgba(56,189,248,.10); transition:transform .5s cubic-bezier(.22,1,.36,1);
@@ -4610,4 +4611,196 @@ img,svg,video,canvas{max-width:100%}
     color: #4338CA !important;
     opacity: 1 !important;
   }
+}
+
+
+/* Chapter Explorer cards: same premium subject-card language, compact and tinted glass */
+.chapter-explorer-card { min-height:142px; border-color:rgba(148,181,224,.22) !important; }
+.chapter-explorer-card::before { opacity:.34 !important; }
+.chapter-explorer-card:hover::before { opacity:.9 !important; }
+.chapter-explorer-card .chapter-card-orb { border-color:rgba(255,255,255,.14); background:rgba(255,255,255,.035); }
+.chapter-explorer-card .chapter-number-pill { color:#DCEBFF; border-color:rgba(186,213,255,.24); background:rgba(255,255,255,.09); }
+.chapter-explorer-card .chapter-arrow { color:#D8F5FF; border-color:rgba(186,213,255,.24); background:rgba(255,255,255,.09); }
+.chapter-tone-0 { --subject-a:#4F46E5; --subject-b:#0E7490; --subject-accent:#A5B4FC; }
+.chapter-tone-1 { --subject-a:#0284C7; --subject-b:#1D4ED8; --subject-accent:#7DD3FC; }
+.chapter-tone-2 { --subject-a:#0F766E; --subject-b:#155E75; --subject-accent:#5EEAD4; }
+.chapter-tone-3 { --subject-a:#9333EA; --subject-b:#4338CA; --subject-accent:#D8B4FE; }
+.chapter-explorer-card:focus-visible { outline-offset:3px; }
+@media (max-width:459px) {
+  .chapter-explorer-card { min-height:136px; padding:13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chapter-explorer-card { transition:none; }
+}
+
+
+/* Chapter cards: compact layout with clear, high-contrast pastel surfaces */
+.chapter-explorer-card {
+  min-height: 112px !important;
+  padding: 12px !important;
+  gap: 0 !important;
+  border-width: 1px !important;
+  border-color: var(--chapter-border) !important;
+  border-radius: 16px !important;
+  background: var(--chapter-bg) !important;
+  color: #172554 !important;
+  box-shadow: 0 5px 14px rgba(30, 41, 59, .07) !important;
+}
+.chapter-explorer-card::before { opacity: 0 !important; }
+.chapter-explorer-card:hover::before { opacity: 0 !important; }
+.chapter-explorer-card:hover {
+  border-color: var(--chapter-accent) !important;
+  box-shadow: 0 9px 20px rgba(30, 41, 59, .12) !important;
+}
+.chapter-explorer-card .chapter-card-orb {
+  width: 76px !important;
+  height: 76px !important;
+  right: -22px !important;
+  top: -27px !important;
+  border-color: var(--chapter-orb) !important;
+  background: transparent !important;
+}
+.chapter-explorer-card .chapter-number-pill {
+  padding: 5px 9px !important;
+  border-color: var(--chapter-border) !important;
+  background: rgba(255,255,255,.78) !important;
+  color: var(--chapter-accent) !important;
+  font-size: 10px !important;
+  line-height: 1.2 !important;
+  box-shadow: none !important;
+}
+.chapter-explorer-card .chapter-arrow {
+  width: 28px !important;
+  height: 28px !important;
+  border-color: var(--chapter-border) !important;
+  background: rgba(255,255,255,.78) !important;
+  color: var(--chapter-accent) !important;
+}
+.chapter-explorer-card > span:nth-of-type(3) {
+  margin-top: 8px !important;
+  color: #172554 !important;
+  font-size: 14px !important;
+  line-height: 1.35 !important;
+  overflow-wrap: anywhere;
+}
+.chapter-explorer-card > span:nth-of-type(4) {
+  margin-top: 2px !important;
+  color: #475569 !important;
+  font-size: 11px !important;
+  line-height: 1.35 !important;
+}
+.chapter-explorer-card > span:last-child {
+  padding-top: 7px !important;
+  color: #475569 !important;
+  font-size: 10px !important;
+  line-height: 1.25 !important;
+}
+.chapter-explorer-card > span:last-child svg { color: var(--chapter-accent) !important; }
+.chapter-tone-0 { --chapter-bg: #EEF2FF; --chapter-border: #C7D2FE; --chapter-accent: #4338CA; --chapter-orb: rgba(67,56,202,.16); }
+.chapter-tone-1 { --chapter-bg: #EAF6FF; --chapter-border: #BAE6FD; --chapter-accent: #0369A1; --chapter-orb: rgba(3,105,161,.16); }
+.chapter-tone-2 { --chapter-bg: #E9F8F2; --chapter-border: #A7F3D0; --chapter-accent: #047857; --chapter-orb: rgba(4,120,87,.16); }
+.chapter-tone-3 { --chapter-bg: #F5EEFF; --chapter-border: #DDD6FE; --chapter-accent: #6D28D9; --chapter-orb: rgba(109,40,217,.16); }
+@media (max-width:459px) {
+  .chapter-explorer-card { min-height: 106px !important; padding: 10px !important; }
+  .chapter-explorer-card > span:nth-of-type(3) { font-size: 13px !important; }
+}
+
+
+/* ===== RAKIB EDUCATION: premium colour and contrast refinement ===== */
+.subjects-page-stage {
+  background:
+    radial-gradient(ellipse at 8% 4%, rgba(59,130,246,.09), transparent 34%),
+    radial-gradient(ellipse at 92% 18%, rgba(139,92,246,.08), transparent 32%),
+    linear-gradient(180deg,#F3F7FF 0%,#F7F8FC 48%,#F1F6FC 100%) !important;
+}
+.subjects-page-stage .subject-card-stage {
+  background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(235,243,255,.92)) !important;
+  border-color:rgba(99,130,190,.22) !important;
+  box-shadow:0 18px 55px rgba(25,52,100,.08) !important;
+}
+.subjects-page-stage .subject-choice-card:not(.chapter-explorer-card) {
+  min-height:210px !important;
+  border:1px solid rgba(255,255,255,.28) !important;
+  background:linear-gradient(135deg,var(--premium-from),var(--premium-to)) !important;
+  color:#fff !important;
+  box-shadow:0 12px 30px rgba(15,23,42,.14),inset 0 1px 0 rgba(255,255,255,.22) !important;
+}
+.subjects-page-stage .subject-tone-0 { --premium-from:#F97316;--premium-to:#9A3412; }
+.subjects-page-stage .subject-tone-1 { --premium-from:#2563EB;--premium-to:#172554; }
+.subjects-page-stage .subject-tone-2 { --premium-from:#9333EA;--premium-to:#581C87; }
+.subjects-page-stage .subject-tone-3 { --premium-from:#4F46E5;--premium-to:#312E81; }
+.subjects-page-stage .subject-tone-4 { --premium-from:#059669;--premium-to:#064E3B; }
+.subjects-page-stage .subject-tone-5 { --premium-from:#DB2777;--premium-to:#831843; }
+.subjects-page-stage .subject-tone-6 { --premium-from:#0891B2;--premium-to:#164E63; }
+.subjects-page-stage .subject-tone-7 { --premium-from:#475569;--premium-to:#172033; }
+.subjects-page-stage .subject-choice-card:not(.chapter-explorer-card) .subject-choice-title,
+.subjects-page-stage .subject-choice-card:not(.chapter-explorer-card) .subject-choice-description,
+.subjects-page-stage .subject-choice-card:not(.chapter-explorer-card) .subject-choice-meta,
+.subjects-page-stage .subject-choice-card:not(.chapter-explorer-card) .subject-choice-chips,
+.subjects-page-stage .subject-choice-card:not(.chapter-explorer-card) .subject-choice-number,
+.subjects-page-stage .subject-choice-card:not(.chapter-explorer-card) .subject-choice-number-inline {
+  color:#fff !important;
+}
+.subjects-page-stage .subject-choice-card:not(.chapter-explorer-card) .subject-choice-description { color:rgba(255,255,255,.82) !important; }
+.subjects-page-stage .subject-choice-card:not(.chapter-explorer-card) .subject-choice-chips > span {
+  border:1px solid rgba(255,255,255,.24) !important;
+  background:rgba(255,255,255,.12) !important;
+  color:#fff !important;
+}
+.subjects-page-stage .subject-choice-card:not(.chapter-explorer-card) .subject-choice-icon {
+  background:rgba(255,255,255,.16) !important;
+  color:#fff !important;
+  border:1px solid rgba(255,255,255,.24) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2) !important;
+}
+.subjects-page-stage .subject-choice-card:not(.chapter-explorer-card) .subject-choice-icon svg { color:#fff !important;stroke:#fff !important; }
+.subjects-page-stage .subject-choice-card:not(.chapter-explorer-card):hover {
+  filter:saturate(1.12) brightness(1.06);
+  box-shadow:0 20px 42px rgba(15,23,42,.22),inset 0 1px 0 rgba(255,255,255,.28) !important;
+}
+.subjects-page-stage .subject-choice-card.subject-choice-active {
+  outline:3px solid rgba(14,165,233,.55) !important;
+  outline-offset:3px;
+}
+.chapter-explorer-card {
+  --chapter-a:#312E81; --chapter-b:#0F766E; --chapter-accent:#A5F3FC;
+  min-height:116px !important;
+  padding:13px !important;
+  border:1px solid rgba(255,255,255,.18) !important;
+  border-radius:17px !important;
+  background:linear-gradient(135deg,var(--chapter-a),var(--chapter-b)) !important;
+  color:#fff !important;
+  box-shadow:0 9px 24px rgba(15,23,42,.16),inset 0 1px 0 rgba(255,255,255,.14) !important;
+}
+.chapter-tone-0 { --chapter-a:#312E81;--chapter-b:#1D4ED8;--chapter-accent:#C7D2FE; }
+.chapter-tone-1 { --chapter-a:#075985;--chapter-b:#0E7490;--chapter-accent:#BAE6FD; }
+.chapter-tone-2 { --chapter-a:#065F46;--chapter-b:#0F766E;--chapter-accent:#A7F3D0; }
+.chapter-tone-3 { --chapter-a:#6B21A8;--chapter-b:#4338CA;--chapter-accent:#E9D5FF; }
+.chapter-explorer-card:hover {
+  filter:brightness(1.12) saturate(1.12);
+  transform:translateY(-3px) !important;
+  box-shadow:0 16px 30px rgba(15,23,42,.24) !important;
+}
+.chapter-explorer-card .chapter-number-pill,
+.chapter-explorer-card .chapter-arrow {
+  color:#fff !important;
+  border-color:rgba(255,255,255,.26) !important;
+  background:rgba(255,255,255,.13) !important;
+}
+.chapter-explorer-card > span:nth-of-type(3),
+.chapter-explorer-card > span:nth-of-type(4),
+.chapter-explorer-card > span:last-child {
+  color:#fff !important;
+}
+.chapter-explorer-card > span:last-child svg { color:var(--chapter-accent) !important; }
+.chapter-explorer-card .chapter-card-orb {
+  border-color:rgba(255,255,255,.18) !important;
+  background:rgba(255,255,255,.05) !important;
+}
+@media (max-width:459px) {
+  .subjects-page-stage .subject-choice-card:not(.chapter-explorer-card) { min-height:190px !important; padding:13px !important; }
+  .chapter-explorer-card { min-height:108px !important; padding:11px !important; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .subjects-page-stage .subject-choice-card,.chapter-explorer-card { transition:none !important; }
 }

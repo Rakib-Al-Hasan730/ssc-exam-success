@@ -89,9 +89,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "SSC Exam Success" },
-      { name: "description", content: "Timed MCQ practice exams for SSC students" },
-            { property: "og:title", content: "SSC Exam Success" },
+      { title: "RAKIB EDUCATION" },
+      { name: "description", content: "Premium SSC learning, chapter-wise MCQ practice and online examinations" },
+            { property: "og:title", content: "RAKIB EDUCATION" },
       { property: "og:description", content: "Timed MCQ practice exams for SSC students" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

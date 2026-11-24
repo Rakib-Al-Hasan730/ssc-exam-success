@@ -44,31 +44,37 @@ function Register() {
         }
         const f = new FormData(e.currentTarget);
         const fullName = String(f.get("full_name") ?? "").trim();
+        const email = String(f.get("email") ?? "").trim().toLowerCase();
         const rawPhone = String(f.get("mobile") ?? "").trim();
         const password = String(f.get("password") ?? "");
         const confirm = String(f.get("confirm") ?? "");
-        let phone: string;
-        try {
-          phone = normalizeBangladeshPhone(rawPhone);
-        } catch {
-          return void toast.error(t("Enter a valid Bangladeshi mobile number", "সঠিক বাংলাদেশি মোবাইল নম্বর দাও"));
+        let phone = "";
+        if (!email && !rawPhone) return void toast.error(t("Enter an email address or phone number", "ইমেইল অথবা ফোন নম্বর দাও"));
+        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return void toast.error(t("Enter a valid email address", "সঠিক ইমেইল ঠিকানা লিখো"));
+        if (!email) {
+          try {
+            phone = normalizeBangladeshPhone(rawPhone);
+          } catch {
+            return void toast.error(t("Enter a valid Bangladeshi mobile number", "সঠিক বাংলাদেশি মোবাইল নম্বর লিখো"));
+          }
         }
         if (!fullName) return void toast.error(t("Enter your name", "তোমার নাম দাও"));
         if (password.length < 6) return void toast.error(t("Password must be at least 6 characters", "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে"));
         if (password !== confirm) return void toast.error(t("Passwords do not match", "পাসওয়ার্ড মিলছে না"));
         setBusy(true);
-        const { data, error } = await supabase.auth.signUp({
-          phone,
-          password,
-          options: { data: { full_name: fullName, mobile: phone } },
-        });
+        const { data, error } = email
+          ? await supabase.auth.signUp({ email, password, options: { data: { full_name: fullName, mobile: "" } } })
+          : await supabase.auth.signUp({ phone, password, options: { data: { full_name: fullName, mobile: phone } } });
         setBusy(false);
         if (error) {
-          if (/already/i.test(error.message)) return void toast.error(t("This number already has an account. Please log in.", "এই নম্বরে আগেই অ্যাকাউন্ট আছে। লগইন করো।"));
+          if (/already/i.test(error.message)) return void toast.error(t("This email or phone already has an account. Please log in.", "এই ইমেইল বা নম্বরে আগেই অ্যাকাউন্ট আছে। লগইন করো।"));
           return void toast.error(error.message);
         }
         if (data.session) nav({ to: "/dashboard" });
-        else {
+        else if (email) {
+          toast.success(t("Account created. Check your Gmail inbox for the verification link, then log in.", "অ্যাকাউন্ট তৈরি হয়েছে। Gmail-এর Inbox থেকে Verification Link খুলে তারপর Login করো।"));
+          nav({ to: "/login" });
+        } else {
           setPendingPhone(phone);
           setAwaitingOtp(true);
           toast.success(t("A verification code has been sent to your phone.", "তোমার ফোনে যাচাইকরণ কোড পাঠানো হয়েছে।"));
@@ -92,8 +98,13 @@ function Register() {
         </div>
 
         <div className="grid gap-1.5">
-          <label htmlFor="register-phone" className="text-sm font-semibold">{t("Enter your phone number", "তোমার ফোন নম্বর লিখো")}</label>
-          <input id="register-phone" required name="mobile" className={input+" h-12 rounded-xl"} type="tel" inputMode="tel" autoComplete="tel" placeholder="01XXXXXXXXX" />
+          <label htmlFor="register-email" className="text-sm font-semibold">{t("Gmail / Email address", "Gmail / ইমেইল ঠিকানা")}</label>
+          <input id="register-email" name="email" className={input+" h-12 rounded-xl"} type="email" inputMode="email" autoComplete="email" placeholder="you@gmail.com" />
+          <p className="text-xs text-muted-foreground">{t("Use your email to create an account and verify it from your inbox.", "ইমেইল দিয়ে অ্যাকাউন্ট তৈরি করে Inbox থেকে Verify করো।")}</p>
+        </div>
+        <div className="grid gap-1.5">
+          <label htmlFor="register-phone" className="text-sm font-semibold">{t("Phone number (optional)", "ফোন নম্বর (ঐচ্ছিক)")}</label>
+          <input id="register-phone" name="mobile" className={input+" h-12 rounded-xl"} type="tel" inputMode="tel" autoComplete="tel" placeholder="01XXXXXXXXX" />
         </div>
 
         <div className="grid gap-1.5">

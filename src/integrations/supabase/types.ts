@@ -100,6 +100,7 @@ export type Database = {
       }
       exam_attempts: {
         Row: {
+          answers: Json
           attempt_type: string
           chapter_id: string | null
           correct: number
@@ -108,12 +109,15 @@ export type Database = {
           duration_seconds: number
           id: string
           incorrect: number
+          started_at: string
           subject: string
+          submitted_at: string | null
           total: number
           unanswered: number
           user_id: string
         }
         Insert: {
+          answers?: Json
           attempt_type?: string
           chapter_id?: string | null
           correct: number
@@ -122,12 +126,15 @@ export type Database = {
           duration_seconds?: number
           id?: string
           incorrect: number
+          started_at?: string
           subject: string
+          submitted_at?: string | null
           total: number
           unanswered: number
           user_id: string
         }
         Update: {
+          answers?: Json
           attempt_type?: string
           chapter_id?: string | null
           correct?: number
@@ -136,7 +143,9 @@ export type Database = {
           duration_seconds?: number
           id?: string
           incorrect?: number
+          started_at?: string
           subject?: string
+          submitted_at?: string | null
           total?: number
           unanswered?: number
           user_id?: string
@@ -357,6 +366,7 @@ export type Database = {
           mobile: string
           school: string
           student_group: string
+          student_id: string | null
         }
         Insert: {
           created_at?: string
@@ -365,6 +375,7 @@ export type Database = {
           mobile?: string
           school?: string
           student_group?: string
+          student_id?: string | null
         }
         Update: {
           created_at?: string
@@ -373,6 +384,7 @@ export type Database = {
           mobile?: string
           school?: string
           student_group?: string
+          student_id?: string | null
         }
         Relationships: []
       }
@@ -413,9 +425,21 @@ export type Database = {
       }
       save_live_exam_answers: {
         Args: { _answers: Json; _attempt_id: string }
-        Returns: string
+        Returns: undefined
+      }
+      save_timed_chapter_answers: {
+        Args: { _answers: Json; _attempt_id: string }
+        Returns: undefined
       }
       start_live_exam: { Args: { _exam_id: string }; Returns: Json }
+      start_timed_chapter_exam: {
+        Args: {
+          _chapter_id: string
+          _duration_seconds?: number
+          _subject: string
+        }
+        Returns: Json
+      }
       submit_live_exam: {
         Args: { _answers: Json; _attempt_id: string }
         Returns: string
@@ -432,6 +456,10 @@ export type Database = {
           _question_ids: string[]
           _subject: string
         }
+        Returns: string
+      }
+      submit_timed_chapter_exam: {
+        Args: { _answers: Json; _attempt_id: string }
         Returns: string
       }
     }

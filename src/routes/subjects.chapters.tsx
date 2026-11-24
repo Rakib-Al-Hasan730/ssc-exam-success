@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Atom, BookOpen, BookText, Calculator, ChevronRight, FlaskConical, Languages, Monitor, Search, Target, Dna, Ruler } from "lucide-react";
@@ -15,14 +15,8 @@ export const Route = createFileRoute("/subjects/chapters")({
 });
 
 const subjectIcons: Record<string, typeof BookOpen> = { bangla: BookText, english: Languages, math: Calculator, physics: Atom, chemistry: FlaskConical, biology: Dna, ict: Monitor, hmath: Ruler };
-const chapterTones = [
-  "from-indigo-500/20 via-violet-500/10 to-cyan-400/15",
-  "from-cyan-500/20 via-sky-500/10 to-blue-400/15",
-  "from-emerald-500/20 via-teal-500/10 to-cyan-400/15",
-  "from-fuchsia-500/15 via-purple-500/10 to-indigo-400/15",
-];
-
 function ChapterExplorer() {
+  const pathname = useRouterState({ select: state => state.location.pathname });
   const { t, lang } = useLang();
   const { s } = Route.useSearch();
   const { user } = useAuth();
@@ -54,6 +48,7 @@ function ChapterExplorer() {
     return `${title} ${ch.title} ${ch.title_bn || ""} ${ch.chapter_no}`.toLowerCase().includes(search.toLowerCase());
   }), [data?.chapters, lang, search]);
   const displayNumber = (value: number) => lang === "bn" ? value.toLocaleString("bn-BD") : String(value);
+  if (pathname !== "/subjects/chapters") return <Outlet />;
   return (
     <>
       <PageTitle title={t("Explore Chapters", "অধ্যায়গুলো দেখো")} sub={t("Choose a chapter and begin focused MCQ practice.", "একটি অধ্যায় বেছে নিয়ে MCQ অনুশীলন শুরু করো।")} />
@@ -86,12 +81,12 @@ function ChapterExplorer() {
           : !data?.chapters.length ? <div className={card + " py-14 text-center"}><BookOpen className="mx-auto h-10 w-10 text-indigo-400"/><p className="mt-4 font-bold text-primary">{t("No chapters added yet.", "এখনো কোনো অধ্যায় যোগ করা হয়নি।")}</p><p className="mt-1 text-sm text-muted-foreground">{t("Chapters will appear here once they are added from the Admin Panel.", "Admin Panel থেকে অধ্যায় যোগ করলে এখানে দেখা যাবে।")}</p></div>
           : !filtered.length ? <div className={card + " py-10 text-center text-sm text-muted-foreground"}>{t("No chapters match your search.", "তোমার খোঁজার সঙ্গে মিলে এমন অধ্যায় নেই।")}</div>
           : <div className="grid grid-cols-1 gap-3 min-[460px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {filtered.map((ch, index) => <Link key={ch.id} to="/subjects/chapters/$chapterId" params={{ chapterId: ch.id }} search={{ s: ch.subject }} className={`group relative isolate flex min-h-[164px] w-full flex-col overflow-hidden rounded-[22px] border border-white/70 bg-gradient-to-br ${chapterTones[index % chapterTones.length]} p-4 text-left shadow-[0_10px_32px_-20px_rgba(30,41,100,.35)] backdrop-blur-2xl transition-all duration-300 hover:-translate-y-1 hover:border-indigo-300/80 hover:shadow-[0_20px_42px_-22px_rgba(79,70,229,.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 sm:min-h-[176px] sm:p-5`}>
-                <span className="pointer-events-none absolute -right-7 -top-9 z-0 h-28 w-28 rounded-full border border-white/60 bg-white/15 blur-[1px]"/>
-                <span className="relative z-10 flex w-full items-center justify-between gap-2"><span className="inline-flex items-center gap-2 rounded-xl border border-white/80 bg-white/65 px-2.5 py-1.5 text-[10px] font-extrabold tracking-wide text-indigo-700 shadow-sm backdrop-blur-lg"><BookOpen className="h-3.5 w-3.5"/>{t("CHAPTER", "অধ্যায়")} {displayNumber(ch.chapter_no)}</span><span className="grid h-8 w-8 place-items-center rounded-full border border-white/80 bg-white/60 text-indigo-600 shadow-sm transition group-hover:translate-x-0.5"><ChevronRight className="h-4 w-4"/></span></span>
-                <span className="relative z-10 mt-4 block font-display text-base font-extrabold leading-snug text-slate-800 sm:text-[17px]">{lang === "bn" ? (ch.title_bn || ch.title) : ch.title}</span>
-                {lang === "bn" && ch.title_bn && <span className="relative z-10 mt-1 block text-xs text-slate-500">{ch.title}</span>}
-                <span className="relative z-10 mt-auto flex items-center gap-1.5 pt-4 text-[11px] font-semibold text-slate-500"><Target className="h-3.5 w-3.5 text-indigo-500"/>{displayNumber(data.counts[ch.id] ?? 0)} {t("MCQ questions", "টি MCQ প্রশ্ন")}</span>
+              {filtered.map((ch, index) => <Link key={ch.id} to="/subjects/chapters/$chapterId" params={{ chapterId: ch.id }} search={{ s: ch.subject }} className={`subject-choice-card chapter-explorer-card chapter-tone-${index % 4} group relative flex min-h-[112px] w-full flex-col overflow-hidden rounded-2xl border p-3 text-left transition-all duration-300 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 sm:min-h-[112px]`}>
+                <span className="chapter-card-orb pointer-events-none absolute -right-7 -top-9 z-0 h-28 w-28 rounded-full border"/>
+                <span className="relative z-10 flex w-full items-center justify-between gap-2"><span className="chapter-number-pill inline-flex items-center gap-2 rounded-xl border px-2.5 py-1.5 text-[10px] font-extrabold tracking-wide shadow-sm backdrop-blur-lg"><BookOpen className="h-3.5 w-3.5"/>{t("CHAPTER", "অধ্যায়")} {displayNumber(ch.chapter_no)}</span><span className="chapter-arrow grid h-8 w-8 place-items-center rounded-full border shadow-sm transition group-hover:translate-x-0.5"><ChevronRight className="h-4 w-4"/></span></span>
+                <span className="relative z-10 mt-2 block font-display text-sm font-extrabold leading-snug text-slate-900 sm:text-[15px]">{lang === "bn" ? (ch.title_bn || ch.title) : ch.title}</span>
+                {lang === "bn" && ch.title_bn && <span className="relative z-10 mt-0.5 block text-[11px] text-slate-600">{ch.title}</span>}
+                <span className="relative z-10 mt-auto flex items-center gap-1.5 pt-2 text-[10px] font-semibold text-slate-600"><Target className="h-3.5 w-3.5 text-indigo-600"/>{displayNumber(data.counts[ch.id] ?? 0)} {t("MCQ questions", "টি MCQ প্রশ্ন")}</span>
               </Link>)}
             </div>}
         </section>

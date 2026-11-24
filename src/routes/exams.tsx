@@ -104,7 +104,7 @@ function Exams() {
             <p className="exam-live-subject">{subjectName(ex.subject,lang)}</p>
             <div className="exam-live-details"><span><CalendarClock />{new Date(ex.starts_at).toLocaleString(lang === "bn" ? "bn-BD" : "en-US")}</span><span>{t("Negative mark", "নেগেটিভ মার্কিং")}: {ex.negative_mark}</span></div>
             {attempt?.submitted_at ? <Link to="/result" search={{id:attempt.id,live:true,timed:false}} className={btnLight+" w-full"}><CheckCircle2 />{t("View result", "ফলাফল দেখো")} · {Number(attempt.score)}</Link>
-            : active ? <Link to="/exam/mcq" search={{s:ex.subject,chapter:undefined,exam:ex.id,mode:"practice"}} className={btn+" w-full"}><Radio />{attempt ? t("Resume exam","পরীক্ষা চালিয়ে যাও") : t("Join live exam","পরীক্ষায় অংশ নাও")}<ChevronRight /></Link>
+            : active ? <Link to="/exam/mcq" search={{s:ex.subject,chapter:undefined,exam:ex.id,mode:"practice",duration:30}} className={btn+" w-full"}><Radio />{attempt ? t("Resume exam","পরীক্ষা চালিয়ে যাও") : t("Join live exam","পরীক্ষায় অংশ নাও")}<ChevronRight /></Link>
             : <div className="exam-live-wait">{t("The join button will appear when the exam opens.", "পরীক্ষা শুরু হলে অংশ নেওয়ার অপশন আসবে।")}</div>}
           </article>;
         })}</div>

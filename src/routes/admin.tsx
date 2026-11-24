@@ -98,10 +98,10 @@ function Admin() {
         supabase.from("user_roles").select("user_id", { count: "exact", head: true }).eq("role", "student"),
         supabase.from("mcq_questions").select("id", { count: "exact", head: true }),
         supabase.from("cq_questions").select("id", { count: "exact", head: true }),
-        supabase.from("exam_attempts").select("id", { count: "exact", head: true }),
+        supabase.from("exam_attempts").select("id", { count: "exact", head: true }).not("submitted_at", "is", null),
         supabase.from("cq_submissions").select("id, subject, user_id, file_paths, created_at, status, marks, feedback").order("created_at", { ascending: false }).limit(50),
         supabase.from("profiles").select("id, full_name, mobile, school, student_group, created_at").order("created_at", { ascending: false }).limit(100),
-        supabase.from("mcq_questions").select("id, subject, question, options, chapter_id, created_at").order("created_at", { ascending: false }).limit(500),
+        supabase.from("mcq_questions").select("id, subject, question, options, chapter_id, explanation, created_at").order("created_at", { ascending: false }).limit(500),
         supabase.from("chapters").select("id, subject, chapter_no, title, title_bn").order("chapter_no"),
         supabase.from("live_exams").select("id, title, subject, duration_minutes, starts_at, ends_at, status, negative_mark").order("starts_at", { ascending: false }).limit(50),
       ]);
@@ -183,6 +183,59 @@ function Admin() {
     setBusy(false);
     if (error) return void toast.error(error.message);
     form.reset(); toast.success("Chapter তৈরি হয়েছে।"); refresh();
+  };
+
+  const editChapter = async (chapter: NonNullable<typeof data>["chapters"][number]) => {
+    const title = window.prompt("Chapter title (English)", chapter.title);
+    if (title === null) return;
+    if (!title.trim()) return void toast.error("Chapter title cannot be empty.");
+    const title_bn = window.prompt("অধ্যায়ের নাম (বাংলা)", chapter.title_bn ?? "");
+    if (title_bn === null) return;
+    setBusy(true);
+    const { error } = await supabase.from("chapters").update({ title: title.trim(), title_bn: title_bn.trim() }).eq("id", chapter.id);
+    setBusy(false);
+    if (error) return void toast.error(error.message);
+    toast.success("Chapter updated."); refresh();
+  };
+
+  const deleteChapter = async (chapter: NonNullable<typeof data>["chapters"][number]) => {
+    const { count, error: countError } = await supabase.from("mcq_questions").select("id", { count: "exact", head: true }).eq("chapter_id", chapter.id);
+    if (countError) return void toast.error(countError.message);
+    if ((count ?? 0) > 0) return void toast.error("এই Chapter-এ MCQ আছে। আগে প্রশ্নগুলো অন্য Chapter-এ সরাও বা মুছে ফেলো।");
+    if (!window.confirm(`Delete Chapter ${chapter.chapter_no}: ${chapter.title}?`)) return;
+    setBusy(true);
+    const { error } = await supabase.from("chapters").delete().eq("id", chapter.id);
+    setBusy(false);
+    if (error) return void toast.error(error.message);
+    toast.success("Chapter deleted."); refresh();
+  };
+
+  const editMcq = async (question: NonNullable<typeof data>["questions"][number]) => {
+    const text = window.prompt("Question text", question.question);
+    if (text === null) return;
+    if (!text.trim()) return void toast.error("Question cannot be empty.");
+    const options: string[] = [];
+    for (let i = 0; i < 4; i++) {
+      const value = window.prompt(`Option ${"ABCD"[i]}`, question.options[i] ?? "");
+      if (value === null) return;
+      if (!value.trim()) return void toast.error("All four options are required.");
+      options.push(value.trim());
+    }
+    const { data: answer, error: answerReadError } = await supabase.from("mcq_answers").select("correct").eq("question_id", question.id).maybeSingle();
+    if (answerReadError) return void toast.error(answerReadError.message);
+    const selected = window.prompt("Correct option (A, B, C or D)", "ABCD"[answer?.correct ?? 0]);
+    if (selected === null) return;
+    const correctIndex = "ABCD".indexOf(selected.trim().toUpperCase());
+    if (correctIndex < 0) return void toast.error("Correct option must be A, B, C or D.");
+    const explanation = window.prompt("Explanation (optional)", question.explanation ?? "");
+    if (explanation === null) return;
+    setBusy(true);
+    const { error: questionError } = await supabase.from("mcq_questions").update({ question: text.trim(), options, explanation: explanation.trim() }).eq("id", question.id);
+    if (questionError) { setBusy(false); return void toast.error(questionError.message); }
+    const { error: answerError } = await supabase.from("mcq_answers").update({ correct: correctIndex }).eq("question_id", question.id);
+    setBusy(false);
+    if (answerError) return void toast.error("Question text saved, but correct answer update failed: " + answerError.message);
+    toast.success("MCQ updated."); refresh();
   };
 
   const importChapters = async () => {
@@ -327,7 +380,7 @@ function Admin() {
           <select className={input} value={correct} onChange={e=>setCorrect(e.target.value)}>{[0,1,2,3].map((n)=><option key={n} value={n}>{t("Option ","অপশন ")+(n+1)}</option>)}</select>
           <button disabled={busy} className={btn}>{busy?t("Saving…","সংরক্ষণ হচ্ছে…"):t("Save MCQ","MCQ সংরক্ষণ")}</button>
         </form>
-        <div className={card+" p-5 sm:p-6"}><h2 className="font-semibold text-primary">{t("MCQ Question Bank","MCQ প্রশ্নভান্ডার")}</h2>{data?.questions.filter(q=>q.subject===subject).map((q,i)=><div key={q.id} className="flex items-start justify-between gap-3 border-b py-3 text-sm"><div><b>{i+1}. {q.question}</b><ol className="mt-1 list-inside list-[upper-alpha]">{q.options.map((o,j)=><li key={j}>{o}</li>)}</ol></div><button className="text-destructive underline" onClick={()=>void removeMcq(q.id)}>{t("Delete","মুছুন")}</button></div>)}{!data?.questions.some(q=>q.subject===subject)&&<p className="mt-3 text-sm text-muted-foreground">{t("No questions for this subject.","এই বিষয়ে প্রশ্ন নেই।")}</p>}</div>
+        <div className={card+" p-5 sm:p-6"}><h2 className="font-semibold text-primary">{t("MCQ Question Bank","MCQ প্রশ্নভান্ডার")}</h2>{data?.questions.filter(q=>q.subject===subject).map((q,i)=><div key={q.id} className="flex items-start justify-between gap-3 border-b py-3 text-sm"><div><b>{i+1}. {q.question}</b><ol className="mt-1 list-inside list-[upper-alpha]">{q.options.map((o,j)=><li key={j}>{o}</li>)}</ol></div><div className="flex shrink-0 flex-col gap-2"><button type="button" className="text-accent underline" onClick={()=>void editMcq(q)}>{t("Edit","সম্পাদনা")}</button><button type="button" className="text-destructive underline" onClick={()=>void removeMcq(q.id)}>{t("Delete","মুছুন")}</button></div></div>)}{!data?.questions.some(q=>q.subject===subject)&&<p className="mt-3 text-sm text-muted-foreground">{t("No questions for this subject.","এই বিষয়ে প্রশ্ন নেই।")}</p>}</div>
       </>}
       {tab==="chapters" && <>
         <form onSubmit={addChapter} className={card+" grid gap-3"}>
@@ -346,7 +399,7 @@ function Admin() {
           <button type="button" disabled={busy} onClick={()=>void importChapters()} className={btnLight}>Import Chapters</button>
         </div>
         <div className={card}><h2 className="font-semibold text-primary">Existing Chapters</h2>
-          {(data?.chapters.filter(ch=>ch.subject===subject) ?? []).map(ch=><div key={ch.id} className="flex items-center justify-between border-b py-3 text-sm"><div><b>Chapter {ch.chapter_no}: {ch.title_bn || ch.title}</b><div className="text-xs text-muted-foreground">{ch.title}</div></div><span className="text-xs text-muted-foreground">{data?.questions.filter(q=>q.chapter_id===ch.id).length ?? 0} MCQ</span></div>)}
+          {(data?.chapters.filter(ch=>ch.subject===subject) ?? []).map(ch=><div key={ch.id} className="flex items-center justify-between border-b py-3 text-sm"><div><b>Chapter {ch.chapter_no}: {ch.title_bn || ch.title}</b><div className="text-xs text-muted-foreground">{ch.title}</div></div><div className="flex items-center gap-3"><span className="text-xs text-muted-foreground">{data?.questions.filter(q=>q.chapter_id===ch.id).length ?? 0} MCQ</span><button type="button" className="text-accent underline" disabled={busy} onClick={()=>void editChapter(ch)}>Edit</button><button type="button" className="text-destructive underline" disabled={busy} onClick={()=>void deleteChapter(ch)}>Delete</button></div></div>)}
           {!data?.chapters.some(ch=>ch.subject===subject)&&<p className="mt-3 text-sm text-muted-foreground">এখনো কোনো Chapter তৈরি হয়নি।</p>}
         </div>
       </>}

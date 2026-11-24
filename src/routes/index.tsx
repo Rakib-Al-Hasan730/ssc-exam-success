@@ -7,7 +7,7 @@ import { meta } from "@/components/site-shell";
 import { useAuth } from "@/hooks/use-auth";
 
 export const Route = createFileRoute("/")({
-  head: () => meta("Online SSC Exams", "Smart chapter-wise MCQ practice and creative question exams for SSC students in Bangladesh."),
+  head: () => meta("RAKIB EDUCATION", "Smart chapter-wise MCQ practice and online examinations for SSC students in Bangladesh."),
   component: Home,
 });
 
@@ -34,9 +34,10 @@ function Home() {
   const { t, lang } = useLang();
   const { user } = useAuth();
   const features = [
-    { icon: BookOpen, number: "01", title: t("Chapter-wise practice", "অধ্যায়ভিত্তিক অনুশীলন"), desc: t("Build confidence one chapter at a time with focused MCQ practice.", "নির্দিষ্ট অধ্যায়ের MCQ অনুশীলনের মাধ্যমে ধাপে ধাপে আত্মবিশ্বাস বাড়াও।"), tone: "blue" },
-    { icon: Target, number: "02", title: t("Real exam experience", "বাস্তব পরীক্ষার অভিজ্ঞতা"), desc: t("Timed tests, question palette and a focused exam environment.", "সময়-নিয়ন্ত্রিত পরীক্ষা, প্রশ্ন প্যালেট ও বাস্তব পরীক্ষার পরিবেশ।"), tone: "cyan" },
-    { icon: Trophy, number: "03", title: t("Track your progress", "নিজের অগ্রগতি দেখো"), desc: t("Review your results and discover where to improve next.", "ফলাফল বিশ্লেষণ করে কোথায় উন্নতি করতে হবে তা বুঝে নাও।"), tone: "amber" },
+    { icon: BookOpen, number: "01", title: t("Choose a subject", "বিষয় নির্বাচন"), desc: t("Start with Physics, Chemistry, Biology, Mathematics or any available SSC subject.", "পদার্থবিজ্ঞান, রসায়ন, জীববিজ্ঞান, গণিত অথবা যেকোনো উপলভ্য বিষয় বেছে নাও।"), tone: "blue" },
+    { icon: BookText, number: "02", title: t("Select a chapter", "অধ্যায় নির্বাচন"), desc: t("Browse chapter cards, check the question count and open the chapter you want to study.", "অধ্যায়ের কার্ড দেখো, প্রশ্নসংখ্যা যাচাই করো এবং পছন্দের অধ্যায় খোলো।"), tone: "cyan" },
+    { icon: Clock3, number: "03", title: t("Choose exam mode", "পরীক্ষার ধরন বেছে নাও"), desc: t("Practice with instant explanations or take a timed exam with a countdown.", "সঙ্গে সঙ্গে ব্যাখ্যাসহ Practice করো অথবা Countdown-সহ Timed Exam দাও।"), tone: "amber" },
+    { icon: Trophy, number: "04", title: t("Review your result", "ফলাফল পর্যালোচনা"), desc: t("See your score, correct answers and attempt history, then improve your next attempt.", "স্কোর, সঠিক উত্তর ও পরীক্ষার ইতিহাস দেখো, তারপর পরের চেষ্টায় উন্নতি করো।"), tone: "green" },
   ];
   return (
     <div className="overflow-hidden">
@@ -131,21 +132,26 @@ function Home() {
 
       <section className="page-container py-16 sm:py-20">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="eyebrow">{t("A SIMPLE WAY TO GET BETTER", "সহজ তিন ধাপে আরও ভালো প্রস্তুতি")}</p>
-          <h2 className="mt-3 font-display text-2xl font-extrabold tracking-[-.04em] text-foreground sm:text-3xl">{t("How your preparation works", "যেভাবে এগোবে তোমার প্রস্তুতি")}</h2>
-          <p className="mt-3 text-sm leading-7 text-muted-foreground">{t("A clear routine that turns practice into measurable progress.", "নিয়মিত অনুশীলনকে ধাপে ধাপে উন্নতিতে বদলে দেওয়ার সহজ পদ্ধতি।")}</p>
+          <p className="eyebrow">{t("YOUR SSC PREPARATION ROADMAP", "তোমার এসএসসি প্রস্তুতির রোডম্যাপ")}</p>
+          <h2 className="mt-3 font-display text-2xl font-extrabold tracking-[-.04em] text-foreground sm:text-3xl">{t("From subject selection to exam results", "বিষয় নির্বাচন থেকে পরীক্ষার ফলাফল পর্যন্ত")}</h2>
+          <p className="mt-3 text-sm leading-7 text-muted-foreground">{t("Follow these four simple steps. Chapters added by the admin appear automatically in their subject.", "এই চারটি ধাপ অনুসরণ করো। Admin নতুন অধ্যায় যোগ করলে তা স্বয়ংক্রিয়ভাবে সংশ্লিষ্ট বিষয়ে দেখা যাবে।")}</p>
         </div>
-        <div className="mt-9 grid gap-4 md:grid-cols-3">
+        <div className="mt-9 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {features.map(({ icon: Icon, number, title, desc, tone }) => (
-            <article key={number} className="how-step-card group relative overflow-hidden rounded-[22px] border border-border/70 bg-card p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl">
+            <article key={number} className="how-step-card group relative overflow-hidden rounded-[22px] border border-border/70 bg-card p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl sm:p-6">
               <div className="flex items-center justify-between">
                 <span className={`how-step-icon how-step-${tone} grid h-12 w-12 place-items-center rounded-2xl text-white shadow-lg`}><Icon className="h-5 w-5" /></span>
                 <span className="font-display text-3xl font-extrabold tracking-tight text-slate-200">{number}</span>
               </div>
-              <h3 className="mt-6 font-display text-lg font-extrabold text-foreground">{title}</h3>
-              <p className="mt-2 text-[14px] leading-7 text-muted-foreground">{desc}</p>
+              <h3 className="mt-5 font-display text-lg font-extrabold text-foreground">{title}</h3>
+              <p className="mt-2 text-[13px] leading-6 text-muted-foreground">{desc}</p>
             </article>
           ))}
+        </div>
+        <div className="mt-7 text-center">
+          <Link to="/subjects" search={{ s: undefined }} className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-extrabold text-primary-foreground shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl">
+            {t("Start your roadmap", "রোডম্যাপ শুরু করো")}<ArrowRight className="h-4 w-4" />
+          </Link>
         </div>
       </section>
 
