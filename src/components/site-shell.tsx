@@ -6,10 +6,12 @@ import { useAuth } from "@/hooks/use-auth";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ArrowUp, BookOpen, BarChart3, ChevronDown, ClipboardList, GraduationCap, Home, LayoutDashboard, LogIn, LogOut, Library, ShieldCheck, Sparkles, UserRound, Languages } from "lucide-react";
 import { useLang } from "@/lib/i18n";
+import { subjects } from "@/lib/data";
 
 export function SiteHeader() {
   const { t, lang, setLang } = useLang();
   const [accountOpen, setAccountOpen] = useState(false);
+  const [subjectsOpen, setSubjectsOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [showBackToTop, setShowBackToTop] = useState(false);
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -47,10 +49,10 @@ export function SiteHeader() {
   const qc = useQueryClient();
   const logout = async () => { await qc.cancelQueries(); qc.clear(); await supabase.auth.signOut(); setAccountOpen(false); nav({ to: "/login", replace: true }); };
   const primaryLinks = [
-    { to: "/", l: t("Home", "হোম"), icon: Home },
-    { to: "/exams", l: t("Exams", "পরীক্ষা"), icon: ClipboardList },
-    { to: "/subjects", l: t("Learn", "শেখো"), search: { s: undefined }, icon: Library },
-    { to: "/dashboard", l: t("Results", "ফলাফল"), icon: BarChart3 },
+    { to: "/", l: t("Home", "হোম"), mobileL: t("Home", "হোম"), icon: Home },
+    { to: "/subjects", l: t("Subjects", "বিষয়সমূহ"), mobileL: t("Subjects", "বিষয়"), search: { s: undefined }, icon: Library },
+    { to: "/exams", l: t("Practice & Exams", "অনুশীলন ও পরীক্ষা"), mobileL: t("Exams", "পরীক্ষা"), icon: ClipboardList },
+    { to: "/dashboard", l: t("My Progress", "আমার অগ্রগতি"), mobileL: t("Progress", "অগ্রগতি"), icon: BarChart3 },
   ] as const;
   const desktopLinks = [...primaryLinks, ...(isAdmin ? [{ to: "/admin", l: t("Admin", "অ্যাডমিন"), icon: ShieldCheck }] : [])];
   const initial = user?.email?.trim()?.charAt(0)?.toUpperCase() || "S";
@@ -75,7 +77,24 @@ export function SiteHeader() {
           <span className="min-w-0"><span className="block truncate font-display text-[15px] font-extrabold leading-tight tracking-[-.04em] text-foreground sm:text-[17px]">RAKIB EDUCATION</span><span className="mt-1 hidden items-center gap-1 text-[9px] font-bold uppercase tracking-[.19em] text-muted-foreground sm:flex"><Sparkles className="h-3 w-3 text-amber-500" /> LEARN · PRACTICE · SUCCEED</span></span>
         </Link>
         <nav aria-label="Main navigation" className="site-primary-nav hidden items-center gap-1 rounded-2xl border border-border/60 bg-muted/45 p-1 md:flex">
-          {desktopLinks.map(x => <Link key={x.to} to={x.to} search={"search" in x ? x.search : {}} activeOptions={{ exact: x.to === "/" }} activeProps={{ className: "is-active" }} className="site-primary-nav-link">{x.l}</Link>)}
+          {desktopLinks.map(x => x.to === "/subjects" ? (
+            <div key={x.to} className="relative flex items-center">
+              <Link to="/subjects" search={{ s: undefined }} activeOptions={{ exact: false }} activeProps={{ className: "is-active" }} className="site-primary-nav-link">{x.l}</Link>
+              <button type="button" onClick={() => setSubjectsOpen(open => !open)} aria-label={t("Browse subjects", "বিষয়গুলো দেখুন")} aria-expanded={subjectsOpen} className="ml-[-7px] mr-1 grid h-8 w-7 place-items-center rounded-lg text-muted-foreground transition hover:bg-background hover:text-primary">
+                <ChevronDown className={`h-3.5 w-3.5 transition-transform ${subjectsOpen ? "rotate-180" : ""}`} />
+              </button>
+              {subjectsOpen && <div className="absolute left-0 top-[calc(100%+12px)] z-[70] w-[310px] rounded-2xl border border-border/80 bg-card p-3 shadow-[0_20px_60px_-20px_rgba(8,27,63,.3)]">
+                <Link to="/subjects" search={{ s: undefined }} onClick={() => setSubjectsOpen(false)} className="mb-2 flex items-center justify-between rounded-xl bg-primary/5 px-3 py-2.5 text-xs font-extrabold text-primary transition hover:bg-primary/10">
+                  {t("View all subjects", "সব বিষয় দেখুন")} <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {subjects.map(subject => <Link key={subject.id} to="/subjects/chapters" search={{ s: subject.id }} onClick={() => setSubjectsOpen(false)} className="rounded-xl px-3 py-2.5 text-xs font-semibold text-foreground transition hover:bg-primary/8 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                    {lang === "bn" ? subject.bn : subject.en}
+                  </Link>)}
+                </div>
+              </div>}
+            </div>
+          ) : <Link key={x.to} to={x.to} search={"search" in x ? x.search : {}} activeOptions={{ exact: x.to === "/" }} activeProps={{ className: "is-active" }} className="site-primary-nav-link">{x.l}</Link>)}
         </nav>
         <div className="site-header-actions flex shrink-0 items-center gap-2">
           <button onClick={() => setLang(lang === "en" ? "bn" : "en")} className="site-language-toggle rounded-xl border border-border/70 bg-card/80 px-3 py-2 text-[11px] font-extrabold text-foreground shadow-sm" aria-label={t("Change language", "ভাষা পরিবর্তন")}>{lang === "en" ? "বাং" : "EN"}</button>
@@ -98,7 +117,7 @@ export function SiteHeader() {
 
     </header>
     {accountOpen && <div className="mobile-account-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) setAccountOpen(false); }}><section ref={sheetRef} className="mobile-account-sheet" role="dialog" aria-modal="true" aria-label={t("Account menu", "অ্যাকাউন্ট মেনু")}><div className="mobile-sheet-handle" /><div className="mobile-account-identity"><span className="site-avatar">{initial}</span><div><h2>{(user?.email?.endsWith("@phone.ssc-exam-success.com") ? accountLabel(user.email) : user?.email?.split("@")[0]) || t("Welcome", "স্বাগতম")}</h2><p>{accountLabel(user?.email) || t("Your SSC study space", "তোমার এসএসসি প্রস্তুতির জায়গা")}</p></div></div>{user ? <><Link to="/dashboard" onClick={() => setAccountOpen(false)}><UserRound />{t("My account", "আমার অ্যাকাউন্ট")}</Link>{isAdmin && <Link to="/admin" onClick={() => setAccountOpen(false)}><ShieldCheck />{t("Admin panel", "অ্যাডমিন প্যানেল")}</Link>}<button type="button" onClick={() => setLang(lang === "en" ? "bn" : "en")}><Languages />{t("Language", "ভাষা")}<span>{lang === "en" ? "EN | বাং" : "বাং | EN"}</span></button><button type="button" className="mobile-sheet-logout" onClick={logout}><LogOut />{t("Logout", "লগআউট")}</button></> : <><Link to="/login" onClick={() => setAccountOpen(false)}><LogIn />{t("Login", "লগইন")}</Link><Link to="/register" onClick={() => setAccountOpen(false)}><UserRound />{t("Create account", "অ্যাকাউন্ট তৈরি")}</Link><button type="button" onClick={() => setLang(lang === "en" ? "bn" : "en")}><Languages />{t("Language", "ভাষা")}<span>{lang === "en" ? "EN | বাং" : "বাং | EN"}</span></button></>}</section></div>}
-    {!hideMobileTabs && <nav className="mobile-bottom-nav" aria-label="Primary navigation">{primaryLinks.map(item => {const Icon=item.icon;return <Link key={item.to} to={item.to} search={"search" in item ? item.search : {}} activeOptions={{exact:item.to==="/"}} activeProps={{className:"is-active"}} className="mobile-bottom-nav-item"><span className="mobile-bottom-nav-icon"><Icon size={22}/></span><span>{item.l}</span></Link>;})}</nav>}
+    {!hideMobileTabs && <nav className="mobile-bottom-nav" aria-label="Primary navigation">{primaryLinks.map(item => {const Icon=item.icon;return <Link key={item.to} to={item.to} search={"search" in item ? item.search : {}} activeOptions={{exact:item.to==="/"}} activeProps={{className:"is-active"}} className="mobile-bottom-nav-item"><span className="mobile-bottom-nav-icon"><Icon size={22}/></span><span>{item.mobileL}</span></Link>;})}</nav>}
     {showBackToTop && <button type="button" className="site-back-to-top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label={t("Back to top", "উপরে ফিরে যাও")}><ArrowUp className="h-4 w-4" /><span>{t("Top", "উপরে")}</span></button>}
   </>);
 }
