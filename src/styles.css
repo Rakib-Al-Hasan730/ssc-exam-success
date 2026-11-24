@@ -5840,3 +5840,55 @@ textarea,select,[contenteditable="true"]) {
     line-height: 1.1 !important;
   }
 }
+
+
+/* Final chapter tile alignment: title is the visual headline, centered in the card body. */
+.chapter-library-card {
+  display: grid !important;
+  grid-template-rows: auto minmax(0, 1fr) auto !important;
+  align-items: stretch !important;
+  gap: 0 !important;
+}
+.chapter-library-card .chapter-card-header {
+  grid-row: 1 !important;
+  align-self: start !important;
+}
+.chapter-library-card .chapter-card-title {
+  grid-row: 2 !important;
+  align-self: stretch !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 4px 2px !important;
+  color: #fff !important;
+  text-align: center !important;
+  font-size: clamp(17px, 1.55vw, 21px) !important;
+  font-weight: 950 !important;
+  line-height: 1.22 !important;
+  letter-spacing: -.025em !important;
+  text-shadow: 0 2px 5px rgba(0,0,0,.38) !important;
+  overflow-wrap: anywhere !important;
+}
+.chapter-library-card .chapter-card-count {
+  grid-row: 3 !important;
+  align-self: end !important;
+  justify-content: center !important;
+  margin: 0 !important;
+  padding: 3px 0 0 !important;
+}
+@media (max-width: 767px) {
+  .chapter-library-card {
+    grid-template-rows: auto minmax(0, 1fr) auto !important;
+    padding: 10px 9px !important;
+  }
+  .chapter-library-card .chapter-card-title {
+    font-size: clamp(16px, 4.4vw, 19px) !important;
+    line-height: 1.2 !important;
+    padding: 3px 1px !important;
+  }
+  .chapter-library-card .chapter-card-count {
+    font-size: 9px !important;
+  }
+}
