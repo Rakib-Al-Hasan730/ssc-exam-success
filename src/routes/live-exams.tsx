@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { CalendarClock, CheckCircle2, ChevronRight, Clock3, Radio } from "lucide-react";
 import { useMemo } from "react";
 import { useLang } from "@/lib/i18n";
-import { subjects, subjectName } from "@/lib/data";
+import { subjectName } from "@/lib/data";
 import { supabase } from "@/integrations/supabase/client";
 import { RequireAuth, useAuth } from "@/hooks/use-auth";
 import { PageTitle, btn, btnLight, meta } from "@/components/site-shell";
