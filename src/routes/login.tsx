@@ -45,12 +45,12 @@ function Login() {
           try {
             const phone = normalizeBangladeshPhone(identifier);
             const result = await supabase.auth.signInWithPassword({ phone, password });
-            error = result.error;
+            errorMessage = result.error?.message ?? null;
             if (errorMessage) {
               const legacyResult = await supabase.auth.signInWithPassword({ email: phoneToAuthEmail(phone), password });
               errorMessage = legacyResult.error?.message ?? null;
             }
-            if (error) {
+            if (errorMessage) {
               const legacy = await legacyPhoneLogin({ data: { phone, password } }).catch(() => null);
               if (legacy) { const sessionResult = await supabase.auth.setSession(legacy); errorMessage = sessionResult.error?.message ?? null; }
             }
