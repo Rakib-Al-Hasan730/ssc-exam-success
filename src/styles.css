@@ -4920,3 +4920,44 @@ a.subject-choice-card, a.chapter-library-card, a.subject-mini-card, a.learning-p
 .exam-subject-card > .exam-subject-link:focus-visible::after, .exam-live-card > a:focus-visible::after {
   outline:3px solid var(--premium-cyan); outline-offset:3px;
 }
+
+
+/* MCQ answer UI: keep questions and choices light, clean and readable in every theme. */
+.mcq-question-card {
+  background:linear-gradient(145deg,#FFFFFF 0%,#FBFCFF 58%,#F5F8FF 100%) !important;
+  color:#24324B !important;
+  border-color:#E1E8F5 !important;
+  box-shadow:0 7px 20px rgba(48,72,125,.075) !important;
+}
+.mcq-question-card h2, .mcq-question-card h3 { color:#1D2B46 !important; }
+.mcq-question-card .mcq-option {
+  background:#F8FAFE !important;
+  color:#334155 !important;
+  border-color:#DCE4F1 !important;
+  box-shadow:none !important;
+}
+.mcq-question-card .mcq-option > span:first-child {
+  background:#EAF0FB !important;
+  border-color:#D7E1F1 !important;
+  color:#34518A !important;
+}
+.mcq-question-card .mcq-option[aria-pressed="true"] {
+  background:#EAF1FF !important;
+  color:#1E3A70 !important;
+  border-color:#6D91E8 !important;
+  box-shadow:0 0 0 2px rgba(91,130,220,.12) !important;
+}
+.mcq-question-card .mcq-option:hover:not(:disabled) {
+  background:#F0F5FF !important;
+  border-color:#9CB5EC !important;
+}
+.mcq-question-card .mcq-option:disabled { opacity:1 !important; }
+.dark .mcq-question-card {
+  background:linear-gradient(145deg,#FFFFFF 0%,#FBFCFF 58%,#F5F8FF 100%) !important;
+  color:#24324B !important;
+  border-color:#E1E8F5 !important;
+}
+.dark .mcq-question-card h2, .dark .mcq-question-card h3 { color:#1D2B46 !important; }
+.dark .mcq-question-card .mcq-option { background:#F8FAFE !important; color:#334155 !important; border-color:#DCE4F1 !important; }
+.dark .mcq-question-card .mcq-option > span:first-child { background:#EAF0FB !important; color:#34518A !important; }
+.dark .mcq-question-card .mcq-option[aria-pressed="true"] { background:#EAF1FF !important; color:#1E3A70 !important; border-color:#6D91E8 !important; }
