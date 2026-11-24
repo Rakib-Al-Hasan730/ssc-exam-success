@@ -9,7 +9,7 @@ import { legacyPhoneLogin } from "@/lib/legacy-login.functions";
 import { btn, input, meta } from "@/components/site-shell";
 
 export const Route = createFileRoute("/login")({
-  head: () => meta("Student Login", "Log in to your SSC Exam Portal student account."),
+  head: () => meta("Account Login", "Log in to RAKIB EDUCATION."),
   component: Login,
 });
 
@@ -40,7 +40,7 @@ function Login() {
     }
     setBusy(true);
     const { error } = await supabase.auth.resetPasswordForEmail(address, {
-      redirectTo: "https://rakibeducation.vercel.app/login",
+      redirectTo: `${window.location.origin}/login`,
     });
     setBusy(false);
     if (error) return void toast.error(error.message);
@@ -121,9 +121,11 @@ function Login() {
                   }
                   setBusy(false);
                   if (error) return void toast.error(t("Phone number or password is incorrect", "ফোন নম্বর অথবা পাসওয়ার্ড ভুল"));
-                  nav({ to: "/dashboard" });
+                  const { data: { user } } = await supabase.auth.getUser();
+                  const { data: roles } = user ? await supabase.from("user_roles").select("role").eq("user_id", user.id) : { data: [] };
+                  nav({ to: roles?.some((r) => r.role === "admin") ? "/admin" : "/dashboard" });
                 }}>
-                  <div className="mb-1"><div className="mb-2 inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-primary/70"><ShieldCheck className="h-3.5 w-3.5"/> Secure student access</div><h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">{t("Student Login", "শিক্ষার্থী লগইন")}</h1></div>
+                  <div className="mb-1"><div className="mb-2 inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-primary/70"><ShieldCheck className="h-3.5 w-3.5"/> Secure student access</div><h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">{t("Student / Admin Login", "শিক্ষার্থী / অ্যাডমিন লগইন")}</h1></div>
                   <div className="grid gap-1.5"><label htmlFor="login-phone" className="text-sm font-semibold">{t("Enter your email or phone number", "ইমেইল অথবা ফোন নম্বর লিখো")}</label><input id="login-phone" required name="phone" className={input+" h-12 rounded-xl"} type="text" inputMode="email" autoComplete="username" placeholder="you@example.com or 01XXXXXXXXX"/></div>
                   <div className="grid gap-1.5"><label htmlFor="login-password" className="text-sm font-semibold">{t("Enter your password", "তোমার পাসওয়ার্ড লিখো")}</label><input id="login-password" required name="password" className={input} type="password" minLength={6} autoComplete="current-password" placeholder={t("Password", "পাসওয়ার্ড")}/></div>
                   <div className="text-right"><button type="button" onClick={() => { setEmail(""); setMode("forgot"); }} className="text-sm font-semibold text-accent hover:underline">{t("Forgot password?", "পাসওয়ার্ড ভুলে গেছো?")}</button></div>
