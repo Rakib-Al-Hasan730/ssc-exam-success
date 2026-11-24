@@ -5034,3 +5034,148 @@ a.subject-choice-card, a.chapter-library-card, a.subject-mini-card, a.learning-p
   .chapter-library-card:hover { transform:none; }
   .chapter-library-card:hover::after { animation:none; }
 }
+
+
+/* Chapter cards: tighter proportions, subject-inspired glass colours and a visible shine sweep. */
+.chapter-library-card {
+  --chapter-ink: #20365F;
+  --chapter-accent: #3157D5;
+  min-height: 108px !important;
+  padding: 12px !important;
+  border: 1px solid color-mix(in srgb, var(--chapter-accent) 22%, white) !important;
+  border-radius: 17px !important;
+  color: var(--chapter-ink) !important;
+  background: linear-gradient(138deg, var(--chapter-from), var(--chapter-to)) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.88),
+    inset 0 -1px 0 rgba(255,255,255,.22),
+    0 5px 14px rgba(38,57,112,.09),
+    0 1px 3px rgba(38,57,112,.06) !important;
+  transition: transform .28s cubic-bezier(.22,1,.36,1), box-shadow .28s ease, border-color .28s ease, filter .28s ease !important;
+}
+.chapter-library-card.chapter-glass-blue {
+  --chapter-from: #EAF0FF; --chapter-to: #D4E2FF; --chapter-ink: #203A78; --chapter-accent: #4168D5;
+}
+.chapter-library-card.chapter-glass-violet {
+  --chapter-from: #F1EAFF; --chapter-to: #E1D5FF; --chapter-ink: #493477; --chapter-accent: #8060CC;
+}
+.chapter-library-card.chapter-glass-teal {
+  --chapter-from: #E1F7F3; --chapter-to: #C8EEE8; --chapter-ink: #175B58; --chapter-accent: #269B8C;
+}
+.chapter-library-card.chapter-glass-cyan {
+  --chapter-from: #E2F4FF; --chapter-to: #CBEAFF; --chapter-ink: #185276; --chapter-accent: #2795C5;
+}
+.chapter-library-card::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(255,255,255,.82), transparent 48%),
+    linear-gradient(125deg, rgba(255,255,255,.30), transparent 52%, rgba(255,255,255,.12));
+  opacity: .9;
+}
+.chapter-library-card::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: -65%;
+  left: -78%;
+  width: 48%;
+  height: 230%;
+  border-radius: 999px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.88), rgba(255,255,255,.22), transparent);
+  transform: rotate(22deg);
+  opacity: 0;
+}
+.chapter-library-card > * { position: relative; z-index: 3 !important; }
+.chapter-library-card > span:first-of-type > span:first-child {
+  color: var(--chapter-ink) !important;
+  border-color: rgba(255,255,255,.78) !important;
+  background: rgba(255,255,255,.56) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 2px 6px rgba(35,55,100,.06);
+}
+.chapter-library-card > span:first-of-type > span:last-child {
+  color: var(--chapter-accent) !important;
+  border-color: rgba(255,255,255,.72) !important;
+  background: rgba(255,255,255,.48) !important;
+}
+.chapter-library-card > span:nth-of-type(2) {
+  margin-top: 7px !important;
+  color: var(--chapter-ink) !important;
+  font-size: 14px !important;
+  line-height: 1.32 !important;
+  letter-spacing: -.01em;
+}
+.chapter-library-card > span:nth-of-type(3) {
+  color: color-mix(in srgb, var(--chapter-ink) 72%, white) !important;
+  font-size: 10px !important;
+}
+.chapter-library-card > span:last-child {
+  padding-top: 6px !important;
+  color: color-mix(in srgb, var(--chapter-ink) 78%, white) !important;
+  font-size: 10px !important;
+}
+.chapter-library-card > span:last-child svg { color: var(--chapter-accent) !important; }
+@media (hover: hover) and (pointer: fine) {
+  .chapter-library-card:hover {
+    transform: translateY(-4px) scale(1.012) !important;
+    border-color: color-mix(in srgb, var(--chapter-accent) 48%, white) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.98),
+      0 15px 28px color-mix(in srgb, var(--chapter-accent) 20%, transparent),
+      0 4px 10px rgba(38,57,112,.08) !important;
+    filter: saturate(1.08) brightness(1.015);
+  }
+  .chapter-library-card:hover::after {
+    animation: chapter-glass-sweep .72s cubic-bezier(.22,1,.36,1) 1;
+  }
+}
+@keyframes chapter-glass-sweep {
+  0% { left: -78%; opacity: 0; }
+  16% { opacity: .95; }
+  100% { left: 138%; opacity: 0; }
+}
+@media (hover: none) {
+  .chapter-library-card:active {
+    transform: scale(.985) !important;
+    filter: brightness(1.035) saturate(1.08);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 5px 12px rgba(38,57,112,.13) !important;
+  }
+  .chapter-library-card:active::after {
+    animation: chapter-glass-sweep .58s ease-out 1;
+  }
+}
+@media (max-width: 767px) {
+  .chapter-library-card {
+    min-height: 100px !important;
+    padding: 10px !important;
+    border-radius: 15px !important;
+  }
+  .chapter-library-card > span:nth-of-type(2) { margin-top: 6px !important; font-size: 13px !important; }
+  .chapter-library-card > span:last-child { padding-top: 5px !important; }
+}
+.dark .chapter-library-card {
+  --chapter-ink: #F4F7FF;
+  border-color: rgba(255,255,255,.20) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 8px 20px rgba(0,0,0,.18) !important;
+}
+.dark .chapter-library-card.chapter-glass-blue { --chapter-from:#263D70; --chapter-to:#234F72; --chapter-accent:#91B7FF; }
+.dark .chapter-library-card.chapter-glass-violet { --chapter-from:#3D315F; --chapter-to:#4B3E75; --chapter-accent:#C1A5FF; }
+.dark .chapter-library-card.chapter-glass-teal { --chapter-from:#194B50; --chapter-to:#21645F; --chapter-accent:#7DE0CE; }
+.dark .chapter-library-card.chapter-glass-cyan { --chapter-from:#21445F; --chapter-to:#24627A; --chapter-accent:#8EDCFF; }
+.dark .chapter-library-card > span:first-of-type > span:first-child,
+.dark .chapter-library-card > span:first-of-type > span:last-child {
+  color: var(--chapter-ink) !important;
+  background: rgba(255,255,255,.13) !important;
+  border-color: rgba(255,255,255,.24) !important;
+}
+.dark .chapter-library-card > span:nth-of-type(3),
+.dark .chapter-library-card > span:last-child { color: rgba(244,247,255,.78) !important; }
+@media (prefers-reduced-motion: reduce) {
+  .chapter-library-card, .chapter-library-card::after { transition: none !important; animation: none !important; }
+  .chapter-library-card:hover { transform: none !important; }
+}
