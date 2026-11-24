@@ -62,6 +62,7 @@ export type Database = {
           parts?: string[]
           stem?: string
           subject?: string
+          set_name?: string
         }
         Relationships: []
       }
@@ -318,6 +319,7 @@ export type Database = {
           options: string[]
           question: string
           subject: string
+          set_name: string
         }
         Insert: {
           chapter_id?: string | null
@@ -328,6 +330,7 @@ export type Database = {
           options: string[]
           question: string
           subject: string
+          set_name?: string
         }
         Update: {
           chapter_id?: string | null
@@ -338,6 +341,7 @@ export type Database = {
           options?: string[]
           question?: string
           subject?: string
+          set_name?: string
         }
         Relationships: [
           {
