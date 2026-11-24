@@ -76,6 +76,8 @@ function Admin() {
   const [busy, setBusy] = useState(false);
   const [correct, setCorrect] = useState("0");
   const [chapterId, setChapterId] = useState("");
+  const [setName, setSetName] = useState("Set 1");
+  const [examSetName, setExamSetName] = useState("__all__");
   const [chapterBulkText, setChapterBulkText] = useState("");
   const [examTitle, setExamTitle] = useState("");
   const [examStart, setExamStart] = useState("");
@@ -101,7 +103,7 @@ function Admin() {
         supabase.from("exam_attempts").select("id", { count: "exact", head: true }),
         supabase.from("cq_submissions").select("id, subject, user_id, file_paths, created_at, status, marks, feedback").order("created_at", { ascending: false }).limit(50),
         supabase.from("profiles").select("id, full_name, mobile, school, student_group, created_at").order("created_at", { ascending: false }).limit(100),
-        supabase.from("mcq_questions").select("id, subject, question, options, chapter_id, created_at").order("created_at", { ascending: false }).limit(500),
+        supabase.from("mcq_questions").select("id, subject, question, options, chapter_id, set_name, created_at").order("created_at", { ascending: false }).limit(500),
         supabase.from("chapters").select("id, subject, chapter_no, title, title_bn").order("chapter_no"),
         supabase.from("live_exams").select("id, title, subject, duration_minutes, starts_at, ends_at, status, negative_mark").order("starts_at", { ascending: false }).limit(50),
       ]);
@@ -122,7 +124,7 @@ function Admin() {
     if (!question || options.some((x) => !x)) return void toast.error(t("Fill in the question and all four options.", "প্রশ্ন ও চারটি অপশন পূরণ করো।"));
     setBusy(true);
     const explanation = String(f.get("explanation") ?? "").trim();
-    const { data: row, error } = await supabase.from("mcq_questions").insert({ subject, question, options, explanation, chapter_id: chapterId }).select("id").single();
+    const { data: row, error } = await supabase.from("mcq_questions").insert({ subject, question, options, explanation, chapter_id: chapterId, set_name: setName.trim() || "Set 1" }).select("id").single();
     if (!error && row) {
       const answer = await supabase.from("mcq_answers").insert({ question_id: row.id, correct: Number(correct) });
       if (answer.error) {
@@ -152,7 +154,7 @@ function Admin() {
       const duplicates = parsedBulk.filter(q => existingSet.has(q.question.toLocaleLowerCase().replace(/\s+/g, " ").trim()));
       if (duplicates.length) throw new Error(`${duplicates.length}টি প্রশ্ন এই Subject-এ আগে থেকেই আছে। Duplicate বাদ দিয়ে Import করো।`);
       const { data: inserted, error: insertError } = await supabase.from("mcq_questions")
-        .insert(parsedBulk.map(q => ({ subject, chapter_id: chapterId, question: q.question, options: q.options })))
+        .insert(parsedBulk.map(q => ({ subject, chapter_id: chapterId, set_name: setName.trim() || "Set 1", question: q.question, options: q.options })))
         .select("id, question");
       if (insertError) throw insertError;
       if (!inserted || inserted.length !== parsedBulk.length) throw new Error("সব প্রশ্ন Save হয়েছে কি না নিশ্চিত হওয়া যায়নি।");
@@ -217,6 +219,7 @@ function Admin() {
       if (!auth.user) throw new Error("Admin session পাওয়া যায়নি।");
       let poolQuery = supabase.from("mcq_questions").select("id").eq("subject", subject);
       if (chapterId !== "__all__") poolQuery = poolQuery.eq("chapter_id", chapterId);
+      if (examSetName !== "__all__") poolQuery = poolQuery.eq("set_name", examSetName);
       const { data: pool, error: poolError } = await poolQuery.limit(1000);
       if (poolError) throw poolError;
       const poolIds = (pool ?? []).map(q => q.id);
@@ -307,7 +310,7 @@ function Admin() {
 
         <section className={card+" admin-bulk-card grid gap-4 p-5 sm:p-6"}>
           <div className="admin-bulk-heading"><div className="flex items-start gap-3"><span className="admin-bulk-icon"><Upload className="h-5 w-5"/></span><div><h2 className="admin-section-title">Bulk Add MCQ</h2><p className="admin-section-description mt-1">একবারে অনেক প্রশ্ন, Option ও Answer Paste করে Import করো। প্রতি প্রশ্নের শুরুতে নম্বর, Option আলাদা লাইনে এবং Answer লিখবে।</p></div></div><button type="button" className="admin-secondary-button" onClick={()=>setShowBulkFormat(v=>!v)} aria-expanded={showBulkFormat}><Eye className="h-4 w-4"/>{t("View format","Format দেখো")}</button></div>{showBulkFormat&&<div className="admin-format-sample rounded-2xl p-4 text-sm leading-7 whitespace-pre-wrap">{`1. What is the unit of force?\nA) Joule\nB) Newton\nC) Watt\nD) Pascal\nAnswer: B\n\n2. What is the speed of light?\nA) 3×10⁸ m/s\nB) 3×10⁶ m/s\nC) 300 m/s\nD) 1500 m/s\nAnswer: A`}</div>}
-          <div className="relative"><textarea value={bulkText} onChange={e=>{setBulkText(e.target.value);setBulkChecked(false);}} rows={12} className={input+" admin-bulk-textarea font-mono text-sm"} placeholder="এখানে ৪০/১০০/৫০০টি MCQ paste করো..." /><div className="admin-text-counter"><span>{bulkText.length.toLocaleString()} {t("characters","অক্ষর")}</span><span>{bulkText?bulkText.split("\n").length:0} {t("lines","লাইন")}</span></div></div>
+          <div className="relative"><label className="grid gap-1 text-sm font-semibold">Question Set Name<input value={setName} onChange={e=>setSetName(e.target.value)} className={input} placeholder="Set 1 / Model Test / Revision Set"/></label><textarea value={bulkText} onChange={e=>{setBulkText(e.target.value);setBulkChecked(false);}} rows={12} className={input+" admin-bulk-textarea font-mono text-sm"} placeholder="এখানে ৪০/১০০/৫০০টি MCQ paste করো..." /><div className="admin-text-counter"><span>{bulkText.length.toLocaleString()} {t("characters","অক্ষর")}</span><span>{bulkText?bulkText.split("\n").length:0} {t("lines","লাইন")}</span></div></div>
           <div className="flex flex-wrap items-center gap-3 text-sm"><span>{parsedBulk.length}টি প্রশ্ন শনাক্ত</span><span className="text-emerald-600">{validBulk.length}টি ঠিক</span>{bulkErrors.length>0&&<span className="text-destructive">{bulkErrors.length}টিতে ভুল</span>}</div>
           <button type="button" className={btnLight} onClick={()=>{if(!bulkText.trim())return void toast.error("আগে প্রশ্ন Paste করো।");setBulkChecked(true);toast.success("Preview তৈরি হয়েছে। নিচে যাচাই করো।");}}>Preview & Validate</button>
           {bulkChecked && <div className="max-h-96 space-y-3 overflow-auto rounded-md border p-3">
@@ -321,13 +324,13 @@ function Admin() {
         </section>
         <form onSubmit={addMcq} className={card+" grid gap-3"}>
           <h2 className="font-semibold text-primary">{t("Add MCQ Question","MCQ প্রশ্ন যোগ করো")}</h2><label className="text-sm font-semibold">Chapter</label><select className={input} value={chapterId} onChange={e=>setChapterId(e.target.value)}><option value="">Chapter নির্বাচন করো</option>{data?.chapters.filter(ch=>ch.subject===subject).map(ch=><option key={ch.id} value={ch.id}>Chapter {ch.chapter_no} · {ch.title_bn || ch.title}</option>)}</select>
-          <textarea name="question" required rows={3} className={input} placeholder={t("Question text","প্রশ্ন লিখো")} /><textarea name="explanation" rows={2} className={input} placeholder="ব্যাখ্যা (ঐচ্ছিক)"/>
+          <label className="grid gap-1 text-sm font-semibold">Question Set Name<input value={setName} onChange={e=>setSetName(e.target.value)} className={input} placeholder="Set 1 / Model Test / Revision Set"/></label><textarea name="question" required rows={3} className={input} placeholder={t("Question text","প্রশ্ন লিখো")} /><textarea name="explanation" rows={2} className={input} placeholder="ব্যাখ্যা (ঐচ্ছিক)"/>
           {[1,2,3,4].map(n=><input key={n} name={"o"+n} required className={input} placeholder={t("Option ","অপশন ")+n}/>)}
           <label className="text-sm font-semibold">{t("Correct option","সঠিক উত্তর")}</label>
           <select className={input} value={correct} onChange={e=>setCorrect(e.target.value)}>{[0,1,2,3].map((n)=><option key={n} value={n}>{t("Option ","অপশন ")+(n+1)}</option>)}</select>
           <button disabled={busy} className={btn}>{busy?t("Saving…","সংরক্ষণ হচ্ছে…"):t("Save MCQ","MCQ সংরক্ষণ")}</button>
         </form>
-        <div className={card+" p-5 sm:p-6"}><h2 className="font-semibold text-primary">{t("MCQ Question Bank","MCQ প্রশ্নভান্ডার")}</h2>{data?.questions.filter(q=>q.subject===subject).map((q,i)=><div key={q.id} className="flex items-start justify-between gap-3 border-b py-3 text-sm"><div><b>{i+1}. {q.question}</b><ol className="mt-1 list-inside list-[upper-alpha]">{q.options.map((o,j)=><li key={j}>{o}</li>)}</ol></div><button className="text-destructive underline" onClick={()=>void removeMcq(q.id)}>{t("Delete","মুছুন")}</button></div>)}{!data?.questions.some(q=>q.subject===subject)&&<p className="mt-3 text-sm text-muted-foreground">{t("No questions for this subject.","এই বিষয়ে প্রশ্ন নেই।")}</p>}</div>
+        <div className={card+" p-5 sm:p-6"}><h2 className="font-semibold text-primary">{t("MCQ Question Bank","MCQ প্রশ্নভান্ডার")}</h2>{data?.questions.filter(q=>q.subject===subject).map((q,i)=><div key={q.id} className="flex items-start justify-between gap-3 border-b py-3 text-sm"><div><b>{i+1}. [{q.set_name || "Set 1"}] {q.question}</b><ol className="mt-1 list-inside list-[upper-alpha]">{q.options.map((o,j)=><li key={j}>{o}</li>)}</ol></div><button className="text-destructive underline" onClick={()=>void removeMcq(q.id)}>{t("Delete","মুছুন")}</button></div>)}{!data?.questions.some(q=>q.subject===subject)&&<p className="mt-3 text-sm text-muted-foreground">{t("No questions for this subject.","এই বিষয়ে প্রশ্ন নেই।")}</p>}</div>
       </>}
       {tab==="chapters" && <>
         <form onSubmit={addChapter} className={card+" grid gap-3"}>
@@ -361,7 +364,7 @@ function Admin() {
             <label className="grid gap-1 text-xs text-muted-foreground">Question count<input type="number" min="1" max="500" value={examQuestionCount} onChange={e=>setExamQuestionCount(e.target.value)} className={input}/></label>
             <label className="grid gap-1 text-xs text-muted-foreground">Negative mark per wrong answer<input type="number" min="0" max="10" step="0.01" value={negativeMark} onChange={e=>setNegativeMark(e.target.value)} className={input}/></label>
           </div>
-          <p className="text-xs text-muted-foreground">নির্বাচিত Chapter অথবা Mixed Exam হলে পুরো Subject-এর Question Bank থেকে Random প্রশ্ন নেওয়া হবে। Exam তৈরি হলে প্রশ্নগুলো স্থির থাকবে—পরবর্তীতে Question Bank বদলালেও এই পরীক্ষার প্রশ্ন বদলাবে না।</p>
+          <p className="text-xs text-muted-foreground">নির্বাচিত Chapter ও Set থেকে Random প্রশ্ন নেওয়া হবে; All Sets দিলে সব Set থেকে নেওয়া হবে। Exam তৈরি হলে প্রশ্নগুলো স্থির থাকবে—পরবর্তীতে Question Bank বদলালেও এই পরীক্ষার প্রশ্ন বদলাবে না।</p>
           <button disabled={busy} className={btn}>{busy?"Creating…":"Create & Publish Live Exam"}</button>
         </form>
         <div className={card}><h2 className="font-semibold text-primary">Scheduled Exams</h2>
