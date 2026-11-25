@@ -184,7 +184,7 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - `src/routes/cq-upload.tsx`: selected-file rows now use a composite key so two files with the same filename do not collide in React; long filenames wrap within the mobile layout. File validation, upload, cleanup, and submission behavior are unchanged.
 - `src/routes/subjects.chapters.$chapterId.tsx`: chapter titles and question-set names now wrap safely on narrow screens. Query/count and exam navigation behavior are unchanged.
 - Commits: `934910c3a538557f6e4d2f221b3207f636ca3dd2`, `12bc2d8aed982799a21cde9a0e18e312c38ae909`, `83fe80f6d7dbd3833d3c1cd1f60884032b1cb1a3`, `26babeeedae286a9b40a22c5db7524424cb76f3e`.
-- CI for these new changes is pending; check the latest branch workflow run before treating them as verified. Earlier MCQ/chapter mobile fixes and the latest pre-audit status commit passed all four checks.
+- GitHub Actions run `45699596385` completed successfully for the latest status checkpoint (`73d5b28`): Install, Build/route generation, TypeScript, Lint, and Unit Tests all passed. The CQ page cleanup commit run `45699556595` also completed successfully; the chapter-mode and upload commits passed all four checks in runs `45699502721` and `45699497315`.
 - No browser, screen-reader, or physical-device visual testing has been performed. No exam scoring/submission logic, database schema/data, auth, production config, or deployment target was changed.
 - No merge to `main` or intentional Preview/Production deployment was performed.
 - Next: verify latest CI; continue auditing MCQ result/review and remaining admin table responsiveness, then refresh this status file. Real-device checks at 320/360/375/390/430px remain outstanding.
