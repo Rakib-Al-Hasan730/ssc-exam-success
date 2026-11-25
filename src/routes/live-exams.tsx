@@ -34,27 +34,30 @@ function Leaderboard({ examId }: { examId: string }) {
   const number = (value: number) => new Intl.NumberFormat(lang === "bn" ? "bn-BD" : "en-US").format(value);
 
   return (
-    <section className="live-leaderboard mt-4 overflow-hidden rounded-2xl border border-amber-200/70 bg-gradient-to-br from-amber-50 via-white to-blue-50">
+    <section id="leaderboard" className="live-leaderboard mt-4 overflow-hidden rounded-2xl border border-amber-200/70 bg-gradient-to-br from-amber-50 via-white to-blue-50">
       <div className="flex items-center gap-3 border-b border-amber-100 px-4 py-3">
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-100 text-amber-700"><Trophy className="h-5 w-5" /></span>
         <div className="min-w-0">
           <h4 className="font-extrabold text-slate-900">{t("Exam Leaderboard", "পরীক্ষার লিডারবোর্ড")}</h4>
-          <p className="text-xs text-slate-500">{t("Names and personal details are hidden.", "শিক্ষার্থীদের পরিচয় ও ব্যক্তিগত তথ্য গোপন রাখা হয়েছে।")}</p>
+          <p className="text-xs text-slate-600">{t("Published student names and scores", "প্রকাশিত শিক্ষার্থীদের নাম ও প্রাপ্ত নম্বর")}</p>
         </div>
       </div>
       {isLoading ? <p className="px-4 py-5 text-sm text-slate-500">{t("Loading ranking…", "র‍্যাঙ্কিং লোড হচ্ছে…")}</p>
       : error ? <p className="px-4 py-5 text-sm text-rose-700">{t("Leaderboard could not be loaded.", "লিডারবোর্ড লোড করা যায়নি।")}</p>
       : data?.length ? (
-        <div className="divide-y divide-slate-100">
+        <div className="grid gap-2.5 p-3 sm:grid-cols-2">
           {data.map(entry => (
-            <div key={entry.student_name} className={`flex items-center gap-3 px-4 py-3 ${entry.is_me ? "bg-blue-100/75 ring-1 ring-inset ring-blue-200" : "bg-white/65"}`}>
-              <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl text-sm font-black tabular-nums ${entry.rank === 1 ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-600"}`}>{number(entry.rank)}</span>
+            <article key={`${entry.rank}-${entry.student_name}`} className={`leaderboard-student-card flex min-w-0 items-center gap-3 rounded-2xl border p-3.5 sm:p-4 ${entry.is_me ? "is-current-student" : ""}`}>
+              <span className={`leaderboard-rank grid h-11 w-11 shrink-0 place-items-center rounded-xl text-base font-black tabular-nums ${entry.rank === 1 ? "is-first" : ""}`}>#{number(entry.rank)}</span>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-bold text-slate-800">{entry.student_name}{entry.is_me ? <span className="ml-2 rounded-full bg-blue-600 px-2 py-0.5 text-[10px] font-extrabold text-white">{t("YOU", "তুমি")}</span> : null}</p>
-                <p className="text-xs text-slate-500">{t("Position", "অবস্থান")} #{number(entry.rank)}</p>
+                <p className="leaderboard-student-name break-words text-sm font-extrabold sm:text-base">{entry.student_name || t("Student", "শিক্ষার্থী")}{entry.is_me ? <span className="ml-2 inline-flex rounded-full bg-blue-600 px-2 py-0.5 text-[10px] font-extrabold text-white">{t("YOU", "তুমি")}</span> : null}</p>
+                <p className="leaderboard-position mt-1 text-xs font-semibold">{t("Rank", "অবস্থান")} #{number(entry.rank)}</p>
               </div>
-              <p className="shrink-0 text-sm font-extrabold tabular-nums text-slate-900">{number(Number(entry.score))}<span className="font-semibold text-slate-400"> / {number(Number(entry.total))}</span></p>
-            </div>
+              <div className="leaderboard-score shrink-0 rounded-xl px-3 py-2 text-right">
+                <strong className="block text-base font-black tabular-nums">{number(Number(entry.score))}</strong>
+                <span className="block text-[10px] font-bold">{t("out of", "মোট")} {number(Number(entry.total))}</span>
+              </div>
+            </article>
           ))}
         </div>
       ) : <p className="px-4 py-5 text-sm text-slate-500">{t("No submitted results yet.", "এখনো কোনো জমা দেওয়া ফলাফল নেই।")}</p>}
