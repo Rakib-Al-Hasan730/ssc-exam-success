@@ -373,3 +373,13 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - Desktop nested-route navigation commit: `f1d591a5a6e3dde3643e268c762828689bbcab9c`; Subjects remains active on chapter routes and Progress remains active on Result.
 - No database/schema, authentication, exam scoring, dependencies, merge, or Production deployment changes. Browser/device viewport checks, keyboard walkthrough, and screen-reader testing remain outstanding.
 - Next: verify CI, continue the remaining route audit, and keep all changes on `feature/mobile-nav-refinement`. Do not merge or deploy.
+
+
+## Chapter and result empty-state announcements (2026-11-26)
+- Confirmed Result-page accessibility commit `eb35af66b50ef9470c4c931980848803faceb8b7` passed CI run `45705286868`; the desktop navigation status checkpoint also passed run `45705219086`.
+- `src/routes/subjects.chapters.tsx`: genuine no-chapters and no-search-match states now use status semantics.
+- `src/routes/subjects.chapters.$chapterId.tsx`: the no-MCQ-in-this-chapter state now uses status semantics.
+- `src/routes/result.tsx`: empty live-exam leaderboard message now uses status semantics.
+- New commits: `fe775d4c4180532bfb9b1200cb79eb4e84771478`, `a337ea8fd3b9d1e83bd654006e5eece5314a57c2`, and `8a5240713d8840cf887542fa8341524be1b0a9d9`. CI is pending for these updates and this documentation checkpoint.
+- Existing route queries, navigation, question sets, scoring, leaderboard data, and authentication remain unchanged. No database/schema, dependencies, merge, or Production deployment changes.
+- Browser/device checks, keyboard walkthrough, and screen-reader testing remain outstanding. Next: verify CI and continue route audit; do not merge or deploy.
