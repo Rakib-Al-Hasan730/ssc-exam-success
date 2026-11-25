@@ -365,3 +365,11 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - Confirmed Dashboard empty-history commit run `45704710886` and status checkpoint run `45704734853` both passed Build/route generation, TypeScript, Lint, and Unit Tests.
 - No database/schema, authentication, exam scoring, dependencies, merge, or Production deployment changes. Real browser/device viewport checks, keyboard walkthrough, and screen-reader testing remain outstanding.
 - Next: verify the desktop navigation commit and this documentation checkpoint, then continue route and shared-style review. Do not merge or deploy.
+
+
+## Result-page loading and error announcements (2026-11-26)
+- `src/routes/result.tsx`: result loading skeleton is now a named polite status, query failures are announced as alerts, and a missing result is exposed as a status. Existing result queries, scoring, answer review, and retry behavior are unchanged.
+- Commit: `eb35af66b50ef9470c4c931980848803faceb8b7`. CI is pending; verify the latest application and documentation runs before marking this checkpoint complete.
+- Desktop nested-route navigation commit: `f1d591a5a6e3dde3643e268c762828689bbcab9c`; Subjects remains active on chapter routes and Progress remains active on Result.
+- No database/schema, authentication, exam scoring, dependencies, merge, or Production deployment changes. Browser/device viewport checks, keyboard walkthrough, and screen-reader testing remain outstanding.
+- Next: verify CI, continue the remaining route audit, and keep all changes on `feature/mobile-nav-refinement`. Do not merge or deploy.
