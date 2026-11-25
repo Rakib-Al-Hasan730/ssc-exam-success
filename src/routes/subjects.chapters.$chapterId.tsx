@@ -69,7 +69,7 @@ function ChapterExamMode() {
               <Link to="/exam/mcq" search={{ s: chapter.subject, chapter: chapter.id, set: setName, exam: undefined, mode: "practice" }} className="chapter-mode-link chapter-mode-practice flex items-center justify-between rounded-xl border p-4 transition"><span><b className="block">Practice</b><span className="text-xs">একটি করে প্রশ্ন · Next</span></span><BookOpen className="h-5 w-5"/></Link>
             </div>
           </section>)}
-        </div> : <div className={card+" p-6 text-center text-sm text-muted-foreground"}>এই অধ্যায়ে এখনো কোনো MCQ নেই।</div>}
+        </div> : <div role="status" className={card+" p-6 text-center text-sm text-muted-foreground"}>এই অধ্যায়ে এখনো কোনো MCQ নেই।</div>}
       </main>
     </>
   );
