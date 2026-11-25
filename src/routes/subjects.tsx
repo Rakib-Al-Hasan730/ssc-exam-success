@@ -83,7 +83,7 @@ function Subjects() {
                   <span className="subject-choice-title mt-4 flex items-center gap-2 text-xl font-bold leading-snug">{active && <span className="subject-choice-number-inline">{String(index + 1).padStart(2, "0")}</span>}{lang === "bn" ? s.bn : s.en}</span>
                   <span className="subject-choice-description mt-2">{t("Explore lessons and build confidence in this subject.", "এই বিষয়ের পাঠ অন্বেষণ করো এবং আত্মবিশ্বাস বাড়াও।")}</span>
                   <span className="subject-choice-chips mt-4 flex flex-wrap gap-2"><span>{t("Chapters", "অধ্যায়")}</span><span>{t("MCQ practice", "MCQ অনুশীলন")}</span></span>
-                  <span className="subject-choice-meta mt-auto flex items-center gap-1 pt-5 text-sm font-semibold">{active ? <><CheckCircle2 className="h-4 w-4"/> Selected</> : <>Explore <ArrowUpRight className="h-4 w-4"/></>}</span>
+                  <span className="subject-choice-meta mt-auto flex items-center gap-1 pt-5 text-sm font-semibold">{active ? <><CheckCircle2 className="h-4 w-4"/> {t("Selected", "নির্বাচিত")}</> : <>{t("Explore", "দেখো")} <ArrowUpRight className="h-4 w-4"/></>}</span>
                 </Link>
               );
             })}
@@ -102,15 +102,15 @@ function Subjects() {
             </div>
             <div className="grid grid-cols-3 gap-2 sm:gap-3 lg:w-[330px]">
               <div className="rounded-2xl border border-white/10 bg-white/10 p-3 text-center backdrop-blur-sm sm:p-4"><Layers3 className="mx-auto h-4 w-4 text-sky-200"/><div className="mt-2 text-2xl font-extrabold tabular-nums">{data?.chapters.length ?? "—"}</div><div className="mt-1 text-[11px] font-medium text-white/65">Chapters</div></div>
-              <div className="rounded-2xl border border-white/10 bg-white/10 p-3 text-center backdrop-blur-sm sm:p-4"><Target className="mx-auto h-4 w-4 text-teal-200"/><div className="mt-2 text-2xl font-extrabold tabular-nums">{data ? Object.values(data.questionCounts).reduce((sum, count) => sum + count, 0) : "—"}</div><div className="mt-1 text-[11px] font-medium text-white/65">MCQ Bank</div></div>
-              <div className="rounded-2xl border border-white/10 bg-white/10 p-3 text-center backdrop-blur-sm sm:p-4"><Radio className="mx-auto h-4 w-4 text-amber-200"/><div className="mt-2 text-2xl font-extrabold tabular-nums">{liveExams.length}</div><div className="mt-1 text-[11px] font-medium text-white/65">Live Exams</div></div>
+              <div className="rounded-2xl border border-white/10 bg-white/10 p-3 text-center backdrop-blur-sm sm:p-4"><Target className="mx-auto h-4 w-4 text-teal-200"/><div className="mt-2 text-2xl font-extrabold tabular-nums">{data ? Object.values(data.questionCounts).reduce((sum, count) => sum + count, 0) : "—"}</div><div className="mt-1 text-[11px] font-medium text-white/65">{t("MCQ Bank", "MCQ ভান্ডার")}</div></div>
+              <div className="rounded-2xl border border-white/10 bg-white/10 p-3 text-center backdrop-blur-sm sm:p-4"><Radio className="mx-auto h-4 w-4 text-amber-200"/><div className="mt-2 text-2xl font-extrabold tabular-nums">{liveExams.length}</div><div className="mt-1 text-[11px] font-medium text-white/65">{t("Live Exams", "লাইভ পরীক্ষা")}</div></div>
             </div>
           </div>
         </section>
 
         <section>
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-            <div><p className="eyebrow mb-2">TEST YOUR READINESS</p><h2 className="font-display text-2xl font-extrabold tracking-tight text-primary">Scheduled live exams</h2><p className="mt-1 text-sm text-muted-foreground">নির্ধারিত সময়ে সবার সঙ্গে পরীক্ষা দাও।</p></div>
+            <div><p className="eyebrow mb-2">TEST YOUR READINESS</p><h2 className="font-display text-2xl font-extrabold tracking-tight text-primary">{t("Scheduled live exams", "নির্ধারিত লাইভ পরীক্ষা")}</h2><p className="mt-1 text-sm text-muted-foreground">নির্ধারিত সময়ে সবার সঙ্গে পরীক্ষা দাও।</p></div>
             <span className="inline-flex items-center gap-2 rounded-full border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-600"><span className="h-2 w-2 animate-pulse rounded-full bg-rose-500"/><Radio className="h-3.5 w-3.5"/> LIVE ARENA</span>
           </div>
           {liveExams.length ? <div className="grid gap-4 md:grid-cols-2">{liveExams.map(ex => {
