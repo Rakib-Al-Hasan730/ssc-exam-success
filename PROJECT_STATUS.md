@@ -218,3 +218,10 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - Branch comparison at the last check: 82 commits ahead of `main`, 0 behind. The two account-sheet commits increase the ahead count; no merge or deployment was performed.
 - Vercel deployment-history inspection returned HTTP 403 (not authorized) for this session, so current Preview history could not be independently confirmed. No Vercel deployment action was requested or performed.
 - Real-browser/physical-device testing, keyboard walkthrough, and screen-reader checks remain outstanding.
+
+
+## Final verification — account-sheet focus fix (2026-11-26)
+- GitHub Actions run `45700883882` completed successfully for commit `fbf38277ebc1cbf90cbc8e7ce9c9f9b42bf8997c`: Install dependencies, Build/route generation, TypeScript, Lint, and Unit Tests all passed.
+- GitHub Actions run `45700858824` completed successfully for commit `8d24061a7b8de3e4358d5fe186ef2a7cf07ed15e` with all five checks passing.
+- The CQ upload / explicit button-type commits also passed all five checks: runs `45700716919`, `45700690070`, `45700680254`, and `45700671936` are completed successfully.
+- Latest code checkpoint is verified. This documentation-only update will trigger the normal branch verification workflow; check that run on the next continuation if needed.
