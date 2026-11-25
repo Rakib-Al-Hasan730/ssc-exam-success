@@ -225,3 +225,17 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - GitHub Actions run `45700858824` completed successfully for commit `8d24061a7b8de3e4358d5fe186ef2a7cf07ed15e` with all five checks passing.
 - The CQ upload / explicit button-type commits also passed all five checks: runs `45700716919`, `45700690070`, `45700680254`, and `45700671936` are completed successfully.
 - Latest code checkpoint is verified. This documentation-only update will trigger the normal branch verification workflow; check that run on the next continuation if needed.
+
+## Continued responsive and accessibility audit (2026-11-26)
+- Verified latest branch workflow run `45701024203` completed successfully for commit `17a27216ff71232e2fbff2f7b98ce3898c81294f`. Install dependencies, Build/route generation, TypeScript, Lint, Unit Tests, and workflow cleanup all passed.
+- Re-reviewed the MCQ question navigator and timed/live exam controls: navigation buttons have explicit button types and current/answered state; timers and answer progress expose semantic values. No scoring, autosave, timing, or submission code was changed.
+- Re-reviewed CQ question rendering and CQ upload validation/cleanup. The accepted upload types include JPEG, PNG, WEBP, and PDF, with a 10-file limit and 10 MB per-file limit. Updated the visible file-type guidance to include WEBP and connected the file input to its visible help text using `aria-describedby`.
+- Re-reviewed result answer review and added `role="region"` to its existing accessible name so assistive technologies can expose it as a named region. No result calculations or answer data changed.
+- Re-reviewed Admin tabs, keyboard arrow/Home/End navigation, focusable live-results table, CQ grading controls, and dark-theme styles. Existing tab state, grading handlers, database calls, and tables remain unchanged in this pass.
+- Re-reviewed site-shell account-sheet Escape handling, focus restoration, focus trapping, mobile bottom navigation, and page scroll progress semantics. No auth or navigation behavior was changed.
+- New commits: `e333b4f218c31ddfb51575b68f30a0c8740fec7c` (CQ upload guidance/input description), `b34e42fb7e54875c91655405c2f6581958ca9e29` (named answer-review region).
+- CI for the two new UI commits and this documentation update must be checked before declaring the latest branch head verified.
+- Device/browser visual checks at 320/360/375/390/430px, interactive keyboard walkthrough, and screen-reader testing remain outstanding; source review does not replace these checks.
+- Vercel deployment listing returned HTTP 403 (not authorized) in this session. No deployment, merge, production configuration, Supabase data/schema, authentication, or exam business-logic changes were made.
+- Branch was 86 commits ahead of `main`, 0 behind before the two new code commits; re-check branch comparison after CI.
+- Next: verify CI for the latest code/status commits, continue remaining route-level contrast/overflow review, and perform real viewport/device QA when a browser/device is available. Do not merge or deploy.
