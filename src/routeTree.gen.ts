@@ -125,6 +125,8 @@ export interface FileRoutesByTo {
   '/cq-upload': typeof CqUploadRoute
   '/dashboard': typeof DashboardRoute
   '/exams': typeof ExamsRoute
+  '/live-exams': typeof LiveExamsRoute
+  '/leaderboard': typeof LeaderboardRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/result': typeof ResultRoute
@@ -175,6 +177,8 @@ export interface FileRouteTypes {
     | '/cq-upload'
     | '/dashboard'
     | '/exams'
+    | '/live-exams'
+    | '/leaderboard'
     | '/login'
     | '/register'
     | '/result'
