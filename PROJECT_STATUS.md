@@ -31,16 +31,17 @@ Changes currently committed on this branch (not merged):
    - Replaced six crowded mobile navigation links with five clear destinations: Home, Subjects, Exams, Progress, Profile.
    - Profile opens the existing account sheet; it does not add or change authentication logic.
    - Active navigation state now follows nested subject/chapter routes, the live-exam hub, and results under Progress.
+   - Legacy six-column CSS declaration was aligned to five columns so the base and final mobile rules agree.
 2. `src/styles.css`
    - Added responsive five-column bottom-navigation sizing and accessible button/touch styling.
    - Keeps the existing brand/theme tokens and safe-area padding.
 
-Latest code commit: `076a872cb7311ba0901450b49a9115991e58a030` (mobile navigation active-state refinement).
+Latest code commit: `25f6532003878f18a99dc88811bf518f42c1b5cd` (five-column base CSS alignment).
 Previous navigation foundation commit: `b26e2fe4dd92e135ec1c9c56148b8427052bcad1`.
 
 ## Testing status
 - The branch edits have NOT yet been run through typecheck, unit tests, production build, or real-device responsive checks.
-- Latest GitHub combined status for the previous code commit reported Vercel checks failed due to the account's build-rate-limit page; this does not establish a source-code failure. The newest commit still needs its checks inspected.
+- Latest GitHub combined status for commit `b26e2fe...` reported Vercel checks failed due to the account's build-rate-limit page; this does not establish a source-code failure. The latest commit currently has no GitHub status checks or workflow runs reported. The only listed Vercel preview for this branch is CANCELED.
 - Do not describe the branch as tested or complete until these checks pass.
 - Automatic Vercel Preview builds triggered by branch pushes were cancelled to honour the owner's request to avoid deployments while work is in progress.
 - No intentional database or production-data changes were made on the feature branch.
