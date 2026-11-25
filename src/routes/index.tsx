@@ -181,7 +181,7 @@ function Home() {
             <div className="mt-6 border-l-2 border-cyan-500 pl-4">
               <p className="font-display text-lg font-extrabold text-slate-800">RAKIB AL HASAN</p>
               <p className="mt-1 text-xs font-semibold uppercase tracking-[.13em] text-slate-500">{t("Founder · RAKIB’S EDUCATION", "প্রতিষ্ঠাতা · RAKIB’S EDUCATION")}</p>
-              <p className="mt-2 text-sm font-medium leading-6 text-slate-600">{t("Department of Information and Communication Engineering", "তথ্য ও যোগাযোগ প্রকৌশল বিভাগ")}<br />{t("Pabna University of Science and Technology", "পাবনা বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়")}</p>
+              <p className="mt-2 text-sm font-medium leading-6 text-slate-600">Department of Information and Communication Engineering<br />Pabna University of Science and Technology</p>
               <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs font-semibold text-slate-600">
                 <a className="transition hover:text-cyan-700" href="tel:+8801836351996">01836351996</a>
                 <a className="transition hover:text-cyan-700" href="mailto:srakibulislam730@gmail.com">srakibulislam730@gmail.com</a>
