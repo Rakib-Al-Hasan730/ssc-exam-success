@@ -7524,3 +7524,34 @@ textarea,select,[contenteditable="true"]) {
     padding: 6px !important;
   }
 }
+
+
+/* MCQ feedback states override generic card option styling. */
+.mcq-question-card .mcq-option.practice-correct,
+.mcq-question-card .mcq-option.practice-answer-correct {
+  background:#059669 !important; color:#fff !important; border-color:#047857 !important;
+  box-shadow:0 0 0 2px rgba(16,185,129,.22),0 6px 16px rgba(5,150,105,.18) !important;
+}
+.mcq-question-card .mcq-option.practice-wrong {
+  background:#E11D48 !important; color:#fff !important; border-color:#BE123C !important;
+  box-shadow:0 0 0 2px rgba(244,63,94,.2),0 6px 16px rgba(225,29,72,.16) !important;
+}
+.mcq-question-card .mcq-option.practice-correct > span,
+.mcq-question-card .mcq-option.practice-answer-correct > span,
+.mcq-question-card .mcq-option.practice-wrong > span { color:#fff !important; }
+.mcq-question-card .mcq-option.practice-correct > span:first-child,
+.mcq-question-card .mcq-option.practice-answer-correct > span:first-child,
+.mcq-question-card .mcq-option.practice-wrong > span:first-child {
+  background:#fff !important; border-color:rgba(255,255,255,.9) !important;
+}
+.mcq-question-card .mcq-option.practice-correct > span:first-child,
+.mcq-question-card .mcq-option.practice-answer-correct > span:first-child { color:#047857 !important; }
+.mcq-question-card .mcq-option.practice-wrong > span:first-child { color:#BE123C !important; }
+.mcq-question-card .mcq-option.live-selected {
+  background:#2563EB !important; color:#fff !important; border-color:#1D4ED8 !important;
+  box-shadow:0 0 0 2px rgba(59,130,246,.22) !important;
+}
+.mcq-question-card .mcq-option.live-selected > span { color:#fff !important; }
+.mcq-question-card .mcq-option.live-selected > span:first-child {
+  background:#fff !important; border-color:rgba(255,255,255,.9) !important; color:#1D4ED8 !important;
+}
