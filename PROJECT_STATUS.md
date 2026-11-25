@@ -198,3 +198,14 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - No browser/physical-device visual testing or screen-reader testing has been performed. No exam scoring/submission behavior, Supabase schema/data, auth, production settings, or deployment target changed.
 - No merge to `main`, manual deployment, or promotion was performed.
 - Next: verify CI for the result/admin commits; continue review of form semantics, button types, keyboard focus, and remaining responsive layouts. Device-width checks at 320/360/375/390/430px remain outstanding.
+
+
+## Mobile control semantics and CQ upload spacing (2026-11-26)
+- `src/routes/exam/mcq.tsx`: added explicit `type="button"` to the practice-mode toolbar submit control and answer-option controls, preventing accidental implicit form submission if the surrounding layout is later embedded in a form. Existing answer selection, timing, navigation, and submit handlers are unchanged.
+- `src/routes/admin.tsx`: marked the MCQ question-bank delete action as an explicit non-submit button. Delete handler and confirmation flow are unchanged.
+- `src/routes/cq-upload.tsx`: reduced the upload drop-zone padding on narrow phones while retaining the larger spacing from the `sm` breakpoint upward. File selection and upload behavior are unchanged.
+- Commits: `0851312ab9d6fe9c7ba83bbe0581b02334a00cdb`, `27be4f0f0c53ff1f5eb5d229fc9206ffc70c98ce`, `12aff2c8af1174e9a4ba4ec8052f7288f2231321`.
+- Latest confirmed verification before these changes: GitHub Actions run `45700097307` completed successfully for commit `2b5e4243ddf6a7b1f9599e38add673da7a90de57` (Install, Build/route generation, TypeScript, Lint, Unit Tests).
+- The three new UI commits and this status update require CI verification. No scoring/submission logic, database, auth, production configuration, or deployment target changed. No merge or Production deploy was performed.
+- Browser/physical-device visual checks at 320/360/375/390/430px and screen-reader testing remain outstanding.
+- Next: verify latest CI, review the branch diff and remaining site-shell keyboard/focus behavior, then continue responsive and dark-mode source review. Do not merge or deploy.
