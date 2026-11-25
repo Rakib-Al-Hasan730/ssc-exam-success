@@ -36,7 +36,7 @@ Changes currently committed on this branch (not merged):
    - Added responsive five-column bottom-navigation sizing and accessible button/touch styling.
    - Keeps the existing brand/theme tokens and safe-area padding.
 
-Latest code commit: `25f6532003878f18a99dc88811bf518f42c1b5cd` (five-column base CSS alignment).
+Latest code commit: `b9cadd32c0899d377a6373b62cd18ee4605390c9` (enable branch verification workflow).
 Previous navigation foundation commit: `b26e2fe4dd92e135ec1c9c56148b8427052bcad1`.
 
 ## Testing status
@@ -58,4 +58,4 @@ Previous navigation foundation commit: `b26e2fe4dd92e135ec1c9c56148b8427052bcad1
 9. Review the complete diff and obtain explicit owner approval before any Production deployment.
 
 ## Next action
-Continue from `feature/mobile-nav-refinement`; next audit homepage and subject/chapter mobile layouts, then exam/results/dashboard/admin. Do not merge or deploy.
+Continue from `feature/mobile-nav-refinement`; next audit homepage and subject/chapter mobile layouts, then exam/results/dashboard/admin. Verify GitHub Actions run via workflow-run listing if available. Do not merge or deploy.
