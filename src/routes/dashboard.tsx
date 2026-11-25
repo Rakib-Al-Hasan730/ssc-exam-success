@@ -192,7 +192,7 @@ function Dashboard() {
                 <button type="button" onClick={() => refetch()} disabled={isFetching} className="dashboard-retry-button"><RefreshCw className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`} />{t("Try again", "আবার চেষ্টা করো")}</button>
               </div>
             ) : attempts.length === 0 ? (
-              <div className="dashboard-empty-state">
+              <div role="status" className="dashboard-empty-state">
                 <span className="dashboard-empty-icon"><GraduationCap className="h-8 w-8" /></span>
                 <h3 className="mt-5 text-xl font-bold text-slate-900">{t("No exams yet", "এখনো কোনো পরীক্ষা নেই")}</h3>
                 <p className="mx-auto mt-2 max-w-md text-sm leading-7 text-slate-600">{t("Start your first practice and your progress will appear here.", "প্রথম অনুশীলনটি শুরু করো—তোমার অগ্রগতি এখানে দেখা যাবে।")}</p>
