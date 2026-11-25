@@ -6744,7 +6744,10 @@ textarea,select,[contenteditable="true"]) {
     filter: none !important;
   }
 
-  .learning-path-card:hover::after,
+  .learning-path-card:hover::after {
+    opacity: .65 !important;
+  }
+
   .subject-card:hover::before,
   .subject-card:hover::after,
   .subject-choice-card:hover::before,
@@ -6752,6 +6755,6 @@ textarea,select,[contenteditable="true"]) {
   .subject-mini-card:hover::before,
   .subject-mini-card:hover::after {
     animation: none !important;
-    opacity: inherit;
+    opacity: 0 !important;
   }
 }
