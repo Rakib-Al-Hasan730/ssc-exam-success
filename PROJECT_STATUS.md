@@ -325,3 +325,11 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - Leaderboard announcement commit: `40bd71b1d4befce08157a0bb54a3c5c274c03ade`. Its CI and this documentation checkpoint require verification.
 - No database/schema, authentication, scoring, answer visibility, dependencies, merge, or deployment changes. Real-device viewport checks (320/360/375/390/430px), keyboard walkthrough, and screen-reader testing remain outstanding.
 - Next: verify CI for the leaderboard and documentation commits, then continue remaining route/component audit. Do not merge or deploy.
+
+
+## CQ practice and upload state announcements (2026-11-26)
+- `src/routes/exam/cq.tsx`: the genuine no-question state is now exposed as a status region; question query/loading/error behavior and content remain unchanged. Commit `bcfe484fbffcb1e7896f7fdb5dfbb5e59cba19ef`.
+- `src/routes/cq-upload.tsx`: the upload panel exposes its busy state during submission, and the successful-submission confirmation is announced politely. File validation, Storage uploads, cleanup, submission insert, and auth behavior are unchanged. Commit `de2e62236c6bf06b2bbec49e22373f4f2249409a`.
+- CI for the Leaderboard, CQ practice, CQ upload, and this status checkpoint must be confirmed before calling the latest branch head verified. The reduced-motion and previous status checkpoint runs `45703615674` and `45703635952` both passed.
+- No database/schema, auth, exam scoring, answer visibility, dependencies, merge, or deployment changes. Browser/device checks at 320/360/375/390/430px, keyboard walkthrough, and screen-reader testing remain outstanding.
+- Next: verify the latest CI runs, continue the remaining admin and shared-component audit, and keep all work on `feature/mobile-nav-refinement`. Do not merge or deploy.
