@@ -7705,10 +7705,10 @@ textarea,select,[contenteditable="true"]) {
 .site-mobile-account-trigger { width: var(--touch) !important; height: var(--touch) !important; }
 .site-account-name { font-size: 12px !important; }
 
-/* ---- Mobile bottom navigation: 6 destinations, readable labels ---- */
+/* ---- Mobile bottom navigation: 5 destinations, readable labels ---- */
 @media (max-width: 767px) {
   .mobile-bottom-nav {
-    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
     gap: 2px !important;
     padding: 6px 4px calc(6px + env(safe-area-inset-bottom)) !important;
     background: var(--card) !important;
