@@ -97,7 +97,7 @@ function LiveExams() {
       </section>
       <section className="flex flex-wrap items-end justify-between gap-3"><div><p className="eyebrow mb-1">{t("TEST YOUR READINESS", "নিজেকে যাচাই করো")}</p><h2 className="font-display text-2xl font-extrabold text-foreground">{t("Scheduled live exams", "নির্ধারিত লাইভ পরীক্ষা")}</h2><p className="mt-1 text-sm text-muted-foreground">{t("Choose an exam and join when it becomes available.", "পরীক্ষা বেছে নাও এবং চালু হলে অংশ নাও।")}</p></div><span className="exam-live-indicator"><i />{t("LIVE ARENA", "লাইভ এরিনা")}</span></section>
       {isLoading ? <div className="grid gap-4">{[1,2].map(n => <div key={n} className="skeleton h-52" />)}</div>
-      : error ? <div className="error-state">{error.message}</div>
+      : error ? <div className="error-state" role="alert">{error.message}</div>
       : liveExams.length ? <div className="grid gap-4">{liveExams.map(ex => {
         const start = new Date(ex.starts_at).getTime(), end = new Date(ex.ends_at).getTime();
         const attempt = data?.attempts.find(a => a.exam_id === ex.id);
@@ -118,7 +118,7 @@ function LiveExams() {
           {ended && !leaderboardVisible && <p className="mt-3 text-xs text-slate-500">{t("Results and leaderboard will appear here after the admin publishes them.", "Admin ফলাফল প্রকাশ করলে এখানে লিডারবোর্ড দেখা যাবে।")}</p>}
         </article>;
       })}</div>
-      : <div className="empty-state"><span className="empty-state-icon"><CalendarClock /></span><h3>{t("No scheduled exams right now", "এই মুহূর্তে কোনো নির্ধারিত পরীক্ষা নেই")}</h3><p>{t("Published live exams will appear here. You can practise by subject in the meantime.", "প্রকাশিত Live Exam এখানে দেখা যাবে। এর মধ্যে বিষয়ভিত্তিক অনুশীলন করতে পারো।")}</p><Link to="/exams" className={btn+" mt-4"}>{t("Explore practice", "অনুশীলন দেখো")}<ChevronRight /></Link></div>}
+      : <div className="empty-state" role="status"><span className="empty-state-icon"><CalendarClock /></span><h3>{t("No scheduled exams right now", "এই মুহূর্তে কোনো নির্ধারিত পরীক্ষা নেই")}</h3><p>{t("Published live exams will appear here. You can practise by subject in the meantime.", "প্রকাশিত Live Exam এখানে দেখা যাবে। এর মধ্যে বিষয়ভিত্তিক অনুশীলন করতে পারো।")}</p><Link to="/exams" className={btn+" mt-4"}>{t("Explore practice", "অনুশীলন দেখো")}<ChevronRight /></Link></div>}
     </main>
   </>;
 }
