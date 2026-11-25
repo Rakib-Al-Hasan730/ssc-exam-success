@@ -72,7 +72,7 @@ function CqUpload() {
           <span className="font-semibold">{t("Click to choose files", "ফাইল বেছে নিতে ক্লিক করো")}</span>
           <input type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf" className="sr-only" onChange={(e) => pick(Array.from(e.target.files ?? []))} />
         </label>
-        {files.length > 0 && <ul className="mt-4 space-y-1 text-sm">{files.map((f) => <li key={f.name} className="rounded-md border px-3 py-2">📄 {f.name}</li>)}</ul>}
+        {files.length > 0 && <ul className="mt-4 space-y-1 text-sm">{files.map((f) => <li key={`${f.name}-${f.size}-${f.lastModified}`} className="break-words [overflow-wrap:anywhere] rounded-md border px-3 py-2">📄 {f.name}</li>)}</ul>}
         <button type="button" disabled={!files.length || busy} onClick={() => void submit()} className={`${btn} mt-5 w-full disabled:opacity-50`}>{busy ? t("Uploading…", "আপলোড হচ্ছে…") : t("Submit Answers", "উত্তর জমা দাও")}</button>
       </div>
     </div>
