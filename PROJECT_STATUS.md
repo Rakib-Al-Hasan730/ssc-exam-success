@@ -349,3 +349,11 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - Commit: `bbd8c18f5e5fe35170ae66aa5584513abe60481f`. This prevents false “no records” announcements during loading and after failed/undefined data; query and CRUD logic are unchanged. Its CI and the status-doc checkpoint must be verified.
 - No database/schema, auth, exam logic, dependencies, merge, or deployment changes. Browser viewport QA, keyboard walkthrough, and screen-reader testing remain outstanding.
 - Next: verify CI and continue targeted responsive/focus audit. Do not merge or deploy.
+
+
+## Dashboard empty-history announcement (2026-11-26)
+- `src/routes/dashboard.tsx`: the genuine no-exam-history panel is now exposed as a status region for assistive technology. Existing loading, error/retry, statistics, chart, and history behavior are unchanged.
+- Commit: `2bffb954d04db822738825e49a2da875d2326f39`. CI must be confirmed for this and the preceding Admin loading-to-empty guard.
+- Admin empty-state correction `bbd8c18f5e5fe35170ae66aa5584513abe60481f`: MCQ, Chapter, Live Exam, Student, and CQ Submission empty messages now require the initial query to finish successfully, preventing false empty announcements during loading.
+- No database/schema, auth, exam scoring, dependencies, merge, or deployment changes. Browser viewport QA, keyboard walkthrough, and screen-reader testing remain outstanding.
+- Next: verify CI for Admin, Dashboard, and the status checkpoint; continue remaining page audit. Do not merge or deploy.
