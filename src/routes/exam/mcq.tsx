@@ -114,24 +114,18 @@ function TimedChapterExam({ subject, chapterId, paper, onDone }: { subject: stri
       </header>
       <section className="mx-auto mt-6 max-w-5xl space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-bold text-primary">{t("All Questions", "সব প্রশ্ন")}</h2><span className="text-xs text-muted-foreground">{answered}/{questions.length} {t("answered", "উত্তর দেওয়া হয়েছে")}</span></div>
-        {questions.map((question, index) => { const questionFeedback = feedback[question.id]; return <article key={question.id} className="mcq-question-card rounded-2xl border border-border/70 bg-card p-5 shadow-sm sm:p-6">
+        {questions.map((question, index) => <article key={question.id} className="mcq-question-card rounded-2xl border border-border/70 bg-card p-5 shadow-sm sm:p-6">
           <div className="mb-4 flex items-center justify-between gap-3"><span className="rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-extrabold text-blue-700">QUESTION {String(index + 1).padStart(2, "0")}</span><span className="text-xs text-muted-foreground">{answers[question.id] === undefined ? t("Not answered", "উত্তর দেওয়া হয়নি") : t("Answered", "উত্তর দেওয়া হয়েছে")}</span></div>
           <h3 className="font-semibold leading-relaxed text-foreground">{question.question}</h3>
           <div className="mt-4 grid gap-2 sm:grid-cols-2">{question.options.map((option, optionIndex) => {
             const selected = answers[question.id] === optionIndex;
-            const result = feedback[question.id];
-            const isCorrect = result?.correct === optionIndex;
-            return <button key={optionIndex} type="button" disabled={busy} onClick={async () => {
+            return <button key={optionIndex} type="button" disabled={busy} onClick={() => {
               const next = { ...answerRef.current, [question.id]: optionIndex };
               answerRef.current = next;
               setAnswers(next);
-              setFeedback(previous => { const updated = { ...previous }; delete updated[question.id]; return updated; });
-              const { data, error } = await supabase.rpc("check_practice_answer", { _question_id: question.id, _picked: optionIndex });
-              if (!error && data) setFeedback(previous => ({ ...previous, [question.id]: data as unknown as Feedback }));
-            }} aria-pressed={selected} className={`mcq-option flex items-center gap-3 rounded-xl border p-3 text-left text-sm transition ${selected && result ? (result.is_correct ? "practice-correct" : "practice-wrong") : !selected && result && isCorrect ? "practice-answer-correct" : selected ? "live-selected" : ""} ${selected && result ? (result.is_correct ? "border-emerald-700 bg-emerald-600 text-white shadow-md ring-2 ring-emerald-300" : "border-rose-700 bg-rose-600 text-white shadow-md ring-2 ring-rose-300") : !selected && result && isCorrect ? "border-emerald-600 bg-emerald-600 text-white shadow-md" : selected ? "border-blue-600 bg-blue-600 text-white shadow-md ring-2 ring-blue-200" : "border-border bg-background hover:border-blue-300"}`}><span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg border text-xs font-bold ${selected && result ? "border-white/80 bg-white " + (result.is_correct ? "text-emerald-700" : "text-rose-700") : !selected && result && isCorrect ? "border-white/80 bg-white text-emerald-700" : selected ? "border-white/70 bg-white text-blue-700" : "border-border bg-background text-muted-foreground"}`}>{"ABCD"[optionIndex]}</span><span className="flex-1">{option}</span>{selected && result && (result.is_correct ? <CheckCircle2 className="h-5 w-5 shrink-0 text-white"/> : <XCircle className="h-5 w-5 shrink-0 text-white"/>)}</button>;
+            }} aria-pressed={selected} className={`mcq-option flex items-center gap-3 rounded-xl border p-3 text-left text-sm transition ${selected ? "live-selected border-blue-600 bg-blue-600 text-white shadow-md ring-2 ring-blue-200" : "border-border bg-background hover:border-blue-300"}`}><span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg border text-xs font-bold ${selected ? "border-white/70 bg-white text-blue-700" : "border-border bg-background text-muted-foreground"}`}>{"ABCD"[optionIndex]}</span><span className="flex-1">{option}</span></button>;
           })}</div>
-          {questionFeedback && <div className={`mt-3 rounded-lg border p-3 text-[13px] ${questionFeedback.is_correct ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-amber-200 bg-amber-50 text-amber-900"}`}><div className="font-bold">{questionFeedback.is_correct ? "সঠিক উত্তর! দারুণ!" : `সঠিক উত্তর: ${"ABCD"[questionFeedback.correct]}`}</div>{questionFeedback.explanation && <p className="mt-1 leading-relaxed">{questionFeedback.explanation}</p>}</div>}
-        </article>; })}
+        </article>)}
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-5"><p className="text-sm text-muted-foreground">{t("Review your answers, then submit the exam.", "উত্তরগুলো দেখে নিয়ে পরীক্ষা Submit করো।")}</p><button type="button" disabled={busy} onClick={() => void submit(false)} className={btn}><Send className="h-4 w-4"/> {t("Submit Exam", "পরীক্ষা জমা দাও")}</button></div>
         {busy && <p className="text-center text-sm text-muted-foreground">{t("Preparing your result…", "ফলাফল তৈরি হচ্ছে…")}</p>}
       </section>
@@ -281,9 +275,20 @@ function McqPaper({ subject, chapterId, paper, onDone }: { subject: string; chap
     const next = { ...answerRef.current, [q.id]: option };
     answerRef.current = next;
     setAnswers(next);
+    if (!live) {
+      const requestId = (feedbackRequestRef.current[q.id] ?? 0) + 1;
+      feedbackRequestRef.current[q.id] = requestId;
+      setFeedback(previous => { const nextFeedback = { ...previous }; delete nextFeedback[q.id]; return nextFeedback; });
+      const { data, error } = await supabase.rpc("check_practice_answer", { _question_id: q.id, _picked: option });
+      if (!error && data && feedbackRequestRef.current[q.id] === requestId && answerRef.current[q.id] === option) {
+        setFeedback(previous => ({ ...previous, [q.id]: data as unknown as Feedback }));
+      }
+    }
   };
   const formatTime = (seconds: number) => `${String(Math.floor(seconds / 60)).padStart(2,"0")}:${String(seconds % 60).padStart(2,"0")}`;
   if (!q) return <div className="mx-auto max-w-xl px-4 py-16"><div className={card+" text-center"}>No questions are available for this exam.</div></div>;
+  const activeFeedback = feedback[q.id];
+
   if (live && paper.mode === "live") {
     return (
       <main className="min-h-screen bg-[radial-gradient(ellipse_at_top,_rgba(29,78,216,0.08),_transparent_42%),var(--surface-muted)] pb-12">
@@ -333,11 +338,17 @@ function McqPaper({ subject, chapterId, paper, onDone }: { subject: string; chap
             <div className="mt-3 grid gap-2">
               {q.options.map((option,index) => {
                 const selected = answers[q.id] === index;
-                return <button key={index} disabled={busy} onClick={() => void choose(index)} aria-pressed={selected} className={`exam-option mcq-option group flex items-center gap-2.5 rounded-lg border px-3 py-2.5 text-left transition-all ${selected ? "live-selected border-blue-600 bg-blue-600 text-white shadow-md ring-2 ring-blue-200" : "border-border/70 bg-background/70 hover:-translate-y-0.5 hover:border-primary/40 hover:bg-primary/[0.025] hover:shadow-md"}`}>
-                  <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-md border text-xs font-bold ${selected ? "border-white/70 bg-white text-blue-700" : "bg-background text-muted-foreground group-hover:border-primary"}`}>{"ABCD"[index]}</span>
+                const isCorrect = activeFeedback?.correct === index;
+                const isWrongPick = !!activeFeedback && selected && !activeFeedback.is_correct;
+                return <button key={index} disabled={busy} onClick={() => void choose(index)} aria-pressed={selected} className={`exam-option mcq-option group flex items-center gap-2.5 rounded-lg border px-3 py-2.5 text-left transition-all ${selected ? (!live && activeFeedback ? (activeFeedback.is_correct ? "practice-correct" : "practice-wrong") : "live-selected") : (!live && activeFeedback && isCorrect ? "practice-answer-correct" : "")} ${selected ? (!live && activeFeedback ? (activeFeedback.is_correct ? "border-emerald-700 bg-emerald-600 text-white shadow-md ring-2 ring-emerald-300" : "border-rose-700 bg-rose-600 text-white shadow-md ring-2 ring-rose-300") : "border-blue-600 bg-blue-600 text-white shadow-md ring-2 ring-blue-200") : (!live && activeFeedback && isCorrect ? "border-emerald-600 bg-emerald-600 text-white shadow-md" : "border-border/70 bg-background/70 hover:-translate-y-0.5 hover:border-primary/40 hover:bg-primary/[0.025] hover:shadow-md")}`}>
+                  <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-md border text-xs font-bold ${selected ? (!live && activeFeedback ? (activeFeedback.is_correct ? "border-white/80 bg-white text-emerald-700" : "border-white/80 bg-white text-rose-700") : "border-white/70 bg-white text-blue-700") : (!live && activeFeedback && isCorrect ? "border-white/80 bg-white text-emerald-700" : "bg-background text-muted-foreground group-hover:border-primary")}`}>{"ABCD"[index]}</span>
                   <span className="flex-1 text-[13px] font-medium leading-snug">{option}</span>
+                  {selected && !live && activeFeedback && (activeFeedback.is_correct ? <CheckCircle2 className="h-5 w-5 shrink-0 text-white"/> : <XCircle className="h-5 w-5 shrink-0 text-white"/>)}
+                  {isWrongPick && <span className="sr-only">Incorrect</span>}
                 </button>;
               })}
+            </div>
+            {!live && activeFeedback && <div className={`mt-3 rounded-lg border p-3 text-[13px] ${activeFeedback.is_correct ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-amber-200 bg-amber-50 text-amber-900"}`}><div className="font-bold">{activeFeedback.is_correct ? "সঠিক উত্তর! দারুণ!" : `সঠিক উত্তর: ${"ABCD"[activeFeedback.correct]}`}</div>{activeFeedback.explanation && <p className="mt-1 leading-relaxed">{activeFeedback.explanation}</p>}</div>}
           </div>
           <div className="exam-action-bar mt-3 flex items-center justify-between gap-2">
             <button disabled={current===0} onClick={()=>{setCurrent(value=>value-1); window.scrollTo({top:0,behavior:"auto"});}} className={btnLight+" disabled:opacity-40"}><ChevronLeft className="h-4 w-4"/>Previous</button>
