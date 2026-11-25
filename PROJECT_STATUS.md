@@ -420,3 +420,11 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - Application commit: `f5f5f437127efeb88dc84d6de0ebf0fe61fe0631`; CI must be confirmed before marking verified.
 - No dependencies, database/schema, authentication, exam scoring/answer visibility, merge, or Production deployment changes. Browser/device viewport checks, keyboard walkthrough, and screen-reader testing remain outstanding.
 - Next: verify this MCQ change and the status checkpoint, continue auditing remaining UI components and route states, and perform visual QA when a real browser/device is available. Do not merge or deploy.
+
+
+## Root error-boundary accessibility and touch-target pass (2026-11-26)
+- `src/routes/__root.tsx`: the root route error fallback now announces its failure message with an assertive alert region. Retry and Home actions now have a 44px minimum height for more reliable touch use. Not-found behavior, routing, error reporting, and application logic are unchanged.
+- Commit: `136e0f73c485a0b2a066621234353753565040ee`. CI for this application commit and the following status checkpoint must be confirmed.
+- Confirmed CI run `45706343416` passed Build/route generation, TypeScript, Lint and Unit Tests for the MCQ loading/error announcement change; status checkpoint run `45706370020` also passed.
+- Reviewed root shell, debug reporter, shared Table/Dialog/Sheet/Tabs/Button primitives. No speculative changes were made to shared primitives. Real browser/device viewport QA, keyboard walkthrough and screen-reader testing remain outstanding.
+- No dependencies, database/schema, authentication, exam logic, merge, or Production deployment changes. Continue on this feature branch only.
