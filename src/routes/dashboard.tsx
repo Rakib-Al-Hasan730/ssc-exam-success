@@ -177,7 +177,7 @@ function Dashboard() {
           </div>
           <div className="p-5 sm:p-7">
             {isLoading ? (
-              <div className="space-y-4" aria-label={t("Loading exam results", "ফলাফল লোড হচ্ছে")}>
+              <div role="status" aria-live="polite" className="space-y-4" aria-label={t("Loading exam results", "ফলাফল লোড হচ্ছে")}>
                 <div className="dashboard-skeleton h-24 w-full" />
                 <div className="dashboard-skeleton h-12 w-full" />
                 {[1,2,3].map(i => <div key={i} className="dashboard-skeleton h-16 w-full" />)}
@@ -224,7 +224,7 @@ function Dashboard() {
                   </div>
                 )}
                 <div className="dashboard-history-table overflow-hidden rounded-2xl border border-slate-200">
-                  <div className="overflow-x-auto">
+                  <div role="region" aria-label={t("Scrollable recent exam history", "সাম্প্রতিক পরীক্ষার তালিকা স্ক্রল করুন")} tabIndex={0} className="overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                     <table aria-label={t("Recent exam history","সাম্প্রতিক পরীক্ষার ইতিহাস")} className="w-full min-w-[680px] border-collapse text-left">
                       <thead className="dashboard-history-head sticky top-0 z-10 bg-slate-50">
                         <tr>{[t("Date","তারিখ"),t("Exam / Chapter","পরীক্ষা / অধ্যায়"),t("Subject","বিষয়"),t("Score","নম্বর"),t("","")].map((heading,index)=><th key={index} scope="col" className="px-4 py-3 text-xs font-bold uppercase tracking-wider text-slate-500">{heading || t("Action","কাজ")}</th>)}</tr>
