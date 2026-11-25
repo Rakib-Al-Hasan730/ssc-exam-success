@@ -257,3 +257,13 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - Branch comparison before this documentation update: 92 commits ahead of `main`, 0 behind. No merge, deployment, production configuration, Supabase data/schema, authentication, or exam scoring/submission behavior was changed.
 - Visual checks at 320/360/375/390/430px, a live keyboard walkthrough, and screen-reader testing remain outstanding. Source review and CI do not replace those checks.
 - Next: continue targeted route-level contrast/overflow review; verify this documentation commit's CI. Do not merge or deploy.
+
+## Route status and keyboard-scroll accessibility pass (2026-11-26)
+- `src/routes/dashboard.tsx`: the horizontally scrollable recent-exam-history table wrapper is now a named region with `tabIndex={0}` and a visible focus outline, so keyboard users can focus and scroll the table on narrow screens. The loading skeleton now exposes a polite status message.
+- `src/routes/exams.tsx`: subject-search empty state is exposed as a status; fetch errors are exposed as alerts.
+- `src/routes/live-exams.tsx`: the no-scheduled-exams state is exposed as a status; fetch errors are exposed as alerts.
+- `src/routes/leaderboard.tsx`: leaderboard loading is exposed as a named status and fetch errors as alerts.
+- No route navigation, exam availability, attempt selection, query, leaderboard, auth, data, or submission logic changed. No dependencies were added.
+- Commits: `ec09011d8662bf18c5e214d54477e486feda5f03` (Dashboard), `16bd974f4c444810b1f9818247ad785de6349f76` (Practice Exam), `e2621092af8539c49aee8388cea76efde156603f` (Live Exams), `4e1d0eb0c689516b8535cb7a9a6e0709f0f1a6bd` (Leaderboard).
+- These commits and this status update require CI verification. The latest verified pre-pass checkpoint was `cf54d679b708d7ee31c8e4b017ff273c82ecc7fe` with all five CI checks passing in run `45701683707`.
+- Browser/device viewport QA at 320/360/375/390/430px, real keyboard scrolling, and screen-reader testing remain outstanding. No merge, Preview creation, or Production deployment was performed.
