@@ -108,3 +108,16 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - `src/routes/dashboard.tsx`: the recent exam-history table now has an accessible table name, scoped column headers, and semantic styling hooks for its header and rows. Data and dashboard calculations are unchanged.
 - `src/styles.css`: dashboard dark mode now has explicit contrast rules for stat cards, history table, charts, labels, empty/error states and skeletons.
 - GitHub Actions run `45696750928` passed build + route generation, typecheck, lint and unit tests for checkpoint `47be186bbf2ee40ac357f542f10932a724e8d5aa`.
+
+
+## Dashboard and result dark-mode continuation (2026-11-26)
+- `src/routes/dashboard.tsx`: labeled the recent exam-history table for assistive technology, gave table headers explicit column scope, and named the final action column. Horizontal scrolling remains contained within the table wrapper for narrow screens.
+- `src/styles.css`: added dashboard dark-theme surfaces and contrast for stat cards, result-history table, chart, empty/error states, and skeleton loading states. No real student statistics or data rendering changed.
+- `src/routes/result.tsx`: exposed the score ring as a labeled graphic and added an accessible name to the answer-review region.
+- `src/styles.css`: added dark-theme contrast for result correct/incorrect score cards and answer-review options while retaining the existing semantic success/error colors.
+- Dashboard commits: `14e4d4228c2c6012b7eb8e4244a95f4153b36142`, `87944cc508f8937ba4a3a75dd00731e515227cb1`.
+- Result commits: `7a6ffd9c684c39c03d7357672b42a7d9ae4c3f14`, `dec4aa4c27f3216eaf32b6eb4f91aad7ce59b6d3`.
+- Verification: dashboard runs `45696677298` and `45696687250` passed Build, TypeScript, Lint and Unit Tests. Result commit run `45696782494` had Build, TypeScript, Lint and Unit Tests all reported successful at the last check; workflow was still finishing its final job/cleanup step. Verify the final conclusion before calling the run complete.
+- Latest inspected branch head: `dec4aa4c27f3216eaf32b6eb4f91aad7ce59b6d3`; branch 45 commits ahead of `main`, 0 behind. No merge, production deploy, database, or auth changes.
+- Remaining limitations: no real-browser or physical-device visual QA has been performed. Dark-mode improvements are source-reviewed and CI-checked, not visually signed off.
+- Next: confirm the latest CI conclusion, inspect result-page mobile overflow and Admin grading/submission tables, then continue contrast and keyboard-accessibility review. Update this file before ending the next work session.
