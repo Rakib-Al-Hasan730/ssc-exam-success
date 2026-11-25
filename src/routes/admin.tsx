@@ -72,6 +72,7 @@ function Admin() {
   const { t, lang } = useLang();
   const qc = useQueryClient();
   const [tab, setTab] = useState<"mcq" | "cq" | "students" | "submissions" | "chapters" | "live">("mcq");
+  const [expandedLiveExamId, setExpandedLiveExamId] = useState<string | null>(null);
   const [subject, setSubject] = useState("chemistry");
   const [busy, setBusy] = useState(false);
   const [correct, setCorrect] = useState("0");
@@ -105,13 +106,44 @@ function Admin() {
         supabase.from("profiles").select("id, full_name, mobile, school, student_group, created_at").order("created_at", { ascending: false }).limit(100),
         supabase.from("mcq_questions").select("id, subject, question, options, chapter_id, set_name, created_at").order("created_at", { ascending: false }).limit(500),
         supabase.from("chapters").select("id, subject, chapter_no, title, title_bn").order("chapter_no"),
-        supabase.from("live_exams").select("id, title, subject, duration_minutes, starts_at, ends_at, status, negative_mark").order("starts_at", { ascending: false }).limit(50),
+        supabase.from("live_exams").select("id, title, subject, duration_minutes, starts_at, ends_at, status, negative_mark, show_result").order("starts_at", { ascending: false }).limit(50),
       ]);
       const failure = students.error ?? mcq.error ?? cq.error ?? attempts.error ?? submissions.error ?? profiles.error ?? questions.error ?? chapters.error ?? liveExams.error;
       if (failure) throw failure;
       return { students: students.count ?? 0, mcq: mcq.count ?? 0, cq: cq.count ?? 0, attempts: attempts.count ?? 0, submissions: submissions.data ?? [], profiles: profiles.data ?? [], questions: questions.data ?? [], chapters: chapters.data ?? [], liveExams: liveExams.data ?? [] };
     },
   });
+  const { data: liveResultData, isLoading: liveResultsLoading, error: liveResultsError } = useQuery({
+    queryKey: ["admin-live-exam-results", expandedLiveExamId],
+    enabled: !!expandedLiveExamId,
+    queryFn: async () => {
+      const { data: attempts, error: attemptsError } = await supabase
+        .from("live_exam_attempts")
+        .select("id, user_id, score, total, correct, incorrect, unanswered, submitted_at")
+        .eq("exam_id", expandedLiveExamId!)
+        .not("submitted_at", "is", null)
+        .order("score", { ascending: false })
+        .order("submitted_at", { ascending: true });
+      if (attemptsError) throw attemptsError;
+      const userIds = [...new Set((attempts ?? []).map(row => row.user_id))];
+      const { data: profiles, error: profilesError } = userIds.length
+        ? await supabase.from("profiles").select("id, full_name, mobile").in("id", userIds)
+        : { data: [], error: null };
+      if (profilesError) throw profilesError;
+      const profileMap = new Map((profiles ?? []).map(profile => [profile.id, profile] as const));
+      return (attempts ?? []).map(row => ({ ...row, profile: profileMap.get(row.user_id) ?? null }));
+    },
+  });
+  const toggleLeaderboardPublication = async (exam: NonNullable<typeof data>["liveExams"][number]) => {
+    if (!exam.show_result && new Date(exam.ends_at).getTime() > Date.now()) {
+      toast.error("পরীক্ষা শেষ হওয়ার আগে Leaderboard প্রকাশ করা যাবে না।");
+      return;
+    }
+    const { error } = await supabase.from("live_exams").update({ show_result: !exam.show_result }).eq("id", exam.id);
+    if (error) return void toast.error(error.message);
+    toast.success(exam.show_result ? "Leaderboard unpublish করা হয়েছে।" : "Leaderboard শিক্ষার্থীদের জন্য প্রকাশ করা হয়েছে।");
+    refresh();
+  };
   const refresh = () => qc.invalidateQueries({ queryKey: ["admin-overview"] });
   useEffect(()=>{const dialog=deleteDialogRef.current;if(deleteTarget){if(dialog&&!dialog.open)dialog.showModal();}else if(dialog?.open){dialog.close();}},[deleteTarget]);
   const addMcq = async (e: FormEvent<HTMLFormElement>) => {
@@ -233,7 +265,7 @@ function Admin() {
       const { data: exam, error: examError } = await supabase.from("live_exams").insert({
         title: examTitle.trim(), subject, duration_minutes: Number(examDuration),
         starts_at: startsAt.toISOString(), ends_at: endsAt.toISOString(),
-        negative_mark: Number(negativeMark), status: "draft", created_by: auth.user.id,
+        negative_mark: Number(negativeMark), status: "draft", show_result: false, created_by: auth.user.id,
       }).select("id").single();
       if (examError) throw examError;
       const { error: linkError } = await supabase.from("live_exam_questions").insert(
@@ -368,9 +400,31 @@ function Admin() {
           <p className="text-xs text-muted-foreground">নির্বাচিত Chapter ও Set থেকে Random প্রশ্ন নেওয়া হবে; All Sets দিলে সব Set থেকে নেওয়া হবে। Exam তৈরি হলে প্রশ্নগুলো স্থির থাকবে—পরবর্তীতে Question Bank বদলালেও এই পরীক্ষার প্রশ্ন বদলাবে না।</p>
           <button disabled={busy} className={btn}>{busy?"Creating…":"Create & Publish Live Exam"}</button>
         </form>
-        <div className={card}><h2 className="font-semibold text-primary">Scheduled Exams</h2>
-          {(data?.liveExams ?? []).filter(ex=>ex.subject===subject).map(ex=><div key={ex.id} className="border-b py-3 text-sm"><div className="font-semibold">{ex.title}</div><div className="text-xs text-muted-foreground">{new Date(ex.starts_at).toLocaleString()} · {ex.duration_minutes} min · {ex.status}</div></div>)}
-          {!data?.liveExams.some(ex=>ex.subject===subject)&&<p className="mt-3 text-sm text-muted-foreground">এখনো Live Exam তৈরি হয়নি।</p>}
+        <div className={card+" grid gap-4 p-5 sm:p-6"}>
+          <div><h2 className="font-semibold text-primary">Scheduled Exams & Results</h2><p className="mt-1 text-xs text-muted-foreground">প্রতিটি পরীক্ষার ফলাফল দেখো এবং পরীক্ষা শেষ হলে শিক্ষার্থীদের Leaderboard প্রকাশ করো।</p></div>
+          {(data?.liveExams ?? []).filter(ex=>ex.subject===subject).map(ex=>{
+            const ended = new Date(ex.ends_at).getTime() <= Date.now();
+            const expanded = expandedLiveExamId === ex.id;
+            return <section key={ex.id} className="rounded-xl border border-border/70 p-4">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0"><div className="font-bold text-foreground">{ex.title}</div><div className="mt-1 text-xs text-muted-foreground">{new Date(ex.starts_at).toLocaleString()} · {ex.duration_minutes} min · {ex.status}</div><div className="mt-2 text-xs font-semibold">{ended ? "পরীক্ষা শেষ" : "পরীক্ষা চলমান / আসন্ন"} · {ex.show_result ? "Leaderboard প্রকাশিত" : "Leaderboard গোপন"}</div></div>
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" className="admin-secondary-button" onClick={()=>setExpandedLiveExamId(expanded ? null : ex.id)}>{expanded ? "Hide results" : "View full results"}</button>
+                  <button type="button" disabled={busy || (!ended && !ex.show_result)} className="admin-secondary-button" onClick={()=>void toggleLeaderboardPublication(ex)}>{ex.show_result ? "Unpublish leaderboard" : "Publish leaderboard"}</button>
+                </div>
+              </div>
+              {expanded && <div className="mt-4 border-t border-border/70 pt-4">
+                {liveResultsLoading ? <p className="text-sm text-muted-foreground">ফলাফল লোড হচ্ছে…</p>
+                : liveResultsError ? <p role="alert" className="text-sm text-rose-600">{liveResultsError.message}</p>
+                : liveResultData?.length ? <div className="overflow-x-auto"><table className="w-full min-w-[620px] text-left text-sm"><thead><tr className="border-b text-xs text-muted-foreground"><th className="py-2 pr-3">Rank</th><th className="py-2 pr-3">Student</th><th className="py-2 pr-3">Marks</th><th className="py-2 pr-3">Correct / Wrong / Skipped</th><th className="py-2">Submitted</th></tr></thead><tbody>{liveResultData.map((row,index,rows)=>{
+                  const rank = index > 0 && Number(rows[index-1].score) === Number(row.score) ? (rows[index-1] as typeof row & {rank?:number}).rank ?? index : index + 1;
+                  return <tr key={row.id} className="border-b border-border/50"><td className="py-3 pr-3 font-bold tabular-nums">{rank}</td><td className="py-3 pr-3"><div className="font-semibold">{row.profile?.full_name || "Name not provided"}</div><div className="text-xs text-muted-foreground">{row.profile?.mobile ? maskPhone(row.profile.mobile) : "—"}</div></td><td className="py-3 pr-3 font-bold tabular-nums">{Number(row.score)} / {Number(row.total)}</td><td className="py-3 pr-3 tabular-nums">{row.correct} / {row.incorrect} / {row.unanswered}</td><td className="py-3 text-xs text-muted-foreground">{row.submitted_at ? new Date(row.submitted_at).toLocaleString() : "—"}</td></tr>;
+                })}</tbody></table></div>
+                : <p className="text-sm text-muted-foreground">এখনো কোনো শিক্ষার্থী পরীক্ষা Submit করেনি।</p>}
+              </div>}
+            </section>;
+          })}
+          {!data?.liveExams.some(ex=>ex.subject===subject)&&<p className="text-sm text-muted-foreground">এখনো Live Exam তৈরি হয়নি।</p>}
         </div>
       </>}
       {tab==="cq" && <form onSubmit={addCq} className={card+" grid gap-3"}><h2 className="font-semibold text-primary">{t("Add Creative Question","সৃজনশীল প্রশ্ন যোগ করো")}</h2><textarea name="stem" required rows={4} className={input} placeholder={t("Question stem / stimulus","উদ্দীপক লিখো")}/>{[1,2,3,4].map(n=><input key={n} name={"p"+n} className={input} placeholder={"("+String.fromCharCode(96+n)+") "+t("Question part","প্রশ্নের অংশ")}/>) }<button disabled={busy} className={btn}>{busy?t("Saving…","সংরক্ষণ হচ্ছে…"):t("Save CQ","CQ সংরক্ষণ")}</button></form>}
