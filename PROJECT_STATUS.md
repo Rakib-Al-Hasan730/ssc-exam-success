@@ -383,3 +383,12 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - New commits: `fe775d4c4180532bfb9b1200cb79eb4e84771478`, `a337ea8fd3b9d1e83bd654006e5eece5314a57c2`, and `8a5240713d8840cf887542fa8341524be1b0a9d9`. CI is pending for these updates and this documentation checkpoint.
 - Existing route queries, navigation, question sets, scoring, leaderboard data, and authentication remain unchanged. No database/schema, dependencies, merge, or Production deployment changes.
 - Browser/device checks, keyboard walkthrough, and screen-reader testing remain outstanding. Next: verify CI and continue route audit; do not merge or deploy.
+
+
+## CI confirmation and targeted Admin/shared-shell audit (2026-11-26)
+- Confirmed GitHub Actions runs `45705550774`, `45705567441`, `45705586051`, and `45705603190` all completed successfully. Install, Build/route generation, TypeScript, Lint, and Unit Tests passed in each run.
+- Reviewed the latest `src/routes/admin.tsx` grading/submission area: marks range validation (0–100), feedback capture, loading/error handling, successful refresh, accessible form labels, responsive submission cards, and genuine empty-state guard are present. Existing grading handlers and data access were left unchanged.
+- Reviewed shared navigation source for nested-route active state, account-sheet focus restoration, keyboard focus styling, and reduced-motion handling. Reviewed the global stylesheet's reduced-motion overrides and narrow-screen overflow containment. No additional source change was justified by this targeted pass.
+- Latest confirmed branch comparison: `feature/mobile-nav-refinement` is 137 commits ahead of `main`, 0 behind. No merge, Preview request, Production deployment, production configuration, database/schema, authentication, or exam-logic changes were made.
+- Browser/device visual QA at 320/360/375/390/430px, keyboard walkthrough, and screen-reader testing remain outstanding; source review and CI are not substitutes.
+- Next: continue reviewing remaining route-specific loading/empty/error states and accessibility; use an actual browser/device for visual QA when available. Keep changes on this feature branch and do not merge or deploy.
