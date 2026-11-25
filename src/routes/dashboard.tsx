@@ -223,18 +223,18 @@ function Dashboard() {
                     </div>
                   </div>
                 )}
-                <div className="overflow-hidden rounded-2xl border border-slate-200">
+                <div className="dashboard-history-table overflow-hidden rounded-2xl border border-slate-200">
                   <div className="overflow-x-auto">
-                    <table className="w-full min-w-[680px] border-collapse text-left">
-                      <thead className="sticky top-0 z-10 bg-slate-50">
-                        <tr>{[t("Date","তারিখ"),t("Exam / Chapter","পরীক্ষা / অধ্যায়"),t("Subject","বিষয়"),t("Score","নম্বর"),t("","")].map((heading,index)=><th key={index} className="px-4 py-3 text-xs font-bold uppercase tracking-wider text-slate-500">{heading}</th>)}</tr>
+                    <table aria-label={t("Recent exam history","সাম্প্রতিক পরীক্ষার ইতিহাস")} className="w-full min-w-[680px] border-collapse text-left">
+                      <thead className="dashboard-history-head sticky top-0 z-10 bg-slate-50">
+                        <tr>{[t("Date","তারিখ"),t("Exam / Chapter","পরীক্ষা / অধ্যায়"),t("Subject","বিষয়"),t("Score","নম্বর"),t("","")].map((heading,index)=><th key={index} scope="col" className="px-4 py-3 text-xs font-bold uppercase tracking-wider text-slate-500">{heading || t("Action","কাজ")}</th>)}</tr>
                       </thead>
                       <tbody>
                         {attempts.map(a => {
                           const percent = a.total ? Math.round((Number(a.score) / Number(a.total)) * 100) : 0;
                           const scoreTone = percent >= 70 ? "good" : percent >= 40 ? "warn" : "bad";
                           const subjectKey = String(a.subject || "").toLowerCase();
-                          return <tr key={a.id} className="border-t border-slate-100 transition-colors hover:bg-[#F1F5FF]">
+                          return <tr key={a.id} className="dashboard-history-row border-t border-slate-100 transition-colors hover:bg-[#F1F5FF]">
                             <td className="whitespace-nowrap px-4 py-4 text-sm text-slate-600">{new Date(a.created_at).toLocaleDateString(lang === "bn" ? "bn-BD" : "en-US",{day:"numeric",month:"short",year:"numeric"})}</td>
                             <td className="max-w-[240px] px-4 py-4 text-sm font-semibold text-slate-800">{a.live ? a.title : t("Practice MCQ","অনুশীলন MCQ")}</td>
                             <td className="px-4 py-4"><span className="dashboard-subject-badge" style={{ color: subjectColors[subjectKey] || "#1D4ED8", backgroundColor: `${subjectColors[subjectKey] || "#1D4ED8"}14` }}>{subjectName(a.subject,lang)}</span></td>
