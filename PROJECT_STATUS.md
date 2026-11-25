@@ -54,11 +54,12 @@ Changes currently committed on this branch (not merged):
 Latest branch commit: `5dec1a0aee188d7f5d82d4f597b1caede8d585bd` (practice-exam search accessibility).
 Previous subject-page copy refinement: `06ea150fc61d7e27e867fc613fc30bb7e4a961e0`.
 Previous navigation JSX fix: `eccd882227bd71737ff35709d086ef608e72ff84`.
-Branch comparison: 24 commits ahead of `main`, 0 behind; base remains `a21e88d944026422fef5ee9f02ff541ae6d0e8cd`.
+Branch comparison at the latest status check: 27 commits ahead of `main`, 0 behind; base remains `a21e88d944026422fef5ee9f02ff541ae6d0e8cd`.
 
 ## Testing status
 - GitHub Actions run `45694872271` passed build + route generation, typecheck, lint and unit tests for commit `eccd882227bd71737ff35709d086ef608e72ff84`.
 - Latest UI commits `06ea150fc61d7e27e867fc613fc30bb7e4a961e0` and `5dec1a0aee188d7f5d82d4f597b1caede8d585bd` each have a completed successful verification job (build, typecheck, lint, unit tests).
+- Latest project-status commit `37be2560ac79e55101156328797c951d99fdda56` also passed the complete GitHub Actions verification run `45695521267` (build, typecheck, lint, unit tests).
 - Real-device responsive checks at 320, 360, 375, 390 and 430px have NOT been performed; source inspection is not a substitute for visual QA.
 - Earlier GitHub combined status checks reported Vercel build-rate-limit failures; this does not establish a source-code failure.
 - The only listed Vercel preview for this branch is CANCELED; no preview or production deployment is being requested.
