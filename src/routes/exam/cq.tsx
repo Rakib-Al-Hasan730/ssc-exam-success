@@ -24,8 +24,8 @@ function Cq() {
       return data;
     },
   });
-  if (isLoading) return <div className="mx-auto max-w-5xl px-4 py-20"><div className="mx-auto max-w-3xl animate-pulse space-y-4"><div className="h-28 rounded-3xl bg-muted"/>{[1,2,3].map(i=><div key={i} className="h-48 rounded-2xl bg-muted"/>)}</div></div>;
-  if (error) return <div className="mx-auto max-w-xl px-4 py-16"><div className={card+" text-center"}><p className="font-semibold text-destructive">{t("Could not load questions.", "প্রশ্ন লোড করা যায়নি।")}</p><p className="mt-2 text-sm text-muted-foreground">{error.message}</p><button type="button" disabled={isFetching} onClick={() => void refetch()} className={btn+" mt-4"}>{t("Try again", "আবার চেষ্টা করো")}</button></div></div>;
+  if (isLoading) return <div role="status" aria-label={t("Loading creative questions", "সৃজনশীল প্রশ্ন লোড হচ্ছে")} className="mx-auto max-w-5xl px-4 py-20"><div className="mx-auto max-w-3xl animate-pulse space-y-4"><div className="h-28 rounded-3xl bg-muted"/>{[1,2,3].map(i=><div key={i} className="h-48 rounded-2xl bg-muted"/>)}</div></div>;
+  if (error) return <div role="alert" className="mx-auto max-w-xl px-4 py-16"><div className={card+" text-center"}><p className="font-semibold text-destructive">{t("Could not load questions.", "প্রশ্ন লোড করা যায়নি।")}</p><p className="mt-2 text-sm text-muted-foreground">{error.message}</p><button type="button" disabled={isFetching} onClick={() => void refetch()} className={btn+" mt-4"}>{t("Try again", "আবার চেষ্টা করো")}</button></div></div>;
   return (
     <div className="min-h-[80vh] bg-[radial-gradient(ellipse_at_top,_rgba(29,78,216,0.08),_transparent_45%)] px-4 py-8 sm:py-12">
     <div className="mx-auto max-w-4xl">
