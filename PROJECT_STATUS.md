@@ -51,12 +51,18 @@ Changes currently committed on this branch (not merged):
 9. `PROJECT_STATUS.md`
    - Maintains project continuity, guardrails and verification status.
 
-Latest branch commit: `5dec1a0aee188d7f5d82d4f597b1caede8d585bd` (practice-exam search accessibility).
+Latest branch commit at this update: `a43b6b2504b8ae8344eeff05ac45947a7ef6c6eb` (Admin mobile form touch-target refinement).
 Previous subject-page copy refinement: `06ea150fc61d7e27e867fc613fc30bb7e4a961e0`.
 Previous navigation JSX fix: `eccd882227bd71737ff35709d086ef608e72ff84`.
 Branch comparison at the latest status check: 27 commits ahead of `main`, 0 behind; base remains `a21e88d944026422fef5ee9f02ff541ae6d0e8cd`.
 
+## Latest continuation work
+- `src/routes/admin.tsx`: improved accessible names for Admin bulk MCQ, MCQ fields, chapter fields, live-exam settings, CQ fields, and CQ grading inputs; associated the MCQ chapter and correct-answer labels with their controls. Existing form handlers, database calls, and exam/admin business logic remain unchanged.
+- `src/styles.css`: added narrow-phone Admin form sizing rules, 44px control/button touch targets, full-width fields, and textarea resizing.
+- Exam UI source reviewed: live exams keep the existing all-question layout and answer-save behavior; practice mode remains sequential with Previous/Next. A dedicated question-jump palette remains a possible next UX improvement, subject to careful review.
+
 ## Testing status
+- Latest verification for commit `a43b6b2504b8ae8344eeff05ac45947a7ef6c6eb` was still running at the time of this status update; confirm the GitHub Actions conclusion before treating this change as verified.
 - GitHub Actions run `45694872271` passed build + route generation, typecheck, lint and unit tests for commit `eccd882227bd71737ff35709d086ef608e72ff84`.
 - Latest UI commits `06ea150fc61d7e27e867fc613fc30bb7e4a961e0` and `5dec1a0aee188d7f5d82d4f597b1caede8d585bd` each have a completed successful verification job (build, typecheck, lint, unit tests).
 - Latest project-status commit `37be2560ac79e55101156328797c951d99fdda56` also passed the complete GitHub Actions verification run `45695521267` (build, typecheck, lint, unit tests).
@@ -80,4 +86,4 @@ Branch comparison at the latest status check: 27 commits ahead of `main`, 0 behi
 10. Review the complete diff and obtain explicit owner approval before any Production deployment.
 
 ## Next action
-Continue from `feature/mobile-nav-refinement`; perform visual QA on phone widths (320/360/375/390/430px), inspect remaining admin forms and exam palette states, and review dark mode/accessibility. Fix only verified issues, run all checks, and update this file. Do not merge or deploy.
+Continue from `feature/mobile-nav-refinement`; confirm the latest CI run, then inspect/add a keyboard-accessible practice question jump palette if it improves navigation without changing answer/submission logic. Continue dark-mode/accessibility review and perform visual QA on 320/360/375/390/430px when a real browser/device is available. Fix only verified issues, run all checks, and update this file. Do not merge or deploy.
