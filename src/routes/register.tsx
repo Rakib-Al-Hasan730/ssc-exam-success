@@ -19,6 +19,7 @@ function Register() {
   const [awaitingOtp, setAwaitingOtp] = useState(false);
   const [pendingPhone, setPendingPhone] = useState("");
   const [otp, setOtp] = useState("");
+  const [registerMode, setRegisterMode] = useState<"email" | "phone">("email");
   return (
     <div className="register-page min-h-[82vh] bg-[radial-gradient(ellipse_at_top_left,_rgba(29,78,216,0.10),_transparent_40%),var(--surface-muted)] px-4 py-10 sm:py-16">
       <div className="mx-auto grid max-w-5xl overflow-hidden rounded-[2rem] border border-border/70 bg-card shadow-[0_28px_90px_-38px_rgba(8,27,63,0.4)] md:grid-cols-[0.9fr_1.1fr]">
@@ -44,32 +45,37 @@ function Register() {
         }
         const f = new FormData(e.currentTarget);
         const fullName = String(f.get("full_name") ?? "").trim();
-        const identifier = String(f.get("identifier") ?? "").trim();
+        const email = String(f.get("email") ?? "").trim().toLowerCase();
+        const rawPhone = String(f.get("phone") ?? "").trim();
         const password = String(f.get("password") ?? "");
         const confirm = String(f.get("confirm") ?? "");
-        const isEmail = identifier.includes("@");
+        const isEmail = registerMode === "email";
         let phone = "";
-        if (!isEmail) {
-          try {
-            phone = normalizeBangladeshPhone(identifier);
-          } catch {
-            return void toast.error(t("Enter a valid email address or Bangladeshi mobile number", "সঠিক ইমেইল অথবা বাংলাদেশি মোবাইল নম্বর দাও"));
-          }
-        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier)) {
+        if (isEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
           return void toast.error(t("Enter a valid email address", "সঠিক ইমেইল ঠিকানা দাও"));
+        }
+        if (rawPhone) {
+          try {
+            phone = normalizeBangladeshPhone(rawPhone);
+          } catch {
+            return void toast.error(t("Enter a valid Bangladeshi mobile number", "সঠিক বাংলাদেশি মোবাইল নম্বর দাও"));
+          }
+        }
+        if (!isEmail && !phone) {
+          return void toast.error(t("Enter your phone number", "তোমার ফোন নম্বর দাও"));
         }
         if (!fullName) return void toast.error(t("Enter your name", "তোমার নাম দাও"));
         if (password.length < 6) return void toast.error(t("Password must be at least 6 characters", "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে"));
         if (password !== confirm) return void toast.error(t("Passwords do not match", "পাসওয়ার্ড মিলছে না"));
         setBusy(true);
         const { data, error } = await supabase.auth.signUp({
-          ...(isEmail ? { email: identifier.toLowerCase() } : { phone }),
+          ...(isEmail ? { email } : { phone }),
           password,
           options: { data: { full_name: fullName, mobile: phone || null } },
         });
         setBusy(false);
         if (error) {
-          if (/already/i.test(error.message)) return void toast.error(t("This number already has an account. Please log in.", "এই নম্বরে আগেই অ্যাকাউন্ট আছে। লগইন করো।"));
+          if (/already/i.test(error.message)) return void toast.error(t("This email or phone number already has an account. Please log in.", "এই ইমেইল বা ফোন নম্বরে আগেই অ্যাকাউন্ট আছে। লগইন করো।"));
           return void toast.error(error.message);
         }
         if (data.session) nav({ to: "/dashboard" });
@@ -99,10 +105,29 @@ function Register() {
           <input id="register-name" required name="full_name" className={input+" h-12 rounded-xl"} autoComplete="name" placeholder={t("Your full name", "তোমার পুরো নাম")} />
         </div>
 
-        <div className="grid gap-1.5">
-          <label htmlFor="register-identifier" className="text-sm font-semibold">{t("Email address or phone number", "ইমেইল অথবা ফোন নম্বর")}</label>
-          <input id="register-identifier" required name="identifier" className={input+" h-12 rounded-xl"} type="text" autoComplete="username" placeholder="name@example.com / 01XXXXXXXXX" />
+        <div className="grid grid-cols-2 gap-2 rounded-xl bg-muted/70 p-1">
+          <button type="button" onClick={() => setRegisterMode("email")} className={`rounded-lg px-3 py-2.5 text-sm font-bold transition ${registerMode === "email" ? "bg-card text-primary shadow-sm" : "text-muted-foreground"}`}>{t("Email registration", "ইমেইল দিয়ে")}</button>
+          <button type="button" onClick={() => setRegisterMode("phone")} className={`rounded-lg px-3 py-2.5 text-sm font-bold transition ${registerMode === "phone" ? "bg-card text-primary shadow-sm" : "text-muted-foreground"}`}>{t("Phone registration", "ফোন দিয়ে")}</button>
         </div>
+        {registerMode === "email" ? (
+          <>
+            <div className="grid gap-1.5">
+              <label htmlFor="register-email" className="text-sm font-semibold">{t("Email address", "ইমেইল ঠিকানা")}</label>
+              <input id="register-email" required name="email" className={input+" h-12 rounded-xl"} type="email" autoComplete="email" placeholder="name@example.com" />
+            </div>
+            <div className="grid gap-1.5">
+              <label htmlFor="register-phone-optional" className="text-sm font-semibold">{t("Phone number (optional)", "ফোন নম্বর (ঐচ্ছিক)")}</label>
+              <input id="register-phone-optional" name="phone" className={input+" h-12 rounded-xl"} type="tel" autoComplete="tel" inputMode="tel" placeholder="01XXXXXXXXX" />
+              <p className="text-xs text-muted-foreground">{t("You can leave this blank and log in with your email.", "এটি খালি রাখতে পারো; ইমেইল দিয়ে লগইন করতে পারবে।")}</p>
+            </div>
+          </>
+        ) : (
+          <div className="grid gap-1.5">
+            <label htmlFor="register-phone" className="text-sm font-semibold">{t("Phone number", "ফোন নম্বর")}</label>
+            <input id="register-phone" required name="phone" className={input+" h-12 rounded-xl"} type="tel" autoComplete="tel" inputMode="tel" placeholder="01XXXXXXXXX" />
+            <p className="text-xs text-muted-foreground">{t("We will send an SMS verification code. You can log in with this number.", "SMS যাচাইকরণ কোড পাঠানো হবে। এই নম্বর দিয়ে লগইন করতে পারবে।")}</p>
+          </div>
+        )}
 
         <div className="grid gap-1.5">
           <label htmlFor="register-password" className="text-sm font-semibold">{t("Create a password", "একটি পাসওয়ার্ড তৈরি করো")}</label>
