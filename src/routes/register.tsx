@@ -44,23 +44,28 @@ function Register() {
         }
         const f = new FormData(e.currentTarget);
         const fullName = String(f.get("full_name") ?? "").trim();
-        const rawPhone = String(f.get("mobile") ?? "").trim();
+        const identifier = String(f.get("identifier") ?? "").trim();
         const password = String(f.get("password") ?? "");
         const confirm = String(f.get("confirm") ?? "");
-        let phone: string;
-        try {
-          phone = normalizeBangladeshPhone(rawPhone);
-        } catch {
-          return void toast.error(t("Enter a valid Bangladeshi mobile number", "সঠিক বাংলাদেশি মোবাইল নম্বর দাও"));
+        const isEmail = identifier.includes("@");
+        let phone = "";
+        if (!isEmail) {
+          try {
+            phone = normalizeBangladeshPhone(identifier);
+          } catch {
+            return void toast.error(t("Enter a valid email address or Bangladeshi mobile number", "সঠিক ইমেইল অথবা বাংলাদেশি মোবাইল নম্বর দাও"));
+          }
+        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier)) {
+          return void toast.error(t("Enter a valid email address", "সঠিক ইমেইল ঠিকানা দাও"));
         }
         if (!fullName) return void toast.error(t("Enter your name", "তোমার নাম দাও"));
         if (password.length < 6) return void toast.error(t("Password must be at least 6 characters", "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে"));
         if (password !== confirm) return void toast.error(t("Passwords do not match", "পাসওয়ার্ড মিলছে না"));
         setBusy(true);
         const { data, error } = await supabase.auth.signUp({
-          phone,
+          ...(isEmail ? { email: identifier.toLowerCase() } : { phone }),
           password,
-          options: { data: { full_name: fullName, mobile: phone } },
+          options: { data: { full_name: fullName, mobile: phone || null } },
         });
         setBusy(false);
         if (error) {
@@ -68,7 +73,10 @@ function Register() {
           return void toast.error(error.message);
         }
         if (data.session) nav({ to: "/dashboard" });
-        else {
+        else if (isEmail) {
+          toast.success(t("Check your email to confirm your account, then log in.", "অ্যাকাউন্ট নিশ্চিত করতে ইমেইল দেখো, তারপর লগইন করো।"));
+          nav({ to: "/login" });
+        } else {
           setPendingPhone(phone);
           setAwaitingOtp(true);
           toast.success(t("A verification code has been sent to your phone.", "তোমার ফোনে যাচাইকরণ কোড পাঠানো হয়েছে।"));
@@ -92,8 +100,8 @@ function Register() {
         </div>
 
         <div className="grid gap-1.5">
-          <label htmlFor="register-phone" className="text-sm font-semibold">{t("Enter your phone number", "তোমার ফোন নম্বর লিখো")}</label>
-          <input id="register-phone" required name="mobile" className={input+" h-12 rounded-xl"} type="tel" inputMode="tel" autoComplete="tel" placeholder="01XXXXXXXXX" />
+          <label htmlFor="register-identifier" className="text-sm font-semibold">{t("Email address or phone number", "ইমেইল অথবা ফোন নম্বর")}</label>
+          <input id="register-identifier" required name="identifier" className={input+" h-12 rounded-xl"} type="text" autoComplete="username" placeholder="name@example.com / 01XXXXXXXXX" />
         </div>
 
         <div className="grid gap-1.5">
