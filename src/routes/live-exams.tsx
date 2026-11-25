@@ -96,9 +96,9 @@ function LiveExams() {
         <div className="exam-hub-stat"><span className="exam-hub-stat-icon"><CalendarClock /></span><strong>{activeCount}</strong><span>{t("Open now", "এখন চালু")}</span></div>
       </section>
       <section className="flex flex-wrap items-end justify-between gap-3"><div><p className="eyebrow mb-1">{t("TEST YOUR READINESS", "নিজেকে যাচাই করো")}</p><h2 className="font-display text-2xl font-extrabold text-foreground">{t("Scheduled live exams", "নির্ধারিত লাইভ পরীক্ষা")}</h2><p className="mt-1 text-sm text-muted-foreground">{t("Choose an exam and join when it becomes available.", "পরীক্ষা বেছে নাও এবং চালু হলে অংশ নাও।")}</p></div><span className="exam-live-indicator"><i />{t("LIVE ARENA", "লাইভ এরিনা")}</span></section>
-      {isLoading ? <div className="grid gap-4 md:grid-cols-2">{[1,2].map(n => <div key={n} className="skeleton h-52" />)}</div>
+      {isLoading ? <div className="grid gap-4">{[1,2].map(n => <div key={n} className="skeleton h-52" />)}</div>
       : error ? <div className="error-state">{error.message}</div>
-      : liveExams.length ? <div className="grid gap-4 md:grid-cols-2">{liveExams.map(ex => {
+      : liveExams.length ? <div className="grid gap-4">{liveExams.map(ex => {
         const start = new Date(ex.starts_at).getTime(), end = new Date(ex.ends_at).getTime();
         const attempt = data?.attempts.find(a => a.exam_id === ex.id);
         const resumable = !!attempt && !attempt.submitted_at;
