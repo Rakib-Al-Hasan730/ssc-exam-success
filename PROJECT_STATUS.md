@@ -302,3 +302,10 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - Commits: `2bf78c2cb103e8163dd7eadaff063461616e77bc` (Practice hub) and `b3e8d25f72c248666be28777d3f13dcb26166530` (Live exams).
 - CI: practice hub run `45703201313` was in progress at the time of this note; confirm both application commits' checks before marking this checkpoint verified. The previous Login, Registration, Chapter Explorer, and Chapter Mode commits all passed CI.
 - No dependencies, schema/database, authentication configuration, exam scoring/submission logic, or production deployment changed. No browser or physical-device visual checks have been performed; responsive viewport, keyboard, and screen-reader QA remain outstanding.
+
+
+## Subject explorer scheduled-exam state refinement (2026-11-26)
+- `src/routes/subjects.tsx`: the scheduled live-exam section now exposes its data-fetching busy state, announces loading politely, distinguishes query failures with an alert, and announces the genuine empty state. This prevents the page from briefly presenting “no scheduled exams” while its query is still loading. Existing subject navigation, exam selection, joining/resuming, and result links are unchanged.
+- Commit: `cc19b767a878159943f69cfc77ba34485e02de8e`.
+- Prior practice/live-exam accessibility commits passed their CI runs: `45703201313` and `45703228450`; status checkpoint `45703269886` also passed. Subject explorer CI is pending and must be checked before treating this change as verified.
+- No dependencies, schema/database, authentication, exam scoring/submission logic, or production deployment changed. Responsive browser/device checks, keyboard walkthrough, and screen-reader testing remain outstanding.
