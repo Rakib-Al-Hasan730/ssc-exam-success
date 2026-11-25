@@ -7625,3 +7625,155 @@ textarea,select,[contenteditable="true"]) {
 @media (prefers-reduced-motion: reduce) {
   .mcq-question-card .mcq-option { transition: none !important; }
 }
+
+/* =====================================================================
+ * PHASE 1 FOUNDATION (single source of truth for the app shell)
+ * Navy / blue / cyan brand tokens, readable type floor, restrained glass.
+ * Kept last on purpose so it settles the earlier layered shell overrides.
+ * ===================================================================== */
+:root {
+  --brand-navy: #0B1F45;
+  --brand-blue: #1D4ED8;
+  --brand-sky: #2563EB;
+  --brand-cyan: #06B6D4;
+  --brand-tint: #EAF1FF;
+  --brand-ink-active: #1E40AF;
+  --gradient-hero-brand: linear-gradient(135deg, #0B1F45 0%, #1D3F8F 48%, #1D6FD8 78%, #0EA5C6 100%);
+  --gradient-active: linear-gradient(135deg, #1D4ED8 0%, #0891B2 100%);
+  --shine-edge: inset 0 1px 0 rgba(255,255,255,.55);
+  --shadow-soft: 0 1px 2px rgba(11,31,69,.05), 0 8px 24px -12px rgba(11,31,69,.16);
+  --shadow-raised: 0 2px 4px rgba(11,31,69,.05), 0 18px 40px -18px rgba(11,31,69,.28);
+  --glass-shell: rgba(255,255,255,.86);
+  --glass-shell-border: rgba(29,78,216,.10);
+  --text-meta: 12px;
+  --text-nav: 13px;
+  --touch: 44px;
+}
+.dark {
+  --brand-tint: rgba(56,189,248,.14);
+  --brand-ink-active: #7DD3FC;
+  --gradient-active: linear-gradient(135deg, #2563EB 0%, #0891B2 100%);
+  --shine-edge: inset 0 1px 0 rgba(255,255,255,.06);
+  --shadow-soft: 0 1px 2px rgba(0,0,0,.2), 0 8px 24px -12px rgba(0,0,0,.45);
+  --shadow-raised: 0 2px 4px rgba(0,0,0,.2), 0 18px 40px -18px rgba(0,0,0,.55);
+  --glass-shell: rgba(10,20,38,.88);
+  --glass-shell-border: rgba(148,190,255,.12);
+}
+
+/* Typography: Bangla needs more line-height and never goes below the meta floor */
+:lang(bn) body, [lang="bn"] { line-height: 1.7; }
+[lang="bn"] h1, [lang="bn"] h2, [lang="bn"] h3 { line-height: 1.35; letter-spacing: 0; }
+
+/* ---- Header: one light glass layer on desktop, solid on phones ---- */
+.site-header {
+  background: var(--glass-shell) !important;
+  border-bottom: 1px solid var(--glass-shell-border) !important;
+  box-shadow: var(--shadow-soft) !important;
+}
+@media (min-width: 768px) {
+  .site-header { backdrop-filter: blur(14px) saturate(140%) !important; }
+}
+@media (max-width: 767px) {
+  .site-header { background: var(--card) !important; backdrop-filter: none !important; }
+}
+.site-primary-nav {
+  background: color-mix(in oklab, var(--brand-tint) 70%, transparent) !important;
+  border-color: var(--glass-shell-border) !important;
+}
+.site-primary-nav-link {
+  min-height: 40px; padding: 0 13px; font-size: var(--text-nav) !important;
+  color: var(--muted-foreground) !important; border-radius: 12px;
+}
+.site-primary-nav-link.is-active {
+  background: var(--card) !important; color: var(--brand-ink-active) !important;
+  border-color: var(--glass-shell-border) !important; box-shadow: var(--shadow-soft), var(--shine-edge) !important;
+}
+.site-primary-nav-link.is-active::before, .site-primary-nav-link.is-active::after { opacity: 0 !important; }
+@media (hover: hover) {
+  .site-primary-nav-link:hover { color: var(--brand-ink-active) !important; background: var(--card) !important; }
+}
+@media (min-width: 768px) and (max-width: 1099px) {
+  .site-primary-nav { max-width: 56vw; overflow-x: auto; scrollbar-width: none; }
+  .site-primary-nav::-webkit-scrollbar { display: none; }
+  .site-primary-nav-link { padding: 0 10px; white-space: nowrap; flex-shrink: 0; }
+}
+.site-language-toggle {
+  min-width: var(--touch) !important; min-height: var(--touch) !important;
+  font-size: 13px !important; border-radius: 12px !important;
+}
+.site-login-link { min-height: var(--touch); font-size: 13px !important; background: var(--gradient-active) !important; box-shadow: var(--shadow-soft), var(--shine-edge); }
+.site-mobile-account-trigger { width: var(--touch) !important; height: var(--touch) !important; }
+.site-account-name { font-size: 12px !important; }
+
+/* ---- Mobile bottom navigation: 6 destinations, readable labels ---- */
+@media (max-width: 767px) {
+  .mobile-bottom-nav {
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    gap: 2px !important;
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom)) !important;
+    background: var(--card) !important;
+    border-top: 1px solid var(--glass-shell-border) !important;
+    box-shadow: 0 -8px 24px -16px rgba(11,31,69,.28) !important;
+    backdrop-filter: none !important;
+  }
+  .mobile-bottom-nav-item {
+    min-height: 54px !important; padding: 4px 1px !important; gap: 3px !important;
+    border-radius: 14px !important; background: transparent !important;
+    color: var(--muted-foreground) !important; font-size: 12px !important; font-weight: 650 !important;
+    transition: color .15s ease, transform .15s ease;
+  }
+  .mobile-bottom-nav-item > span:last-child {
+    font-size: 12px !important; line-height: 1.2 !important; letter-spacing: -.01em;
+    max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .mobile-bottom-nav-icon { width: 36px !important; height: 28px !important; border-radius: 999px !important; transition: background .15s ease; }
+  .mobile-bottom-nav-item.is-active, .mobile-bottom-nav-item[aria-current="page"] {
+    background: transparent !important; color: var(--brand-ink-active) !important;
+  }
+  .mobile-bottom-nav-item.is-active .mobile-bottom-nav-icon { background: var(--brand-tint) !important; color: var(--brand-ink-active) !important; }
+  .mobile-bottom-nav-item.is-exam-shortcut { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+  .mobile-bottom-nav-item:active { transform: scale(.96); }
+}
+@media (max-width: 340px) {
+  .mobile-bottom-nav-item, .mobile-bottom-nav-item > span:last-child { font-size: 11px !important; }
+  .mobile-bottom-nav-icon { width: 32px !important; }
+}
+
+/* ---- Home hero: navy→blue→cyan, no empty band on phones ---- */
+.home-hero { background: var(--gradient-hero-brand) !important; }
+@media (max-width: 767px) {
+  .home-hero, .home-hero > div:not(.home-hero-decoration):not(.home-hero-fade) { min-height: 0 !important; height: auto !important; }
+  .home-hero > .page-container, .home-hero > div.relative { padding-top: 36px !important; padding-bottom: 44px !important; }
+  .home-hero-copy > p { display: block !important; margin-top: 14px !important; font-size: 15px !important; line-height: 1.65 !important; color: rgba(255,255,255,.88) !important; }
+  .home-hero-decoration { display: none !important; }
+}
+
+/* ---- Content cards: solid surface, hairline, two-layer shadow ---- */
+.surface-card, .aurora-card {
+  background: var(--card) !important;
+  border-color: color-mix(in oklab, var(--border) 85%, var(--brand-sky) 15%) !important;
+  box-shadow: var(--shadow-soft) !important;
+}
+@media (hover: hover) {
+  .surface-card:hover, .aurora-card:hover { box-shadow: var(--shadow-raised) !important; }
+}
+
+/* ---- Performance: no decorative blur on small screens ---- */
+@media (max-width: 767px) {
+  .home-hero [class*="blur-"], .page-hero [class*="blur-"] { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mobile-bottom-nav-item, .site-primary-nav-link { transition: none !important; }
+}
+/* Hero polish: remove the stray decorative ellipse, give the secondary CTA a real outline-glass shape */
+.home-hero::after { display: none !important; }
+.home-hero-copy .home-aurora-headline { background: linear-gradient(90deg, #BFDBFE 0%, #67E8F9 100%); -webkit-background-clip: text; background-clip: text; }
+.home-hero-actions .home-hero-cta-secondary {
+  display: inline-flex !important; min-height: 48px !important; align-items: center !important; gap: 8px;
+  padding: 0 18px !important; border: 1px solid rgba(255,255,255,.32) !important; border-radius: 12px !important;
+  background: rgba(255,255,255,.10) !important; color: #fff !important; font-weight: 700 !important; font-size: 14px !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18) !important; transition: background .18s ease, border-color .18s ease;
+}
+@media (hover: hover) {
+  .home-hero-actions .home-hero-cta-secondary:hover { background: rgba(255,255,255,.18) !important; border-color: rgba(255,255,255,.5) !important; }
+}

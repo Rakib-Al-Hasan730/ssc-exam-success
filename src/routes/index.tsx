@@ -46,7 +46,7 @@ function Home() {
         <div className="home-hero-decoration pointer-events-none absolute right-[15%] top-[20%] h-72 w-72 rounded-full bg-cyan-400/10 blur-[90px]" />
         <div className="page-container relative grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.05fr_.95fr] lg:gap-12 lg:py-[4.5rem]">
           <div className="home-hero-copy relative z-10">
-            <div className="home-hero-eyebrow inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[.08] px-3.5 py-2 text-[10px] font-extrabold tracking-[.13em] text-white/85 shadow-inner shadow-white/5 backdrop-blur"><Sparkles className="h-3.5 w-3.5 text-amber-300" />{t("YOUR SMART SSC PARTNER", "তোমার স্মার্ট এসএসসি প্রস্তুতির সঙ্গী")}</div>
+            <div className="home-hero-eyebrow inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[.08] px-3.5 py-2 text-xs font-extrabold tracking-[.13em] text-white/85 shadow-inner shadow-white/5 backdrop-blur"><Sparkles className="h-3.5 w-3.5 text-amber-300" />{t("YOUR SMART SSC PARTNER", "তোমার স্মার্ট এসএসসি প্রস্তুতির সঙ্গী")}</div>
             <h1 className="mt-7 max-w-2xl font-display text-[2.65rem] font-extrabold leading-[1.08] tracking-[-.01em] sm:text-5xl lg:text-[3.65rem] home-hero-title">
               {t("Prepare smarter.", "প্রস্তুতি হোক ")}<span className="home-aurora-headline block">{t("Perform better.", "আরও স্মার্ট।")}</span>
             </h1>
