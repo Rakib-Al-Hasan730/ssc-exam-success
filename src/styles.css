@@ -7029,3 +7029,61 @@ textarea,select,[contenteditable="true"]) {
   }
   .live-leaderboard .leaderboard-score { min-width: 58px; }
 }
+
+
+/* Dedicated Live Exam and Leaderboard pages: responsive content width. */
+.leaderboard-page,
+.exam-hub {
+  box-sizing: border-box;
+  width: calc(100% - 40px) !important;
+  max-width: 1680px !important;
+  margin-inline: auto !important;
+}
+.leaderboard-page { min-width: 0; }
+.leaderboard-page > * { min-width: 0; width: 100%; }
+.leaderboard-results-panel { width: 100%; min-width: 0; }
+.leaderboard-results-panel .live-leaderboard {
+  width: 100% !important;
+  max-width: none !important;
+  margin-top: 0 !important;
+}
+@media (min-width: 1600px) {
+  .leaderboard-page,.exam-hub {
+    width: calc(100% - 64px) !important;
+    max-width: 1760px !important;
+  }
+}
+@media (min-width: 768px) and (max-width: 1199px) {
+  .leaderboard-page,.exam-hub {
+    width: calc(100% - 48px) !important;
+    max-width: 1120px !important;
+  }
+}
+@media (max-width: 767px) {
+  .leaderboard-page,.exam-hub {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+  }
+  .leaderboard-page { padding-top: 20px !important; padding-bottom: 32px !important; }
+  .leaderboard-results-panel { padding: 10px !important; }
+}
+@media (max-width: 380px) {
+  .leaderboard-page,.exam-hub { padding-left: 10px !important; padding-right: 10px !important; }
+}
+
+/* Six clear mobile destinations: Home, Practice, Subjects, Progress, Live Exam, Leaderboard. */
+@media (max-width: 767px) {
+  .mobile-bottom-nav { grid-template-columns: repeat(6,minmax(0,1fr)) !important; }
+  .mobile-bottom-nav-item { min-width: 0 !important; padding-inline: 1px !important; }
+  .mobile-bottom-nav-item > span:last-child { font-size: clamp(7px,2.1vw,9px) !important; white-space: nowrap; }
+  .mobile-bottom-nav-item.is-exam-shortcut { border-radius: 11px !important; }
+}
+@media (min-width: 768px) {
+  .site-primary-nav-link.is-exam-shortcut {
+    border-radius: 11px !important;
+    padding-inline: clamp(10px,1vw,17px) !important;
+    white-space: nowrap;
+  }
+}
