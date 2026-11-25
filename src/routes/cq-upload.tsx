@@ -67,13 +67,13 @@ function CqUpload() {
       <div className={card}>
         <h1 className="font-display text-2xl font-bold text-primary">{t("Upload CQ Answer Sheets", "সিকিউ উত্তরপত্র আপলোড")}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{subjectName(s, lang)} · {t("JPG, PNG or PDF · Max 10 files, 10 MB each", "JPG, PNG বা PDF · সর্বোচ্চ ১০টি ফাইল, প্রতিটি ১০ MB")}</p>
-        <label className="mt-5 flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed border-accent bg-secondary p-10 text-center text-sm text-primary">
+        <label className="mt-5 flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed border-accent bg-secondary p-10 text-center text-sm text-primary has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-4 has-[:focus-visible]:outline-primary">
           <Upload className="h-8 w-8" />
           <span className="font-semibold">{t("Click to choose files", "ফাইল বেছে নিতে ক্লিক করো")}</span>
-          <input type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf" className="hidden" onChange={(e) => pick(Array.from(e.target.files ?? []))} />
+          <input type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf" className="sr-only" onChange={(e) => pick(Array.from(e.target.files ?? []))} />
         </label>
         {files.length > 0 && <ul className="mt-4 space-y-1 text-sm">{files.map((f) => <li key={f.name} className="rounded-md border px-3 py-2">📄 {f.name}</li>)}</ul>}
-        <button disabled={!files.length || busy} onClick={() => void submit()} className={`${btn} mt-5 w-full disabled:opacity-50`}>{busy ? t("Uploading…", "আপলোড হচ্ছে…") : t("Submit Answers", "উত্তর জমা দাও")}</button>
+        <button type="button" disabled={!files.length || busy} onClick={() => void submit()} className={`${btn} mt-5 w-full disabled:opacity-50`}>{busy ? t("Uploading…", "আপলোড হচ্ছে…") : t("Submit Answers", "উত্তর জমা দাও")}</button>
       </div>
     </div>
   );
