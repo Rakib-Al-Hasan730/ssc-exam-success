@@ -92,7 +92,7 @@ export function SiteHeader() {
         <div className="site-header-actions flex shrink-0 items-center gap-2">
           <button type="button" onClick={() => setLang(lang === "en" ? "bn" : "en")} className="site-language-toggle rounded-xl border border-border/70 bg-card/80 px-3 py-2 text-xs font-extrabold text-foreground shadow-sm" aria-label={t("Change language", "ভাষা পরিবর্তন")}>{lang === "en" ? "বাং" : "EN"}</button>
           {user ? <div className="relative">
-            <button ref={accountTriggerRef} onClick={() => setAccountOpen(!accountOpen)} aria-expanded={accountOpen} aria-label={t("Account menu", "অ্যাকাউন্ট মেনু")} className="site-account-trigger flex items-center gap-2 rounded-xl border border-border/70 bg-card p-1.5 pr-2.5 shadow-sm">
+            <button ref={accountTriggerRef} onClick={(event) => { accountOpenerRef.current = event.currentTarget; setAccountOpen(!accountOpen); }} aria-expanded={accountOpen} aria-label={t("Account menu", "অ্যাকাউন্ট মেনু")} className="site-account-trigger flex items-center gap-2 rounded-xl border border-border/70 bg-card p-1.5 pr-2.5 shadow-sm">
               <span className="site-avatar grid h-9 w-9 place-items-center rounded-xl bg-hero text-xs font-extrabold text-white">{initial}</span><span className="site-account-name max-w-[108px] truncate text-xs font-bold text-foreground">{accountLabel(user.email).split("@")[0] || t("My account", "আমার অ্যাকাউন্ট")}</span><ChevronDown className={`h-3.5 w-3.5 text-muted-foreground transition ${accountOpen ? "rotate-180" : ""}`} />
             </button>
             {accountOpen && <div className="site-account-dropdown absolute right-0 top-[calc(100%+10px)] z-50 w-60 rounded-2xl border border-border/80 bg-card p-2 shadow-[0_20px_60px_-20px_rgba(8,27,63,.3)]">
