@@ -44,24 +44,31 @@ Changes currently committed on this branch (not merged):
    - Added mobile-specific question-bank row hooks; no question data or admin logic changed.
 6. `.github/workflows/verify.yml`
    - Push verification is configured for `main` and this feature branch; workflow includes build, typecheck, lint and tests.
-7. `PROJECT_STATUS.md`
+7. `src/routes/subjects.tsx`
+   - Completed missing Bangla labels on the selected-subject summary and scheduled live-exam heading.
+8. `src/routes/exams.tsx`
+   - Added an explicit accessible name to the subject search input.
+9. `PROJECT_STATUS.md`
    - Maintains project continuity, guardrails and verification status.
 
-Latest branch commit: `42bbbf5a23b4a441b3895db2d22158c6f85b50e9` (responsive admin workspace polish).
-Previous admin question-bank markup commit: `81ebfe7c4119c23e8f1fea8916a779d30b08b808`.
-Branch comparison: 22 commits ahead of `main`, 0 behind; base remains `a21e88d944026422fef5ee9f02ff541ae6d0e8cd`.
+Latest branch commit: `5dec1a0aee188d7f5d82d4f597b1caede8d585bd` (practice-exam search accessibility).
+Previous subject-page copy refinement: `06ea150fc61d7e27e867fc613fc30bb7e4a961e0`.
+Previous navigation JSX fix: `eccd882227bd71737ff35709d086ef608e72ff84`.
+Branch comparison: 24 commits ahead of `main`, 0 behind; base remains `a21e88d944026422fef5ee9f02ff541ae6d0e8cd`.
 
 ## Testing status
-- The branch edits have NOT yet been confirmed through a successful typecheck, unit tests, production build, or real-device responsive checks. GitHub Actions is configured to run these checks on pushes to this feature branch; verify the actual run result before claiming success.
-- Earlier GitHub combined status checks reported Vercel build-rate-limit failures; this does not establish a source-code failure. No successful verification run has been confirmed for the latest UI commits.
+- GitHub Actions run `45694872271` passed build + route generation, typecheck, lint and unit tests for commit `eccd882227bd71737ff35709d086ef608e72ff84`.
+- Latest UI commits `06ea150fc61d7e27e867fc613fc30bb7e4a961e0` and `5dec1a0aee188d7f5d82d4f597b1caede8d585bd` each have a completed successful verification job (build, typecheck, lint, unit tests).
+- Real-device responsive checks at 320, 360, 375, 390 and 430px have NOT been performed; source inspection is not a substitute for visual QA.
+- Earlier GitHub combined status checks reported Vercel build-rate-limit failures; this does not establish a source-code failure.
 - The only listed Vercel preview for this branch is CANCELED; no preview or production deployment is being requested.
 - Do not describe the branch as tested or complete until these checks pass.
 - Automatic Vercel Preview builds triggered by branch pushes were cancelled to honour the owner's request to avoid deployments while work is in progress.
 - No intentional database or production-data changes were made on the feature branch.
 
 ## Roadmap
-1. Complete the mobile shell and navigation; test at 320, 360, 375, 390 and 430px.
-2. Finish homepage and subject-page responsive review; preserve real data and existing links.
+1. Complete the mobile shell and navigation; perform visual checks at 320, 360, 375, 390 and 430px.
+2. Homepage, subject explorer and practice-exam source review completed; still need real-device visual confirmation.
 3. Verify portrait chapter cards and hero actions at narrow phone widths and confirm text never overlaps.
 4. Improve exam UX (mobile timer/progress/palette) without changing exam logic or answer security.
 5. Polish results and student dashboard using real Supabase-backed data only — initial responsive pass committed; needs visual verification.
@@ -72,4 +79,4 @@ Branch comparison: 22 commits ahead of `main`, 0 behind; base remains `a21e88d94
 10. Review the complete diff and obtain explicit owner approval before any Production deployment.
 
 ## Next action
-Continue from `feature/mobile-nav-refinement`; finish remaining homepage, subject explorer, exam and accessibility review. Confirm the branch CI run and address any real failures. Run all checks before considering the branch complete. Do not merge or deploy.
+Continue from `feature/mobile-nav-refinement`; perform visual QA on phone widths (320/360/375/390/430px), inspect remaining admin forms and exam palette states, and review dark mode/accessibility. Fix only verified issues, run all checks, and update this file. Do not merge or deploy.
