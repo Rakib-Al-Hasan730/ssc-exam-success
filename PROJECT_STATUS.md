@@ -309,3 +309,10 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - Commit: `cc19b767a878159943f69cfc77ba34485e02de8e`.
 - Prior practice/live-exam accessibility commits passed their CI runs: `45703201313` and `45703228450`; status checkpoint `45703269886` also passed. Subject explorer CI is pending and must be checked before treating this change as verified.
 - No dependencies, schema/database, authentication, exam scoring/submission logic, or production deployment changed. Responsive browser/device checks, keyboard walkthrough, and screen-reader testing remain outstanding.
+
+
+## Reduced-motion and subject-state accessibility continuation (2026-11-26)
+- `src/routes/subjects.tsx`: scheduled live exams now show an announced loading state while the query is pending, a distinct alert when the query fails, and a status for a genuine empty result. The section exposes `aria-busy`; no exam or subject business logic changed. Commit: `cc19b767a878159943f69cfc77ba34485e02de8e`.
+- `src/components/site-shell.tsx`: Back-to-top now uses immediate scrolling when the user requests reduced motion, while retaining smooth scrolling for other users. Navigation destinations and layout are unchanged. Commit: `d01d82c50545f5b89b87fd69a5d2724ce669f08e`.
+- Practice and Live Exam loading refinements previously passed CI (runs `45703201313`, `45703228450`); CI for the Subject Explorer and reduced-motion changes is pending and must be checked before marking verified.
+- No dependencies, database/schema, auth, exam scoring/submission logic, or production deployment changed. Browser/device visual QA at 320/360/375/390/430px, keyboard walkthrough, and screen-reader testing remain outstanding.
