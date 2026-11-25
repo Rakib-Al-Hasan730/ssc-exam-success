@@ -6883,3 +6883,8 @@ textarea,select,[contenteditable="true"]) {
     font-size: 13px !important;
   }
 }
+
+
+.exam-live-card .live-leaderboard .bg-blue-600 { color:#fff !important; }
+.exam-live-card .exam-live-indicator { color:#be123c !important; }
+.exam-live-card .exam-live-indicator svg { color:#e11d48 !important; }
