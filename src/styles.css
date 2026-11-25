@@ -8333,3 +8333,36 @@ textarea,select,[contenteditable="true"]) {
 .admin-student-card p { min-width:0; }
 .dark .admin-student-card { border-color:#2B405D!important; background:#0F1D33; }
 .dark .admin-student-card h3 { color:#F1F6FD; }
+
+
+/* Leaderboard cards: preserve readable contrast in dark theme. */
+.dark .live-leaderboard {
+  border-color:#405570!important;
+  background:linear-gradient(135deg,#172B45 0%,#13243B 55%,#102B43 100%)!important;
+}
+.dark .live-leaderboard > div:first-child {
+  border-color:#344B68!important;
+}
+.dark .live-leaderboard h4 { color:#F1F6FD!important; }
+.dark .live-leaderboard p { color:#B8C9DC!important; }
+.dark .live-leaderboard .leaderboard-student-card {
+  border-color:#405570!important;
+  background:#172B45!important;
+}
+.dark .live-leaderboard .leaderboard-student-card.is-current-student {
+  border-color:#5279B8!important;
+  background:linear-gradient(135deg,#1D3A61 0%,#1B3150 100%)!important;
+  box-shadow:0 6px 16px rgba(0,0,0,.2)!important;
+}
+.dark .live-leaderboard .leaderboard-student-name { color:#F1F6FD!important; }
+.dark .live-leaderboard .leaderboard-position,
+.dark .live-leaderboard .leaderboard-score span { color:#B8C9DC!important; }
+.dark .live-leaderboard .leaderboard-score strong { color:#E7F0FC!important; }
+.dark .live-leaderboard .leaderboard-rank {
+  background:#263F5D!important;
+  color:#DCEBFA!important;
+}
+.dark .live-leaderboard .leaderboard-rank.is-first {
+  background:#59451F!important;
+  color:#FDE68A!important;
+}
