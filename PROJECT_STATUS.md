@@ -209,3 +209,12 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - The three new UI commits and this status update require CI verification. No scoring/submission logic, database, auth, production configuration, or deployment target changed. No merge or Production deploy was performed.
 - Browser/physical-device visual checks at 320/360/375/390/430px and screen-reader testing remain outstanding.
 - Next: verify latest CI, review the branch diff and remaining site-shell keyboard/focus behavior, then continue responsive and dark-mode source review. Do not merge or deploy.
+
+
+## Account-sheet keyboard focus continuation (2026-11-26)
+- `src/components/site-shell.tsx`: mobile profile triggers now have a dedicated focus reference. Closing the account sheet with Escape or tapping the backdrop returns keyboard focus to the mobile trigger; Escape on desktop continues to return focus to the desktop account trigger. Added explicit button types to the language toggle and desktop logout control. Authentication, logout, routing, and account-menu contents are unchanged.
+- Commits: `8d24061a7b8de3e4358d5fe186ef2a7cf07ed15e`, `fbf38277ebc1cbf90cbc8e7ce9c9f9b42bf8997c`.
+- The mobile-control and CQ upload refinements were committed immediately before this pass. CI for these commits and this status update is pending; confirm the newest run before considering the branch head verified.
+- Branch comparison at the last check: 82 commits ahead of `main`, 0 behind. The two account-sheet commits increase the ahead count; no merge or deployment was performed.
+- Vercel deployment-history inspection returned HTTP 403 (not authorized) for this session, so current Preview history could not be independently confirmed. No Vercel deployment action was requested or performed.
+- Real-browser/physical-device testing, keyboard walkthrough, and screen-reader checks remain outstanding.
