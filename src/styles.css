@@ -6765,3 +6765,63 @@ textarea,select,[contenteditable="true"]) {
     opacity: 0 !important;
   }
 }
+
+
+/* Leaderboard: isolate readable contrast from the parent live-exam card styles. */
+.exam-live-card .live-leaderboard,
+.exam-live-card .live-leaderboard :is(h1,h2,h3,h4,p,span,small,svg) {
+  color: #243653 !important;
+}
+.exam-live-card .live-leaderboard {
+  border-color: #d8e2f3 !important;
+  background: linear-gradient(145deg,#f8fbff 0%,#eef4ff 100%) !important;
+  box-shadow: inset 0 1px 0 #fff, 0 8px 20px rgba(31,55,100,.08) !important;
+}
+.exam-live-card .live-leaderboard > div:first-child {
+  border-color: #dce6f5 !important;
+  background: rgba(255,255,255,.72) !important;
+}
+.exam-live-card .live-leaderboard > div:first-child > span {
+  background: #fff0c2 !important;
+  color: #9a6500 !important;
+}
+.exam-live-card .leaderboard-student-card {
+  border-color: #d7e1f0 !important;
+  background: linear-gradient(145deg,#fff 0%,#f5f8ff 100%) !important;
+  box-shadow: 0 4px 12px rgba(31,55,100,.07),inset 0 1px 0 #fff !important;
+}
+.exam-live-card .leaderboard-student-card.is-current-student {
+  border: 1.5px solid #4f72e8 !important;
+  background: linear-gradient(135deg,#e7efff 0%,#dce9ff 100%) !important;
+  box-shadow: 0 6px 16px rgba(65,98,205,.16),inset 0 1px 0 rgba(255,255,255,.9) !important;
+}
+.exam-live-card .leaderboard-rank {
+  background: #e8eef8 !important;
+  color: #344b70 !important;
+}
+.exam-live-card .leaderboard-rank.is-first {
+  background: #fff0c2 !important;
+  color: #936000 !important;
+}
+.exam-live-card .leaderboard-student-name { color:#172b4d !important; }
+.exam-live-card .leaderboard-position { color:#60718d !important; }
+.exam-live-card .leaderboard-score {
+  background: #e9effa !important;
+  color: #18345f !important;
+}
+.exam-live-card .leaderboard-student-card.is-current-student .leaderboard-score {
+  background: #fff !important;
+  color: #2349b8 !important;
+}
+@media(max-width:639px) {
+  .exam-live-card .live-leaderboard { margin-top:14px !important; }
+  .exam-live-card .leaderboard-student-card { padding:11px !important; gap:10px !important; }
+  .exam-live-card .leaderboard-rank { width:38px !important; height:38px !important; font-size:12px !important; }
+  .exam-live-card .leaderboard-score { padding:7px 9px !important; }
+}
+@media(max-width:767px) {
+  .mobile-bottom-nav { grid-template-columns:repeat(6,minmax(0,1fr)) !important; }
+  .mobile-bottom-nav-item > span:last-child { font-size:8px !important; }
+  .mobile-bottom-nav-icon { width:23px !important; height:23px !important; flex-basis:23px !important; }
+  .mobile-bottom-nav-icon svg { width:18px !important; height:18px !important; }
+}
