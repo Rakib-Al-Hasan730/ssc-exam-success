@@ -33,7 +33,7 @@ function LeaderboardPage() {
   });
   const activeExamId = selectedExamId && exams.some(exam => exam.id === selectedExamId)
     ? selectedExamId
-    : exams[0]?.id ?? "";
+    : "";
 
   const number = (value: number) => new Intl.NumberFormat(lang === "bn" ? "bn-BD" : "en-US").format(value);
 
@@ -63,6 +63,7 @@ function LeaderboardPage() {
             onChange={event => setSelectedExamId(event.target.value)}
             className="form-control-premium w-full max-w-full border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-800"
           >
+            <option value="">{t("Choose an exam", "একটি পরীক্ষা নির্বাচন করো")}</option>
             {exams.map(exam => <option key={exam.id} value={exam.id}>{exam.title} · {new Date(exam.ends_at).toLocaleDateString(lang === "bn" ? "bn-BD" : "en-US")}</option>)}
           </select>
           <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-500">
