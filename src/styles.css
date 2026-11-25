@@ -4202,15 +4202,20 @@ img,svg,video,canvas{max-width:100%}
   opacity:0;
   transition:opacity .22s ease;
 }
-.site-primary-nav-link:hover,
-.site-primary-nav-link:focus-visible {
-  color:#fff !important;
-  border-color:rgba(255,255,255,.24);
-  box-shadow:0 8px 20px rgba(79,70,229,.22);
-  transform:translateY(-1px);
+@media (hover:hover) and (pointer:fine) {
+  .site-primary-nav-link:hover:not(.is-active) {
+    color:#334155 !important;
+    background:rgba(148,163,184,.10) !important;
+    border-color:transparent !important;
+    box-shadow:none !important;
+    transform:none !important;
+  }
 }
-.site-primary-nav-link:hover::before,
-.site-primary-nav-link:focus-visible::before { opacity:1; }
+.site-primary-nav-link:focus { outline:none !important; }
+.site-primary-nav-link:focus-visible {
+  outline:2px solid #4f46e5 !important;
+  outline-offset:2px !important;
+}
 .site-primary-nav-link.is-active {
   color:#fff !important;
   background:linear-gradient(110deg,#5B45E8,#4778F5 55%,#19B8D2) !important;
@@ -4378,10 +4383,12 @@ img,svg,video,canvas{max-width:100%}
   box-shadow:none;
   transform:none;
 }
-.site-primary-nav-link:hover,
+.site-primary-nav-link:focus { outline:none !important; }
 .site-primary-nav-link:focus-visible {
+  outline:2px solid #4f46e5 !important;
+  outline-offset:2px !important;
+  box-shadow:none !important;
   transform:none !important;
-  box-shadow:0 3px 9px rgba(79,70,229,.16) !important;
 }
 @media (max-width:767px) {
   .mobile-bottom-nav {
@@ -6764,4 +6771,857 @@ textarea,select,[contenteditable="true"]) {
     animation: none !important;
     opacity: 0 !important;
   }
+}
+
+
+/* Leaderboard: isolate readable contrast from the parent live-exam card styles. */
+.exam-live-card .live-leaderboard,
+.exam-live-card .live-leaderboard :is(h1,h2,h3,h4,p,span,small,svg) {
+  color: #243653 !important;
+}
+.exam-live-card .live-leaderboard {
+  border-color: #d8e2f3 !important;
+  background: linear-gradient(145deg,#f8fbff 0%,#eef4ff 100%) !important;
+  box-shadow: inset 0 1px 0 #fff, 0 8px 20px rgba(31,55,100,.08) !important;
+}
+.exam-live-card .live-leaderboard > div:first-child {
+  border-color: #dce6f5 !important;
+  background: rgba(255,255,255,.72) !important;
+}
+.exam-live-card .live-leaderboard > div:first-child > span {
+  background: #fff0c2 !important;
+  color: #9a6500 !important;
+}
+.exam-live-card .leaderboard-student-card {
+  border-color: #d7e1f0 !important;
+  background: linear-gradient(145deg,#fff 0%,#f5f8ff 100%) !important;
+  box-shadow: 0 4px 12px rgba(31,55,100,.07),inset 0 1px 0 #fff !important;
+}
+.exam-live-card .leaderboard-student-card.is-current-student {
+  border: 1.5px solid #4f72e8 !important;
+  background: linear-gradient(135deg,#e7efff 0%,#dce9ff 100%) !important;
+  box-shadow: 0 6px 16px rgba(65,98,205,.16),inset 0 1px 0 rgba(255,255,255,.9) !important;
+}
+.exam-live-card .leaderboard-rank {
+  background: #e8eef8 !important;
+  color: #344b70 !important;
+}
+.exam-live-card .leaderboard-rank.is-first {
+  background: #fff0c2 !important;
+  color: #936000 !important;
+}
+.exam-live-card .leaderboard-student-name { color:#172b4d !important; }
+.exam-live-card .leaderboard-position { color:#60718d !important; }
+.exam-live-card .leaderboard-score {
+  background: #e9effa !important;
+  color: #18345f !important;
+}
+.exam-live-card .leaderboard-student-card.is-current-student .leaderboard-score {
+  background: #fff !important;
+  color: #2349b8 !important;
+}
+@media(max-width:639px) {
+  .exam-live-card .live-leaderboard { margin-top:14px !important; }
+  .exam-live-card .leaderboard-student-card { padding:11px !important; gap:10px !important; }
+  .exam-live-card .leaderboard-rank { width:38px !important; height:38px !important; font-size:12px !important; }
+  .exam-live-card .leaderboard-score { padding:7px 9px !important; }
+}
+@media(max-width:767px) {
+  .mobile-bottom-nav { grid-template-columns:repeat(6,minmax(0,1fr)) !important; }
+  .mobile-bottom-nav-item > span:last-child { font-size:8px !important; }
+  .mobile-bottom-nav-icon { width:23px !important; height:23px !important; flex-basis:23px !important; }
+  .mobile-bottom-nav-icon svg { width:18px !important; height:18px !important; }
+}
+
+
+/* Make Live Exam and Leaderboard easy to spot in both navigation layouts. */
+.site-primary-nav-link.is-exam-shortcut {
+  color: #243f9b !important;
+  background: linear-gradient(135deg,#e8edff 0%,#dceaff 100%) !important;
+  border: 1px solid rgba(79,70,229,.18) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9) !important;
+}
+@media (hover:hover) and (pointer:fine) {
+  .site-primary-nav-link.is-exam-shortcut:hover:not(.is-active) {
+    color:#334155 !important;
+    background:rgba(148,163,184,.10) !important;
+    border-color:transparent !important;
+    box-shadow:none !important;
+  }
+}
+.site-primary-nav-link.is-exam-shortcut.is-active {
+  color:#fff !important;
+  background:linear-gradient(120deg,#4338ca 0%,#2563eb 100%) !important;
+  border-color:transparent !important;
+}
+.mobile-bottom-nav-item.is-exam-shortcut {
+  color: #3449b5 !important;
+  background: linear-gradient(145deg,#eef1ff 0%,#e5f2ff 100%) !important;
+  border: 1px solid rgba(79,70,229,.12) !important;
+  border-radius: 12px !important;
+}
+.mobile-bottom-nav-item.is-exam-shortcut .mobile-bottom-nav-icon {
+  color: #4338ca !important;
+}
+.mobile-bottom-nav-item.is-exam-shortcut.is-active {
+  color: #fff !important;
+  background: linear-gradient(145deg,#4f46e5 0%,#0ea5e9 100%) !important;
+  box-shadow: 0 5px 14px rgba(67,56,202,.22) !important;
+}
+.mobile-bottom-nav-item.is-exam-shortcut.is-active .mobile-bottom-nav-icon { color:#fff !important; }
+
+
+/* Keep the Practice next/previous controls visible above the phone gesture bar. */
+@media (max-width: 767px) {
+  .exam-page { padding-bottom: 116px !important; }
+  .exam-page .exam-action-bar {
+    position: fixed !important;
+    left: 12px !important;
+    right: 12px !important;
+    bottom: calc(8px + env(safe-area-inset-bottom)) !important;
+    width: auto !important;
+    max-width: 720px !important;
+    margin: 0 auto !important;
+    transform: none !important;
+    z-index: 90 !important;
+    padding: 8px !important;
+    border: 1px solid #dbe4f2 !important;
+    border-radius: 16px !important;
+    background: rgba(255,255,255,.98) !important;
+    box-shadow: 0 -4px 24px rgba(15,23,42,.14) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .exam-page .exam-action-bar button {
+    min-height: 48px !important;
+    font-size: 13px !important;
+  }
+}
+
+
+.exam-live-card .live-leaderboard .bg-blue-600 { color:#fff !important; }
+.exam-live-card .exam-live-indicator { color:#be123c !important; }
+.exam-live-card .exam-live-indicator svg { color:#e11d48 !important; }
+
+
+/* ===== Responsive layout normalization: desktop + mobile ===== */
+/* Prevent flex/grid children from squeezing text into one-character columns. */
+:where(.page-container,main,section,article,aside,header,footer,.surface-card,.bg-card) {
+  min-width: 0;
+}
+:where(h1,h2,h3,h4,h5,p,li,label,a,button,span,strong,small) {
+  word-break: normal;
+  overflow-wrap: break-word;
+  hyphens: none;
+}
+:lang(bn),[lang="bn"] {
+  word-break: normal !important;
+  overflow-wrap: break-word !important;
+  hyphens: none !important;
+  letter-spacing: 0 !important;
+}
+:where(.flex,.inline-flex,.grid) > * { min-width: 0; }
+
+/* Live exam results need the full content width; nested two-column cards
+   made the leaderboard unnecessarily narrow on desktop. */
+.exam-hub {
+  width: min(100% - 32px, 1440px) !important;
+  max-width: 1440px !important;
+  margin-inline: auto !important;
+}
+.exam-hub > section:last-child,
+.exam-hub > section:last-child > div {
+  width: 100%;
+  min-width: 0;
+}
+.exam-live-card {
+  width: 100%;
+  min-width: 0;
+}
+.exam-live-card > h3,
+.exam-live-card .exam-live-subject,
+.exam-live-card .exam-live-details,
+.exam-live-card .exam-live-wait {
+  max-width: 100%;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+.live-leaderboard {
+  display: block;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0;
+}
+.live-leaderboard > div:last-child {
+  width: 100%;
+  min-width: 0;
+}
+.live-leaderboard .leaderboard-student-card {
+  width: 100%;
+  min-width: 0;
+}
+.live-leaderboard .leaderboard-student-name {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+  line-height: 1.45;
+}
+.live-leaderboard .leaderboard-position {
+  white-space: normal;
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+}
+.live-leaderboard .leaderboard-score {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  min-width: max-content;
+}
+
+/* Medium screens: use one result card per row. Wide desktop: two cards per row. */
+@media (min-width: 1024px) {
+  .exam-hub { padding-inline: 0 !important; }
+  .live-leaderboard > div:last-child {
+    display: grid !important;
+    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+    align-items: stretch;
+  }
+  .exam-live-card { padding: clamp(20px,2vw,30px) !important; }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .exam-hub { width: min(100% - 28px, 960px) !important; }
+  .live-leaderboard > div:last-child {
+    display: grid !important;
+    grid-template-columns: minmax(0,1fr) !important;
+  }
+}
+@media (max-width: 767px) {
+  .exam-hub {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-inline: 14px !important;
+  }
+  .exam-live-card {
+    padding: 15px !important;
+    border-radius: 18px !important;
+  }
+  .live-leaderboard > div:last-child {
+    display: grid !important;
+    grid-template-columns: minmax(0,1fr) !important;
+    gap: 9px !important;
+    padding: 10px !important;
+  }
+  .live-leaderboard .leaderboard-student-card {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 9px !important;
+    padding: 10px !important;
+  }
+  .live-leaderboard .leaderboard-student-name {
+    font-size: 14px !important;
+    line-height: 1.45 !important;
+  }
+  .live-leaderboard .leaderboard-score {
+    min-width: 64px;
+    padding-inline: 8px !important;
+  }
+  /* Keep ordinary page text readable without breaking every few letters. */
+  .page-container :where(h1,h2,h3,p,li,a,button,span) {
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+    hyphens: none !important;
+  }
+}
+@media (max-width: 380px) {
+  .exam-hub { padding-inline: 10px !important; }
+  .exam-live-card { padding: 12px !important; }
+  .live-leaderboard .leaderboard-rank {
+    width: 34px !important;
+    height: 34px !important;
+    flex-basis: 34px !important;
+  }
+  .live-leaderboard .leaderboard-score { min-width: 58px; }
+}
+
+
+/* Dedicated Live Exam and Leaderboard pages: responsive content width. */
+.leaderboard-page,
+.exam-hub {
+  box-sizing: border-box;
+  width: calc(100% - 40px) !important;
+  max-width: 1680px !important;
+  margin-inline: auto !important;
+}
+.leaderboard-page { min-width: 0; }
+.leaderboard-page > * { min-width: 0; width: 100%; }
+.leaderboard-results-panel { width: 100%; min-width: 0; }
+.leaderboard-results-panel .live-leaderboard {
+  width: 100% !important;
+  max-width: none !important;
+  margin-top: 0 !important;
+}
+@media (min-width: 1600px) {
+  .leaderboard-page,.exam-hub {
+    width: calc(100% - 64px) !important;
+    max-width: 1760px !important;
+  }
+}
+@media (min-width: 768px) and (max-width: 1199px) {
+  .leaderboard-page,.exam-hub {
+    width: calc(100% - 48px) !important;
+    max-width: 1120px !important;
+  }
+}
+@media (max-width: 767px) {
+  .leaderboard-page,.exam-hub {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+  }
+  .leaderboard-page { padding-top: 20px !important; padding-bottom: 32px !important; }
+  .leaderboard-results-panel { padding: 10px !important; }
+}
+@media (max-width: 380px) {
+  .leaderboard-page,.exam-hub { padding-left: 10px !important; padding-right: 10px !important; }
+}
+
+/* Six clear mobile destinations: Home, Practice, Subjects, Progress, Live Exam, Leaderboard. */
+@media (max-width: 767px) {
+  .mobile-bottom-nav { grid-template-columns: repeat(6,minmax(0,1fr)) !important; }
+  .mobile-bottom-nav-item { min-width: 0 !important; padding-inline: 1px !important; }
+  .mobile-bottom-nav-item > span:last-child { font-size: clamp(7px,2.1vw,9px) !important; white-space: nowrap; }
+  .mobile-bottom-nav-item.is-exam-shortcut { border-radius: 11px !important; }
+}
+@media (min-width: 768px) {
+  .site-primary-nav-link.is-exam-shortcut {
+    border-radius: 11px !important;
+    padding-inline: clamp(10px,1vw,17px) !important;
+    white-space: nowrap;
+  }
+}
+
+
+/* Final desktop width correction: size these pages from the viewport,
+   not a nested max-width container inherited from generic page sections. */
+@media (min-width: 768px) {
+  .exam-hub,
+  .leaderboard-page {
+    box-sizing: border-box !important;
+    width: 96vw !important;
+    max-width: 1920px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+  .exam-hub {
+    padding-left: clamp(18px,1.6vw,32px) !important;
+    padding-right: clamp(18px,1.6vw,32px) !important;
+  }
+  .leaderboard-page {
+    padding-left: clamp(18px,1.6vw,32px) !important;
+    padding-right: clamp(18px,1.6vw,32px) !important;
+  }
+  .leaderboard-results-panel,
+  .leaderboard-exam-picker,
+  .leaderboard-page-intro,
+  .exam-live-card {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+  }
+  .leaderboard-results-panel .live-leaderboard,
+  .leaderboard-results-panel .live-leaderboard > div:last-child {
+    width: 100% !important;
+    max-width: none !important;
+  }
+}
+@media (min-width: 1600px) {
+  .exam-hub,.leaderboard-page { width: 97vw !important; }
+}
+@media (max-width: 767px) {
+  .exam-hub,.leaderboard-page {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+}
+
+/* A selected result is shown only after the student chooses an exam.
+   Entering Live Exam never preselects or opens the leaderboard. */
+.leaderboard-exam-picker select { cursor: pointer; }
+.leaderboard-results-panel { min-width: 0; }
+
+
+/* Leaderboard: desktop entries use the full available row width. */
+@media (min-width: 768px) {
+  .leaderboard-page {
+    width: calc(100vw - 48px) !important;
+    max-width: 1880px !important;
+    padding-left: clamp(20px, 2vw, 40px) !important;
+    padding-right: clamp(20px, 2vw, 40px) !important;
+  }
+  .leaderboard-results-panel,
+  .leaderboard-results-panel .live-leaderboard {
+    width: 100% !important;
+    max-width: none !important;
+  }
+  .leaderboard-student-list {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 12px !important;
+    padding: 16px !important;
+  }
+  .leaderboard-student-card {
+    width: 100% !important;
+    min-height: 88px !important;
+    padding: 18px 22px !important;
+    gap: 18px !important;
+  }
+  .leaderboard-student-name { font-size: 17px !important; }
+  .leaderboard-position { font-size: 13px !important; }
+  .leaderboard-score { min-width: 112px !important; padding: 12px 18px !important; }
+  .leaderboard-score strong { font-size: 22px !important; }
+  .leaderboard-score span { font-size: 12px !important; }
+}
+@media (min-width: 1600px) {
+  .leaderboard-page { width: 97vw !important; max-width: 2048px !important; }
+}
+@media (max-width: 767px) {
+  .leaderboard-student-list { grid-template-columns: minmax(0, 1fr) !important; }
+}
+
+
+/* Focused navigation and leaderboard corrections. */
+@media (min-width:768px) {
+  .site-primary-nav-link:not(.is-active) {
+    color:#334155 !important;
+    background:transparent !important;
+    border-color:transparent !important;
+    box-shadow:none !important;
+  }
+  .site-primary-nav-link.is-active {
+    color:#fff !important;
+    background:linear-gradient(110deg,#5B45E8,#4778F5 55%,#19B8D2) !important;
+    border-color:transparent !important;
+    box-shadow:0 5px 14px rgba(79,70,229,.2) !important;
+  }
+}
+.leaderboard-student-list {
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) !important;
+  width:100% !important;
+  min-width:0 !important;
+}
+.leaderboard-student-card {
+  display:flex !important;
+  flex-direction:row !important;
+  align-items:center !important;
+  width:100% !important;
+  min-width:0 !important;
+}
+.leaderboard-rank {
+  border-radius:50% !important;
+}
+.leaderboard-student-name {
+  min-width:0 !important;
+  overflow:hidden !important;
+  text-overflow:ellipsis !important;
+  white-space:nowrap !important;
+  word-break:normal !important;
+  overflow-wrap:normal !important;
+}
+.leaderboard-student-card.is-current-student {
+  border-color:#4f72e8 !important;
+  background:linear-gradient(135deg,#e7efff 0%,#dce9ff 100%) !important;
+  box-shadow:0 6px 16px rgba(65,98,205,.16),inset 0 1px 0 rgba(255,255,255,.9) !important;
+}
+.leaderboard-score {
+  flex:0 0 auto !important;
+  white-space:nowrap !important;
+}
+@media (min-width:900px) {
+  .leaderboard-page {
+    display:grid !important;
+    grid-template-columns:minmax(280px,.85fr) minmax(0,1.15fr) !important;
+    align-items:start !important;
+    column-gap:24px !important;
+    row-gap:20px !important;
+    box-sizing:border-box !important;
+    width:calc(100% - 48px) !important;
+    max-width:1100px !important;
+    margin-inline:auto !important;
+  }
+  .leaderboard-page > * {
+    width:100% !important;
+    min-width:0 !important;
+    margin-top:0 !important;
+  }
+  .leaderboard-page-intro { grid-column:1 / -1; }
+  .leaderboard-exam-picker,
+  .leaderboard-results-panel { align-self:start; }
+}
+@media (min-width:768px) and (max-width:899px) {
+  .leaderboard-page {
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) !important;
+    width:calc(100% - 48px) !important;
+    max-width:760px !important;
+    margin-inline:auto !important;
+    row-gap:20px !important;
+  }
+  .leaderboard-page > * { width:100% !important; min-width:0 !important; margin-top:0 !important; }
+  .leaderboard-page-intro { grid-column:1; }
+}
+
+
+/* Final leaderboard layout fix: keep student details horizontal on every screen. */
+.leaderboard-page {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+}
+.leaderboard-page .leaderboard-exam-picker {
+  width: 100% !important;
+  max-width: 760px !important;
+  align-self: center !important;
+}
+.leaderboard-page .leaderboard-results-panel,
+.leaderboard-page .leaderboard-results-panel .live-leaderboard {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+}
+.leaderboard-page .leaderboard-student-list {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+.leaderboard-page .leaderboard-student-card {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  gap: 12px !important;
+}
+.leaderboard-page .leaderboard-rank {
+  flex: 0 0 42px !important;
+  width: 42px !important;
+  height: 42px !important;
+}
+.leaderboard-page .leaderboard-student-card > div:not(.leaderboard-score) {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+.leaderboard-page .leaderboard-student-name,
+.leaderboard-page .leaderboard-position {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  white-space: nowrap !important;
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+  writing-mode: horizontal-tb !important;
+}
+.leaderboard-page .leaderboard-student-name {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+.leaderboard-page .leaderboard-score {
+  flex: 0 0 auto !important;
+  min-width: 76px !important;
+  white-space: nowrap !important;
+  writing-mode: horizontal-tb !important;
+}
+@media (max-width: 767px) {
+  .leaderboard-page .leaderboard-results-panel { padding: 8px !important; }
+  .leaderboard-page .leaderboard-student-list { padding: 8px !important; gap: 9px !important; }
+  .leaderboard-page .leaderboard-student-card { padding: 10px !important; gap: 9px !important; }
+  .leaderboard-page .leaderboard-rank { flex-basis: 36px !important; width: 36px !important; height: 36px !important; font-size: 12px !important; }
+  .leaderboard-page .leaderboard-student-name { font-size: 13px !important; }
+  .leaderboard-page .leaderboard-position { font-size: 10px !important; }
+  .leaderboard-page .leaderboard-score { min-width: 62px !important; padding: 7px 8px !important; }
+  .leaderboard-page .leaderboard-score strong { font-size: 16px !important; }
+  .leaderboard-page .leaderboard-score span { font-size: 9px !important; }
+}
+
+
+/* Apply the same safe horizontal student row inside Live Exam result panels too. */
+.live-leaderboard .leaderboard-student-list {
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr) !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+.live-leaderboard .leaderboard-student-card {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  flex-wrap: nowrap !important;
+}
+.live-leaderboard .leaderboard-student-card > .leaderboard-rank {
+  flex: 0 0 40px !important;
+}
+.live-leaderboard .leaderboard-student-card > div:not(.leaderboard-score) {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+.live-leaderboard .leaderboard-student-name,
+.live-leaderboard .leaderboard-position,
+.live-leaderboard .leaderboard-score {
+  writing-mode: horizontal-tb !important;
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+}
+.live-leaderboard .leaderboard-student-name {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+.live-leaderboard .leaderboard-position { white-space: nowrap !important; }
+.live-leaderboard .leaderboard-score {
+  flex: 0 0 auto !important;
+  min-width: 72px !important;
+  white-space: nowrap !important;
+}
+@media (max-width: 639px) {
+  .live-leaderboard .leaderboard-student-card { gap: 9px !important; padding: 10px !important; }
+  .live-leaderboard .leaderboard-student-card > .leaderboard-rank {
+    flex-basis: 36px !important; width: 36px !important; height: 36px !important;
+  }
+  .live-leaderboard .leaderboard-score { min-width: 62px !important; padding: 7px 8px !important; }
+}
+
+
+/* Final leaderboard safeguard: keep every label horizontal in narrow layouts. */
+.live-leaderboard,
+.live-leaderboard * {
+  writing-mode: horizontal-tb !important;
+  text-orientation: mixed !important;
+}
+.live-leaderboard .leaderboard-student-card {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+.live-leaderboard .leaderboard-rank {
+  display: grid !important;
+  flex: 0 0 40px !important;
+  width: 40px !important;
+  min-width: 40px !important;
+  white-space: nowrap !important;
+  word-break: keep-all !important;
+  overflow-wrap: normal !important;
+  text-align: center !important;
+}
+.live-leaderboard .leaderboard-student-card > div:not(.leaderboard-score) {
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+}
+.live-leaderboard .leaderboard-student-name,
+.live-leaderboard .leaderboard-position,
+.live-leaderboard .leaderboard-score,
+.live-leaderboard .leaderboard-score strong,
+.live-leaderboard .leaderboard-score span {
+  white-space: nowrap !important;
+  word-break: keep-all !important;
+  overflow-wrap: normal !important;
+}
+.live-leaderboard .leaderboard-score {
+  flex: 0 0 auto !important;
+  min-width: 76px !important;
+}
+@media (max-width: 639px) {
+  .live-leaderboard .leaderboard-student-card { gap: 8px !important; padding: 10px !important; }
+  .live-leaderboard .leaderboard-rank {
+    flex-basis: 36px !important;
+    width: 36px !important;
+    min-width: 36px !important;
+    height: 36px !important;
+  }
+  .live-leaderboard .leaderboard-score { min-width: 66px !important; padding: 6px 7px !important; }
+}
+
+
+/* Stable three-column leaderboard layout: rank, student details, score. */
+.live-leaderboard .leaderboard-student-list {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+.live-leaderboard .leaderboard-student-card {
+  display: grid !important;
+  grid-template-columns: 40px minmax(0, 1fr) minmax(72px, auto) !important;
+  align-items: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  writing-mode: horizontal-tb !important;
+}
+.live-leaderboard .leaderboard-rank {
+  display: grid !important;
+  place-items: center !important;
+  width: 40px !important;
+  min-width: 40px !important;
+  height: 40px !important;
+  white-space: nowrap !important;
+  word-break: keep-all !important;
+}
+.live-leaderboard .leaderboard-student-card > div:not(.leaderboard-score) {
+  min-width: 0 !important;
+  width: 100% !important;
+}
+.live-leaderboard .leaderboard-student-name,
+.live-leaderboard .leaderboard-position,
+.live-leaderboard .leaderboard-score,
+.live-leaderboard .leaderboard-score strong,
+.live-leaderboard .leaderboard-score span {
+  writing-mode: horizontal-tb !important;
+  text-orientation: mixed !important;
+  white-space: nowrap !important;
+  word-break: keep-all !important;
+  overflow-wrap: normal !important;
+}
+.live-leaderboard .leaderboard-student-name {
+  display: block !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  line-height: 1.4 !important;
+}
+.live-leaderboard .leaderboard-position {
+  display: block !important;
+  line-height: 1.4 !important;
+}
+.live-leaderboard .leaderboard-score {
+  min-width: 72px !important;
+  width: auto !important;
+  justify-self: end !important;
+  text-align: right !important;
+}
+@media (max-width: 380px) {
+  .live-leaderboard .leaderboard-student-card {
+    grid-template-columns: 34px minmax(0, 1fr) 64px !important;
+    gap: 7px !important;
+    padding: 9px !important;
+  }
+  .live-leaderboard .leaderboard-rank {
+    width: 34px !important;
+    min-width: 34px !important;
+    height: 34px !important;
+    font-size: 12px !important;
+  }
+  .live-leaderboard .leaderboard-score {
+    min-width: 64px !important;
+    padding: 6px !important;
+  }
+}
+
+
+/* MCQ feedback states override generic card option styling. */
+.mcq-question-card .mcq-option.practice-correct,
+.mcq-question-card .mcq-option.practice-answer-correct {
+  background:#059669 !important; color:#fff !important; border-color:#047857 !important;
+  box-shadow:0 0 0 2px rgba(16,185,129,.22),0 6px 16px rgba(5,150,105,.18) !important;
+}
+.mcq-question-card .mcq-option.practice-wrong {
+  background:#E11D48 !important; color:#fff !important; border-color:#BE123C !important;
+  box-shadow:0 0 0 2px rgba(244,63,94,.2),0 6px 16px rgba(225,29,72,.16) !important;
+}
+.mcq-question-card .mcq-option.practice-correct > span,
+.mcq-question-card .mcq-option.practice-answer-correct > span,
+.mcq-question-card .mcq-option.practice-wrong > span { color:#fff !important; }
+.mcq-question-card .mcq-option.practice-correct > span:first-child,
+.mcq-question-card .mcq-option.practice-answer-correct > span:first-child,
+.mcq-question-card .mcq-option.practice-wrong > span:first-child {
+  background:#fff !important; border-color:rgba(255,255,255,.9) !important;
+}
+.mcq-question-card .mcq-option.practice-correct > span:first-child,
+.mcq-question-card .mcq-option.practice-answer-correct > span:first-child { color:#047857 !important; }
+.mcq-question-card .mcq-option.practice-wrong > span:first-child { color:#BE123C !important; }
+.mcq-question-card .mcq-option.live-selected {
+  background:#3B82F6 !important; color:#fff !important; border-color:#2563EB !important;
+  box-shadow:0 0 0 2px rgba(59,130,246,.16) !important;
+}
+.mcq-question-card .mcq-option.live-selected > span { color:#fff !important; }
+.mcq-question-card .mcq-option.live-selected > span:first-child {
+  background:#fff !important; border-color:rgba(255,255,255,.9) !important; color:#2563EB !important;
+}
+
+
+/* MCQ option states: full-card feedback with stable colours after selection. */
+.mcq-question-card .mcq-option {
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease !important;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.mcq-question-card .mcq-option.practice-correct,
+.mcq-question-card .mcq-option.practice-answer-correct {
+  background: #059669 !important;
+  background-color: #059669 !important;
+  color: #FFFFFF !important;
+  border: 1px solid #047857 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 5px 14px rgba(5,150,105,.20) !important;
+}
+.mcq-question-card .mcq-option.practice-wrong {
+  background: #E11D48 !important;
+  background-color: #E11D48 !important;
+  color: #FFFFFF !important;
+  border: 1px solid #BE123C !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 5px 14px rgba(225,29,72,.20) !important;
+}
+.mcq-question-card .mcq-option.live-selected {
+  background: #3B82F6 !important;
+  background-color: #3B82F6 !important;
+  color: #FFFFFF !important;
+  border: 1px solid #2563EB !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 4px 12px rgba(59,130,246,.14) !important;
+}
+.mcq-question-card .mcq-option.practice-correct:hover:not(:disabled),
+.mcq-question-card .mcq-option.practice-answer-correct:hover:not(:disabled) {
+  background: #059669 !important;
+  background-color: #059669 !important;
+  border-color: #047857 !important;
+}
+.mcq-question-card .mcq-option.practice-wrong:hover:not(:disabled) {
+  background: #E11D48 !important;
+  background-color: #E11D48 !important;
+  border-color: #BE123C !important;
+}
+.mcq-question-card .mcq-option.live-selected:hover:not(:disabled) {
+  background: #3B82F6 !important;
+  background-color: #3B82F6 !important;
+  border-color: #2563EB !important;
+}
+.mcq-question-card .mcq-option.practice-correct > span,
+.mcq-question-card .mcq-option.practice-answer-correct > span,
+.mcq-question-card .mcq-option.practice-wrong > span,
+.mcq-question-card .mcq-option.live-selected > span {
+  color: #FFFFFF !important;
+}
+.mcq-question-card .mcq-option.practice-correct > span:first-child,
+.mcq-question-card .mcq-option.practice-answer-correct > span:first-child,
+.mcq-question-card .mcq-option.practice-wrong > span:first-child,
+.mcq-question-card .mcq-option.live-selected > span:first-child {
+  background: #FFFFFF !important;
+  border-color: rgba(255,255,255,.95) !important;
+}
+.mcq-question-card .mcq-option.practice-correct > span:first-child,
+.mcq-question-card .mcq-option.practice-answer-correct > span:first-child { color: #047857 !important; }
+.mcq-question-card .mcq-option.practice-wrong > span:first-child { color: #BE123C !important; }
+.mcq-question-card .mcq-option.live-selected > span:first-child { color: #2563EB !important; }
+.mcq-question-card .mcq-option:focus-visible {
+  outline: 3px solid rgba(59,130,246,.38) !important;
+  outline-offset: 2px !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mcq-question-card .mcq-option { transition: none !important; }
 }

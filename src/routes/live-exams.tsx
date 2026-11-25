@@ -21,7 +21,7 @@ export const Route = createFileRoute("/live-exams")({
   component: () => <RequireAuth><LiveExams /></RequireAuth>,
 });
 
-function Leaderboard({ examId }: { examId: string }) {
+export function Leaderboard({ examId }: { examId: string }) {
   const { t, lang } = useLang();
   const { data, isLoading, error } = useQuery({
     queryKey: ["live-exam-leaderboard", examId],
@@ -34,27 +34,30 @@ function Leaderboard({ examId }: { examId: string }) {
   const number = (value: number) => new Intl.NumberFormat(lang === "bn" ? "bn-BD" : "en-US").format(value);
 
   return (
-    <section className="live-leaderboard mt-4 overflow-hidden rounded-2xl border border-amber-200/70 bg-gradient-to-br from-amber-50 via-white to-blue-50">
+    <section id="leaderboard" className="live-leaderboard mt-4 overflow-hidden rounded-2xl border border-amber-200/70 bg-gradient-to-br from-amber-50 via-white to-blue-50">
       <div className="flex items-center gap-3 border-b border-amber-100 px-4 py-3">
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-100 text-amber-700"><Trophy className="h-5 w-5" /></span>
         <div className="min-w-0">
           <h4 className="font-extrabold text-slate-900">{t("Exam Leaderboard", "পরীক্ষার লিডারবোর্ড")}</h4>
-          <p className="text-xs text-slate-500">{t("Names and personal details are hidden.", "শিক্ষার্থীদের পরিচয় ও ব্যক্তিগত তথ্য গোপন রাখা হয়েছে।")}</p>
+          <p className="text-xs text-slate-600">{t("Published student names and scores", "প্রকাশিত শিক্ষার্থীদের নাম ও প্রাপ্ত নম্বর")}</p>
         </div>
       </div>
       {isLoading ? <p className="px-4 py-5 text-sm text-slate-500">{t("Loading ranking…", "র‍্যাঙ্কিং লোড হচ্ছে…")}</p>
       : error ? <p className="px-4 py-5 text-sm text-rose-700">{t("Leaderboard could not be loaded.", "লিডারবোর্ড লোড করা যায়নি।")}</p>
       : data?.length ? (
-        <div className="divide-y divide-slate-100">
+        <div className="leaderboard-student-list grid min-w-0 gap-2.5 p-3">
           {data.map(entry => (
-            <div key={entry.student_name} className={`flex items-center gap-3 px-4 py-3 ${entry.is_me ? "bg-blue-100/75 ring-1 ring-inset ring-blue-200" : "bg-white/65"}`}>
-              <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl text-sm font-black tabular-nums ${entry.rank === 1 ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-600"}`}>{number(entry.rank)}</span>
+            <article key={`${entry.rank}-${entry.student_name}`} className={`leaderboard-student-card min-w-0 items-center gap-2 rounded-2xl border p-3 sm:p-4 ${entry.is_me ? "is-current-student" : ""}`}>
+              <span className={`leaderboard-rank grid h-10 w-10 shrink-0 place-items-center rounded-full text-sm font-black tabular-nums ${entry.rank === 1 ? "is-first" : ""}`}>#{number(entry.rank)}</span>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-bold text-slate-800">{entry.student_name}{entry.is_me ? <span className="ml-2 rounded-full bg-blue-600 px-2 py-0.5 text-[10px] font-extrabold text-white">{t("YOU", "তুমি")}</span> : null}</p>
-                <p className="text-xs text-slate-500">{t("Position", "অবস্থান")} #{number(entry.rank)}</p>
+                <p className="leaderboard-student-name min-w-0 text-sm font-extrabold sm:text-base">{entry.student_name || t("Student", "শিক্ষার্থী")}{entry.is_me ? <span className="ml-2 inline-flex rounded-full bg-blue-600 px-2 py-0.5 text-[10px] font-extrabold text-white">{t("YOU", "তুমি")}</span> : null}</p>
+                <p className="leaderboard-position mt-1 text-[11px] font-semibold sm:text-xs">{t("Rank", "অবস্থান")} #{number(entry.rank)}</p>
               </div>
-              <p className="shrink-0 text-sm font-extrabold tabular-nums text-slate-900">{number(Number(entry.score))}<span className="font-semibold text-slate-400"> / {number(Number(entry.total))}</span></p>
-            </div>
+              <div className="leaderboard-score shrink-0 rounded-xl px-2 py-2 text-right">
+                <strong className="block text-base font-black tabular-nums">{number(Number(entry.score))}</strong>
+                <span className="block text-[10px] font-bold">{t("out of", "মোট")} {number(Number(entry.total))}</span>
+              </div>
+            </article>
           ))}
         </div>
       ) : <p className="px-4 py-5 text-sm text-slate-500">{t("No submitted results yet.", "এখনো কোনো জমা দেওয়া ফলাফল নেই।")}</p>}
@@ -93,9 +96,9 @@ function LiveExams() {
         <div className="exam-hub-stat"><span className="exam-hub-stat-icon"><CalendarClock /></span><strong>{activeCount}</strong><span>{t("Open now", "এখন চালু")}</span></div>
       </section>
       <section className="flex flex-wrap items-end justify-between gap-3"><div><p className="eyebrow mb-1">{t("TEST YOUR READINESS", "নিজেকে যাচাই করো")}</p><h2 className="font-display text-2xl font-extrabold text-foreground">{t("Scheduled live exams", "নির্ধারিত লাইভ পরীক্ষা")}</h2><p className="mt-1 text-sm text-muted-foreground">{t("Choose an exam and join when it becomes available.", "পরীক্ষা বেছে নাও এবং চালু হলে অংশ নাও।")}</p></div><span className="exam-live-indicator"><i />{t("LIVE ARENA", "লাইভ এরিনা")}</span></section>
-      {isLoading ? <div className="grid gap-4 md:grid-cols-2">{[1,2].map(n => <div key={n} className="skeleton h-52" />)}</div>
+      {isLoading ? <div className="grid gap-4">{[1,2].map(n => <div key={n} className="skeleton h-52" />)}</div>
       : error ? <div className="error-state">{error.message}</div>
-      : liveExams.length ? <div className="grid gap-4 md:grid-cols-2">{liveExams.map(ex => {
+      : liveExams.length ? <div className="grid gap-4">{liveExams.map(ex => {
         const start = new Date(ex.starts_at).getTime(), end = new Date(ex.ends_at).getTime();
         const attempt = data?.attempts.find(a => a.exam_id === ex.id);
         const resumable = !!attempt && !attempt.submitted_at;
@@ -103,7 +106,7 @@ function LiveExams() {
         const ended = now > end;
         const leaderboardVisible = !!ex.show_result && ended;
         return <article key={ex.id} className="exam-live-card">
-          <div className="flex items-center justify-between gap-3"><span className={`exam-live-status ${attempt?.submitted_at ? "is-done" : active ? "is-live" : "is-upcoming"}`}>{attempt?.submitted_at ? t("COMPLETED","সম্পন্ন") : active ? t("LIVE NOW","চলছে") : ended ? t("FINISHED","শেষ") : t("UPCOMING","আসন্ন")}</span><span className="exam-live-duration"><Clock3 />{ex.duration_minutes} min</span></div>
+          <div className="flex flex-wrap items-center justify-between gap-2"><div className="flex items-center gap-2"><span className={`exam-live-status ${attempt?.submitted_at ? "is-done" : active ? "is-live" : "is-upcoming"}`}>{attempt?.submitted_at ? t("COMPLETED","সম্পন্ন") : active ? t("LIVE NOW","চলছে") : ended ? t("FINISHED","শেষ") : t("UPCOMING","আসন্ন")}</span><span className="exam-live-indicator"><Radio className="h-3.5 w-3.5" /><i />{t("LIVE EXAM","লাইভ পরীক্ষা")}</span></div><span className="exam-live-duration"><Clock3 />{ex.duration_minutes} min</span></div>
           <h3>{ex.title}</h3>
           <p className="exam-live-subject">{subjectName(ex.subject,lang)}</p>
           <div className="exam-live-details"><span><CalendarClock />{new Date(ex.starts_at).toLocaleString(lang === "bn" ? "bn-BD" : "en-US")}</span><span>{t("Negative mark", "নেগেটিভ মার্কিং")}: {ex.negative_mark}</span></div>
@@ -111,7 +114,7 @@ function LiveExams() {
           : active ? <Link to="/exam/mcq" search={{s:ex.subject,chapter:undefined,set:undefined,exam:ex.id,mode:"practice"}} className={btn+" w-full"}><Radio />{attempt ? t("Resume exam","পরীক্ষা চালিয়ে যাও") : t("Join live exam","পরীক্ষায় অংশ নাও")}<ChevronRight /></Link>
           : !ended ? <div className="exam-live-wait">{t("The join button will appear when the exam opens.", "পরীক্ষা শুরু হলে অংশ নেওয়ার অপশন আসবে।")}</div>
           : <div className="exam-live-wait">{t("This exam has ended.", "এই পরীক্ষার সময় শেষ হয়েছে।")}</div>}
-          {leaderboardVisible && <Leaderboard examId={ex.id} />}
+          {leaderboardVisible && <Link to="/leaderboard" className={btnLight+" mt-3 w-full"}><Trophy />{t("View leaderboard", "লিডারবোর্ড দেখো")}<ChevronRight /></Link>}
           {ended && !leaderboardVisible && <p className="mt-3 text-xs text-slate-500">{t("Results and leaderboard will appear here after the admin publishes them.", "Admin ফলাফল প্রকাশ করলে এখানে লিডারবোর্ড দেখা যাবে।")}</p>}
         </article>;
       })}</div>
