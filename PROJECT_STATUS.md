@@ -155,3 +155,10 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - Reviewed the exam question navigator, answer-option controls, live exam entry cards, and CQ upload flow. The MCQ question navigator already exposes question status and current position to assistive technology; answer options expose selected state.
 - `src/routes/cq-upload.tsx` commit `c40684b464d80bf24522bf101c604ba4fa66240d`: changed the CQ file input from `display:none` to a visually-hidden but keyboard-focusable input; added a visible focus outline to its wrapping label and explicit `type="button"` to the upload action. File validation and upload logic remain unchanged.
 - The CQ upload accessibility change requires CI verification. Browser/keyboard and real-device manual testing has not been performed.
+
+
+## App-wide dark-mode and form accessibility pass (2026-11-26)
+- Confirmed CQ upload accessibility CI run `45698392851` completed successfully: Build, TypeScript, Lint, and Unit Tests all passed.
+- `src/routes/leaderboard.tsx` commit `a25a90a3e855248d3e35a3aeece4f4323acc0478`: added dark-mode surfaces, borders, and readable foreground/muted text for the leaderboard intro, exam picker, select control, and empty state. Query and selection behavior unchanged.
+- `src/routes/register.tsx` commit `9a25ad8bb617ca7afb4e00841b44e9c111fb10a5`: exposed the selected email/phone registration mode using `aria-pressed` on the existing toggle buttons. Registration and authentication behavior unchanged.
+- These two changes require CI verification. Responsive work remains source-reviewed; no real browser, keyboard session, or physical-device visual check has been performed.
