@@ -106,8 +106,8 @@ function Register() {
         </div>
 
         <div className="grid grid-cols-2 gap-2 rounded-xl bg-muted/70 p-1">
-          <button type="button" onClick={() => setRegisterMode("email")} className={`rounded-lg px-3 py-2.5 text-sm font-bold transition ${registerMode === "email" ? "bg-card text-primary shadow-sm" : "text-muted-foreground"}`}>{t("Email registration", "ইমেইল দিয়ে")}</button>
-          <button type="button" onClick={() => setRegisterMode("phone")} className={`rounded-lg px-3 py-2.5 text-sm font-bold transition ${registerMode === "phone" ? "bg-card text-primary shadow-sm" : "text-muted-foreground"}`}>{t("Phone registration", "ফোন দিয়ে")}</button>
+          <button type="button" aria-pressed={registerMode === "email"} onClick={() => setRegisterMode("email")} className={`rounded-lg px-3 py-2.5 text-sm font-bold transition ${registerMode === "email" ? "bg-card text-primary shadow-sm" : "text-muted-foreground"}`}>{t("Email registration", "ইমেইল দিয়ে")}</button>
+          <button type="button" aria-pressed={registerMode === "phone"} onClick={() => setRegisterMode("phone")} className={`rounded-lg px-3 py-2.5 text-sm font-bold transition ${registerMode === "phone" ? "bg-card text-primary shadow-sm" : "text-muted-foreground"}`}>{t("Phone registration", "ফোন দিয়ে")}</button>
         </div>
         {registerMode === "email" ? (
           <>
