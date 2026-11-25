@@ -103,7 +103,7 @@ export function SiteHeader() {
             </div>}
           </div> : <Link to="/login" className="site-login-link hidden items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-extrabold text-primary-foreground sm:inline-flex"><LogIn className="h-3.5 w-3.5" />{t("Login", "লগইন")}</Link>}
           {!user && <button ref={mobileAccountTriggerRef} type="button" onClick={() => setAccountOpen(true)} className="site-mobile-account-trigger" aria-label={t("Open account menu", "অ্যাকাউন্ট মেনু খুলুন")}><UserRound size={19}/></button>}
-          {user && <button type="button" onClick={() => setAccountOpen(true)} className="site-mobile-account-trigger" aria-label={t("Open account menu", "অ্যাকাউন্ট মেনু খুলুন")}><span>{initial}</span></button>}
+          {user && <button ref={mobileAccountTriggerRef} type="button" onClick={() => setAccountOpen(true)} className="site-mobile-account-trigger" aria-label={t("Open account menu", "অ্যাকাউন্ট মেনু খুলুন")}><span>{initial}</span></button>}
         </div>
       </div>
 
