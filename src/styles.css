@@ -8202,3 +8202,49 @@ textarea,select,[contenteditable="true"]) {
 @media (prefers-reduced-motion: reduce) {
   .exam-question-jump-item { transition: none; }
 }
+
+
+/* Dashboard dark theme: keep cards, charts and history readable in dark mode. */
+.dark .dashboard-page {
+  background:linear-gradient(135deg,#0B1730 0%,#101D35 52%,#0B2638 100%);
+  color:#E2EAF5;
+}
+.dark .dashboard-stat-card,
+.dark .dashboard-results-card {
+  border-color:#2B405D;
+  background:#111F36;
+  box-shadow:0 12px 32px rgba(0,0,0,.2);
+}
+.dark .dashboard-stat-label,
+.dark .dashboard-stat-caption { color:#AFC0D5; }
+.dark .dashboard-stat-value { color:#F1F6FD; }
+.dark .dashboard-chart-wrap {
+  border-color:#2B405D;
+  background:linear-gradient(135deg,#14243D,#102B43);
+}
+.dark .dashboard-page .text-slate-900,
+.dark .dashboard-page .text-slate-800 { color:#F1F6FD!important; }
+.dark .dashboard-page .text-slate-700,
+.dark .dashboard-page .text-slate-600 { color:#C1D0E2!important; }
+.dark .dashboard-page .text-slate-500 { color:#AFC0D5!important; }
+.dark .dashboard-page .bg-slate-50 { background:#172B45!important; }
+.dark .dashboard-page .bg-slate-100 { background:#263B56!important; }
+.dark .dashboard-history-table { border-color:#2B405D; }
+.dark .dashboard-history-head { background:#172B45!important; }
+.dark .dashboard-history-row { border-color:#2B405D; }
+.dark .dashboard-history-row:hover { background:#1B3556!important; }
+.dark .dashboard-score-chart line { stroke:#405570; }
+.dark .dashboard-score-chart circle { fill:#111F36; }
+.dark .dashboard-review-link { color:#93C5FD; }
+.dark .dashboard-review-link:hover { color:#BFDBFE; }
+.dark .dashboard-empty-state h3 { color:#F1F6FD!important; }
+.dark .dashboard-empty-state p { color:#C1D0E2!important; }
+.dark .dashboard-error-state { border-color:#713843;background:#321F2B;color:#FECACA; }
+.dark .dashboard-error-state h3,
+.dark .dashboard-error-state p { color:#FECACA!important; }
+.dark .dashboard-error-icon { background:#4A202B;color:#FDA4AF; }
+.dark .dashboard-retry-button { border-color:#8B4654;background:#3B2530;color:#FECACA; }
+.dark .dashboard-retry-button:hover { background:#4A2B37; }
+.dark .dashboard-skeleton { background:#263B56; }
+.dark .dashboard-skeleton::after { background:linear-gradient(90deg,transparent,rgba(191,219,254,.14),transparent); }
+.dark .dashboard-stat-card:hover { border-color:#45658D; }
