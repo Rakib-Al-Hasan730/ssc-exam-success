@@ -7700,7 +7700,7 @@ textarea,select,[contenteditable="true"]) {
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.35;
 }
 .mobile-bottom-nav-item:focus-visible {
