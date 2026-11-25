@@ -41,21 +41,23 @@ Previous navigation foundation commit: `b26e2fe4dd92e135ec1c9c56148b8427052bcad1
 
 ## Testing status
 - The branch edits have NOT yet been run through typecheck, unit tests, production build, or real-device responsive checks.
-- Latest GitHub combined status for commit `b26e2fe...` reported Vercel checks failed due to the account's build-rate-limit page; this does not establish a source-code failure. The latest commit currently has no GitHub status checks or workflow runs reported. The only listed Vercel preview for this branch is CANCELED.
+- Earlier GitHub combined status checks reported Vercel build-rate-limit failures; this does not establish a source-code failure. No successful verification run has been confirmed for the latest UI commits.
+- The only listed Vercel preview for this branch is CANCELED; no preview or production deployment is being requested.
 - Do not describe the branch as tested or complete until these checks pass.
 - Automatic Vercel Preview builds triggered by branch pushes were cancelled to honour the owner's request to avoid deployments while work is in progress.
 - No intentional database or production-data changes were made on the feature branch.
 
 ## Roadmap
 1. Complete the mobile shell and navigation; test at 320, 360, 375, 390 and 430px.
-2. Polish homepage hero, subject cards and learning-path cards; preserve real data and existing links.
-3. Improve exam UX (mobile timer/progress/palette) without changing exam logic or answer security.
-4. Polish results and student dashboard using real Supabase-backed data only.
-5. Improve question bank and chapter navigation.
-6. Improve admin mobile layouts and forms.
-7. Audit performance, accessibility, dark mode, metadata and security.
-8. Run typecheck, tests, build and responsive checks.
-9. Review the complete diff and obtain explicit owner approval before any Production deployment.
+2. Finish homepage and subject-page responsive review; preserve real data and existing links.
+3. Verify portrait chapter cards at narrow phone widths and confirm text never overlaps.
+4. Improve exam UX (mobile timer/progress/palette) without changing exam logic or answer security.
+5. Polish results and student dashboard using real Supabase-backed data only.
+6. Improve question bank and chapter navigation.
+7. Improve admin mobile layouts and forms.
+8. Audit performance, accessibility, dark mode, metadata and security.
+9. Run typecheck, tests, build and responsive checks.
+10. Review the complete diff and obtain explicit owner approval before any Production deployment.
 
 ## Next action
-Continue from `feature/mobile-nav-refinement`; next audit homepage and subject/chapter mobile layouts, then exam/results/dashboard/admin. Verify GitHub Actions run via workflow-run listing if available. Do not merge or deploy.
+Continue from `feature/mobile-nav-refinement`; finish homepage and subject explorer review, then exam/results/dashboard/admin. Confirm a usable CI verification path and run all checks before considering the branch complete. Do not merge or deploy.
