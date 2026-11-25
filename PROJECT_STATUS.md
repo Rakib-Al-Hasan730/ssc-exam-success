@@ -54,7 +54,7 @@ Changes currently committed on this branch (not merged):
 Latest UI commits: `c3e47dfa2008f2f67aba3fd1cf5ccbaf192aad66` (practice question navigator) and `5004b81ddb435c59266742949a3d0dee41aced1d` (responsive navigator styling).
 Previous subject-page copy refinement: `06ea150fc61d7e27e867fc613fc30bb7e4a961e0`.
 Previous navigation JSX fix: `eccd882227bd71737ff35709d086ef608e72ff84`.
-Branch comparison immediately before this status refresh: 40 commits ahead of `main`, 0 behind; base remains `a21e88d944026422fef5ee9f02ff541ae6d0e8cd`.
+Branch comparison immediately before this status refresh: 44 commits ahead of `main`, 0 behind; base remains `a21e88d944026422fef5ee9f02ff541ae6d0e8cd`.
 
 ## Latest continuation work
 - `src/routes/admin.tsx`: improved accessible names for Admin bulk MCQ, MCQ fields, chapter fields, live-exam settings, CQ fields, and CQ grading inputs; associated the MCQ chapter and correct-answer labels with their controls. Existing form handlers, database calls, and exam/admin business logic remain unchanged.
@@ -99,6 +99,12 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - `src/styles.css`: added dark-theme contrast overrides for Admin cards, filters, form fields, tabs, alerts, empty states and delete dialog; also added narrow-phone form sizing and 44px touch targets.
 - `src/routes/exam/mcq.tsx`: timed chapter and scheduled exam timers now expose timer semantics; answered-question progress bars expose accessible progress values. These are presentation/accessibility attributes only.
 - Practice exam navigator was added in commits `c3e47dfa2008f2f67aba3fd1cf5ccbaf192aad66` and `5004b81ddb435c59266742949a3d0dee41aced1d`; users can jump to a question and see current/answered/unanswered states. No scoring or submission behavior changed.
-- Latest verified code/status checkpoint before this update: `2278a4f6a26f841ff3cfb0c5474906cbf36342c7`; branch is 38 commits ahead of `main`, 0 behind. The merge base remains `a21e88d944026422fef5ee9f02ff541ae6d0e8cd`.
+- Latest verified code/status checkpoint before this update: `47be186bbf2ee40ac357f542f10932a724e8d5aa`; branch is 38 commits ahead of `main`, 0 behind. The merge base remains `a21e88d944026422fef5ee9f02ff541ae6d0e8cd`.
 - Verification runs for the practice navigator commits `c3e47dfa2008f2f67aba3fd1cf5ccbaf192aad66` and `5004b81ddb435c59266742949a3d0dee41aced1d` passed. Verification for the semantic exam timer commit `36294f60397f933b564a2772344e6945069d6161` passed. Runs for the delete-dialog commit `785b239c450a0c9cf01c23164316feaa347c3a03` and status commit `4c3a2c5cc780d8ae9d0a8bf6ec7b78a6d8524582` were still running at the time of this update; check the newest run before declaring the branch fully verified.
 - Real-device visual checks at 320/360/375/390/430px remain outstanding. No production deployment or merge was performed.
+
+
+## Dashboard accessibility and dark-mode continuation
+- `src/routes/dashboard.tsx`: the recent exam-history table now has an accessible table name, scoped column headers, and semantic styling hooks for its header and rows. Data and dashboard calculations are unchanged.
+- `src/styles.css`: dashboard dark mode now has explicit contrast rules for stat cards, history table, charts, labels, empty/error states and skeletons.
+- GitHub Actions run `45696750928` passed build + route generation, typecheck, lint and unit tests for checkpoint `47be186bbf2ee40ac357f542f10932a724e8d5aa`.
