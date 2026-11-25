@@ -433,11 +433,11 @@ function Admin() {
       </div>
     </div>
     </div>
-    <dialog ref={deleteDialogRef} className="admin-delete-dialog" onCancel={e=>{e.preventDefault();setDeleteTarget(null);}} onClick={e=>{if(e.target===e.currentTarget)setDeleteTarget(null);}}>
+    <dialog ref={deleteDialogRef} aria-labelledby="admin-delete-title" aria-describedby="admin-delete-description" className="admin-delete-dialog" onCancel={e=>{e.preventDefault();setDeleteTarget(null);}} onClick={e=>{if(e.target===e.currentTarget)setDeleteTarget(null);}}>
       <div className="admin-delete-content">
         <span className="admin-delete-icon"><Info className="h-5 w-5"/></span>
-        <h2>{t("Delete this MCQ question?","এই MCQ প্রশ্নটি মুছে ফেলবে?")}</h2>
-        <p>{t("This action cannot be undone.","এই কাজটি আর ফিরিয়ে আনা যাবে না।")}</p>
+        <h2 id="admin-delete-title">{t("Delete this MCQ question?","এই MCQ প্রশ্নটি মুছে ফেলবে?")}</h2>
+        <p id="admin-delete-description">{t("This action cannot be undone.","এই কাজটি আর ফিরিয়ে আনা যাবে না।")}</p>
         <div className="admin-delete-actions">
           <button type="button" className="admin-secondary-button" onClick={()=>setDeleteTarget(null)}>{t("Cancel","বাতিল")}</button>
           <button type="button" className="admin-danger-button" onClick={()=>void confirmRemoveMcq()}>{t("Delete question","প্রশ্ন মুছুন")}</button>
