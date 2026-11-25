@@ -52,9 +52,9 @@ Previous navigation foundation commit: `b26e2fe4dd92e135ec1c9c56148b8427052bcad1
 2. Finish homepage and subject-page responsive review; preserve real data and existing links.
 3. Verify portrait chapter cards and hero actions at narrow phone widths and confirm text never overlaps.
 4. Improve exam UX (mobile timer/progress/palette) without changing exam logic or answer security.
-5. Polish results and student dashboard using real Supabase-backed data only.
+5. Polish results and student dashboard using real Supabase-backed data only — initial responsive pass committed; needs visual verification.
 6. Improve question bank and chapter navigation.
-7. Improve admin mobile layouts and forms.
+7. Audit admin mobile layouts and forms.
 8. Audit performance, accessibility, dark mode, metadata and security.
 9. Run typecheck, tests, build and responsive checks.
 10. Review the complete diff and obtain explicit owner approval before any Production deployment.
