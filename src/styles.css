@@ -8082,3 +8082,35 @@ textarea,select,[contenteditable="true"]) {
 @media (prefers-reduced-motion: reduce) {
   .admin-tab, .admin-secondary-button { transition:none !important; }
 }
+
+
+/* Admin forms: consistent touch targets and resilient narrow-screen sizing. */
+@media (max-width: 639px) {
+  .admin-tab-panel form input,
+  .admin-tab-panel form select,
+  .admin-tab-panel form textarea,
+  .admin-bulk-card input,
+  .admin-bulk-card textarea {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .admin-tab-panel form input,
+  .admin-tab-panel form select {
+    min-height: 44px;
+  }
+  .admin-tab-panel form textarea {
+    min-height: 104px;
+    resize: vertical;
+  }
+  .admin-tab-panel form button,
+  .admin-bulk-card button {
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+  .admin-tab-panel form label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
