@@ -34,7 +34,7 @@ function Cq() {
         <div className="relative flex flex-wrap items-end justify-between gap-5"><div><div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-blue-100"><Sparkles className="h-3.5 w-3.5"/> Creative practice</div><h1 className="break-words [overflow-wrap:anywhere] font-display text-2xl font-extrabold tracking-tight sm:text-3xl">{t("Creative Questions", "সৃজনশীল প্রশ্ন")}</h1><p className="mt-2 text-sm text-blue-100">{subjectName(s, lang)} · {t("Read, understand and write your answers.", "প্রশ্ন বুঝে খাতায় উত্তর লেখো।")}</p></div><div className="rounded-2xl border border-white/15 bg-white/10 px-5 py-3 backdrop-blur"><div className="text-3xl font-extrabold">{cqs?.length ?? 0}</div><div className="text-xs text-blue-100">{t("Available questions", "মোট প্রশ্ন")}</div></div></div>
       </div>
       {!cqs?.length ? (
-        <div className={`${card} mt-6 rounded-3xl border-dashed py-12 text-center`}>
+        <div role="status" className={`${card} mt-6 rounded-3xl border-dashed py-12 text-center`}>
           <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-primary/8 text-primary"><BookOpen className="h-7 w-7"/></div><p className="font-semibold text-primary">{t("No CQ questions for this subject yet.", "এই বিষয়ে এখনো কোনো সিকিউ প্রশ্ন নেই।")}</p>
           <Link to="/subjects" search={{ s }} className={`${btn} mt-4`}>{t("Choose another subject", "অন্য বিষয় বেছে নাও")}</Link>
         </div>
