@@ -341,3 +341,11 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - CI runs `45704149560` (Leaderboard), `45704177130` (Leaderboard status checkpoint), `45704240878` (CQ practice empty state), and `45704248158` (CQ upload busy/success state) all completed successfully: build/route generation, TypeScript, lint, and unit tests passed.
 - Admin commits and this status update require their own CI verification. No database/schema, auth, exam scoring, answer visibility, dependencies, merge, or deployment changes. Real-device viewport QA (320/360/375/390/430px), keyboard walkthrough, and screen-reader testing remain outstanding.
 - Next: verify Admin and latest status-document CI, then continue the shared-shell/remaining-route review. Do not merge or deploy.
+
+
+## Admin loading-to-empty transition correction (2026-11-26)
+- Confirmed workflow run `45704416727` completed successfully for the previous project-status checkpoint; Install, Build/route generation, TypeScript, Lint, and Unit Tests passed.
+- Further source review found that Admin empty messages could render while the initial admin query was still pending because undefined data was treated as an empty collection. Corrected MCQ, Chapter, Live Exam, Student, and CQ Submission empty-state guards to require `!isLoading` and a successful `data` object before announcing an empty result.
+- Commit: `bbd8c18f5e5fe35170ae66aa5584513abe60481f`. This prevents false “no records” announcements during loading and after failed/undefined data; query and CRUD logic are unchanged. Its CI and the status-doc checkpoint must be verified.
+- No database/schema, auth, exam logic, dependencies, merge, or deployment changes. Browser viewport QA, keyboard walkthrough, and screen-reader testing remain outstanding.
+- Next: verify CI and continue targeted responsive/focus audit. Do not merge or deploy.
