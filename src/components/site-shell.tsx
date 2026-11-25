@@ -56,7 +56,7 @@ export function SiteHeader() {
   const desktopLinks = [
     ...primaryLinks,
     { to: "/live-exams", l: t("Live Exam", "লাইভ পরীক্ষা"), icon: Radio },
-    { to: "/live-exams", l: t("Leaderboard", "লিডারবোর্ড"), icon: Trophy },
+    { to: "/live-exams", hash: "leaderboard", l: t("Leaderboard", "লিডারবোর্ড"), icon: Trophy },
     { to: "/dashboard", l: t("Results", "ফলাফল"), icon: BarChart3 },
     { to: "/dashboard", l: t("Profile", "প্রোফাইল"), icon: UserRound },
     { to: "/#help", l: t("Help", "সহায়তা"), icon: BookOpen },
@@ -83,7 +83,7 @@ export function SiteHeader() {
           <img src="/rakibs-education-logo.svg" alt="RAKIB’S EDUCATION" className="h-10 w-auto max-w-[205px] object-contain transition duration-300 group-hover:scale-[1.02] sm:h-11 sm:max-w-[245px]" />
         </Link>
         <nav aria-label="Main navigation" className="site-primary-nav hidden items-center gap-1 rounded-2xl border border-border/60 bg-muted/45 p-1 md:flex">
-          {desktopLinks.map(x => <Link key={x.to} to={x.to} search={"search" in x ? x.search : {}} activeOptions={{ exact: x.to === "/" }} activeProps={{ className: "is-active" }} className="site-primary-nav-link">{x.l}</Link>)}
+          {desktopLinks.map(x => <Link key={x.to} to={x.to} search={"search" in x ? x.search : {}} hash={"hash" in x ? x.hash : undefined} activeOptions={{ exact: x.to === "/" }} activeProps={{ className: "is-active" }} className="site-primary-nav-link">{x.l}</Link>)}
         </nav>
         <div className="site-header-actions flex shrink-0 items-center gap-2">
           <button onClick={() => setLang(lang === "en" ? "bn" : "en")} className="site-language-toggle rounded-xl border border-border/70 bg-card/80 px-3 py-2 text-[11px] font-extrabold text-foreground shadow-sm" aria-label={t("Change language", "ভাষা পরিবর্তন")}>{lang === "en" ? "বাং" : "EN"}</button>
@@ -106,7 +106,7 @@ export function SiteHeader() {
 
     </header>
     {accountOpen && <div className="mobile-account-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) setAccountOpen(false); }}><section ref={sheetRef} className="mobile-account-sheet" role="dialog" aria-modal="true" aria-label={t("Account menu", "অ্যাকাউন্ট মেনু")}><div className="mobile-sheet-handle" /><div className="mobile-account-identity"><span className="site-avatar">{initial}</span><div><h2>{(user?.email?.endsWith("@phone.ssc-exam-success.com") ? accountLabel(user.email) : user?.email?.split("@")[0]) || t("Welcome", "স্বাগতম")}</h2><p>{accountLabel(user?.email) || t("Your SSC study space", "তোমার এসএসসি প্রস্তুতির জায়গা")}</p></div></div>{user ? <><Link to="/dashboard" onClick={() => setAccountOpen(false)}><UserRound />{t("My account", "আমার অ্যাকাউন্ট")}</Link>{isAdmin && <Link to="/admin" onClick={() => setAccountOpen(false)}><ShieldCheck />{t("Admin panel", "অ্যাডমিন প্যানেল")}</Link>}<button type="button" onClick={() => setLang(lang === "en" ? "bn" : "en")}><Languages />{t("Language", "ভাষা")}<span>{lang === "en" ? "EN | বাং" : "বাং | EN"}</span></button><button type="button" className="mobile-sheet-logout" onClick={logout}><LogOut />{t("Logout", "লগআউট")}</button></> : <><Link to="/login" onClick={() => setAccountOpen(false)}><LogIn />{t("Login", "লগইন")}</Link><Link to="/register" onClick={() => setAccountOpen(false)}><UserRound />{t("Create account", "অ্যাকাউন্ট তৈরি")}</Link><button type="button" onClick={() => setLang(lang === "en" ? "bn" : "en")}><Languages />{t("Language", "ভাষা")}<span>{lang === "en" ? "EN | বাং" : "বাং | EN"}</span></button></>}</section></div>}
-    {!hideMobileTabs && <nav className="mobile-bottom-nav" aria-label="Primary navigation">{[...primaryLinks, { to: "/live-exams", l: t("Live Exam", "লাইভ পরীক্ষা"), icon: Radio }, { to: "/live-exams", l: t("Leaderboard", "লিডারবোর্ড"), icon: Trophy }].map((item, index) => {const Icon=item.icon;return <Link key={`${item.to}-${index}`} to={item.to} search={"search" in item ? item.search : {}} activeOptions={{exact:item.to==="/"}} activeProps={{className:"is-active"}} className="mobile-bottom-nav-item"><span className="mobile-bottom-nav-icon"><Icon size={21}/></span><span>{item.l}</span></Link>;})}</nav>}
+    {!hideMobileTabs && <nav className="mobile-bottom-nav" aria-label="Primary navigation">{[...primaryLinks, { to: "/live-exams", l: t("Live Exam", "লাইভ পরীক্ষা"), icon: Radio }, { to: "/live-exams", hash: "leaderboard", l: t("Leaderboard", "লিডারবোর্ড"), icon: Trophy }].map((item, index) => {const Icon=item.icon;return <Link key={`${item.to}-${index}`} to={item.to} search={"search" in item ? item.search : {}} hash={"hash" in item ? item.hash : undefined} activeOptions={{exact:item.to==="/"}} activeProps={{className:"is-active"}} className="mobile-bottom-nav-item"><span className="mobile-bottom-nav-icon"><Icon size={21}/></span><span>{item.l}</span></Link>;})}</nav>}
     {showBackToTop && <button type="button" className="site-back-to-top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label={t("Back to top", "উপরে ফিরে যাও")}><ArrowUp className="h-4 w-4" /><span>{t("Top", "উপরে")}</span></button>}
   </>);
 }
