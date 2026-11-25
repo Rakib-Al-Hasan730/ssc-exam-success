@@ -45,7 +45,7 @@ export function Leaderboard({ examId }: { examId: string }) {
       {isLoading ? <p className="px-4 py-5 text-sm text-slate-500">{t("Loading ranking…", "র‍্যাঙ্কিং লোড হচ্ছে…")}</p>
       : error ? <p className="px-4 py-5 text-sm text-rose-700">{t("Leaderboard could not be loaded.", "লিডারবোর্ড লোড করা যায়নি।")}</p>
       : data?.length ? (
-        <div className="grid gap-2.5 p-3 sm:grid-cols-2">
+        <div className="leaderboard-student-list grid min-w-0 gap-2.5 p-3">
           {data.map(entry => (
             <article key={`${entry.rank}-${entry.student_name}`} className={`leaderboard-student-card flex min-w-0 items-center gap-3 rounded-2xl border p-3.5 sm:p-4 ${entry.is_me ? "is-current-student" : ""}`}>
               <span className={`leaderboard-rank grid h-11 w-11 shrink-0 place-items-center rounded-xl text-base font-black tabular-nums ${entry.rank === 1 ? "is-first" : ""}`}>#{number(entry.rank)}</span>
