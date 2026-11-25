@@ -51,7 +51,7 @@ Changes currently committed on this branch (not merged):
 9. `PROJECT_STATUS.md`
    - Maintains project continuity, guardrails and verification status.
 
-Latest branch commit at this update: `a43b6b2504b8ae8344eeff05ac45947a7ef6c6eb` (Admin mobile form touch-target refinement).
+Latest UI commits: `c3e47dfa2008f2f67aba3fd1cf5ccbaf192aad66` (practice question navigator) and `5004b81ddb435c59266742949a3d0dee41aced1d` (responsive navigator styling).
 Previous subject-page copy refinement: `06ea150fc61d7e27e867fc613fc30bb7e4a961e0`.
 Previous navigation JSX fix: `eccd882227bd71737ff35709d086ef608e72ff84`.
 Branch comparison at the latest status check: 27 commits ahead of `main`, 0 behind; base remains `a21e88d944026422fef5ee9f02ff541ae6d0e8cd`.
@@ -59,10 +59,12 @@ Branch comparison at the latest status check: 27 commits ahead of `main`, 0 behi
 ## Latest continuation work
 - `src/routes/admin.tsx`: improved accessible names for Admin bulk MCQ, MCQ fields, chapter fields, live-exam settings, CQ fields, and CQ grading inputs; associated the MCQ chapter and correct-answer labels with their controls. Existing form handlers, database calls, and exam/admin business logic remain unchanged.
 - `src/styles.css`: added narrow-phone Admin form sizing rules, 44px control/button touch targets, full-width fields, and textarea resizing.
-- Exam UI source reviewed: live exams keep the existing all-question layout and answer-save behavior; practice mode remains sequential with Previous/Next. A dedicated question-jump palette remains a possible next UX improvement, subject to careful review.
+- `src/routes/exam/mcq.tsx`: added an accessible numbered question navigator to practice mode. Students can jump directly to any question; current, answered and unanswered states are visually distinct. It uses existing answer state only and does not alter scoring, answer feedback, autosave, timers or submission logic. The live-exam all-question layout is unchanged.
+- `src/styles.css`: added responsive 5/8/10-column navigator layout, bounded scroll area, visible keyboard focus and reduced-motion support.
 
 ## Testing status
-- Latest verification for commit `a43b6b2504b8ae8344eeff05ac45947a7ef6c6eb` was still running at the time of this status update; confirm the GitHub Actions conclusion before treating this change as verified.
+- GitHub Actions run `45696128601` passed build + route generation, typecheck, lint and unit tests for commit `32e14b9deb18bf112be296341647627bde652408`.
+- Verification for the latest practice navigator commits `c3e47dfa2008f2f67aba3fd1cf5ccbaf192aad66` and `5004b81ddb435c59266742949a3d0dee41aced1d` was running at the time of this update; confirm the newest run before treating them as verified.
 - GitHub Actions run `45694872271` passed build + route generation, typecheck, lint and unit tests for commit `eccd882227bd71737ff35709d086ef608e72ff84`.
 - Latest UI commits `06ea150fc61d7e27e867fc613fc30bb7e4a961e0` and `5dec1a0aee188d7f5d82d4f597b1caede8d585bd` each have a completed successful verification job (build, typecheck, lint, unit tests).
 - Latest project-status commit `37be2560ac79e55101156328797c951d99fdda56` also passed the complete GitHub Actions verification run `45695521267` (build, typecheck, lint, unit tests).
@@ -86,4 +88,4 @@ Branch comparison at the latest status check: 27 commits ahead of `main`, 0 behi
 10. Review the complete diff and obtain explicit owner approval before any Production deployment.
 
 ## Next action
-Continue from `feature/mobile-nav-refinement`; confirm the latest CI run, then inspect/add a keyboard-accessible practice question jump palette if it improves navigation without changing answer/submission logic. Continue dark-mode/accessibility review and perform visual QA on 320/360/375/390/430px when a real browser/device is available. Fix only verified issues, run all checks, and update this file. Do not merge or deploy.
+Continue from `feature/mobile-nav-refinement`; confirm the latest practice navigator CI run, then continue dark-mode/accessibility review and audit remaining Admin grading forms and narrow-screen tables. Perform visual QA on 320/360/375/390/430px when a real browser/device is available. Fix only verified issues, run all checks, and update this file. Do not merge or deploy.
