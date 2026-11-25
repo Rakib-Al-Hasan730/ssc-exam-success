@@ -65,7 +65,11 @@ export function SiteHeader() {
     { to: "/#help", l: t("Help", "সহায়তা"), icon: BookOpen },
     ...(isAdmin ? [{ to: "/admin", l: t("Admin", "অ্যাডমিন"), icon: ShieldCheck }] : []),
   ];
-  const activeDesktopLink = desktopLinks.find(item => pathname === item.to);
+  const activeDesktopLink = desktopLinks.find(item => {
+    if (item.to === "/subjects") return pathname.startsWith("/subjects");
+    if (item.to === "/dashboard") return pathname === "/dashboard" || pathname === "/result";
+    return pathname === item.to;
+  });
   const initial = user?.email?.trim()?.charAt(0)?.toUpperCase() || "S";
   useEffect(() => {
     if (!accountOpen) return;
