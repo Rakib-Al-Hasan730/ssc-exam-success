@@ -151,6 +151,7 @@ function McqPaper({ subject, chapterId, paper, onDone }: { subject: string; chap
   const [answersHydrated, setAnswersHydrated] = useState(!live);
   const saveQueue = useRef<Promise<void>>(Promise.resolve());
   const [feedback, setFeedback] = useState<Record<string, Feedback>>({});
+  const feedbackRequestRef = useRef<Record<string, number>>({});
   const [elapsed, setElapsed] = useState(0);
   const [left, setLeft] = useState(live ? paper.duration_minutes * 60 : 0);
   const [busy, setBusy] = useState(false);
@@ -282,9 +283,13 @@ function McqPaper({ subject, chapterId, paper, onDone }: { subject: string; chap
     answerRef.current = next;
     setAnswers(next);
     if (!live) {
+      const requestId = (feedbackRequestRef.current[q.id] ?? 0) + 1;
+      feedbackRequestRef.current[q.id] = requestId;
       setFeedback(previous => { const nextFeedback = { ...previous }; delete nextFeedback[q.id]; return nextFeedback; });
       const { data, error } = await supabase.rpc("check_practice_answer", { _question_id: q.id, _picked: option });
-      if (!error && data) setFeedback(previous => ({ ...previous, [q.id]: data as unknown as Feedback }));
+      if (!error && data && feedbackRequestRef.current[q.id] === requestId && answerRef.current[q.id] === option) {
+        setFeedback(previous => ({ ...previous, [q.id]: data as unknown as Feedback }));
+      }
     }
   };
   const formatTime = (seconds: number) => `${String(Math.floor(seconds / 60)).padStart(2,"0")}:${String(seconds % 60).padStart(2,"0")}`;
