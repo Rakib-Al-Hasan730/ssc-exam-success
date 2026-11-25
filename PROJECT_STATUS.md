@@ -34,7 +34,8 @@ Changes currently committed on this branch (not merged):
    - Added responsive five-column bottom-navigation sizing and accessible button/touch styling.
    - Keeps the existing brand/theme tokens and safe-area padding.
 
-Latest branch commit: `b26e2fe4dd92e135ec1c9c56148b8427052bcad1`.
+Latest code commit: `b26e2fe4dd92e135ec1c9c56148b8427052bcad1`.
+Latest branch/document commit: `e9f2f5c32cfc81baba27ea286c27843528186b2c`.
 
 ## Testing status
 - The branch edits have NOT yet been run through typecheck, unit tests, production build, or real-device responsive checks.
