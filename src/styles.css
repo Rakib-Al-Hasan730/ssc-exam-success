@@ -7892,3 +7892,41 @@ textarea,select,[contenteditable="true"]) {
     box-shadow: inset 0 1px 0 rgba(255,255,255,.18) !important;
   }
 }
+
+
+/* Exam header: stable two-row layout on phones keeps timer and submit visible. */
+@media (max-width: 767px) {
+  .exam-sticky-header { padding: 10px 12px !important; }
+  .exam-header-row {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    align-items: center !important;
+    gap: 9px !important;
+  }
+  .exam-header-copy {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+  .exam-header-copy h1 {
+    overflow-wrap: anywhere;
+    font-size: 16px !important;
+    line-height: 1.35 !important;
+  }
+  .exam-header-row > div:nth-child(2) {
+    min-width: 0;
+    padding: 7px 10px !important;
+    border-radius: 11px !important;
+  }
+  .exam-header-row > div:nth-child(2) > p:nth-child(2) {
+    font-size: 21px !important;
+    line-height: 1.15 !important;
+  }
+  .exam-header-row > button {
+    grid-column: 2;
+    min-height: 44px !important;
+    padding: 0 11px !important;
+    justify-content: center !important;
+    white-space: nowrap !important;
+    font-size: 12px !important;
+  }
+}
