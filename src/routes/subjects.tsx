@@ -108,12 +108,12 @@ function Subjects() {
           </div>
         </section>
 
-        <section>
+        <section aria-busy={isLoading}>
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <div><p className="eyebrow mb-2">TEST YOUR READINESS</p><h2 className="font-display text-2xl font-extrabold tracking-tight text-primary">{t("Scheduled live exams", "নির্ধারিত লাইভ পরীক্ষা")}</h2><p className="mt-1 text-sm text-muted-foreground">নির্ধারিত সময়ে সবার সঙ্গে পরীক্ষা দাও।</p></div>
             <span className="inline-flex items-center gap-2 rounded-full border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-600"><span className="h-2 w-2 animate-pulse rounded-full bg-rose-500"/><Radio className="h-3.5 w-3.5"/> LIVE ARENA</span>
           </div>
-          {liveExams.length ? <div className="grid gap-4 md:grid-cols-2">{liveExams.map(ex => {
+          {isLoading ? <div role="status" aria-live="polite" className={card + " py-8 text-center text-sm text-muted-foreground"}>{t("Loading scheduled exams…", "নির্ধারিত পরীক্ষা লোড হচ্ছে…")}</div> : error ? <div role="alert" className={card + " py-4 text-sm text-destructive"}>{error.message}</div> : liveExams.length ? <div className="grid gap-4 md:grid-cols-2">{liveExams.map(ex => {
             const start = new Date(ex.starts_at).getTime(), end = new Date(ex.ends_at).getTime();
             const active = now >= start && now <= end;
             const attempt = data?.attempts.find(a => a.exam_id === ex.id);
@@ -124,7 +124,7 @@ function Subjects() {
               </div>
               {attempt?.submitted_at ? <Link to="/result" search={{ id: attempt.id, live: true, timed: false }} className={btnLight + " w-full"}>View result · {Number(attempt.score)} marks <ChevronRight className="h-4 w-4"/></Link> : active ? <Link to="/exam/mcq" search={{ s: sel, chapter: undefined, set: undefined, exam: ex.id, mode: "practice" }} className={btn + " w-full"}><Radio className="h-4 w-4"/>{attempt ? "Resume exam" : "Join live exam"} <ChevronRight className="h-4 w-4"/></Link> : <div className="rounded-xl bg-muted/70 px-4 py-3 text-center text-xs font-medium text-muted-foreground">{attempt ? "তোমার পরীক্ষা শুরু হয়েছে; Resume করে চালিয়ে যাও" : "পরীক্ষা শুরু হলে Join করতে পারবে"}</div>}
             </article>;
-          })}</div> : <div className={card + " py-10 text-center"}><span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-secondary text-primary"><CalendarClock className="h-6 w-6"/></span><p className="mt-3 font-semibold text-primary">এই Subject-এর জন্য বর্তমানে কোনো Scheduled Live Exam নেই।</p><p className="mt-1 text-xs text-muted-foreground">নতুন পরীক্ষা প্রকাশিত হলে এখানে দেখা যাবে।</p></div>}
+          })}</div> : <div role="status" className={card + " py-10 text-center"}><span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-secondary text-primary"><CalendarClock className="h-6 w-6"/></span><p className="mt-3 font-semibold text-primary">এই Subject-এর জন্য বর্তমানে কোনো Scheduled Live Exam নেই।</p><p className="mt-1 text-xs text-muted-foreground">নতুন পরীক্ষা প্রকাশিত হলে এখানে দেখা যাবে।</p></div>}
         </section>
       </div>
 
