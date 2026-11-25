@@ -7274,3 +7274,76 @@ textarea,select,[contenteditable="true"]) {
   .leaderboard-page > * { width:100% !important; min-width:0 !important; margin-top:0 !important; }
   .leaderboard-page-intro { grid-column:1; }
 }
+
+
+/* Final leaderboard layout fix: keep student details horizontal on every screen. */
+.leaderboard-page {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+}
+.leaderboard-page .leaderboard-exam-picker {
+  width: 100% !important;
+  max-width: 760px !important;
+  align-self: center !important;
+}
+.leaderboard-page .leaderboard-results-panel,
+.leaderboard-page .leaderboard-results-panel .live-leaderboard {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+}
+.leaderboard-page .leaderboard-student-list {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+.leaderboard-page .leaderboard-student-card {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  gap: 12px !important;
+}
+.leaderboard-page .leaderboard-rank {
+  flex: 0 0 42px !important;
+  width: 42px !important;
+  height: 42px !important;
+}
+.leaderboard-page .leaderboard-student-card > div:not(.leaderboard-score) {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+.leaderboard-page .leaderboard-student-name,
+.leaderboard-page .leaderboard-position {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  white-space: nowrap !important;
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+  writing-mode: horizontal-tb !important;
+}
+.leaderboard-page .leaderboard-student-name {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+.leaderboard-page .leaderboard-score {
+  flex: 0 0 auto !important;
+  min-width: 76px !important;
+  white-space: nowrap !important;
+  writing-mode: horizontal-tb !important;
+}
+@media (max-width: 767px) {
+  .leaderboard-page .leaderboard-results-panel { padding: 8px !important; }
+  .leaderboard-page .leaderboard-student-list { padding: 8px !important; gap: 9px !important; }
+  .leaderboard-page .leaderboard-student-card { padding: 10px !important; gap: 9px !important; }
+  .leaderboard-page .leaderboard-rank { flex-basis: 36px !important; width: 36px !important; height: 36px !important; font-size: 12px !important; }
+  .leaderboard-page .leaderboard-student-name { font-size: 13px !important; }
+  .leaderboard-page .leaderboard-position { font-size: 10px !important; }
+  .leaderboard-page .leaderboard-score { min-width: 62px !important; padding: 7px 8px !important; }
+  .leaderboard-page .leaderboard-score strong { font-size: 16px !important; }
+  .leaderboard-page .leaderboard-score span { font-size: 9px !important; }
+}
