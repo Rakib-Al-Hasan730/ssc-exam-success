@@ -30,7 +30,7 @@ function Login() {
       </aside>
       <div className="p-5 sm:p-9 lg:p-12">
       <div className="mb-7 flex items-center gap-2 text-sm font-extrabold text-primary md:hidden"><GraduationCap className="h-6 w-6"/> SSC Exam Success</div>
-      <form className="mx-auto grid max-w-md gap-5" onSubmit={async (e) => {
+      <form aria-busy={busy} className="mx-auto grid max-w-md gap-5" onSubmit={async (e) => {
         e.preventDefault();
         const f = new FormData(e.currentTarget);
         const identifier = String(f.get("identifier") ?? "").trim();
