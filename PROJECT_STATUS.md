@@ -267,3 +267,11 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - Commits: `ec09011d8662bf18c5e214d54477e486feda5f03` (Dashboard), `16bd974f4c444810b1f9818247ad785de6349f76` (Practice Exam), `e2621092af8539c49aee8388cea76efde156603f` (Live Exams), `4e1d0eb0c689516b8535cb7a9a6e0709f0f1a6bd` (Leaderboard).
 - These commits and this status update require CI verification. The latest verified pre-pass checkpoint was `cf54d679b708d7ee31c8e4b017ff273c82ecc7fe` with all five CI checks passing in run `45701683707`.
 - Browser/device viewport QA at 320/360/375/390/430px, real keyboard scrolling, and screen-reader testing remain outstanding. No merge, Preview creation, or Production deployment was performed.
+
+## Admin and CQ loading/error announcement refinement (2026-11-26)
+- src/routes/admin.tsx: the top-level Admin data-load error now uses role=alert; expanded Live Exam results loading now uses a polite status announcement. Existing query, retry, grading, and exam-management behavior is unchanged.
+- src/routes/exam/cq.tsx: CQ question loading skeleton now exposes a named status, and the fetch-error panel is announced as an alert. Retry behavior and CQ content queries are unchanged.
+- Commits: 242687f84bbb3dc16af9ffecb47c3a4de264e604 (Admin) and 34f2b3e141ce28152cbb25dd5f5c243c3ab9038e (CQ route).
+- Latest pre-change route accessibility CI runs 45702023154, 45702026986, 45702035102, and 45702042117 completed successfully for Dashboard, Practice, Live Exams, and Leaderboard respectively; project-status update run 45702099646 also completed successfully.
+- New Admin/CQ commits and this documentation update require fresh CI verification. Device/browser viewport checks at 320/360/375/390/430px, keyboard walkthrough, and screen-reader tests remain outstanding.
+- No business logic, scoring, answer visibility, Supabase data/schema/RLS, auth, or dependencies changed. No merge or deployment was performed.
