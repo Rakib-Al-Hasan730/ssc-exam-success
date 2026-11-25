@@ -239,3 +239,11 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - Vercel deployment listing returned HTTP 403 (not authorized) in this session. No deployment, merge, production configuration, Supabase data/schema, authentication, or exam business-logic changes were made.
 - Branch was 86 commits ahead of `main`, 0 behind before the two new code commits; re-check branch comparison after CI.
 - Next: verify CI for the latest code/status commits, continue remaining route-level contrast/overflow review, and perform real viewport/device QA when a browser/device is available. Do not merge or deploy.
+
+## CI recovery and latest checkpoint (2026-11-26)
+- A subsequent account-sheet focus-trigger edit introduced a missing closing brace in the mobile Profile button JSX. GitHub Actions runs `45701421281`, `45701451713`, and `45701458127` failed at the build step with that same parser error; TypeScript, lint, and tests were skipped in those runs.
+- Corrected the malformed JSX in commit `3d4dabf1428339a3cd9f163db6fb68cd7beaa2b2` (`Fix account trigger JSX and focus tracking`). No navigation/auth behavior or business logic changed beyond correctly wiring focus restoration to the activating trigger.
+- Latest verification run `45701553993` completed successfully for `3d4dabf1428339a3cd9f163db6fb68cd7beaa2b2`: Install, Build/route generation, TypeScript, Lint, Unit Tests, and workflow cleanup all passed.
+- CQ upload accessibility/content correction commit: `e333b4f218c31ddfb51575b68f30a0c8740fec7c`; its build passed in run `45701413424`. Result answer-review region commit: `b34e42fb7e54875c91655405c2f6581958ca9e29`; its own build run was affected by the separate site-shell syntax error above, and the corrected combined branch head now passes run `45701553993`.
+- Current branch comparison: 92 commits ahead of `main`, 0 behind. No merge or deployment was performed.
+- This status-document update will trigger another CI run; verify it on the next continuation. Real viewport/device checks at 320/360/375/390/430px, full keyboard walkthrough, and screen-reader testing remain outstanding.
