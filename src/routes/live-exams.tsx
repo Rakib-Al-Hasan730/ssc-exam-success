@@ -106,7 +106,7 @@ function LiveExams() {
         const ended = now > end;
         const leaderboardVisible = !!ex.show_result && ended;
         return <article key={ex.id} className="exam-live-card">
-          <div className="flex flex-wrap items-center justify-between gap-2"><div className="flex items-center gap-2"><span className={`exam-live-status ${attempt?.submitted_at ? "is-done" : active ? "is-live" : "is-upcoming"}`}>{attempt?.submitted_at ? t("COMPLETED","সম্পন্ন") : active ? t("LIVE NOW","চলছে") : ended ? t("FINISHED","শেষ") : t("UPCOMING","আসন্ন")}</span><span className="exam-live-indicator"><i />{t("LIVE EXAM","লাইভ পরীক্ষা")}</span></div><span className="exam-live-duration"><Clock3 />{ex.duration_minutes} min</span></div>
+          <div className="flex flex-wrap items-center justify-between gap-2"><div className="flex items-center gap-2"><span className={`exam-live-status ${attempt?.submitted_at ? "is-done" : active ? "is-live" : "is-upcoming"}`}>{attempt?.submitted_at ? t("COMPLETED","সম্পন্ন") : active ? t("LIVE NOW","চলছে") : ended ? t("FINISHED","শেষ") : t("UPCOMING","আসন্ন")}</span><span className="exam-live-indicator"><Radio className="h-3.5 w-3.5" /><i />{t("LIVE EXAM","লাইভ পরীক্ষা")}</span></div><span className="exam-live-duration"><Clock3 />{ex.duration_minutes} min</span></div>
           <h3>{ex.title}</h3>
           <p className="exam-live-subject">{subjectName(ex.subject,lang)}</p>
           <div className="exam-live-details"><span><CalendarClock />{new Date(ex.starts_at).toLocaleString(lang === "bn" ? "bn-BD" : "en-US")}</span><span>{t("Negative mark", "নেগেটিভ মার্কিং")}: {ex.negative_mark}</span></div>
