@@ -117,7 +117,7 @@ export function SiteHeader() {
       <Link to="/dashboard" aria-current={isProgressActive ? "page" : undefined} className={`mobile-bottom-nav-item ${isProgressActive ? "is-active" : ""}`}><span className="mobile-bottom-nav-icon"><BarChart3 size={21}/></span><span>{t("Progress", "অগ্রগতি")}</span></Link>
       <button type="button" onClick={(event) => { accountOpenerRef.current = event.currentTarget; setAccountOpen(true); }} aria-expanded={accountOpen} className={`mobile-bottom-nav-item ${accountOpen ? "is-active" : ""}`} aria-label={t("Open profile menu", "প্রোফাইল মেনু খুলুন")}><span className="mobile-bottom-nav-icon"><UserRound size={21}/></span><span>{t("Profile", "প্রোফাইল")}</span></button>
     </nav>}
-    {showBackToTop && <button type="button" className="site-back-to-top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label={t("Back to top", "উপরে ফিরে যাও")}><ArrowUp className="h-4 w-4" /><span>{t("Top", "উপরে")}</span></button>}
+    {showBackToTop && <button type="button" className="site-back-to-top" onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })} aria-label={t("Back to top", "উপরে ফিরে যাও")}><ArrowUp className="h-4 w-4" /><span>{t("Top", "উপরে")}</span></button>}
   </>);
 }
 
