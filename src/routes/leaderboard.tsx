@@ -52,8 +52,8 @@ function LeaderboardPage() {
         <span className="rounded-full border border-indigo-100 bg-white px-3 py-1.5 text-xs font-bold text-indigo-700 dark:border-slate-600 dark:bg-slate-800 dark:text-indigo-200">{number(exams.length)} {t("published", "প্রকাশিত")}</span>
       </section>
 
-      {isLoading ? <div className="skeleton h-48 rounded-2xl" />
-      : error ? <div className="error-state">{error.message}</div>
+      {isLoading ? <div role="status" aria-label={t("Loading leaderboard", "লিডারবোর্ড লোড হচ্ছে")} className="skeleton h-48 rounded-2xl" />
+      : error ? <div className="error-state" role="alert">{error.message}</div>
       : exams.length ? <>
         <section className="leaderboard-exam-picker rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-700 dark:bg-slate-900">
           <label htmlFor="leaderboard-exam-select" className="mb-2 block text-sm font-extrabold text-slate-800 dark:text-slate-100">{t("Select examination", "পরীক্ষা নির্বাচন করো")}</label>
