@@ -82,7 +82,7 @@ function LiveExams() {
   const liveExams = useMemo(() => (data?.exams ?? []).filter(ex => {
     const ended = new Date(ex.ends_at).getTime() < now;
     const attempt = data?.attempts.find(item => item.exam_id === ex.id);
-    return !ended || !!attempt?.submitted_at || (ex.show_result && ended);
+    return !ended || !!attempt || (ex.show_result && ended);
   }), [data?.exams, data?.attempts, now]);
   const activeCount = liveExams.filter(ex => now >= new Date(ex.starts_at).getTime() && now <= new Date(ex.ends_at).getTime()).length;
   return <>
