@@ -316,3 +316,12 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - `src/components/site-shell.tsx`: Back-to-top now uses immediate scrolling when the user requests reduced motion, while retaining smooth scrolling for other users. Navigation destinations and layout are unchanged. Commit: `d01d82c50545f5b89b87fd69a5d2724ce669f08e`.
 - Practice and Live Exam loading refinements previously passed CI (runs `45703201313`, `45703228450`); CI for the Subject Explorer and reduced-motion changes is pending and must be checked before marking verified.
 - No dependencies, database/schema, auth, exam scoring/submission logic, or production deployment changed. Browser/device visual QA at 320/360/375/390/430px, keyboard walkthrough, and screen-reader testing remain outstanding.
+
+
+## Leaderboard announcement and final CI checkpoint (2026-11-26)
+- Confirmed GitHub Actions run 45703615674 passed all verification steps for the site-shell reduced-motion update; run 45703635952 also passed for its status-document checkpoint.
+- `src/routes/leaderboard.tsx`: added a polite live announcement to the existing loading status and exposed the genuine no-published-results state as a status region. Exam selection, ranking query, and result rendering are unchanged.
+- Dashboard source review: statistics remain skeletoned while attempts load; loading/error/empty result states are distinguished; the recent-history table remains keyboard-focusable and horizontally scrollable. No additional change was justified in this pass.
+- Leaderboard announcement commit: `40bd71b1d4befce08157a0bb54a3c5c274c03ade`. Its CI and this documentation checkpoint require verification.
+- No database/schema, authentication, scoring, answer visibility, dependencies, merge, or deployment changes. Real-device viewport checks (320/360/375/390/430px), keyboard walkthrough, and screen-reader testing remain outstanding.
+- Next: verify CI for the leaderboard and documentation commits, then continue remaining route/component audit. Do not merge or deploy.
