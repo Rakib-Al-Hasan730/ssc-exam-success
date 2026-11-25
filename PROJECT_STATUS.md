@@ -63,6 +63,8 @@ Branch comparison at the latest status check: 38 commits ahead of `main`, 0 behi
 - `src/styles.css`: added responsive 5/8/10-column navigator layout, bounded scroll area, visible keyboard focus and reduced-motion support.
 
 ## Testing status
+- GitHub Actions run `45696432668` passed build + route generation, typecheck, lint and unit tests for the latest project-status commit `a73d353d435c75850a1d2144ec81d6f8b90a4f19`.
+- GitHub Actions runs `45696290176` and `45696300487` passed for the Admin delete-dialog accessibility and audit/status updates. All recent Admin, exam-timer, practice navigator and documentation commits have successful verification runs.
 - GitHub Actions run `45696128601` passed build + route generation, typecheck, lint and unit tests for commit `32e14b9deb18bf112be296341647627bde652408`.
 - Verification for the latest practice navigator commits `c3e47dfa2008f2f67aba3fd1cf5ccbaf192aad66` and `5004b81ddb435c59266742949a3d0dee41aced1d` was running at the time of this update; confirm the newest run before treating them as verified.
 - GitHub Actions run `45694872271` passed build + route generation, typecheck, lint and unit tests for commit `eccd882227bd71737ff35709d086ef608e72ff84`.
@@ -70,7 +72,7 @@ Branch comparison at the latest status check: 38 commits ahead of `main`, 0 behi
 - Latest project-status commit `37be2560ac79e55101156328797c951d99fdda56` also passed the complete GitHub Actions verification run `45695521267` (build, typecheck, lint, unit tests).
 - Real-device responsive checks at 320, 360, 375, 390 and 430px have NOT been performed; source inspection is not a substitute for visual QA.
 - Earlier GitHub combined status checks reported Vercel build-rate-limit failures; this does not establish a source-code failure.
-- The only listed Vercel preview for this branch is CANCELED; no preview or production deployment is being requested.
+- The latest Vercel preview record inspected for this branch is CANCELED; no preview or production deployment is being requested.
 - Do not describe the branch as tested or complete until these checks pass.
 - Automatic Vercel Preview builds triggered by branch pushes were cancelled to honour the owner's request to avoid deployments while work is in progress.
 - No intentional database or production-data changes were made on the feature branch.
@@ -96,6 +98,6 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - `src/styles.css`: added dark-theme contrast overrides for Admin cards, filters, form fields, tabs, alerts, empty states and delete dialog; also added narrow-phone form sizing and 44px touch targets.
 - `src/routes/exam/mcq.tsx`: timed chapter and scheduled exam timers now expose timer semantics; answered-question progress bars expose accessible progress values. These are presentation/accessibility attributes only.
 - Practice exam navigator was added in commits `c3e47dfa2008f2f67aba3fd1cf5ccbaf192aad66` and `5004b81ddb435c59266742949a3d0dee41aced1d`; users can jump to a question and see current/answered/unanswered states. No scoring or submission behavior changed.
-- Current branch head before this status update: `4c3a2c5cc780d8ae9d0a8bf6ec7b78a6d8524582`; branch is 38 commits ahead of `main`, 0 behind. The merge base remains `a21e88d944026422fef5ee9f02ff541ae6d0e8cd`.
+- Latest verified code/status checkpoint before this update: `a73d353d435c75850a1d2144ec81d6f8b90a4f19`; branch is 38 commits ahead of `main`, 0 behind. The merge base remains `a21e88d944026422fef5ee9f02ff541ae6d0e8cd`.
 - Verification runs for the practice navigator commits `c3e47dfa2008f2f67aba3fd1cf5ccbaf192aad66` and `5004b81ddb435c59266742949a3d0dee41aced1d` passed. Verification for the semantic exam timer commit `36294f60397f933b564a2772344e6945069d6161` passed. Runs for the delete-dialog commit `785b239c450a0c9cf01c23164316feaa347c3a03` and status commit `4c3a2c5cc780d8ae9d0a8bf6ec7b78a6d8524582` were still running at the time of this update; check the newest run before declaring the branch fully verified.
 - Real-device visual checks at 320/360/375/390/430px remain outstanding. No production deployment or merge was performed.
