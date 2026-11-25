@@ -46,7 +46,7 @@ function Leaderboard({ examId }: { examId: string }) {
       : error ? <p className="px-4 py-5 text-sm text-rose-700">{t("Leaderboard could not be loaded.", "লিডারবোর্ড লোড করা যায়নি।")}</p>
       : data?.length ? (
         <div className="divide-y divide-slate-100">
-          {data.map((entry, index) => (
+          {data.map(entry => (
             <div key={entry.student_name} className={`flex items-center gap-3 px-4 py-3 ${entry.is_me ? "bg-blue-100/75 ring-1 ring-inset ring-blue-200" : "bg-white/65"}`}>
               <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl text-sm font-black tabular-nums ${entry.rank === 1 ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-600"}`}>{number(entry.rank)}</span>
               <div className="min-w-0 flex-1">
