@@ -7822,3 +7822,47 @@ textarea,select,[contenteditable="true"]) {
 @media (prefers-reduced-motion: reduce) {
   .mobile-bottom-nav-item { transition: none !important; }
 }
+
+
+/* Mobile chapter library: portrait cards with a clear reading hierarchy. */
+@media (max-width: 767px) {
+  .chapter-library-card {
+    aspect-ratio: 3 / 4 !important;
+    min-height: 0 !important;
+    height: auto !important;
+    padding: 12px !important;
+    border-radius: 17px !important;
+    justify-content: flex-start !important;
+  }
+  .chapter-library-card .chapter-card-header { flex: 0 0 auto; }
+  .chapter-library-card .chapter-card-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    margin-top: 13px !important;
+    font-size: clamp(14px, 4vw, 17px) !important;
+    line-height: 1.45 !important;
+  }
+  .chapter-library-card .chapter-card-subtitle {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    font-size: 10px !important;
+  }
+  .chapter-library-card .chapter-card-count {
+    margin-top: auto !important;
+    padding-top: 10px !important;
+    align-items: flex-start !important;
+    line-height: 1.4 !important;
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 359px) {
+  .chapter-library-card { padding: 10px !important; }
+  .chapter-library-card .chapter-card-title { font-size: 13px !important; }
+  .chapter-library-card .chapter-card-count { font-size: 10px !important; }
+}
