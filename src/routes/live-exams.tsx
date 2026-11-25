@@ -21,7 +21,7 @@ export const Route = createFileRoute("/live-exams")({
   component: () => <RequireAuth><LiveExams /></RequireAuth>,
 });
 
-function Leaderboard({ examId }: { examId: string }) {
+export function Leaderboard({ examId }: { examId: string }) {
   const { t, lang } = useLang();
   const { data, isLoading, error } = useQuery({
     queryKey: ["live-exam-leaderboard", examId],
