@@ -170,7 +170,7 @@ function Home() {
 
 
       <section className="home-founder-section page-container py-14 sm:py-18">
-        <div className="home-founder-about grid items-center gap-8 overflow-hidden rounded-[1.8rem] border border-slate-200/70 bg-white/85 p-5 shadow-[0_18px_55px_-35px_rgba(20,40,80,.28)] backdrop-blur sm:grid-cols-[minmax(220px,.72fr)_1.28fr] sm:gap-10 sm:p-8 lg:p-10">
+        <div className="home-founder-about grid items-center gap-8 overflow-hidden rounded-[1.8rem] border border-slate-200/70 bg-white/85 p-5 shadow-[0_18px_55px_-35px_rgba(20,40,80,.28)] backdrop-blur sm:grid-cols-[minmax(260px,1fr)_1.1fr] sm:gap-10 sm:p-8 lg:p-10">
           <div className="home-founder-about-image overflow-hidden rounded-[1.35rem]">
             <img src="/rakib-portrait.webp" alt="Founder of RAKIB’S EDUCATION" className="aspect-[4/5] w-full object-cover object-[center_35%]" loading="lazy" />
           </div>
