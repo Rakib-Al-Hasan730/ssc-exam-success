@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarClock, CheckCircle2, ChevronRight, Clock3, Radio } from "lucide-react";
+import { CalendarClock, CheckCircle2, ChevronRight, Clock3, Radio, Trophy } from "lucide-react";
 import { useMemo } from "react";
 import { useLang } from "@/lib/i18n";
 import { subjectName } from "@/lib/data";
@@ -8,10 +8,59 @@ import { supabase } from "@/integrations/supabase/client";
 import { RequireAuth, useAuth } from "@/hooks/use-auth";
 import { PageTitle, btn, btnLight, meta } from "@/components/site-shell";
 
+type LeaderboardEntry = {
+  rank: number;
+  student_name: string;
+  score: number;
+  total: number;
+  is_me: boolean;
+};
+
 export const Route = createFileRoute("/live-exams")({
   head: () => meta("Live Exams", "Join scheduled SSC live examinations and review your results."),
   component: () => <RequireAuth><LiveExams /></RequireAuth>,
 });
+
+function Leaderboard({ examId }: { examId: string }) {
+  const { t, lang } = useLang();
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["live-exam-leaderboard", examId],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("get_live_exam_leaderboard", { _exam_id: examId });
+      if (error) throw error;
+      return (Array.isArray(data) ? data : []) as LeaderboardEntry[];
+    },
+  });
+  const number = (value: number) => new Intl.NumberFormat(lang === "bn" ? "bn-BD" : "en-US").format(value);
+
+  return (
+    <section className="live-leaderboard mt-4 overflow-hidden rounded-2xl border border-amber-200/70 bg-gradient-to-br from-amber-50 via-white to-blue-50">
+      <div className="flex items-center gap-3 border-b border-amber-100 px-4 py-3">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-100 text-amber-700"><Trophy className="h-5 w-5" /></span>
+        <div className="min-w-0">
+          <h4 className="font-extrabold text-slate-900">{t("Exam Leaderboard", "পরীক্ষার লিডারবোর্ড")}</h4>
+          <p className="text-xs text-slate-500">{t("Names and personal details are hidden.", "শিক্ষার্থীদের পরিচয় ও ব্যক্তিগত তথ্য গোপন রাখা হয়েছে।")}</p>
+        </div>
+      </div>
+      {isLoading ? <p className="px-4 py-5 text-sm text-slate-500">{t("Loading ranking…", "র‍্যাঙ্কিং লোড হচ্ছে…")}</p>
+      : error ? <p className="px-4 py-5 text-sm text-rose-700">{t("Leaderboard could not be loaded.", "লিডারবোর্ড লোড করা যায়নি।")}</p>
+      : data?.length ? (
+        <div className="divide-y divide-slate-100">
+          {data.map((entry, index) => (
+            <div key={entry.student_name} className={`flex items-center gap-3 px-4 py-3 ${entry.is_me ? "bg-blue-100/75 ring-1 ring-inset ring-blue-200" : "bg-white/65"}`}>
+              <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl text-sm font-black tabular-nums ${entry.rank === 1 ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-600"}`}>{number(entry.rank)}</span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-bold text-slate-800">{entry.student_name}{entry.is_me ? <span className="ml-2 rounded-full bg-blue-600 px-2 py-0.5 text-[10px] font-extrabold text-white">{t("YOU", "তুমি")}</span> : null}</p>
+                <p className="text-xs text-slate-500">{t("Position", "অবস্থান")} #{number(entry.rank)}</p>
+              </div>
+              <p className="shrink-0 text-sm font-extrabold tabular-nums text-slate-900">{number(Number(entry.score))}<span className="font-semibold text-slate-400"> / {number(Number(entry.total))}</span></p>
+            </div>
+          ))}
+        </div>
+      ) : <p className="px-4 py-5 text-sm text-slate-500">{t("No submitted results yet.", "এখনো কোনো জমা দেওয়া ফলাফল নেই।")}</p>}
+    </section>
+  );
+}
 
 function LiveExams() {
   const { t, lang } = useLang();
@@ -21,7 +70,7 @@ function LiveExams() {
     enabled: !!user?.id,
     queryFn: async () => {
       const [exams, attempts] = await Promise.all([
-        supabase.from("live_exams").select("id, title, subject, duration_minutes, starts_at, ends_at, negative_mark").eq("status", "published").order("starts_at").limit(100),
+        supabase.from("live_exams").select("id, title, subject, duration_minutes, starts_at, ends_at, negative_mark, show_result").eq("status", "published").order("starts_at", { ascending: false }).limit(100),
         supabase.from("live_exam_attempts").select("id, exam_id, submitted_at, score").eq("user_id", user!.id),
       ]);
       if (exams.error) throw exams.error;
@@ -30,10 +79,11 @@ function LiveExams() {
     },
   });
   const now = Date.now();
-  const liveExams = useMemo(() => (data?.exams ?? []).filter(ex =>
-    new Date(ex.ends_at).getTime() >= now ||
-    data?.attempts.some(attempt => attempt.exam_id === ex.id && !attempt.submitted_at)
-  ), [data?.exams, data?.attempts, now]);
+  const liveExams = useMemo(() => (data?.exams ?? []).filter(ex => {
+    const ended = new Date(ex.ends_at).getTime() < now;
+    const attempt = data?.attempts.find(item => item.exam_id === ex.id);
+    return !ended || !!attempt?.submitted_at || (ex.show_result && ended);
+  }), [data?.exams, data?.attempts, now]);
   const activeCount = liveExams.filter(ex => now >= new Date(ex.starts_at).getTime() && now <= new Date(ex.ends_at).getTime()).length;
   return <>
     <PageTitle title={t("Live Examination Arena", "লাইভ পরীক্ষা")} sub={t("Join a scheduled exam when it opens. Your submitted results remain available in your dashboard.", "নির্ধারিত পরীক্ষা চালু হলে অংশ নাও। জমা দেওয়া ফলাফল Dashboard-এ পাবে।")} />
@@ -50,14 +100,19 @@ function LiveExams() {
         const attempt = data?.attempts.find(a => a.exam_id === ex.id);
         const resumable = !!attempt && !attempt.submitted_at;
         const active = resumable || (now >= start && now <= end);
+        const ended = now > end;
+        const leaderboardVisible = !!ex.show_result && ended;
         return <article key={ex.id} className="exam-live-card">
-          <div className="flex items-center justify-between gap-3"><span className={`exam-live-status ${attempt?.submitted_at ? "is-done" : active ? "is-live" : "is-upcoming"}`}>{attempt?.submitted_at ? t("COMPLETED","সম্পন্ন") : active ? t("LIVE NOW","চলছে") : t("UPCOMING","আসন্ন")}</span><span className="exam-live-duration"><Clock3 />{ex.duration_minutes} min</span></div>
+          <div className="flex items-center justify-between gap-3"><span className={`exam-live-status ${attempt?.submitted_at ? "is-done" : active ? "is-live" : "is-upcoming"}`}>{attempt?.submitted_at ? t("COMPLETED","সম্পন্ন") : active ? t("LIVE NOW","চলছে") : ended ? t("FINISHED","শেষ") : t("UPCOMING","আসন্ন")}</span><span className="exam-live-duration"><Clock3 />{ex.duration_minutes} min</span></div>
           <h3>{ex.title}</h3>
           <p className="exam-live-subject">{subjectName(ex.subject,lang)}</p>
           <div className="exam-live-details"><span><CalendarClock />{new Date(ex.starts_at).toLocaleString(lang === "bn" ? "bn-BD" : "en-US")}</span><span>{t("Negative mark", "নেগেটিভ মার্কিং")}: {ex.negative_mark}</span></div>
           {attempt?.submitted_at ? <Link to="/result" search={{id:attempt.id,live:true,timed:false}} className={btnLight+" w-full"}><CheckCircle2 />{t("View result", "ফলাফল দেখো")} · {Number(attempt.score)}</Link>
           : active ? <Link to="/exam/mcq" search={{s:ex.subject,chapter:undefined,set:undefined,exam:ex.id,mode:"practice"}} className={btn+" w-full"}><Radio />{attempt ? t("Resume exam","পরীক্ষা চালিয়ে যাও") : t("Join live exam","পরীক্ষায় অংশ নাও")}<ChevronRight /></Link>
-          : <div className="exam-live-wait">{t("The join button will appear when the exam opens.", "পরীক্ষা শুরু হলে অংশ নেওয়ার অপশন আসবে।")}</div>}
+          : !ended ? <div className="exam-live-wait">{t("The join button will appear when the exam opens.", "পরীক্ষা শুরু হলে অংশ নেওয়ার অপশন আসবে।")}</div>
+          : <div className="exam-live-wait">{t("This exam has ended.", "এই পরীক্ষার সময় শেষ হয়েছে।")}</div>}
+          {leaderboardVisible && <Leaderboard examId={ex.id} />}
+          {ended && !leaderboardVisible && <p className="mt-3 text-xs text-slate-500">{t("Results and leaderboard will appear here after the admin publishes them.", "Admin ফলাফল প্রকাশ করলে এখানে লিডারবোর্ড দেখা যাবে।")}</p>}
         </article>;
       })}</div>
       : <div className="empty-state"><span className="empty-state-icon"><CalendarClock /></span><h3>{t("No scheduled exams right now", "এই মুহূর্তে কোনো নির্ধারিত পরীক্ষা নেই")}</h3><p>{t("Published live exams will appear here. You can practise by subject in the meantime.", "প্রকাশিত Live Exam এখানে দেখা যাবে। এর মধ্যে বিষয়ভিত্তিক অনুশীলন করতে পারো।")}</p><Link to="/exams" className={btn+" mt-4"}>{t("Explore practice", "অনুশীলন দেখো")}<ChevronRight /></Link></div>}
