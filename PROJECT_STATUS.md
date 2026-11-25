@@ -134,3 +134,10 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - `src/routes/admin.tsx` commit `66f35e0933a9b1eae80b555ca12e918cd42ca078`: made the horizontally scrollable live-exam results table a named, keyboard-focusable region; added explicit column scopes. Data and ranking logic are unchanged.
 - Current CI for these two latest commits must be checked before treating them as verified. Previous latest checkpoint `8b1738ac3dd51c8f74e0ecaf183353b384882828` passed Build, TypeScript, Lint and Unit Tests (run `45697024844`).
 - Real-device and browser visual QA remain outstanding; this is a source-level narrow-width refinement, not a claim of device verification.
+
+
+## Admin CQ grading mobile refinement (2026-11-26)
+- Confirmed GitHub Actions run `45697629839` for checkpoint `f8740083f31254b4e5ad048e12d64c35d4241436` completed successfully. The immediately preceding Result and Admin table commits (`f71130f`, `66f35e0`) also completed successfully; Build, TypeScript, Lint and Unit Tests passed.
+- `src/routes/admin.tsx` commit `454a0ceae217f2b926def3b6f03bc677ffb9dfa4`: redesigned CQ submission entries as narrow-width-safe semantic article cards; grouped student/submission metadata; made file-open actions explicit non-submit buttons; added visible labels for marks and teacher feedback; preserved existing signed-URL and grading handlers.
+- `src/styles.css` commit `a332ddf847b75b362516678f0f11e87871e295f9`: added responsive single-column grading form on mobile, status pills for pending/graded submissions, dark-mode contrast, and safe text wrapping. No grading rules, database queries, or schema changed.
+- The two new Admin commits require their own CI completion check. No real-device visual testing has been performed. No merge or Production deployment was performed.
