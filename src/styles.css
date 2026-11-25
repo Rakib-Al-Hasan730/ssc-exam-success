@@ -8285,3 +8285,43 @@ textarea,select,[contenteditable="true"]) {
 .dark .result-page .bg-emerald-50\/80 { background:#12372D!important; }
 .dark .result-page .text-emerald-700 { color:#86EFAC!important; }
 .dark .result-page .text-rose-700 { color:#FDA4AF!important; }
+
+
+/* Admin CQ submission cards and grading controls. */
+.admin-submission-item { overflow-wrap:anywhere; }
+.admin-submission-status {
+  display:inline-flex;
+  align-items:center;
+  min-height:26px;
+  border:1px solid #CBD5E1;
+  border-radius:999px;
+  padding:3px 10px;
+  color:#475569;
+  background:#F1F5F9;
+  font-size:11px;
+  font-weight:750;
+}
+.admin-submission-status[data-status="graded"] {
+  border-color:#86EFAC;
+  color:#166534;
+  background:#F0FDF4;
+}
+.admin-grade-form { align-items:end; }
+.admin-grade-form input { min-width:0; width:100%; }
+.dark .admin-submission-item { border-color:#2B405D!important; }
+.dark .admin-submission-status {
+  border-color:#405570;
+  color:#D6E3F2;
+  background:#172B45;
+}
+.dark .admin-submission-status[data-status="graded"] {
+  border-color:#27634B;
+  color:#BBF7D0;
+  background:#12372D;
+}
+@media (max-width: 639px) {
+  .admin-submissions-card { padding:16px!important; }
+  .admin-grade-form { grid-template-columns:minmax(0,1fr); }
+  .admin-grade-form button { width:100%; }
+  .admin-submission-item { padding-block:16px; }
+}
