@@ -48,8 +48,8 @@ function PracticeExams() {
         <label className="exam-hub-search"><Search /><input value={search} onChange={e => setSearch(e.target.value)} placeholder={t("Find a subject", "বিষয় খুঁজুন")} aria-label={t("Find a subject", "বিষয় খুঁজুন")} /></label>
       </section>
       {isLoading ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{[1,2,3,4,5,6].map(n => <div key={n} className="skeleton h-44" />)}</div>
-      : error ? <div className="error-state">{error.message}</div>
-      : !filtered.length ? <div className="empty-state">{t("No subjects match your search.", "কোনো বিষয় পাওয়া যায়নি।")}</div>
+      : error ? <div className="error-state" role="alert">{error.message}</div>
+      : !filtered.length ? <div className="empty-state" role="status">{t("No subjects match your search.", "কোনো বিষয় পাওয়া যায়নি।")}</div>
       : <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{filtered.map((subject,index) => {
         const chapterCount = data?.chapters.filter(ch => ch.subject === subject.id).length ?? 0;
         const questionCount = data?.questions[subject.id] ?? 0;
