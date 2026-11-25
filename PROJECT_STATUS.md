@@ -294,3 +294,11 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - Commits: `b0a33a5e0dd25ff2970cd62d645fa290a78022bf` (Chapter mode) and `1c96def869b5ac634fb726a05cdf86240c947b51` (Chapter explorer).
 - CI for these commits, the Login/Registration commits, and this status update must be checked before marking this checkpoint verified. No dependencies, database/schema, authentication, scoring, or submission logic changed.
 - Visual QA at 320/360/375/390/430px, keyboard walkthrough, and screen-reader testing remain outstanding. No merge or Production deployment was performed.
+
+
+## Practice and live-exam loading accessibility continuation (2026-11-26)
+- `src/routes/exams.tsx`: the practice subject skeleton now announces loading through a named polite status region.
+- `src/routes/live-exams.tsx`: the live-exam list skeleton announces loading; the shared leaderboard loading and error messages are exposed as status/alert regions. Existing exam queries, rankings, and participation flows are unchanged.
+- Commits: `2bf78c2cb103e8163dd7eadaff063461616e77bc` (Practice hub) and `b3e8d25f72c248666be28777d3f13dcb26166530` (Live exams).
+- CI: practice hub run `45703201313` was in progress at the time of this note; confirm both application commits' checks before marking this checkpoint verified. The previous Login, Registration, Chapter Explorer, and Chapter Mode commits all passed CI.
+- No dependencies, schema/database, authentication configuration, exam scoring/submission logic, or production deployment changed. No browser or physical-device visual checks have been performed; responsive viewport, keyboard, and screen-reader QA remain outstanding.
