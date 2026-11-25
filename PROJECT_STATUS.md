@@ -121,3 +121,9 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - Latest inspected branch head: `dec4aa4c27f3216eaf32b6eb4f91aad7ce59b6d3`; branch 45 commits ahead of `main`, 0 behind. No merge, production deploy, database, or auth changes.
 - Remaining limitations: no real-browser or physical-device visual QA has been performed. Dark-mode improvements are source-reviewed and CI-checked, not visually signed off.
 - Next: confirm the latest CI conclusion, inspect result-page mobile overflow and Admin grading/submission tables, then continue contrast and keyboard-accessibility review. Update this file before ending the next work session.
+
+
+## Preview and verification note (2026-11-26)
+- The Git-connected Vercel integration automatically started a feature-branch Preview for `095759b1b967878b63e3124682508cd9e3821ce8`. A cancel request returned `deployment_not_canceled` because the build had already reached READY. This is not Production and has not been promoted or assigned the production domain. Do not treat this as an intentional release.
+- CI run `45696782494` completed successfully for result page commit `dec4aa4c27f3216eaf32b6eb4f91aad7ce59b6d3`.
+- CI for the current project-status commit `c17aab436d0ff9d3a5e4a28a1f1c9dc825662351` was still running at the time of this note. Check the latest run before treating the branch head as fully verified.
