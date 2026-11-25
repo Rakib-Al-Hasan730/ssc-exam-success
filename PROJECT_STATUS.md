@@ -188,3 +188,13 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - No browser, screen-reader, or physical-device visual testing has been performed. No exam scoring/submission logic, database schema/data, auth, production config, or deployment target was changed.
 - No merge to `main` or intentional Preview/Production deployment was performed.
 - Next: verify latest CI; continue auditing MCQ result/review and remaining admin table responsiveness, then refresh this status file. Real-device checks at 320/360/375/390/430px remain outstanding.
+
+
+## Result and admin responsive audit (2026-11-26)
+- `src/routes/result.tsx`: added dark-mode-specific contrast for correct/incorrect summary cards, answer-review answer states, and leaderboard rank badges. No score calculation, result retrieval, leaderboard query, or review data behavior changed.
+- `src/routes/admin.tsx`: long MCQ question text and chapter titles now wrap inside their rows; chapter MCQ counts remain fixed-width, and long student names in the live results table can wrap rather than force extra width. Existing horizontally scrollable live-results table and keyboard-focusable region retained.
+- Commits: `9a9aa5e5371710674ba33c1082e2228e33610c21` (result dark mode), `1fc3eabf1d9513cd297c3a595c06ac5040a0010d` (admin row wrapping).
+- Result dark-mode commit CI run `45699954511` was in progress at last check (dependency install passed; build/type/lint/tests pending). Admin row wrapping commit was pushed after that run; check the newest Actions run before treating both commits as verified.
+- No browser/physical-device visual testing or screen-reader testing has been performed. No exam scoring/submission behavior, Supabase schema/data, auth, production settings, or deployment target changed.
+- No merge to `main`, manual deployment, or promotion was performed.
+- Next: verify CI for the result/admin commits; continue review of form semantics, button types, keyboard focus, and remaining responsive layouts. Device-width checks at 320/360/375/390/430px remain outstanding.
