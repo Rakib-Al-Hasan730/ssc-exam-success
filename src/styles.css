@@ -7449,3 +7449,78 @@ textarea,select,[contenteditable="true"]) {
   }
   .live-leaderboard .leaderboard-score { min-width: 66px !important; padding: 6px 7px !important; }
 }
+
+
+/* Stable three-column leaderboard layout: rank, student details, score. */
+.live-leaderboard .leaderboard-student-list {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+.live-leaderboard .leaderboard-student-card {
+  display: grid !important;
+  grid-template-columns: 40px minmax(0, 1fr) minmax(72px, auto) !important;
+  align-items: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  writing-mode: horizontal-tb !important;
+}
+.live-leaderboard .leaderboard-rank {
+  display: grid !important;
+  place-items: center !important;
+  width: 40px !important;
+  min-width: 40px !important;
+  height: 40px !important;
+  white-space: nowrap !important;
+  word-break: keep-all !important;
+}
+.live-leaderboard .leaderboard-student-card > div:not(.leaderboard-score) {
+  min-width: 0 !important;
+  width: 100% !important;
+}
+.live-leaderboard .leaderboard-student-name,
+.live-leaderboard .leaderboard-position,
+.live-leaderboard .leaderboard-score,
+.live-leaderboard .leaderboard-score strong,
+.live-leaderboard .leaderboard-score span {
+  writing-mode: horizontal-tb !important;
+  text-orientation: mixed !important;
+  white-space: nowrap !important;
+  word-break: keep-all !important;
+  overflow-wrap: normal !important;
+}
+.live-leaderboard .leaderboard-student-name {
+  display: block !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  line-height: 1.4 !important;
+}
+.live-leaderboard .leaderboard-position {
+  display: block !important;
+  line-height: 1.4 !important;
+}
+.live-leaderboard .leaderboard-score {
+  min-width: 72px !important;
+  width: auto !important;
+  justify-self: end !important;
+  text-align: right !important;
+}
+@media (max-width: 380px) {
+  .live-leaderboard .leaderboard-student-card {
+    grid-template-columns: 34px minmax(0, 1fr) 64px !important;
+    gap: 7px !important;
+    padding: 9px !important;
+  }
+  .live-leaderboard .leaderboard-rank {
+    width: 34px !important;
+    min-width: 34px !important;
+    height: 34px !important;
+    font-size: 12px !important;
+  }
+  .live-leaderboard .leaderboard-score {
+    min-width: 64px !important;
+    padding: 6px !important;
+  }
+}
