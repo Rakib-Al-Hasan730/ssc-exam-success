@@ -402,3 +402,12 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - Branch head changed during this session to `d436461b8df0f72387abced7830983b068ad585b` before this change was applied; re-fetched the latest file and applied the update on the same feature branch. Re-check branch head after this checkpoint.
 - No database/schema, auth, exam logic, dependencies, merge, or Production deployment changes. Browser/device visual QA and keyboard/screen-reader walkthroughs remain outstanding.
 - Next: verify CI for this update and its status checkpoint; continue auditing route/component states and responsive/dark-mode behavior. Do not merge or deploy.
+
+
+## Leaderboard accessibility verification and route audit (2026-11-26)
+- Confirmed GitHub Actions run `45705924692` passed for live-exam leaderboard empty-state accessibility commit `cda22eec53a5a61be058eb1f9fd81d6002275767`: Build/route generation, TypeScript, Lint, and Unit Tests all passed.
+- Confirmed status-document checkpoint run `45705948314` passed for commit `08207ba2f9d8723d21f6c9664eea65817bdbf121`.
+- Additional source review of `leaderboard.tsx`, `result.tsx`, `dashboard.tsx`, `subjects.tsx`, chapter routes, homepage and Admin found existing loading/error/empty-state semantics and responsive table/focus handling in the reviewed areas. No further change was justified in this pass; no app code changed after the verified live-exam fix.
+- Current branch head: `08207ba2f9d8723d21f6c9664eea65817bdbf121`; comparison: 140 commits ahead of `main`, 0 behind.
+- No merge, Production deployment, database/schema, authentication, exam scoring/answer-visibility, or dependency changes. Browser/device visual QA at 320/360/375/390/430px, keyboard walkthrough, and screen-reader testing remain outstanding.
+- Next: continue auditing remaining routes/components and perform visual/keyboard checks when a real browser/device is available. Do not merge or deploy.
