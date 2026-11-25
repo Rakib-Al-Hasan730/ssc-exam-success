@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { CalendarCheck, Trophy } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { RequireAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
