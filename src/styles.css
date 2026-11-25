@@ -7617,7 +7617,7 @@ textarea,select,[contenteditable="true"]) {
 .mcq-question-card .mcq-option.practice-correct > span:first-child,
 .mcq-question-card .mcq-option.practice-answer-correct > span:first-child { color: #047857 !important; }
 .mcq-question-card .mcq-option.practice-wrong > span:first-child { color: #BE123C !important; }
-.mcq-question-card .mcq-option.live-selected > span:first-child { color: #1D4ED8 !important; }
+.mcq-question-card .mcq-option.live-selected > span:first-child { color: #2563EB !important; }
 .mcq-question-card .mcq-option:focus-visible {
   outline: 3px solid rgba(59,130,246,.38) !important;
   outline-offset: 2px !important;
