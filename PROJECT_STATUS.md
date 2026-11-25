@@ -392,3 +392,13 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - Latest confirmed branch comparison: `feature/mobile-nav-refinement` is 137 commits ahead of `main`, 0 behind. No merge, Preview request, Production deployment, production configuration, database/schema, authentication, or exam-logic changes were made.
 - Browser/device visual QA at 320/360/375/390/430px, keyboard walkthrough, and screen-reader testing remain outstanding; source review and CI are not substitutes.
 - Next: continue reviewing remaining route-specific loading/empty/error states and accessibility; use an actual browser/device for visual QA when available. Keep changes on this feature branch and do not merge or deploy.
+
+
+## Live-exam leaderboard empty-state accessibility (2026-11-26)
+- Source review of remaining routes found the per-exam leaderboard's genuine “No submitted results yet” message was not exposed as a status region, even though its loading and error states already used status/alert semantics.
+- `src/routes/live-exams.tsx`: added `role="status"` to that empty-result message. Live-exam queries, ranking data, exam visibility, joining/resuming and scoring behavior are unchanged.
+- Commit: `cda22eec53a5a61be058eb1f9fd81d6002275767`; CI must be checked before marking verified.
+- Confirmed runs `45705550774`, `45705567441`, `45705586051`, and `45705603190` all passed Build/route generation, TypeScript, Lint and Unit Tests.
+- Branch head changed during this session to `d436461b8df0f72387abced7830983b068ad585b` before this change was applied; re-fetched the latest file and applied the update on the same feature branch. Re-check branch head after this checkpoint.
+- No database/schema, auth, exam logic, dependencies, merge, or Production deployment changes. Browser/device visual QA and keyboard/screen-reader walkthroughs remain outstanding.
+- Next: verify CI for this update and its status checkpoint; continue auditing route/component states and responsive/dark-mode behavior. Do not merge or deploy.
