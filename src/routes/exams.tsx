@@ -47,7 +47,7 @@ function PracticeExams() {
         <div><p className="eyebrow mb-1">{t("YOUR PRACTICE SPACE", "তোমার অনুশীলনের জায়গা")}</p><h2 className="font-display text-2xl font-extrabold text-foreground">{t("Choose a subject", "বিষয় নির্বাচন করো")}</h2><p className="mt-1 text-sm text-muted-foreground">{t("Open any subject to see its chapters and available MCQs.", "যেকোনো বিষয় খুলে অধ্যায় ও MCQ দেখো।")}</p></div>
         <label className="exam-hub-search"><Search /><input value={search} onChange={e => setSearch(e.target.value)} placeholder={t("Find a subject", "বিষয় খুঁজুন")} aria-label={t("Find a subject", "বিষয় খুঁজুন")} /></label>
       </section>
-      {isLoading ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{[1,2,3,4,5,6].map(n => <div key={n} className="skeleton h-44" />)}</div>
+      {isLoading ? <div role="status" aria-live="polite" aria-label={t("Loading practice subjects", "অনুশীলনের বিষয়গুলো লোড হচ্ছে")} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{[1,2,3,4,5,6].map(n => <div key={n} className="skeleton h-44" />)}</div>
       : error ? <div className="error-state" role="alert">{error.message}</div>
       : !filtered.length ? <div className="empty-state" role="status">{t("No subjects match your search.", "কোনো বিষয় পাওয়া যায়নি।")}</div>
       : <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{filtered.map((subject,index) => {
