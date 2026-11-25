@@ -6689,9 +6689,16 @@ textarea,select,[contenteditable="true"]) {
   .site-header,
   .site-header nav,
   .glass-panel,
-  .home-study-panel {
-    -webkit-backdrop-filter: blur(8px) !important;
-    backdrop-filter: blur(8px) !important;
+  .home-study-panel,
+  [class*="backdrop-blur"] {
+    -webkit-backdrop-filter: blur(6px) !important;
+    backdrop-filter: blur(6px) !important;
+  }
+
+  .home-study-wrap,
+  .animate-float-soft,
+  .animate-glow-drift {
+    animation: none !important;
   }
 
   .exam-page .exam-action-bar {
