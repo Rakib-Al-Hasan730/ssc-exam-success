@@ -104,7 +104,7 @@ export function SiteHeader() {
             </div>}
           </div> : <Link to="/login" className="site-login-link hidden items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-extrabold text-primary-foreground sm:inline-flex"><LogIn className="h-3.5 w-3.5" />{t("Login", "লগইন")}</Link>}
           {!user && <button ref={mobileAccountTriggerRef} type="button" onClick={(event) => { accountOpenerRef.current = event.currentTarget; setAccountOpen(true); }} aria-expanded={accountOpen} className="site-mobile-account-trigger" aria-label={t("Open account menu", "অ্যাকাউন্ট মেনু খুলুন")}><UserRound size={19}/></button>}
-          {user && <button ref={mobileAccountTriggerRef} type="button" onClick={() => setAccountOpen(true)} className="site-mobile-account-trigger" aria-label={t("Open account menu", "অ্যাকাউন্ট মেনু খুলুন")}><span>{initial}</span></button>}
+          {user && <button ref={mobileAccountTriggerRef} type="button" onClick={(event) => { accountOpenerRef.current = event.currentTarget; setAccountOpen(true); }} aria-expanded={accountOpen} className="site-mobile-account-trigger" aria-label={t("Open account menu", "অ্যাকাউন্ট মেনু খুলুন")}><span>{initial}</span></button>}
         </div>
       </div>
 
@@ -115,7 +115,7 @@ export function SiteHeader() {
       <Link to="/subjects" search={{ s: undefined }} aria-current={isSubjectsActive ? "page" : undefined} className={`mobile-bottom-nav-item ${isSubjectsActive ? "is-active" : ""}`}><span className="mobile-bottom-nav-icon"><Library size={21}/></span><span>{t("Subjects", "বিষয়")}</span></Link>
       <Link to="/exams" aria-current={isExamsActive ? "page" : undefined} className={`mobile-bottom-nav-item ${isExamsActive ? "is-active" : ""}`}><span className="mobile-bottom-nav-icon"><ClipboardList size={21}/></span><span>{t("Exams", "পরীক্ষা")}</span></Link>
       <Link to="/dashboard" aria-current={isProgressActive ? "page" : undefined} className={`mobile-bottom-nav-item ${isProgressActive ? "is-active" : ""}`}><span className="mobile-bottom-nav-icon"><BarChart3 size={21}/></span><span>{t("Progress", "অগ্রগতি")}</span></Link>
-      <button type="button" onClick={(event) => { accountOpenerRef.current = event.currentTarget; setAccountOpen(true); }} aria-expanded={accountOpen} className={`mobile-bottom-nav-item ${accountOpen ? "is-active" : ""}` aria-label={t("Open profile menu", "প্রোফাইল মেনু খুলুন")}><span className="mobile-bottom-nav-icon"><UserRound size={21}/></span><span>{t("Profile", "প্রোফাইল")}</span></button>
+      <button type="button" onClick={(event) => { accountOpenerRef.current = event.currentTarget; setAccountOpen(true); }} aria-expanded={accountOpen} className={`mobile-bottom-nav-item ${accountOpen ? "is-active" : ""}`} aria-label={t("Open profile menu", "প্রোফাইল মেনু খুলুন")}><span className="mobile-bottom-nav-icon"><UserRound size={21}/></span><span>{t("Profile", "প্রোফাইল")}</span></button>
     </nav>}
     {showBackToTop && <button type="button" className="site-back-to-top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label={t("Back to top", "উপরে ফিরে যাও")}><ArrowUp className="h-4 w-4" /><span>{t("Top", "উপরে")}</span></button>}
   </>);
