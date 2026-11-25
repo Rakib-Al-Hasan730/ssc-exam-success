@@ -149,3 +149,9 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - `src/routes/admin.tsx` commit `615881aa89adca886113ebf63163f1d3fc6689ef`: converted Registered Students into semantic, responsive article cards with clear heading hierarchy, phone display, and optional school/group details; removed the fallback raw user ID from the visible student card.
 - `src/styles.css` commit `0bbfb6e452dfb6d16d7b945676342ebc2f19aa2c`: added responsive student card and dark-mode styling.
 - The new commits require CI verification. No physical-device visual testing has been performed. No merge or Production deployment was performed.
+
+
+## Exam upload accessibility review (2026-11-26)
+- Reviewed the exam question navigator, answer-option controls, live exam entry cards, and CQ upload flow. The MCQ question navigator already exposes question status and current position to assistive technology; answer options expose selected state.
+- `src/routes/cq-upload.tsx` commit `c40684b464d80bf24522bf101c604ba4fa66240d`: changed the CQ file input from `display:none` to a visually-hidden but keyboard-focusable input; added a visible focus outline to its wrapping label and explicit `type="button"` to the upload action. File validation and upload logic remain unchanged.
+- The CQ upload accessibility change requires CI verification. Browser/keyboard and real-device manual testing has not been performed.
