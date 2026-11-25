@@ -162,3 +162,9 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - `src/routes/leaderboard.tsx` commit `a25a90a3e855248d3e35a3aeece4f4323acc0478`: added dark-mode surfaces, borders, and readable foreground/muted text for the leaderboard intro, exam picker, select control, and empty state. Query and selection behavior unchanged.
 - `src/routes/register.tsx` commit `9a25ad8bb617ca7afb4e00841b44e9c111fb10a5`: exposed the selected email/phone registration mode using `aria-pressed` on the existing toggle buttons. Registration and authentication behavior unchanged.
 - These two changes require CI verification. Responsive work remains source-reviewed; no real browser, keyboard session, or physical-device visual check has been performed.
+
+
+## Live leaderboard dark-mode contrast refinement (2026-11-26)
+- `src/styles.css` commit `0da83e5973805e4590dae136edbffe5c6374e885`: added dark-theme contrast for the reusable live leaderboard panel, header, student cards, current-student highlight, rank badges, and score labels. No ranking data or query behavior changed.
+- Combined with leaderboard page dark-mode classes (`a25a90a`) and registration toggle `aria-pressed` support (`9a25ad8`).
+- CI for these latest UI changes is pending. No real browser or physical-device visual check has been performed.
