@@ -333,3 +333,11 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - CI for the Leaderboard, CQ practice, CQ upload, and this status checkpoint must be confirmed before calling the latest branch head verified. The reduced-motion and previous status checkpoint runs `45703615674` and `45703635952` both passed.
 - No database/schema, auth, exam scoring, answer visibility, dependencies, merge, or deployment changes. Browser/device checks at 320/360/375/390/430px, keyboard walkthrough, and screen-reader testing remain outstanding.
 - Next: verify the latest CI runs, continue the remaining admin and shared-component audit, and keep all work on `feature/mobile-nav-refinement`. Do not merge or deploy.
+
+
+## Admin empty-state and loading accessibility pass (2026-11-26)
+- `src/routes/admin.tsx`: the Admin statistics area now exposes its query loading state with `aria-busy`; empty MCQ, chapter, live-exam, student, CQ-submission, and no-participant result states are announced as status messages. Admin queries, permissions, CRUD handlers, grading, and exam behavior remain unchanged.
+- Commits: `351091e7856544b74c1209e5995808f1cc9f1515` (Admin stats and most empty states) and `78d4c434f4d9b3f32e9704551d820f4bf568a828` (Live Exam empty state).
+- CI runs `45704149560` (Leaderboard), `45704177130` (Leaderboard status checkpoint), `45704240878` (CQ practice empty state), and `45704248158` (CQ upload busy/success state) all completed successfully: build/route generation, TypeScript, lint, and unit tests passed.
+- Admin commits and this status update require their own CI verification. No database/schema, auth, exam scoring, answer visibility, dependencies, merge, or deployment changes. Real-device viewport QA (320/360/375/390/430px), keyboard walkthrough, and screen-reader testing remain outstanding.
+- Next: verify Admin and latest status-document CI, then continue the shared-shell/remaining-route review. Do not merge or deploy.
