@@ -286,3 +286,11 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - CI for these two application commits is running; verify the latest branch workflow before marking them passed. No dependencies, database/schema, auth configuration, or exam logic changed.
 - Source review confirms responsive auth form rules and existing subject/chapter wrapping/focus styles. No browser-based or physical-device visual checks have been performed; 320/360/375/390/430px checks, keyboard walkthrough, and screen-reader testing remain outstanding.
 - Branch remains `feature/mobile-nav-refinement`; no merge, Production deployment, or database modification was performed.
+
+
+## Subject and chapter loading/error accessibility continuation (2026-11-26)
+- `src/routes/subjects.chapters.tsx`: chapter-list loading skeleton is now a polite named status; chapter-query failures are exposed as alerts.
+- `src/routes/subjects.chapters.$chapterId.tsx`: chapter-mode loading is now a polite named status; missing-chapter/query failures are exposed as alerts. Existing queries, chapter selection, links, and exam-mode behavior are unchanged.
+- Commits: `b0a33a5e0dd25ff2970cd62d645fa290a78022bf` (Chapter mode) and `1c96def869b5ac634fb726a05cdf86240c947b51` (Chapter explorer).
+- CI for these commits, the Login/Registration commits, and this status update must be checked before marking this checkpoint verified. No dependencies, database/schema, authentication, scoring, or submission logic changed.
+- Visual QA at 320/360/375/390/430px, keyboard walkthrough, and screen-reader testing remain outstanding. No merge or Production deployment was performed.
