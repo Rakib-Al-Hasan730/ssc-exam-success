@@ -34,13 +34,25 @@ Changes currently committed on this branch (not merged):
    - Legacy six-column CSS declaration was aligned to five columns so the base and final mobile rules agree.
 2. `src/styles.css`
    - Added responsive five-column bottom-navigation sizing and accessible button/touch styling.
-   - Keeps the existing brand/theme tokens and safe-area padding.
+   - Improved mobile chapter-card proportions, homepage hero actions, exam header wrapping, dashboard/result layouts, and admin workspace spacing.
+   - Admin tabs scroll horizontally on narrow phones; question-bank rows stack for readable question text and reachable delete controls.
+3. `src/routes/subjects.chapters.tsx`
+   - Loading placeholders follow the portrait chapter-card ratio on mobile.
+4. `src/routes/exam/mcq.tsx`
+   - Timed/live exam headers wrap safely on narrow screens; exam timing and submission behavior unchanged.
+5. `src/routes/admin.tsx`
+   - Added mobile-specific question-bank row hooks; no question data or admin logic changed.
+6. `.github/workflows/verify.yml`
+   - Push verification is configured for `main` and this feature branch; workflow includes build, typecheck, lint and tests.
+7. `PROJECT_STATUS.md`
+   - Maintains project continuity, guardrails and verification status.
 
-Latest code commit: `b9cadd32c0899d377a6373b62cd18ee4605390c9` (enable branch verification workflow).
-Previous navigation foundation commit: `b26e2fe4dd92e135ec1c9c56148b8427052bcad1`.
+Latest branch commit: `42bbbf5a23b4a441b3895db2d22158c6f85b50e9` (responsive admin workspace polish).
+Previous admin question-bank markup commit: `81ebfe7c4119c23e8f1fea8916a779d30b08b808`.
+Branch comparison: 22 commits ahead of `main`, 0 behind; base remains `a21e88d944026422fef5ee9f02ff541ae6d0e8cd`.
 
 ## Testing status
-- The branch edits have NOT yet been run through typecheck, unit tests, production build, or real-device responsive checks.
+- The branch edits have NOT yet been confirmed through a successful typecheck, unit tests, production build, or real-device responsive checks. GitHub Actions is configured to run these checks on pushes to this feature branch; verify the actual run result before claiming success.
 - Earlier GitHub combined status checks reported Vercel build-rate-limit failures; this does not establish a source-code failure. No successful verification run has been confirmed for the latest UI commits.
 - The only listed Vercel preview for this branch is CANCELED; no preview or production deployment is being requested.
 - Do not describe the branch as tested or complete until these checks pass.
@@ -54,10 +66,10 @@ Previous navigation foundation commit: `b26e2fe4dd92e135ec1c9c56148b8427052bcad1
 4. Improve exam UX (mobile timer/progress/palette) without changing exam logic or answer security.
 5. Polish results and student dashboard using real Supabase-backed data only — initial responsive pass committed; needs visual verification.
 6. Improve question bank and chapter navigation.
-7. Audit admin mobile layouts and forms.
+7. Admin mobile layout pass is committed; inspect remaining admin forms and verify on narrow screens.
 8. Audit performance, accessibility, dark mode, metadata and security.
 9. Run typecheck, tests, build and responsive checks.
 10. Review the complete diff and obtain explicit owner approval before any Production deployment.
 
 ## Next action
-Continue from `feature/mobile-nav-refinement`; finish homepage and subject explorer review, then exam/results/dashboard/admin. Confirm a usable CI verification path and run all checks before considering the branch complete. Do not merge or deploy.
+Continue from `feature/mobile-nav-refinement`; finish remaining homepage, subject explorer, exam and accessibility review. Confirm the branch CI run and address any real failures. Run all checks before considering the branch complete. Do not merge or deploy.
