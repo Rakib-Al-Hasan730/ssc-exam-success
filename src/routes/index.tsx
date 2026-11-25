@@ -179,8 +179,13 @@ function Home() {
             <h2 className="mt-3 font-display text-2xl font-extrabold tracking-[-.035em] text-foreground sm:text-3xl">{t("Built with students in mind.", "শিক্ষার্থীদের কথা ভেবেই তৈরি।")}</h2>
             <p className="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground sm:text-base sm:leading-8">{t("RAKIB’S EDUCATION is created to make SSC preparation more organized, accessible and focused. The goal is simple: help students practice consistently, understand their progress and prepare with confidence.", "RAKIB’S EDUCATION তৈরি করা হয়েছে এসএসসি প্রস্তুতিকে আরও গোছানো, সহজলভ্য ও মনোযোগী করার জন্য। লক্ষ্য একটাই—নিয়মিত অনুশীলন, নিজের অগ্রগতি বোঝা এবং আত্মবিশ্বাসের সঙ্গে পরীক্ষার প্রস্তুতি নেওয়া।")}</p>
             <div className="mt-6 border-l-2 border-cyan-500 pl-4">
-              <p className="font-display text-lg font-extrabold text-slate-800">Rakibul Islam</p>
+              <p className="font-display text-lg font-extrabold text-slate-800">RAKIB AL HASAN</p>
               <p className="mt-1 text-xs font-semibold uppercase tracking-[.13em] text-slate-500">{t("Founder · RAKIB’S EDUCATION", "প্রতিষ্ঠাতা · RAKIB’S EDUCATION")}</p>
+              <p className="mt-2 text-sm font-medium leading-6 text-slate-600">{t("Department of Information and Communication Engineering", "তথ্য ও যোগাযোগ প্রকৌশল বিভাগ")}<br />{t("Pabna University of Science and Technology", "পাবনা বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়")}</p>
+              <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs font-semibold text-slate-600">
+                <a className="transition hover:text-cyan-700" href="tel:+8801836351996">01836351996</a>
+                <a className="transition hover:text-cyan-700" href="mailto:srakibulislam730@gmail.com">srakibulislam730@gmail.com</a>
+              </div>
             </div>
           </div>
         </div>
@@ -199,7 +204,7 @@ function Home() {
         <div className="flex items-center justify-center gap-3 rounded-2xl border border-slate-200/70 bg-white/75 px-4 py-3 shadow-sm">
           <img src="/rakib-portrait.webp" alt="" className="h-11 w-11 rounded-full object-cover object-[center_30%] ring-2 ring-white shadow" loading="lazy" />
           <div className="min-w-0">
-            <p className="text-xs font-extrabold text-slate-800">Rakibul Islam</p>
+            <p className="text-xs font-extrabold text-slate-800">RAKIB AL HASAN</p>
             <p className="mt-0.5 text-[10px] font-semibold tracking-wide text-slate-500">{t("Founder of RAKIB’S EDUCATION", "RAKIB’S EDUCATION-এর প্রতিষ্ঠাতা")}</p>
           </div>
           <span className="ml-2 h-1.5 w-1.5 rounded-full bg-cyan-500" />
