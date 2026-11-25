@@ -411,3 +411,12 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - Current branch head: `08207ba2f9d8723d21f6c9664eea65817bdbf121`; comparison: 140 commits ahead of `main`, 0 behind.
 - No merge, Production deployment, database/schema, authentication, exam scoring/answer-visibility, or dependency changes. Browser/device visual QA at 320/360/375/390/430px, keyboard walkthrough, and screen-reader testing remain outstanding.
 - Next: continue auditing remaining routes/components and perform visual/keyboard checks when a real browser/device is available. Do not merge or deploy.
+
+
+## MCQ exam state announcements (2026-11-26)
+- Confirmed GitHub Actions run `45706179452` completed successfully for the previous status checkpoint `9f3845a7b37c0c0177423367ac12b81f10604809`: Install, Build/route generation, TypeScript, Lint, and Unit Tests all passed.
+- Remaining-route source review found `src/routes/exam/mcq.tsx` exposed its initial loading text, query error/no-paper state, and defensive missing-question state without status/alert semantics.
+- Added a named polite `role="status"` to the initial MCQ loading state, `role="alert"` to the query/no-paper error state, and `role="status"` to the defensive missing-question state. No question query, exam start, timer, answer selection, autosave, scoring, or submission logic changed.
+- Application commit: `f5f5f437127efeb88dc84d6de0ebf0fe61fe0631`; CI must be confirmed before marking verified.
+- No dependencies, database/schema, authentication, exam scoring/answer visibility, merge, or Production deployment changes. Browser/device viewport checks, keyboard walkthrough, and screen-reader testing remain outstanding.
+- Next: verify this MCQ change and the status checkpoint, continue auditing remaining UI components and route states, and perform visual QA when a real browser/device is available. Do not merge or deploy.
