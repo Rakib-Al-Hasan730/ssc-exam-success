@@ -52,7 +52,7 @@ function LeaderboardPage() {
         <span className="rounded-full border border-indigo-100 bg-white px-3 py-1.5 text-xs font-bold text-indigo-700 dark:border-slate-600 dark:bg-slate-800 dark:text-indigo-200">{number(exams.length)} {t("published", "প্রকাশিত")}</span>
       </section>
 
-      {isLoading ? <div role="status" aria-label={t("Loading leaderboard", "লিডারবোর্ড লোড হচ্ছে")} className="skeleton h-48 rounded-2xl" />
+      {isLoading ? <div role="status" aria-live="polite" aria-label={t("Loading leaderboard", "লিডারবোর্ড লোড হচ্ছে")} className="skeleton h-48 rounded-2xl" />
       : error ? <div className="error-state" role="alert">{error.message}</div>
       : exams.length ? <>
         <section className="leaderboard-exam-picker rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-700 dark:bg-slate-900">
@@ -74,7 +74,7 @@ function LeaderboardPage() {
         {activeExamId && <section className="leaderboard-results-panel min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-5">
           <Leaderboard examId={activeExamId} />
         </section>}
-      </> : <section className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center dark:border-slate-700 dark:bg-slate-900">
+      </> : <section role="status" className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center dark:border-slate-700 dark:bg-slate-900">
         <Trophy className="mx-auto h-10 w-10 text-slate-300" />
         <h2 className="mt-3 text-lg font-extrabold text-slate-800 dark:text-slate-100">{t("No published leaderboard yet", "এখনো কোনো লিডারবোর্ড প্রকাশিত হয়নি")}</h2>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t("Published results will appear here after a live exam ends.", "Live Exam শেষ হওয়ার পর Admin ফলাফল প্রকাশ করলে এখানে দেখা যাবে।")}</p>
