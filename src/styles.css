@@ -7930,3 +7930,122 @@ textarea,select,[contenteditable="true"]) {
     font-size: 12px !important;
   }
 }
+
+
+/* Student dashboard and result pages: tighten mobile spacing without changing data or flow. */
+@media (max-width: 767px) {
+  .dashboard-page > .relative.mx-auto.w-full.max-w-6xl {
+    padding: 18px 14px 96px !important;
+  }
+  .dashboard-page .dashboard-hero {
+    gap: 18px !important;
+    margin-bottom: 18px !important;
+    padding: 20px 17px !important;
+    border-radius: 22px !important;
+  }
+  .dashboard-page .dashboard-eyebrow {
+    margin-bottom: 12px !important;
+    font-size: 10px !important;
+    letter-spacing: .08em !important;
+  }
+  .dashboard-page .dashboard-hero-title {
+    font-size: clamp(25px, 7vw, 32px) !important;
+    line-height: 1.2 !important;
+    overflow-wrap: anywhere;
+  }
+  .dashboard-page .dashboard-hero p {
+    font-size: 14px !important;
+    line-height: 1.65 !important;
+  }
+  .dashboard-page .dashboard-hero-link {
+    min-height: 42px;
+    align-items: center;
+    font-size: 13px !important;
+  }
+  .dashboard-page .dashboard-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    margin-bottom: 18px !important;
+  }
+  .dashboard-page .dashboard-stat-card {
+    min-width: 0 !important;
+    padding: 14px !important;
+    border-radius: 17px !important;
+  }
+  .dashboard-page .dashboard-stat-label,
+  .dashboard-page .dashboard-stat-caption {
+    font-size: 11px !important;
+    line-height: 1.45 !important;
+    overflow-wrap: anywhere;
+  }
+  .dashboard-page .dashboard-stat-value {
+    margin-top: 10px !important;
+    font-size: clamp(25px, 7vw, 32px) !important;
+    line-height: 1.1 !important;
+  }
+  .dashboard-page .dashboard-stat-icon {
+    width: 34px !important;
+    height: 34px !important;
+  }
+  .dashboard-page .dashboard-results-card {
+    border-radius: 20px !important;
+  }
+  .dashboard-page .dashboard-results-card > div:first-child {
+    padding: 16px !important;
+  }
+  .dashboard-page .dashboard-results-card h2 {
+    font-size: 19px !important;
+    line-height: 1.3 !important;
+  }
+  .dashboard-page .dashboard-results-card > div:nth-child(2) {
+    padding: 14px !important;
+  }
+  .result-page {
+    padding: 18px 12px 96px !important;
+  }
+  .result-page > .mx-auto.max-w-4xl > div:first-child {
+    border-radius: 22px !important;
+  }
+  .result-page .result-hero {
+    padding: 27px 16px !important;
+  }
+  .result-page .result-hero h1 {
+    font-size: clamp(24px, 7vw, 31px) !important;
+    line-height: 1.2 !important;
+    overflow-wrap: anywhere;
+  }
+  .result-page .result-score-ring {
+    width: 132px !important;
+    height: 132px !important;
+  }
+  .result-page .result-score-ring > div {
+    width: 106px !important;
+    height: 106px !important;
+  }
+  .result-page .result-stat-grid {
+    gap: 8px !important;
+  }
+  .result-page .result-stat-grid > div {
+    min-width: 0 !important;
+    padding: 10px 5px !important;
+    border-radius: 14px !important;
+  }
+  .result-page .result-stat-grid > div > div:nth-of-type(1) {
+    font-size: 21px !important;
+    line-height: 1.2 !important;
+  }
+  .result-page .result-stat-grid > div > div:last-child {
+    font-size: 10px !important;
+  }
+  .result-page .answer-review-item {
+    padding: 13px !important;
+    border-radius: 16px !important;
+  }
+  .result-page .answer-review-item > div {
+    gap: 9px !important;
+  }
+}
+@media (max-width: 359px) {
+  .dashboard-page .dashboard-stat-grid { grid-template-columns: 1fr !important; }
+  .result-page .result-stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+}
