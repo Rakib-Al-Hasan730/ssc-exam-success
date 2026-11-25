@@ -7347,3 +7347,52 @@ textarea,select,[contenteditable="true"]) {
   .leaderboard-page .leaderboard-score strong { font-size: 16px !important; }
   .leaderboard-page .leaderboard-score span { font-size: 9px !important; }
 }
+
+
+/* Apply the same safe horizontal student row inside Live Exam result panels too. */
+.live-leaderboard .leaderboard-student-list {
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr) !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+.live-leaderboard .leaderboard-student-card {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  flex-wrap: nowrap !important;
+}
+.live-leaderboard .leaderboard-student-card > .leaderboard-rank {
+  flex: 0 0 40px !important;
+}
+.live-leaderboard .leaderboard-student-card > div:not(.leaderboard-score) {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+.live-leaderboard .leaderboard-student-name,
+.live-leaderboard .leaderboard-position,
+.live-leaderboard .leaderboard-score {
+  writing-mode: horizontal-tb !important;
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+}
+.live-leaderboard .leaderboard-student-name {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+.live-leaderboard .leaderboard-position { white-space: nowrap !important; }
+.live-leaderboard .leaderboard-score {
+  flex: 0 0 auto !important;
+  min-width: 72px !important;
+  white-space: nowrap !important;
+}
+@media (max-width: 639px) {
+  .live-leaderboard .leaderboard-student-card { gap: 9px !important; padding: 10px !important; }
+  .live-leaderboard .leaderboard-student-card > .leaderboard-rank {
+    flex-basis: 36px !important; width: 36px !important; height: 36px !important;
+  }
+  .live-leaderboard .leaderboard-score { min-width: 62px !important; padding: 7px 8px !important; }
+}
