@@ -8147,3 +8147,58 @@ textarea,select,[contenteditable="true"]) {
 .dark .admin-delete-content p { color:#AFC0D5; }
 .dark .admin-delete-icon { background:#4A202B;color:#FDA4AF; }
 .dark .admin-delete-dialog button:focus-visible { outline-color:#93C5FD; }
+
+
+/* Practice exam question navigator */
+.exam-question-jump {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  max-height: 156px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+}
+.exam-question-jump-item {
+  display: grid;
+  min-width: 0;
+  min-height: 40px;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.exam-question-jump-item.is-unanswered {
+  color: var(--muted-foreground);
+  background: var(--background);
+}
+.exam-question-jump-item.is-answered {
+  color: var(--foreground);
+  border-color: #0d9488;
+  background: rgba(13, 148, 136, .10);
+}
+.exam-question-jump-item.is-current {
+  color: var(--primary-foreground);
+  border-color: var(--primary);
+  background: var(--primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 22%, transparent);
+}
+.exam-question-jump-item:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+@media (min-width: 640px) {
+  .exam-question-jump { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .exam-question-jump { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .exam-question-jump-item { transition: none; }
+}
