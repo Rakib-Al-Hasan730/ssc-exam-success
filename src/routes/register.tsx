@@ -33,7 +33,7 @@ function Register() {
       </aside>
       <div className="p-5 sm:p-9 lg:p-12">
       <div className="mb-7 flex items-center gap-2 text-sm font-extrabold text-primary md:hidden"><GraduationCap className="h-6 w-6"/> SSC Exam Success</div>
-      <form className="mx-auto grid max-w-md gap-5" onSubmit={async (e) => {
+      <form aria-busy={busy} className="mx-auto grid max-w-md gap-5" onSubmit={async (e) => {
         e.preventDefault();
         if (awaitingOtp) {
           setBusy(true);
@@ -94,7 +94,7 @@ function Register() {
           <div className="grid gap-4">
             <p className="text-sm text-muted-foreground">{t("Enter the 6-digit SMS code sent to", "ফোনে পাঠানো ৬ সংখ্যার SMS কোডটি লিখো")} <span className="font-semibold text-foreground">{pendingPhone}</span></p>
             <label htmlFor="register-otp" className="text-sm font-semibold">{t("Verification code", "যাচাইকরণ কোড")}</label>
-            <input id="register-otp" value={otp} onChange={e=>setOtp(e.target.value.replace(/\D/g,"").slice(0,6))} inputMode="numeric" autoComplete="one-time-code" maxLength={6} className={input+" h-12 rounded-xl text-center text-xl tracking-[.35em]"} placeholder="••••••" />
+            <input id="register-otp" required value={otp} onChange={e=>setOtp(e.target.value.replace(/\D/g,"").slice(0,6))} inputMode="numeric" autoComplete="one-time-code" maxLength={6} className={input+" h-12 rounded-xl text-center text-xl tracking-[.35em]"} placeholder="••••••" />
             <button type="submit" disabled={busy||otp.length!==6} className={btn+" h-12 w-full justify-center rounded-xl text-sm font-extrabold disabled:opacity-60"}>{busy?t("Verifying…","যাচাই হচ্ছে…"):t("Verify phone number","ফোন নম্বর যাচাই করো")}</button>
             <button type="button" disabled={busy} className="text-sm font-semibold text-accent" onClick={async()=>{setBusy(true);const {error}=await supabase.auth.resend({type:"sms",phone:pendingPhone});setBusy(false);if(error)toast.error(error.message);else toast.success(t("A new code has been sent.","নতুন কোড পাঠানো হয়েছে।"));}}>{t("Resend code","আবার কোড পাঠাও")}</button>
           </div>
@@ -105,7 +105,7 @@ function Register() {
           <input id="register-name" required name="full_name" className={input+" h-12 rounded-xl"} autoComplete="name" placeholder={t("Your full name", "তোমার পুরো নাম")} />
         </div>
 
-        <div className="grid grid-cols-2 gap-2 rounded-xl bg-muted/70 p-1">
+        <div role="group" aria-label={t("Registration method", "রেজিস্ট্রেশনের পদ্ধতি")} className="grid grid-cols-2 gap-2 rounded-xl bg-muted/70 p-1">
           <button type="button" aria-pressed={registerMode === "email"} onClick={() => setRegisterMode("email")} className={`rounded-lg px-3 py-2.5 text-sm font-bold transition ${registerMode === "email" ? "bg-card text-primary shadow-sm" : "text-muted-foreground"}`}>{t("Email registration", "ইমেইল দিয়ে")}</button>
           <button type="button" aria-pressed={registerMode === "phone"} onClick={() => setRegisterMode("phone")} className={`rounded-lg px-3 py-2.5 text-sm font-bold transition ${registerMode === "phone" ? "bg-card text-primary shadow-sm" : "text-muted-foreground"}`}>{t("Phone registration", "ফোন দিয়ে")}</button>
         </div>
