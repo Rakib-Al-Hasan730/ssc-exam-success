@@ -357,3 +357,11 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - Admin empty-state correction `bbd8c18f5e5fe35170ae66aa5584513abe60481f`: MCQ, Chapter, Live Exam, Student, and CQ Submission empty messages now require the initial query to finish successfully, preventing false empty announcements during loading.
 - No database/schema, auth, exam scoring, dependencies, merge, or deployment changes. Browser viewport QA, keyboard walkthrough, and screen-reader testing remain outstanding.
 - Next: verify CI for Admin, Dashboard, and the status checkpoint; continue remaining page audit. Do not merge or deploy.
+
+
+## Desktop nested-route navigation state (2026-11-26)
+- `src/components/site-shell.tsx`: desktop navigation now keeps Subjects active on nested subject/chapter routes and Progress active on the Result page, matching the existing mobile navigation behavior. No routes, permissions, or navigation destinations changed.
+- Commit: `f1d591a5a6e3dde3643e268c762828689bbcab9c`. CI is pending; verify before marking this change complete.
+- Confirmed Dashboard empty-history commit run `45704710886` and status checkpoint run `45704734853` both passed Build/route generation, TypeScript, Lint, and Unit Tests.
+- No database/schema, authentication, exam scoring, dependencies, merge, or Production deployment changes. Real browser/device viewport checks, keyboard walkthrough, and screen-reader testing remain outstanding.
+- Next: verify the desktop navigation commit and this documentation checkpoint, then continue route and shared-style review. Do not merge or deploy.
