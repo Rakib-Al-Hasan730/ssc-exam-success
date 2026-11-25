@@ -78,8 +78,8 @@ function ChapterExplorer() {
             <div className="relative w-full sm:max-w-xs"><Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"/><input value={search} onChange={event => setSearch(event.target.value)} placeholder={t("Search chapter name or number...", "অধ্যায়ের নাম বা নম্বর খুঁজুন...")} aria-label={t("Search chapters", "অধ্যায় খুঁজুন")} className="form-control-premium w-full pl-10"/></div>
           </div>
 
-          {isLoading ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{[1,2,3,4,5,6].map(n => <div key={n} className="aspect-[3/4] h-auto animate-pulse rounded-2xl border border-white/60 bg-white/50 shadow-sm backdrop-blur-xl sm:aspect-auto sm:h-40"/>)}</div>
-          : error ? <div className={card + " border-destructive/30 text-sm text-destructive"}>{error.message}</div>
+          {isLoading ? <div role="status" aria-live="polite" aria-label={t("Loading chapters", "অধ্যায় লোড হচ্ছে")} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{[1,2,3,4,5,6].map(n => <div key={n} className="aspect-[3/4] h-auto animate-pulse rounded-2xl border border-white/60 bg-white/50 shadow-sm backdrop-blur-xl sm:aspect-auto sm:h-40"/>)}</div>
+           : error ? <div role="alert" className={card + " border-destructive/30 text-sm text-destructive"}>{error.message}</div>
           : !data?.chapters.length ? <div className={card + " py-14 text-center"}><BookOpen className="mx-auto h-10 w-10 text-indigo-400"/><p className="mt-4 font-bold text-primary">{t("No chapters added yet.", "এখনো কোনো অধ্যায় যোগ করা হয়নি।")}</p><p className="mt-1 text-sm text-muted-foreground">{t("Chapters will appear here once they are added from the Admin Panel.", "Admin Panel থেকে অধ্যায় যোগ করলে এখানে দেখা যাবে।")}</p></div>
           : !filtered.length ? <div className={card + " py-10 text-center text-sm text-muted-foreground"}>{t("No chapters match your search.", "তোমার খোঁজার সঙ্গে মিলে এমন অধ্যায় নেই।")}</div>
           : <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
