@@ -277,3 +277,12 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - No business logic, scoring, answer visibility, Supabase data/schema/RLS, auth, or dependencies changed. No merge or deployment was performed.
 - Final verification: GitHub Actions run 45702415361 completed successfully for the documentation checkpoint 3aa1eff39e7e08340f472b8c5381a2314b5ca2cb; Install, Build/route generation, TypeScript, Lint, and Unit Tests all passed. Admin commit run 45702367077 and CQ route commit run 45702371614 also completed successfully with all five checks passing.
 - Latest branch comparison after the final status-doc correction: 103 commits ahead of main, 0 behind. No merge or deployment was performed.
+
+
+## Login and registration accessibility continuation (2026-11-26)
+- `src/routes/login.tsx`: the login form now exposes its submission/verification busy state through `aria-busy`, allowing assistive technology to identify the form while authentication is processing. Existing sign-in paths and navigation are unchanged.
+- `src/routes/register.tsx`: the registration form now exposes its busy state; the email/phone method selector is a named group; the SMS OTP input is required. Existing registration, OTP, Supabase calls, and authentication behavior are unchanged.
+- Commits: `ec649b9863d468a8c83be20d3d36eb327de63a93` (Login) and `297cd136d8d0f3391fa5395293a28ed01c6e3278` (Registration).
+- CI for these two application commits is running; verify the latest branch workflow before marking them passed. No dependencies, database/schema, auth configuration, or exam logic changed.
+- Source review confirms responsive auth form rules and existing subject/chapter wrapping/focus styles. No browser-based or physical-device visual checks have been performed; 320/360/375/390/430px checks, keyboard walkthrough, and screen-reader testing remain outstanding.
+- Branch remains `feature/mobile-nav-refinement`; no merge, Production deployment, or database modification was performed.
