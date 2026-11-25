@@ -168,3 +168,11 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - `src/styles.css` commit `0da83e5973805e4590dae136edbffe5c6374e885`: added dark-theme contrast for the reusable live leaderboard panel, header, student cards, current-student highlight, rank badges, and score labels. No ranking data or query behavior changed.
 - Combined with leaderboard page dark-mode classes (`a25a90a`) and registration toggle `aria-pressed` support (`9a25ad8`).
 - CI for these latest UI changes is pending. No real browser or physical-device visual check has been performed.
+
+
+## Subject, chapter, and exam mobile overflow audit (2026-11-26)
+- Confirmed CI run `45698810971` completed successfully: Build, TypeScript, Lint, and Unit Tests all passed.
+- `src/routes/exam/mcq.tsx` commit `6b0d8463b587f4e629a0281775d9aca429a97a90`: question text and option labels now allow long English/Bangla content to wrap instead of forcing horizontal overflow. Added explicit `type="button"` to the affected exam controls. Selection, navigation, timing, autosave, and submission logic unchanged.
+- `src/routes/subjects.chapters.tsx` commit `8585534e78aaf09a8c9ecf67eafe59e581d3cfa2`: long chapter titles can wrap within narrow chapter cards.
+- Reviewed subject/chapter layouts and existing responsive/dark-mode CSS; the app already has dedicated small-screen and dark-theme rules for subject and chapter cards.
+- Latest exam/chapter changes require CI verification. No real browser, screen-reader, or physical-device test has been performed.
