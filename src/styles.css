@@ -6678,3 +6678,80 @@ textarea,select,[contenteditable="true"]) {
  .home-founder-signoff { padding-bottom:24px; }
 }
 
+
+
+/* Mobile scroll performance: keep the visual system, remove costly continuous work. */
+@media (max-width: 767px) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .site-header,
+  .site-header nav,
+  .glass-panel,
+  .home-study-panel {
+    -webkit-backdrop-filter: blur(8px) !important;
+    backdrop-filter: blur(8px) !important;
+  }
+
+  .exam-page .exam-action-bar {
+    background: rgba(255,255,255,.98) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: 0 8px 24px rgba(15,23,42,.12), inset 0 1px 0 rgba(255,255,255,.95) !important;
+  }
+
+  .learning-path-card {
+    will-change: auto;
+    transform: none;
+    transition: box-shadow .18s ease, border-color .18s ease;
+  }
+
+  .learning-path-card::after,
+  .learning-path-orb {
+    transition: none !important;
+    filter: none;
+  }
+
+  .subject-card,
+  .subject-choice-card,
+  .subject-mini-card,
+  .interactive-card {
+    transition: box-shadow .18s ease, border-color .18s ease !important;
+  }
+
+  .subject-card::after,
+  .subject-choice-card::after,
+  .subject-mini-card::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  main > *,
+  #root > *,
+  .stagger-grid > * {
+    animation: none !important;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .learning-path-card:hover,
+  .subject-card:hover,
+  .subject-choice-card:hover,
+  .subject-mini-card:hover,
+  .interactive-card:hover {
+    transform: none !important;
+    filter: none !important;
+  }
+
+  .learning-path-card:hover::after,
+  .subject-card:hover::before,
+  .subject-card:hover::after,
+  .subject-choice-card:hover::before,
+  .subject-choice-card:hover::after,
+  .subject-mini-card:hover::before,
+  .subject-mini-card:hover::after {
+    animation: none !important;
+    opacity: inherit;
+  }
+}
