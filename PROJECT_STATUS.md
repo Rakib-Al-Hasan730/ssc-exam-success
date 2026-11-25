@@ -273,7 +273,7 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - src/routes/exam/cq.tsx: CQ question loading skeleton now exposes a named status, and the fetch-error panel is announced as an alert. Retry behavior and CQ content queries are unchanged.
 - Commits: 242687f84bbb3dc16af9ffecb47c3a4de264e604 (Admin) and 34f2b3e141ce28152cbb25dd5f5c243c3ab9038e (CQ route).
 - Latest pre-change route accessibility CI runs 45702023154, 45702026986, 45702035102, and 45702042117 completed successfully for Dashboard, Practice, Live Exams, and Leaderboard respectively; project-status update run 45702099646 also completed successfully.
-- New Admin/CQ commits and this documentation update require fresh CI verification. Device/browser viewport checks at 320/360/375/390/430px, keyboard walkthrough, and screen-reader tests remain outstanding.
+- Admin and CQ code verification is complete: runs 45702367077 and 45702371614 both passed all five checks. The subsequent documentation-only update has no new application-code changes. Device/browser viewport checks at 320/360/375/390/430px, keyboard walkthrough, and screen-reader tests remain outstanding.
 - No business logic, scoring, answer visibility, Supabase data/schema/RLS, auth, or dependencies changed. No merge or deployment was performed.
 - Final verification: GitHub Actions run 45702415361 completed successfully for the documentation checkpoint 3aa1eff39e7e08340f472b8c5381a2314b5ca2cb; Install, Build/route generation, TypeScript, Lint, and Unit Tests all passed. Admin commit run 45702367077 and CQ route commit run 45702371614 also completed successfully with all five checks passing.
-- Branch comparison after these changes: 102 commits ahead of main, 0 behind. No merge or deployment was performed.
+- Latest branch comparison after the final status-doc correction: 103 commits ahead of main, 0 behind. No merge or deployment was performed.
