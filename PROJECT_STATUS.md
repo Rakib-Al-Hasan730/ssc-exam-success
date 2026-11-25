@@ -141,3 +141,11 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - `src/routes/admin.tsx` commit `454a0ceae217f2b926def3b6f03bc677ffb9dfa4`: redesigned CQ submission entries as narrow-width-safe semantic article cards; grouped student/submission metadata; made file-open actions explicit non-submit buttons; added visible labels for marks and teacher feedback; preserved existing signed-URL and grading handlers.
 - `src/styles.css` commit `a332ddf847b75b362516678f0f11e87871e295f9`: added responsive single-column grading form on mobile, status pills for pending/graded submissions, dark-mode contrast, and safe text wrapping. No grading rules, database queries, or schema changed.
 - The two new Admin commits require their own CI completion check. No real-device visual testing has been performed. No merge or Production deployment was performed.
+
+
+## Admin keyboard navigation and student directory refinement (2026-11-26)
+- Confirmed runs `45697936399`, `45697966033`, and `45697993893` completed successfully; Build, TypeScript, Lint, and Unit Tests passed for all three CQ grading changes.
+- `src/routes/admin.tsx` commit `b3899ddc92cda42bbd0bdfcd10f9b1a0bf5a56f4`: added explicit horizontal tablist orientation and Home/End keyboard navigation while preserving left/right arrow navigation and roving tab focus.
+- `src/routes/admin.tsx` commit `615881aa89adca886113ebf63163f1d3fc6689ef`: converted Registered Students into semantic, responsive article cards with clear heading hierarchy, phone display, and optional school/group details; removed the fallback raw user ID from the visible student card.
+- `src/styles.css` commit `0bbfb6e452dfb6d16d7b945676342ebc2f19aa2c`: added responsive student card and dark-mode styling.
+- The new commits require CI verification. No physical-device visual testing has been performed. No merge or Production deployment was performed.
