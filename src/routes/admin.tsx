@@ -424,7 +424,7 @@ function Admin() {
               </div>}
             </section>;
           })}
-          {!data?.liveExams.some(ex=>ex.subject===subject)&&<p className="text-sm text-muted-foreground">এখনো Live Exam তৈরি হয়নি।</p>}
+          {!data?.liveExams.some(ex=>ex.subject===subject)&&<p role="status" className="text-sm text-muted-foreground">এখনো Live Exam তৈরি হয়নি।</p>}
         </div>
       </>}
       {tab==="cq" && <form onSubmit={addCq} className={card+" grid gap-3"}><h2 className="font-semibold text-primary">{t("Add Creative Question","সৃজনশীল প্রশ্ন যোগ করো")}</h2><textarea name="stem" aria-label={t("Question stem / stimulus","উদ্দীপক লিখো")} required rows={4} className={input} placeholder={t("Question stem / stimulus","উদ্দীপক লিখো")}/>{[1,2,3,4].map(n=><input key={n} name={"p"+n} aria-label={"("+String.fromCharCode(96+n)+") "+t("Question part","প্রশ্নের অংশ")} className={input} placeholder={"("+String.fromCharCode(96+n)+") "+t("Question part","প্রশ্নের অংশ")}/>) }<button disabled={busy} className={btn}>{busy?t("Saving…","সংরক্ষণ হচ্ছে…"):t("Save CQ","CQ সংরক্ষণ")}</button></form>}
