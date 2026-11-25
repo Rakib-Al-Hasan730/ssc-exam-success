@@ -7138,3 +7138,42 @@ textarea,select,[contenteditable="true"]) {
    Entering Live Exam never preselects or opens the leaderboard. */
 .leaderboard-exam-picker select { cursor: pointer; }
 .leaderboard-results-panel { min-width: 0; }
+
+
+/* Leaderboard: desktop entries use the full available row width. */
+@media (min-width: 768px) {
+  .leaderboard-page {
+    width: calc(100vw - 48px) !important;
+    max-width: 1880px !important;
+    padding-left: clamp(20px, 2vw, 40px) !important;
+    padding-right: clamp(20px, 2vw, 40px) !important;
+  }
+  .leaderboard-results-panel,
+  .leaderboard-results-panel .live-leaderboard {
+    width: 100% !important;
+    max-width: none !important;
+  }
+  .leaderboard-student-list {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 12px !important;
+    padding: 16px !important;
+  }
+  .leaderboard-student-card {
+    width: 100% !important;
+    min-height: 88px !important;
+    padding: 18px 22px !important;
+    gap: 18px !important;
+  }
+  .leaderboard-student-name { font-size: 17px !important; }
+  .leaderboard-position { font-size: 13px !important; }
+  .leaderboard-score { min-width: 112px !important; padding: 12px 18px !important; }
+  .leaderboard-score strong { font-size: 22px !important; }
+  .leaderboard-score span { font-size: 12px !important; }
+}
+@media (min-width: 1600px) {
+  .leaderboard-page { width: 97vw !important; max-width: 2048px !important; }
+}
+@media (max-width: 767px) {
+  .leaderboard-student-list { grid-template-columns: minmax(0, 1fr) !important; }
+}
