@@ -127,3 +127,10 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - The Git-connected Vercel integration automatically started a feature-branch Preview for `095759b1b967878b63e3124682508cd9e3821ce8`. A cancel request returned `deployment_not_canceled` because the build had already reached READY. This is not Production and has not been promoted or assigned the production domain. Do not treat this as an intentional release.
 - CI run `45696782494` completed successfully for result page commit `dec4aa4c27f3216eaf32b6eb4f91aad7ce59b6d3`.
 - CI for the current project-status commit `c17aab436d0ff9d3a5e4a28a1f1c9dc825662351` was still running at the time of this note. Check the latest run before treating the branch head as fully verified.
+
+
+## Narrow-screen result and Admin table accessibility (2026-11-26)
+- `src/routes/result.tsx` commit `f71130f7acb9cce077b238cc1277d77803db11f2`: reduced mobile padding and typography in the three result-stat cards so Correct/Incorrect/Skipped labels fit more comfortably on narrow phones. Added safe word wrapping for long question and option text. Score calculations and answer-review logic are unchanged.
+- `src/routes/admin.tsx` commit `66f35e0933a9b1eae80b555ca12e918cd42ca078`: made the horizontally scrollable live-exam results table a named, keyboard-focusable region; added explicit column scopes. Data and ranking logic are unchanged.
+- Current CI for these two latest commits must be checked before treating them as verified. Previous latest checkpoint `8b1738ac3dd51c8f74e0ecaf183353b384882828` passed Build, TypeScript, Lint and Unit Tests (run `45697024844`).
+- Real-device and browser visual QA remain outstanding; this is a source-level narrow-width refinement, not a claim of device verification.
