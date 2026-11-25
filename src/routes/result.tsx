@@ -98,7 +98,7 @@ function Result() {
               <div className="min-w-0 flex-1"><div className="truncate text-sm font-bold">{row.student_name}{row.is_me?" (You)":""}</div><div className="text-xs text-muted-foreground">{row.correct} correct · {Math.floor(row.duration_seconds/60)}m {row.duration_seconds%60}s</div></div>
               <div className="text-right"><div className="font-display font-extrabold text-primary">{Number(row.score).toFixed(2)}</div><div className="text-[11px] text-muted-foreground">/ {row.total}</div></div>
             </div>)}
-            {!leaderboardQuery.data.rows.length && <p className="p-5 text-center text-sm text-muted-foreground">এখনো কোনো ফলাফল প্রকাশিত হয়নি।</p>}
+            {!leaderboardQuery.data.rows.length && <p role="status" className="p-5 text-center text-sm text-muted-foreground">এখনো কোনো ফলাফল প্রকাশিত হয়নি।</p>}
           </div>
         </section>}
         {live && !leaderboardQuery.isLoading && leaderboardQuery.data && !leaderboardQuery.data.available && <p className="mt-6 rounded-xl border bg-card p-4 text-sm text-muted-foreground">Leaderboard পরীক্ষার নির্ধারিত সময় শেষ হলে প্রকাশিত হবে।</p>}
