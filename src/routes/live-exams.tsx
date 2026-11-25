@@ -60,7 +60,7 @@ export function Leaderboard({ examId }: { examId: string }) {
             </article>
           ))}
         </div>
-      ) : <p className="px-4 py-5 text-sm text-slate-500">{t("No submitted results yet.", "এখনো কোনো জমা দেওয়া ফলাফল নেই।")}</p>}
+      ) : <p role="status" className="px-4 py-5 text-sm text-slate-500">{t("No submitted results yet.", "এখনো কোনো জমা দেওয়া ফলাফল নেই।")}</p>}
     </section>
   );
 }
