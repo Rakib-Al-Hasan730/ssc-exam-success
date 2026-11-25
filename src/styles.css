@@ -8114,3 +8114,36 @@ textarea,select,[contenteditable="true"]) {
     overflow-wrap: anywhere;
   }
 }
+
+
+/* Admin workspace dark-mode contrast */
+.dark .admin-page { background:linear-gradient(135deg,#0B1730 0%,#0D1D36 52%,#0B2638 100%);color:#E2EAF5; }
+.dark .admin-stat-card,.dark .admin-card,.dark .admin-tabs-shell { border-color:#2B405D!important;background:#111F36!important;color:#E2EAF5;box-shadow:0 12px 32px rgba(0,0,0,.18)!important; }
+.dark .admin-stat-label,.dark .admin-stat-caption,.dark .admin-filter-placeholder { color:#AFC0D5!important; }
+.dark .admin-stat-value,.dark .admin-card h2,.dark .admin-section-title { color:#F1F6FD!important; }
+.dark .admin-card p,.dark .admin-section-description,.dark .admin-field-label { color:#C1D0E2!important; }
+.dark .admin-tab { color:#C1D0E2; }
+.dark .admin-tab:hover { color:#BFDBFE;background:#1B3556; }
+.dark .admin-tab-active { color:#fff!important;background:linear-gradient(115deg,#2563EB,#1D4ED8)!important; }
+.dark .admin-filter-select,.dark .admin-page input:not([type="checkbox"]):not([type="radio"]),.dark .admin-page textarea,.dark .admin-page select { border-color:#405570!important;background-color:#0D1B30!important;color:#EAF1FA!important; }
+.dark .admin-page input::placeholder,.dark .admin-page textarea::placeholder { color:#91A6C0!important; }
+.dark .admin-info-alert { border-color:#315783;background:#142E4C;color:#C8E0FF!important; }
+.dark .admin-secondary-button { border-color:#405570;background:#172B45;color:#BFDBFE; }
+.dark .admin-secondary-button:hover { border-color:#5B8BC5;background:#203B5E; }
+.dark .admin-format-sample { border-color:#365477;background:#0D1B30;color:#D7E5F5; }
+.dark .admin-bulk-textarea { border-color:#405570!important;background:#0D1B30!important;color:#EAF1FA!important; }
+.dark .admin-text-counter { color:#AFC0D5; }
+.dark .admin-page .text-muted-foreground { color:#AFC0D5!important; }
+.dark .admin-page .text-primary { color:#93C5FD!important; }
+.dark .admin-page .bg-muted { background:#1B304A!important; }
+.dark .admin-page .border-b,.dark .admin-card .border-b { border-color:#2B405D!important; }
+.dark .admin-page .border-b:hover,.dark .admin-card .border-b:hover { background:#172B45!important; }
+.dark .admin-page .text-destructive,.dark .admin-page .admin-card [class*="text-destructive"] { color:#FDA4AF!important; }
+.dark .admin-card>p.mt-3.text-sm.text-muted-foreground { border-color:#405570;background:#0D1B30;color:#AFC0D5!important; }
+.dark .admin-skeleton { background:#263B56; }
+.dark .admin-skeleton::after { background:linear-gradient(90deg,transparent,rgba(191,219,254,.16),transparent); }
+.dark .admin-delete-dialog { border-color:#405570;background:#111F36;color:#E2EAF5; }
+.dark .admin-delete-content h2 { color:#F1F6FD; }
+.dark .admin-delete-content p { color:#AFC0D5; }
+.dark .admin-delete-icon { background:#4A202B;color:#FDA4AF; }
+.dark .admin-delete-dialog button:focus-visible { outline-color:#93C5FD; }
