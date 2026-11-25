@@ -14,6 +14,8 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CqUploadRouteImport } from './routes/cq-upload'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as ExamsRouteImport } from './routes/exams'
+import { Route as LiveExamsRouteImport } from './routes/live-exams'
+import { Route as LeaderboardRouteImport } from './routes/leaderboard'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ResultRouteImport } from './routes/result'
@@ -46,6 +48,16 @@ const DashboardRoute = DashboardRouteImport.update({
 const ExamsRoute = ExamsRouteImport.update({
   id: '/exams',
   path: '/exams',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LiveExamsRoute = LiveExamsRouteImport.update({
+  id: '/live-exams',
+  path: '/live-exams',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LeaderboardRoute = LeaderboardRouteImport.update({
+  id: '/leaderboard',
+  path: '/leaderboard',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -96,6 +108,8 @@ export interface FileRoutesByFullPath {
   '/cq-upload': typeof CqUploadRoute
   '/dashboard': typeof DashboardRoute
   '/exams': typeof ExamsRoute
+  '/live-exams': typeof LiveExamsRoute
+  '/leaderboard': typeof LeaderboardRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/result': typeof ResultRoute
@@ -144,6 +158,8 @@ export interface FileRouteTypes {
     | '/cq-upload'
     | '/dashboard'
     | '/exams'
+    | '/live-exams'
+    | '/leaderboard'
     | '/login'
     | '/register'
     | '/result'
@@ -190,6 +206,8 @@ export interface RootRouteChildren {
   CqUploadRoute: typeof CqUploadRoute
   DashboardRoute: typeof DashboardRoute
   ExamsRoute: typeof ExamsRoute
+  LiveExamsRoute: typeof LiveExamsRoute
+  LeaderboardRoute: typeof LeaderboardRoute
   LoginRoute: typeof LoginRoute
   RegisterRoute: typeof RegisterRoute
   ResultRoute: typeof ResultRoute
@@ -233,6 +251,20 @@ declare module '@tanstack/react-router' {
       path: '/exams'
       fullPath: '/exams'
       preLoaderRoute: typeof ExamsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/live-exams': {
+      id: '/live-exams'
+      path: '/live-exams'
+      fullPath: '/live-exams'
+      preLoaderRoute: typeof LiveExamsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/leaderboard': {
+      id: '/leaderboard'
+      path: '/leaderboard'
+      fullPath: '/leaderboard'
+      preLoaderRoute: typeof LeaderboardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -323,6 +355,8 @@ const rootRouteChildren: RootRouteChildren = {
   CqUploadRoute: CqUploadRoute,
   DashboardRoute: DashboardRoute,
   ExamsRoute: ExamsRoute,
+  LiveExamsRoute: LiveExamsRoute,
+  LeaderboardRoute: LeaderboardRoute,
   LoginRoute: LoginRoute,
   RegisterRoute: RegisterRoute,
   ResultRoute: ResultRoute,
