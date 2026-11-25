@@ -69,6 +69,7 @@ function TimedChapterExam({ subject, chapterId, paper, onDone }: { subject: stri
   const [remaining, setRemaining] = useState(duration);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [busy, setBusy] = useState(false);
+  const [feedback, setFeedback] = useState<Record<string, Feedback>>({});
   const answerRef = useRef(answers);
   const sent = useRef(false);
   answerRef.current = answers;
@@ -117,7 +118,20 @@ function TimedChapterExam({ subject, chapterId, paper, onDone }: { subject: stri
         {questions.map((question, index) => <article key={question.id} className="mcq-question-card rounded-2xl border border-border/70 bg-card p-5 shadow-sm sm:p-6">
           <div className="mb-4 flex items-center justify-between gap-3"><span className="rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-extrabold text-blue-700">QUESTION {String(index + 1).padStart(2, "0")}</span><span className="text-xs text-muted-foreground">{answers[question.id] === undefined ? t("Not answered", "উত্তর দেওয়া হয়নি") : t("Answered", "উত্তর দেওয়া হয়েছে")}</span></div>
           <h3 className="font-semibold leading-relaxed text-foreground">{question.question}</h3>
-          <div className="mt-4 grid gap-2 sm:grid-cols-2">{question.options.map((option, optionIndex) => <button key={optionIndex} type="button" disabled={busy} onClick={() => setAnswers(previous => { const next = { ...previous, [question.id]: optionIndex }; answerRef.current = next; return next; })} aria-pressed={answers[question.id] === optionIndex} className={`mcq-option flex items-center gap-3 rounded-xl border p-3 text-left text-sm transition ${answers[question.id] === optionIndex ? "border-blue-600 bg-blue-600 text-white shadow-md ring-2 ring-blue-200" : "border-border bg-background hover:border-blue-300"}`}><span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border text-xs font-bold">{"ABCD"[optionIndex]}</span><span>{option}</span></button>)}</div>
+          <div className="mt-4 grid gap-2 sm:grid-cols-2">{question.options.map((option, optionIndex) => {
+            const selected = answers[question.id] === optionIndex;
+            const result = feedback[question.id];
+            const isCorrect = result?.correct === optionIndex;
+            return <button key={optionIndex} type="button" disabled={busy} onClick={async () => {
+              const next = { ...answerRef.current, [question.id]: optionIndex };
+              answerRef.current = next;
+              setAnswers(next);
+              setFeedback(previous => { const updated = { ...previous }; delete updated[question.id]; return updated; });
+              const { data, error } = await supabase.rpc("check_practice_answer", { _question_id: question.id, _picked: optionIndex });
+              if (!error && data) setFeedback(previous => ({ ...previous, [question.id]: data as unknown as Feedback }));
+            }} aria-pressed={selected} className={`mcq-option flex items-center gap-3 rounded-xl border p-3 text-left text-sm transition ${selected && result ? (result.is_correct ? "border-emerald-700 bg-emerald-600 text-white shadow-md ring-2 ring-emerald-300" : "border-rose-700 bg-rose-600 text-white shadow-md ring-2 ring-rose-300") : !selected && result && isCorrect ? "border-emerald-600 bg-emerald-600 text-white shadow-md" : selected ? "border-blue-600 bg-blue-600 text-white shadow-md ring-2 ring-blue-200" : "border-border bg-background hover:border-blue-300"}`}><span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg border text-xs font-bold ${selected && result ? "border-white/80 bg-white " + (result.is_correct ? "text-emerald-700" : "text-rose-700") : !selected && result && isCorrect ? "border-white/80 bg-white text-emerald-700" : selected ? "border-white/70 bg-white text-blue-700" : "border-border bg-background text-muted-foreground"}`}>{"ABCD"[optionIndex]}</span><span className="flex-1">{option}</span>{selected && result && (result.is_correct ? <CheckCircle2 className="h-5 w-5 shrink-0 text-white"/> : <XCircle className="h-5 w-5 shrink-0 text-white"/>)}</button>;
+          })}</div>
+          {feedback[question.id] && <div className={`mt-3 rounded-lg border p-3 text-[13px] ${feedback[question.id].is_correct ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-amber-200 bg-amber-50 text-amber-900"}`}><div className="font-bold">{feedback[question.id].is_correct ? "সঠিক উত্তর! দারুণ!" : `সঠিক উত্তর: ${"ABCD"[feedback[question.id].correct]}`}</div>{feedback[question.id].explanation && <p className="mt-1 leading-relaxed">{feedback[question.id].explanation}</p>}</div>}
         </article>)}
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-5"><p className="text-sm text-muted-foreground">{t("Review your answers, then submit the exam.", "উত্তরগুলো দেখে নিয়ে পরীক্ষা Submit করো।")}</p><button type="button" disabled={busy} onClick={() => void submit(false)} className={btn}><Send className="h-4 w-4"/> {t("Submit Exam", "পরীক্ষা জমা দাও")}</button></div>
         {busy && <p className="text-center text-sm text-muted-foreground">{t("Preparing your result…", "ফলাফল তৈরি হচ্ছে…")}</p>}
