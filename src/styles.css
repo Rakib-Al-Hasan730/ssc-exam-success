@@ -6855,3 +6855,31 @@ textarea,select,[contenteditable="true"]) {
   box-shadow: 0 5px 14px rgba(67,56,202,.22) !important;
 }
 .mobile-bottom-nav-item.is-exam-shortcut.is-active .mobile-bottom-nav-icon { color:#fff !important; }
+
+
+/* Keep the Practice next/previous controls visible above the phone gesture bar. */
+@media (max-width: 767px) {
+  .exam-page { padding-bottom: 116px !important; }
+  .exam-page .exam-action-bar {
+    position: fixed !important;
+    left: 12px !important;
+    right: 12px !important;
+    bottom: calc(8px + env(safe-area-inset-bottom)) !important;
+    width: auto !important;
+    max-width: 720px !important;
+    margin: 0 auto !important;
+    transform: none !important;
+    z-index: 90 !important;
+    padding: 8px !important;
+    border: 1px solid #dbe4f2 !important;
+    border-radius: 16px !important;
+    background: rgba(255,255,255,.98) !important;
+    box-shadow: 0 -4px 24px rgba(15,23,42,.14) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .exam-page .exam-action-bar button {
+    min-height: 48px !important;
+    font-size: 13px !important;
+  }
+}
