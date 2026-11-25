@@ -42,11 +42,11 @@ function ChapterExamMode() {
   });
 
   if (isLoading) {
-    return <div className="mx-auto max-w-4xl px-4 py-20 text-center"><div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-primary/20 border-t-primary" /><p className="mt-3 text-sm text-muted-foreground">{t("Loading chapter...", "অধ্যায় লোড হচ্ছে...")}</p></div>;
+    return <div role="status" aria-live="polite" aria-label={t("Loading chapter", "অধ্যায় লোড হচ্ছে")} className="mx-auto max-w-4xl px-4 py-20 text-center"><div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-primary/20 border-t-primary" /><p className="mt-3 text-sm text-muted-foreground">{t("Loading chapter...", "অধ্যায় লোড হচ্ছে...")}</p></div>;
   }
 
   if (error || !chapter) {
-    return <main className="mx-auto max-w-xl px-4 py-16"><div className={card + " text-center"}><p className="font-semibold text-primary">{error?.message ?? t("Chapter not found.", "অধ্যায়টি পাওয়া যায়নি।")}</p><Link to="/subjects" search={{ s: undefined }} className={btnLight + " mt-5"}>{t("Back to subjects", "বিষয় তালিকায় ফিরে যাও")}</Link></div></main>;
+    return <main role="alert" className="mx-auto max-w-xl px-4 py-16"><div className={card + " text-center"}><p className="font-semibold text-primary">{error?.message ?? t("Chapter not found.", "অধ্যায়টি পাওয়া যায়নি।")}</p><Link to="/subjects" search={{ s: undefined }} className={btnLight + " mt-5"}>{t("Back to subjects", "বিষয় তালিকায় ফিরে যাও")}</Link></div></main>;
   }
 
   const title = lang === "bn" ? (chapter.title_bn || chapter.title) : chapter.title;
