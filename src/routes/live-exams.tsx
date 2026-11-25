@@ -114,7 +114,7 @@ function LiveExams() {
           : active ? <Link to="/exam/mcq" search={{s:ex.subject,chapter:undefined,set:undefined,exam:ex.id,mode:"practice"}} className={btn+" w-full"}><Radio />{attempt ? t("Resume exam","পরীক্ষা চালিয়ে যাও") : t("Join live exam","পরীক্ষায় অংশ নাও")}<ChevronRight /></Link>
           : !ended ? <div className="exam-live-wait">{t("The join button will appear when the exam opens.", "পরীক্ষা শুরু হলে অংশ নেওয়ার অপশন আসবে।")}</div>
           : <div className="exam-live-wait">{t("This exam has ended.", "এই পরীক্ষার সময় শেষ হয়েছে।")}</div>}
-          {leaderboardVisible && <Leaderboard examId={ex.id} />}
+          {leaderboardVisible && <Link to="/leaderboard" className={btnLight+" mt-3 w-full"}><Trophy />{t("View leaderboard", "লিডারবোর্ড দেখো")}<ChevronRight /></Link>}
           {ended && !leaderboardVisible && <p className="mt-3 text-xs text-slate-500">{t("Results and leaderboard will appear here after the admin publishes them.", "Admin ফলাফল প্রকাশ করলে এখানে লিডারবোর্ড দেখা যাবে।")}</p>}
         </article>;
       })}</div>
