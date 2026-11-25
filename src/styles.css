@@ -8049,3 +8049,36 @@ textarea,select,[contenteditable="true"]) {
   .dashboard-page .dashboard-stat-grid { grid-template-columns: 1fr !important; }
   .result-page .result-stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
 }
+
+
+/* Admin workspace: keep the six management areas easy to navigate on phones. */
+@media (max-width: 639px) {
+  .admin-page { overflow-x:clip; }
+  .admin-content { width:100%; max-width:100%; padding:12px 12px calc(96px + env(safe-area-inset-bottom)) !important; gap:14px !important; }
+  .admin-hero { min-height:0; padding:18px 16px !important; border-radius:18px !important; }
+  .admin-hero-title { font-size:21px !important; line-height:1.25 !important; }
+  .admin-stat-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:9px !important; }
+  .admin-stat-card { min-width:0; padding:12px !important; }
+  .admin-stat-value { margin-top:8px !important; font-size:clamp(21px,6vw,28px) !important; }
+  .admin-tabs-shell { position:relative; width:100%; border-radius:15px; padding:5px; }
+  .admin-tabs { gap:5px; padding:1px 1px 4px; scroll-snap-type:x proximity; }
+  .admin-tab { min-height:42px; padding:9px 12px; font-size:13px; scroll-snap-align:start; }
+  .admin-filter-card { gap:12px !important; padding:14px !important; }
+  .admin-tab-panel { min-width:0; }
+  .admin-tab-panel > form, .admin-tab-panel > section, .admin-tab-panel > div { min-width:0; padding:14px !important; border-radius:16px !important; }
+  .admin-bulk-heading { align-items:flex-start; flex-direction:column; gap:12px; }
+  .admin-bulk-heading > .admin-secondary-button { align-self:flex-start; }
+  .admin-section-title { font-size:19px !important; }
+  .admin-bulk-textarea { min-height:190px !important; font-size:13px !important; }
+  .admin-bulk-actions { display:grid; grid-template-columns:1fr; }
+  .admin-bulk-actions > button { width:100%; }
+  .admin-question-row { align-items:flex-start; flex-direction:column; gap:10px; padding-block:14px !important; }
+  .admin-question-row > div { min-width:0; width:100%; overflow-wrap:anywhere; }
+  .admin-question-row > button { min-height:40px; align-self:flex-end; padding:6px 12px; border:1px solid rgba(220,38,38,.22); border-radius:10px; }
+  .admin-tab-panel input, .admin-tab-panel select, .admin-tab-panel textarea { max-width:100%; min-width:0; }
+  .admin-tab-panel table { font-size:12px; }
+  .admin-tab-panel th, .admin-tab-panel td { white-space:nowrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-tab, .admin-secondary-button { transition:none !important; }
+}
