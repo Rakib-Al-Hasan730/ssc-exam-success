@@ -176,3 +176,15 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - `src/routes/subjects.chapters.tsx` commit `8585534e78aaf09a8c9ecf67eafe59e581d3cfa2`: long chapter titles can wrap within narrow chapter cards.
 - Reviewed subject/chapter layouts and existing responsive/dark-mode CSS; the app already has dedicated small-screen and dark-theme rules for subject and chapter cards.
 - Latest exam/chapter changes require CI verification. No real browser, screen-reader, or physical-device test has been performed.
+
+
+## CQ and chapter mobile audit continuation (2026-11-26)
+- Confirmed CI run `45699124584` for the previous status checkpoint passed Build, TypeScript, Lint, and Unit Tests.
+- `src/routes/exam/cq.tsx`: removed a stray literal escaped-newline sequence between the page wrapper and content container that could render as visible text. Added safe wrapping for long CQ stems and part text on narrow screens.
+- `src/routes/cq-upload.tsx`: selected-file rows now use a composite key so two files with the same filename do not collide in React; long filenames wrap within the mobile layout. File validation, upload, cleanup, and submission behavior are unchanged.
+- `src/routes/subjects.chapters.$chapterId.tsx`: chapter titles and question-set names now wrap safely on narrow screens. Query/count and exam navigation behavior are unchanged.
+- Commits: `934910c3a538557f6e4d2f221b3207f636ca3dd2`, `12bc2d8aed982799a21cde9a0e18e312c38ae909`, `83fe80f6d7dbd3833d3c1cd1f60884032b1cb1a3`, `26babeeedae286a9b40a22c5db7524424cb76f3e`.
+- CI for these new changes is pending; check the latest branch workflow run before treating them as verified. Earlier MCQ/chapter mobile fixes and the latest pre-audit status commit passed all four checks.
+- No browser, screen-reader, or physical-device visual testing has been performed. No exam scoring/submission logic, database schema/data, auth, production config, or deployment target was changed.
+- No merge to `main` or intentional Preview/Production deployment was performed.
+- Next: verify latest CI; continue auditing MCQ result/review and remaining admin table responsiveness, then refresh this status file. Real-device checks at 320/360/375/390/430px remain outstanding.
