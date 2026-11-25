@@ -47,13 +47,13 @@ export function Leaderboard({ examId }: { examId: string }) {
       : data?.length ? (
         <div className="leaderboard-student-list grid min-w-0 gap-2.5 p-3">
           {data.map(entry => (
-            <article key={`${entry.rank}-${entry.student_name}`} className={`leaderboard-student-card flex min-w-0 items-center gap-3 rounded-2xl border p-3.5 sm:p-4 ${entry.is_me ? "is-current-student" : ""}`}>
-              <span className={`leaderboard-rank grid h-11 w-11 shrink-0 place-items-center rounded-xl text-base font-black tabular-nums ${entry.rank === 1 ? "is-first" : ""}`}>#{number(entry.rank)}</span>
+            <article key={`${entry.rank}-${entry.student_name}`} className={`leaderboard-student-card min-w-0 items-center gap-2 rounded-2xl border p-3 sm:p-4 ${entry.is_me ? "is-current-student" : ""}`}>
+              <span className={`leaderboard-rank grid h-10 w-10 shrink-0 place-items-center rounded-full text-sm font-black tabular-nums ${entry.rank === 1 ? "is-first" : ""}`}>#{number(entry.rank)}</span>
               <div className="min-w-0 flex-1">
-                <p className="leaderboard-student-name break-words text-sm font-extrabold sm:text-base">{entry.student_name || t("Student", "শিক্ষার্থী")}{entry.is_me ? <span className="ml-2 inline-flex rounded-full bg-blue-600 px-2 py-0.5 text-[10px] font-extrabold text-white">{t("YOU", "তুমি")}</span> : null}</p>
-                <p className="leaderboard-position mt-1 text-xs font-semibold">{t("Rank", "অবস্থান")} #{number(entry.rank)}</p>
+                <p className="leaderboard-student-name min-w-0 text-sm font-extrabold sm:text-base">{entry.student_name || t("Student", "শিক্ষার্থী")}{entry.is_me ? <span className="ml-2 inline-flex rounded-full bg-blue-600 px-2 py-0.5 text-[10px] font-extrabold text-white">{t("YOU", "তুমি")}</span> : null}</p>
+                <p className="leaderboard-position mt-1 text-[11px] font-semibold sm:text-xs">{t("Rank", "অবস্থান")} #{number(entry.rank)}</p>
               </div>
-              <div className="leaderboard-score shrink-0 rounded-xl px-3 py-2 text-right">
+              <div className="leaderboard-score shrink-0 rounded-xl px-2 py-2 text-right">
                 <strong className="block text-base font-black tabular-nums">{number(Number(entry.score))}</strong>
                 <span className="block text-[10px] font-bold">{t("out of", "মোট")} {number(Number(entry.total))}</span>
               </div>
