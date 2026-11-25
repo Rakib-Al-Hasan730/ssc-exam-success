@@ -42,8 +42,8 @@ export function Leaderboard({ examId }: { examId: string }) {
           <p className="text-xs text-slate-600">{t("Published student names and scores", "প্রকাশিত শিক্ষার্থীদের নাম ও প্রাপ্ত নম্বর")}</p>
         </div>
       </div>
-      {isLoading ? <p className="px-4 py-5 text-sm text-slate-500">{t("Loading ranking…", "র‍্যাঙ্কিং লোড হচ্ছে…")}</p>
-      : error ? <p className="px-4 py-5 text-sm text-rose-700">{t("Leaderboard could not be loaded.", "লিডারবোর্ড লোড করা যায়নি।")}</p>
+      {isLoading ? <p role="status" aria-live="polite" className="px-4 py-5 text-sm text-slate-500">{t("Loading ranking…", "র‍্যাঙ্কিং লোড হচ্ছে…")}</p>
+      : error ? <p role="alert" className="px-4 py-5 text-sm text-rose-700">{t("Leaderboard could not be loaded.", "লিডারবোর্ড লোড করা যায়নি।")}</p>
       : data?.length ? (
         <div className="leaderboard-student-list grid min-w-0 gap-2.5 p-3">
           {data.map(entry => (
@@ -96,7 +96,7 @@ function LiveExams() {
         <div className="exam-hub-stat"><span className="exam-hub-stat-icon"><CalendarClock /></span><strong>{activeCount}</strong><span>{t("Open now", "এখন চালু")}</span></div>
       </section>
       <section className="flex flex-wrap items-end justify-between gap-3"><div><p className="eyebrow mb-1">{t("TEST YOUR READINESS", "নিজেকে যাচাই করো")}</p><h2 className="font-display text-2xl font-extrabold text-foreground">{t("Scheduled live exams", "নির্ধারিত লাইভ পরীক্ষা")}</h2><p className="mt-1 text-sm text-muted-foreground">{t("Choose an exam and join when it becomes available.", "পরীক্ষা বেছে নাও এবং চালু হলে অংশ নাও।")}</p></div><span className="exam-live-indicator"><i />{t("LIVE ARENA", "লাইভ এরিনা")}</span></section>
-      {isLoading ? <div className="grid gap-4">{[1,2].map(n => <div key={n} className="skeleton h-52" />)}</div>
+      {isLoading ? <div role="status" aria-live="polite" aria-label={t("Loading live exams", "লাইভ পরীক্ষা লোড হচ্ছে")} className="grid gap-4">{[1,2].map(n => <div key={n} className="skeleton h-52" />)}</div>
       : error ? <div className="error-state" role="alert">{error.message}</div>
       : liveExams.length ? <div className="grid gap-4">{liveExams.map(ex => {
         const start = new Date(ex.starts_at).getTime(), end = new Date(ex.ends_at).getTime();
