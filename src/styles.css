@@ -8325,3 +8325,11 @@ textarea,select,[contenteditable="true"]) {
   .admin-grade-form button { width:100%; }
   .admin-submission-item { padding-block:16px; }
 }
+
+
+/* Admin student directory cards */
+.admin-student-card { overflow-wrap:anywhere; background:var(--card); }
+.admin-student-card h3 { color:var(--foreground); }
+.admin-student-card p { min-width:0; }
+.dark .admin-student-card { border-color:#2B405D!important; background:#0F1D33; }
+.dark .admin-student-card h3 { color:#F1F6FD; }
