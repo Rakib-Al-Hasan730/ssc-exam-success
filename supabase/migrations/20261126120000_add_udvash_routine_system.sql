@@ -293,12 +293,22 @@ set search_path = ''
 as $
 begin
   if not public.has_role((select auth.uid()), 'admin'::public.app_role) then
-    if new.marks is not null
-      or new.part_marks is distinct from '{}'::jsonb
-      or new.feedback is distinct from ''
-      or new.graded_by is not null
-      or new.graded_at is not null
-      or new.published_at is not null then
+    if (tg_op = 'INSERT' and (
+         new.marks is not null
+         or new.part_marks is distinct from '{}'::jsonb
+         or new.feedback is distinct from ''
+         or new.graded_by is not null
+         or new.graded_at is not null
+         or new.published_at is not null
+       ))
+       or (tg_op = 'UPDATE' and (
+         new.marks is distinct from old.marks
+         or new.part_marks is distinct from old.part_marks
+         or new.feedback is distinct from old.feedback
+         or new.graded_by is distinct from old.graded_by
+         or new.graded_at is distinct from old.graded_at
+         or new.published_at is distinct from old.published_at
+       )) then
       raise exception 'Only admins can set routine CQ grading fields'
         using errcode = '42501';
     end if;
