@@ -60,7 +60,7 @@ These are pure unit tests; they do not replace authenticated browser tests or re
 
 The deletion sequence is mandatory: remove the object through the authenticated Supabase Storage API first; only after success delete the matching routine_cq_submission_files metadata row. If Storage fails, keep metadata unchanged. If metadata cleanup fails, report partial cleanup and retry metadata only.
 
-Branch-only migration 20261126130000_harden_routine_cq_file_deletion.sql consolidates DELETE policies: Students may delete only their own answer objects/metadata while a submission is Draft or returned; Admins may delete routine question media and routine CQ answer objects/metadata. Student Storage deletion requires the matching metadata row to exist. The migration is not applied to Production. pgTAP policy checks are in supabase/tests/database/udvash_cq_file_delete_policy.test.sql.
+Branch-only migration 20261126130000_harden_routine_cq_file_deletion.sql consolidates routine DELETE policies. Students may delete an answer object only under their own Draft/returned submission path (including an object whose metadata insert failed); Admins may delete objects only in the two private routine buckets. Both Students and Admins may delete a metadata row only after the matching Storage object is absent from storage.objects, enforcing Storage API removal first. Metadata ownership remains Admin-or-owner-of-Draft/returned. The migration is not applied to Production. Eight pgTAP policy-shape assertions are in supabase/tests/database/udvash_cq_file_delete_policy.test.sql; they still require execution on an isolated database.
 
 Unit tests cover safe deletion ordering/failure handling and MCQ Booster paper order, missing linked questions, empty papers and Stage 2-only timing. Stage 2 receives the configured 45-minute timer.
 
@@ -88,3 +88,14 @@ Test at 320, 360, 375, 390, 412 and 430 CSS px in light and dark themes:
 - [ ] Existing Practice, Live Exams, Results, CQ pages, login and navigation regressions pass.
 
 These are pending release checks, not claims of completed browser/device QA.
+
+
+## Latest phone-first and storage-policy review (2026-11-26)
+
+- The CQ Draft/Final Submit sticky bar now sits above the fixed mobile bottom navigation using its height plus the safe-area inset. Desktop retains the previous compact sticky position.
+- CQ answer textarea accessible names include question number and part letter. Long CQ/MCQ prompts, Admin student IDs and typed answers have safe wrapping.
+- If object upload succeeds but metadata insertion fails, the client attempts Storage API cleanup and surfaces cleanup failure rather than silently hiding a possible orphan.
+- Student Storage DELETE checks the first path segment against auth.uid() and the second against an owned Draft/returned submission. It does not require metadata, so it can clean an untracked partial upload.
+- Metadata DELETE requires the matching Storage object to be absent from storage.objects before either Admin or Student can remove the metadata row. Student metadata deletion remains restricted to their own Draft/returned submission.
+- The latest branch CI run 45808041329 passed install, build/route generation, TypeScript, lint and unit tests. The pgTAP test file was not executed because no isolated Supabase database was available.
+- Supabase Local Development remains the preferred no-hosting-cost candidate but needs Docker and a complete, scrubbed baseline schema. The connected Supabase organization is Free; a hosted Supabase development branch was quoted at $0.01344/hour and was not created. GitHub Actions remaining included minutes could not be verified. No Vercel Sandbox was used and no Preview deployment was found for the latest branch commit.
