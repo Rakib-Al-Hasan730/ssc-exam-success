@@ -37,8 +37,8 @@ function RoutineEventPage(){
   try{
    for(const q of questions){
     const prior=existing.get(q.id);if(prior&&prior.status!=="draft")continue;
-    const payload={routine_event_id:eventId,cq_question_id:q.id,user_id:user.id,answers:answers[q.id]??prior?.answers??{},status:submit?"submitted":"draft",submitted_at:submit?new Date().toISOString():null};
-    const {data,error}=await db.from("routine_cq_submissions").upsert(payload,{onConflict:"routine_event_id,cq_question_id,user_id"}).select("id").single();if(error)throw error;
+    const payload={routine_event_id:eventId,cq_question_id:q.id,user_id:user.id,answers:{...(prior?.answers??{}),...(answers[q.id]??{})},status:submit?"submitted":"draft",submitted_at:submit?new Date().toISOString():null};
+    const {data,error}=await db.from("routine_cq_submissions").upsert({...payload,status:"draft",submitted_at:null},{onConflict:"routine_event_id,cq_question_id,user_id"}).select("id").single();if(error)throw error;
     const selected=files[q.id]??[];
     for(const file of selected){
       const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
