@@ -1,0 +1,72 @@
+# UDVASH Routine-Based Exam System — Implementation Plan
+
+## Product decision
+
+Build a separate, self-contained **Model Test 2027** area for the UDVASH SSC/Dakhil 2027 routine. Preserve the existing RAKIB EDUCATION site shell, home page, subject explorer, MCQ practice, scheduled Live Exams, results, authentication, and current CQ pages. Do not redesign or replace existing flows.
+
+The new area is additive and should reuse existing visual tokens/components and existing exam engines where safe.
+
+## Student experience
+
+- A dedicated entry point labelled **Model Test 2027** (not a replacement for the current Exams/Practice/Live Exams navigation).
+- Program overview with three routine stages:
+  1. Chapter-wise Tests (CQ + printed-sheet workflow, as listed on page 1 of the supplied routine).
+  2. MCQ Booster Tests (10 tests, page 2).
+  3. Final Model Tests (12 tests, page 2).
+- Filter and browse by stage, date, subject, chapter/topic and availability.
+- Each routine card shows the scheduled date, subject, syllabus/coverage, exam format, duration/marks when configured, and status.
+- CQ reader supports formatted text and attached stimulus/diagram images.
+- CQ response supports both typed answers (separate ক/খ/গ/ঘ fields) and handwritten answer-sheet image/PDF attachments. Students can use either or both.
+- Submission confirmation and status; students can later see marks and teacher feedback when released.
+- MCQ/model-test events reuse the existing MCQ/live exam engines and result flow wherever possible; do not duplicate scoring or expose correct answers before permitted.
+
+## Admin experience
+
+A separate **Routine & Question Manager** area inside Admin, without replacing current MCQ, Chapters, Live Exams, CQ, Students, or CQ Submissions tabs.
+
+- Create/edit/publish a program and its dated routine events.
+- Routine event fields: program, stage, date/time, subject, chapter/topic or syllabus coverage, event format, duration, total marks, availability/status, instructions.
+- Attach existing MCQs and CQ questions to a routine event.
+- CQ bulk import from validated structured text/CSV-like input with preview, row-level errors, duplicate checks, edit/remove, and confirm import.
+- CQ question assets: optional original question image plus separate stimulus/diagram images; use private storage and signed URLs with strict owner/admin access.
+- Admin can inspect typed answers and uploaded answer sheets, grade parts/overall marks, add feedback, and publish results.
+
+## Data architecture proposal (additive)
+
+Use new program/routine tables and junctions rather than changing existing question or exam semantics:
+- `exam_programs`: program metadata (e.g. SSC Model Test 2027).
+- `routine_events`: dated stage/subject/topic entries.
+- `routine_event_mcqs`: event-to-existing-MCQ links.
+- `routine_event_cqs`: event-to-existing-CQ links.
+- `cq_question_media`: private media metadata for existing/new CQ questions.
+- `routine_cq_submissions` and `routine_cq_submission_files`: typed answers, attachments, grading and publication state.
+
+Existing `mcq_questions`, `mcq_answers`, `cq_questions`, `cq_submissions`, `live_exams`, attempts, auth and RLS behavior remain intact. Reuse existing question records where possible. Any new migration must be additive, include explicit RLS policies and storage policies, and be reviewed before any database deployment. Never run production migrations or write production data without explicit approval.
+
+## Content ingestion workflow
+
+- Treat the uploaded two-page PDF as the schedule source. Do not silently infer unreadable dates or syllabus cells.
+- Convert the routine into a reviewable import template; mark uncertain OCR fields for manual confirmation.
+- Use Gemini/OCR only to transcribe question images. Keep original images, and require human preview against the source before publishing.
+- Separate the schedule import from question import. Routine rows can exist before question content is ready.
+- Question import must validate required stimulus/parts, image references, subject/stage/event mapping and duplicates.
+
+## Delivery sequence
+
+1. Preserve baseline: work on this feature branch; no edits to existing exam logic or global design unless a new entry point is required.
+2. Add the new program/routine schema and security design as migrations only; do not apply to production.
+3. Build the isolated student Model Test 2027 landing page and event detail experience.
+4. Build Admin routine management and schedule import/preview.
+5. Add CQ bulk import and question-image support.
+6. Add typed + file-based student submissions and admin grading/student feedback.
+7. Link routine MCQ/model events to existing MCQ/live exam engines.
+8. Run build, typecheck, lint, unit tests, security/RLS review and responsive checks; verify on Preview only.
+9. Update PROJECT_STATUS.md and present a preview for review. No merge to main or Production deploy/promote without explicit approval.
+
+## Acceptance principles
+
+- Existing home, navigation, MCQ practice, Live Exams, result pages and current CQ pages retain their current behavior and visual quality.
+- New feature is discoverable but visually consistent, responsive and accessible.
+- No question or answer is invented; correct answers and grading data stay private.
+- No schedule detail is published until verified against the supplied routine.
+- No production database, auth or deployment changes without approval.
