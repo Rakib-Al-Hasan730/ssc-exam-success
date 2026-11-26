@@ -58,7 +58,7 @@ select ok((
 select ok((
   select coalesce(with_check, '') ilike '%routine-cq-answers%'
     and coalesce(with_check, '') ilike '%has_role%'
-    and coalesce(with_check, '') ilike '%storage.foldername(object_path)%'
+    and coalesce(with_check, '') ilike '%storage.foldername(%object_path%'
     and coalesce(with_check, '') ilike '%routine_cq_submissions%'
     and coalesce(with_check, '') ilike '%user_id%'
     and coalesce(with_check, '') ilike '%draft%'

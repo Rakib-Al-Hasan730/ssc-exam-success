@@ -14,7 +14,7 @@ Last updated: 2026-11-26
 - The integration workflow is manual-only, pinned to Supabase CLI v3.4.0, and requires explicit confirmation that included free GitHub runner minutes remain and paid overage is disabled. It has a 25-minute timeout; no run is claimed until an actual result is available.
 - Playwright covers Student Draft/reload/Final Submit with a persisted file, Admin review/file deletion/grading/publication, Booster manual and timer-expiry results, critical axe scan and 320/360/375/390/412/430px light/dark viewport checks. These checks remain pending the manual workflow.
 - Physical Android Chrome keyboard, safe-area and touch verification remains a release gate; viewport emulation is not a substitute.
-- Standard GitHub Actions CI will run on the feature branch push. Vercel Preview may auto-attempt and may be blocked by the known build-rate limit. No Production deploy is part of this work.
+- Standard GitHub Actions CI run 45814922055 passed Node syntax checks for all E2E scripts, application build/route generation, TypeScript, lint and unit tests. Vercel Preview may auto-attempt and may be blocked by the known build-rate limit. No Production deploy is part of this work.
 - Next gates: standard CI for this commit, manually run isolated integration only within free included minutes, fix failures, then physical Android QA. No Production database change, \`main\` merge or Production promotion without explicit approval.
 
 ## Project

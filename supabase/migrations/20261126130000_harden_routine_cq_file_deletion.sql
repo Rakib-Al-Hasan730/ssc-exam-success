@@ -88,6 +88,6 @@ comment on policy "delete own or admin routine cq files" on public.routine_cq_su
 is 'Allows admins and students to delete routine answer metadata only after the matching Storage object has been removed through the Storage API; student access is limited to their own Draft/returned submissions.';
 
 comment on policy "delete routine media or own cq answers" on storage.objects
-is 'Admins may delete routine question media and any routine CQ answer object. Students may delete only their own answer objects while the parent submission is Draft/returned including an upload whose metadata insert failed.';
+is 'Admins may delete routine question media and any routine CQ answer object. Students may delete only their own answer objects with matching owner_id and user/submission path while the parent submission is Draft/returned, including an upload whose metadata insert failed.';
 
 commit;

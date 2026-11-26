@@ -167,3 +167,8 @@ Outstanding: fresh Preview/browser QA for the latest source, actual Storage API 
 - The GitHub Actions workflow is manual-only, pins Supabase CLI v3.4.0, has a 25-minute timeout, and requires confirmation that included free runner minutes remain and paid overage is disabled.
 - The integration workflow has not run yet. Phone viewport emulation does not replace physical Android Chrome testing.
 - No Production policy/database, Auth, deployment, \`main\` merge or promotion is changed by this branch work.
+
+
+## Verification checkpoint (2026-11-26)
+- GitHub Actions run \`45814922055\` passed the E2E harness Node syntax checks, application build/route generation, TypeScript, lint and unit tests for commit \`313ecb4cc1b67647a7eb119623b2b63e3f7e9d72\`.
+- This standard CI result does not include the manual local Supabase pgTAP, real Storage API or authenticated browser workflow. Those checks remain pending and must not be described as passed.
