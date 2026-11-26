@@ -17,7 +17,7 @@ export const Route=createFileRoute("/model-test-event/$eventId")({
 const db=supabase as unknown as SupabaseClient;
 type CqQuestion={id:string;subject:string;stem:string;parts:string[]};
 type EventRow={id:string;stage:number;sequence_no:number;girls_exam_date:string;boys_exam_date:string;subject:string;subject_bn:string;syllabus:string;exam_format:string;duration_minutes:number;total_marks:number|null};
-type CqLink={cq_question_id:string;position:number;cq_questions:CqQuestion|null};
+type CqLink={cq_question_id:string;position:number;cq_questions:CqQuestion[]|null};
 type SavedSubmission={id:string;cq_question_id:string;answers:Record<string,string>;status:string;marks:number|null;part_marks:Record<string,number>|null;feedback:string;published_at:string|null};
 const PARTS=["ক","খ","গ","ঘ"];
 const MAX_FILE_BYTES=10*1024*1024;
@@ -34,7 +34,7 @@ function RoutineEventPage(){
  const setAnswer=(questionId:string,part:string,value:string)=>setAnswers(prev=>({...prev,[questionId]:{...(prev[questionId]??{}),[part]:value}}));
  const onFiles=(questionId:string,event:ChangeEvent<HTMLInputElement>)=>{const picked=Array.from(event.target.files??[]);if(picked.some(f=>!ALLOWED_TYPES.includes(f.type)||f.size>MAX_FILE_BYTES)){toast.error("JPG, PNG, WEBP বা PDF; প্রতি ফাইল সর্বোচ্চ ১০ MB।");event.target.value="";return;}setFiles(prev=>({...prev,[questionId]:[...(prev[questionId]??[]),...picked].slice(0,10)}));event.target.value="";};
  const saveAll=async(submit:boolean)=>{
-  if(!user?.id)return;const questions=(questionsQuery.data??[]).map(x=>x.cq_questions).filter((x):x is CqQuestion=>!!x);if(!questions.length)return void toast.error("এই পরীক্ষার জন্য এখনো CQ যুক্ত করা হয়নি।");
+  if(!user?.id)return;const questions=(questionsQuery.data??[]).map(x=>x.cq_questions?.[0]??null).filter((x):x is CqQuestion=>!!x);if(!questions.length)return void toast.error("এই পরীক্ষার জন্য এখনো CQ যুক্ত করা হয়নি।");
   setBusy(true);
   try{
    for(const q of questions){
@@ -62,7 +62,7 @@ function RoutineEventPage(){
  return <main className="mx-auto max-w-4xl space-y-5 px-4 py-7 sm:py-10">
   <Link to="/model-test-2027" className="inline-flex items-center gap-2 text-sm font-bold text-primary hover:underline"><ArrowLeft className="h-4 w-4"/> {t("Back to routine","রুটিনে ফিরে যাও")}</Link>
   <section className="rounded-[2rem] bg-gradient-to-br from-[#081B3F] via-[#12306E] to-[#1D4ED8] p-6 text-white shadow-xl sm:p-8"><p className="text-xs font-bold uppercase tracking-widest text-blue-100">STEP {event.stage} · TEST {event.sequence_no}</p><h1 className="mt-2 font-display text-2xl font-extrabold sm:text-3xl">{event.subject_bn}</h1><p className="mt-2 text-sm leading-6 text-blue-100">{event.syllabus}</p><p className="mt-3 text-xs text-blue-100">{formatRoutineDate(event.girls_exam_date,lang)} · Girls / {formatRoutineDate(event.boys_exam_date,lang)} · Boys</p></section>
-  {event.stage===2&&(mcqQuery.data?.length??0)>0&&<section className={card+" flex flex-wrap items-center justify-between gap-3"}><div><h2 className="font-bold text-foreground">MCQ Booster Test</h2><p className="mt-1 text-xs text-muted-foreground">{mcqQuery.data?.length}টি MCQ · {event.duration_minutes} মিনিট</p></div><Link to="/exam/mcq" search={{s:event.subject,routine:event.id,mode:"timed"}} className={btn}>Start timed MCQ <ChevronRight className="h-4 w-4"/></Link></section>}
+  {event.stage===2&&(mcqQuery.data?.length??0)>0&&<section className={card+" flex flex-wrap items-center justify-between gap-3"}><div><h2 className="font-bold text-foreground">MCQ Booster Test</h2><p className="mt-1 text-xs text-muted-foreground">{mcqQuery.data?.length}টি MCQ · {event.duration_minutes} মিনিট</p></div><Link to="/exam/mcq" search={{s:event.subject,chapter:undefined,set:undefined,exam:undefined,routine:event.id,mode:"timed"}} className={btn}>Start timed MCQ <ChevronRight className="h-4 w-4"/></Link></section>}
   {questionsQuery.isLoading?<p className="py-8 text-center text-muted-foreground">Loading questions…</p>:!questions.length?<div className={card+" text-center"}><FileText className="mx-auto h-8 w-8 text-muted-foreground"/><h2 className="mt-3 font-bold text-foreground">প্রশ্ন এখনো যুক্ত করা হয়নি</h2><p className="mt-1 text-sm text-muted-foreground">Admin এই Routine Test-এর সঙ্গে CQ প্রশ্ন যুক্ত করলে এখানে দেখা যাবে।</p></div>:<>
    {questions.map((q,index)=>{const prior=existing.get(q.id);const locked=!!prior&&(prior.status==="submitted"||prior.status==="graded");const value=answers[q.id]??(prior?.answers??{});return <article key={q.id} className={card+" space-y-4"}>
     <div className="flex items-center justify-between gap-3"><h2 className="font-display text-lg font-extrabold text-foreground">প্রশ্ন {index+1}</h2>{prior&&<span className="rounded-full bg-secondary px-3 py-1 text-[10px] font-bold text-secondary-foreground">{prior.status==="graded"?"মূল্যায়িত":prior.status==="submitted"?"জমা হয়েছে":prior.status==="returned"?"সংশোধন প্রয়োজন":"Draft"}</span>}</div>
