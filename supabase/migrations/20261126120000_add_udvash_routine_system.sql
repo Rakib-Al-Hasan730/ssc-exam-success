@@ -206,7 +206,7 @@ using (bucket_id='routine-question-media' and public.has_role((select auth.uid()
 
 drop policy if exists "upload own routine cq answers" on storage.objects;
 create policy "upload own routine cq answers" on storage.objects for insert to authenticated
-with check (bucket_id='routine-cq-answers' and (storage.foldername(name))[1]=(select auth.uid())::text);
+with check (bucket_id='routine-cq-answers' and (storage.foldername(name))[1]=(select auth.uid())::text and exists (select 1 from public.routine_cq_submissions s where s.id=((storage.foldername(name))[2])::uuid and s.user_id=(select auth.uid()) and s.status in ('draft','returned')));
 drop policy if exists "read own or admin routine cq answers" on storage.objects;
 create policy "read own or admin routine cq answers" on storage.objects for select to authenticated
 using (bucket_id='routine-cq-answers' and (
