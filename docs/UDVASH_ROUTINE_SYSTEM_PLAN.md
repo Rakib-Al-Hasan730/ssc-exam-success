@@ -88,3 +88,12 @@ Verification:
 - Latest Preview creation was blocked by Vercel's 100 deployments/day API quota. No Production deploy/promote, main merge or database write was made.
 
 Outstanding: fresh Preview/browser QA for the latest source, actual Storage API binary upload/download/delete E2E, full authenticated browser E2E for Student/Admin workflows, and regression verification before release. Database schema/RLS has been applied; rollback-based Student/Admin CQ and Storage policy checks passed, but these do not replace real browser/API E2E.
+
+
+## Current release checkpoint (2026-11-26)
+- The routine schema, FK-index and RLS policy migrations are applied and their local migration filenames now match the remote version history.
+- Current source CI passed on commit `2fb432d6bb1df68326f0d81a2975474a23c219ee`: install, build/route generation, TypeScript, lint and unit tests.
+- Student final submit rejects a completely empty submission and avoids creating blank CQ rows. Admin grading is constrained by each event's configured total marks and rejects invalid part-mark totals.
+- The static schedule fallback message now correctly describes a data-load fallback rather than claiming the database migration is pending.
+- Database/RLS checks confirm all seven routine tables have RLS, both buckets are private with 10 MB limits and allowed MIME restrictions, and the published program contains 52 events (30/10/12).
+- Release remains blocked on authenticated browser E2E, real Storage API binary upload/download/delete, full MCQ Booster timed-result E2E, fresh mobile viewport QA, route regression and final accessibility/performance/security review. Do not create a new Preview, merge, or deploy until the owner explicitly authorizes that stage.
