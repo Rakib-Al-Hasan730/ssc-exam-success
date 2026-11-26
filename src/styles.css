@@ -8366,3 +8366,23 @@ textarea,select,[contenteditable="true"]) {
   background:#59451F!important;
   color:#FDE68A!important;
 }
+
+
+/* Mobile account sheet: preserve readable contrast in dark mode. */
+.dark .mobile-account-sheet {
+  background: #0F1D33 !important;
+  color: #E2EAF5 !important;
+  border: 1px solid #2B405D !important;
+}
+.dark .mobile-account-sheet h2 { color: #F1F5F9 !important; }
+.dark .mobile-account-sheet > a,
+.dark .mobile-account-sheet > button { color: #E2EAF5 !important; }
+.dark .mobile-account-sheet > a svg,
+.dark .mobile-account-sheet > button svg { color: #93C5FD !important; }
+.dark .mobile-sheet-handle { background: #475569 !important; }
+.dark .mobile-account-sheet > button span {
+  background: #1E3352 !important;
+  color: #BFDBFE !important;
+}
+.dark .mobile-account-sheet > a:active,
+.dark .mobile-account-sheet > button:active { background: #1E3352 !important; }
