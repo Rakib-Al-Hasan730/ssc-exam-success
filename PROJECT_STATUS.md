@@ -528,3 +528,11 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - Not yet verified: CQ bulk import persistence, original/stimulus image upload, MCQ linking and timed Booster results, typed answers, student image/PDF uploads, draft/return/resubmit, admin grading, student feedback/result visibility, and authenticated regression for MCQ Practice, Live Exams, Results and auth. The current Preview verifies public routes and unauthenticated gates only.
 - To complete database-backed E2E without any paid branch, owner needs to connect/provide a separate **free-tier Supabase test project** (project ref and access through the Supabase connection). Do not use the connected Production project as a substitute.
 - Guardrails: no Lovable, no main merge, no Production deployment/promotion, no Production DB writes/schema/auth/storage changes, and no paid services. Preserve the existing design and exam/security behavior.
+
+## CQ final-submission workflow correction (2026-11-26)
+- Reviewed the student routine event route and found that the Final Submit action displayed a success message but the upsert always persisted the row as `draft`; the submitted state was never written.
+- Fixed in application commit `c5e39c12e75ad152194c3c8d2e9781d6f7ecc4fe`: the student row is first inserted/updated as `draft` to satisfy the RLS insert policy, selected attachments are uploaded and their metadata saved, then a final status update changes the row to `submitted` with `submitted_at`. A failed attachment or status update still surfaces an error rather than a false success.
+- Static review confirms the migration's student update policy permits the `draft` → `submitted` transition for a published event; no database policy change was needed.
+- Verification for this application commit is pending; no passing CI result is claimed yet. The Git-connected Vercel build for this commit was automatically started and canceled before completion to honor the owner's instruction to wait until the complete project is ready before deploying. No Preview was released for this commit.
+- Existing READY Preview remains the previously QA-checked application commit `5c7c800f19cee2637dfbf9794e92dd628ec8d935`; it does not contain this fix.
+- No Production deployment, main merge, database migration, data write, auth/storage change, or paid service use occurred.
