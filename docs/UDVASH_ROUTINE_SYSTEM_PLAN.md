@@ -87,4 +87,4 @@ Verification:
 - Earlier READY Vercel Preview `1379cd7d...`: 45 responsive route checks across 320–430 px passed; axe scan of six public/auth-gated routes had zero violations. This is not an authenticated end-to-end test and is not the latest source commit.
 - Latest Preview creation was blocked by Vercel's 100 deployments/day API quota. No Production deploy/promote, main merge or database write was made.
 
-Outstanding: fresh Preview/browser QA for the latest source, Storage upload/download E2E, full authenticated browser E2E for Student/Admin workflows, and regression verification before release. Database schema/RLS has been applied and the core CQ authorization/grade-masking behavior has passed rollback-based transactional tests; this does not replace full browser E2E.
+Outstanding: fresh Preview/browser QA for the latest source, actual Storage API binary upload/download/delete E2E, full authenticated browser E2E for Student/Admin workflows, and regression verification before release. Database schema/RLS has been applied; rollback-based Student/Admin CQ and Storage policy checks passed, but these do not replace real browser/API E2E.
