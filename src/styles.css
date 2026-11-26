@@ -8386,3 +8386,87 @@ textarea,select,[contenteditable="true"]) {
 }
 .dark .mobile-account-sheet > a:active,
 .dark .mobile-account-sheet > button:active { background: #1E3352 !important; }
+
+
+/* Mobile header overflow navigation */
+.mobile-overflow-trigger {
+  display: none;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--foreground);
+  background: var(--card);
+  box-shadow: 0 2px 8px rgba(15,23,42,.07);
+}
+.mobile-overflow-trigger:active { transform: scale(.96); }
+.mobile-overflow-backdrop {
+  position: fixed;
+  inset: 4.5rem 0 0;
+  z-index: 59;
+  width: 100%;
+  border: 0;
+  background: rgba(8,21,46,.38);
+  backdrop-filter: blur(2px);
+}
+.mobile-overflow-menu {
+  position: fixed;
+  top: calc(4.5rem + .65rem);
+  right: max(.75rem, calc((100vw - 1200px) / 2));
+  z-index: 70;
+  width: min(22rem, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 6rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: .8rem;
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 24px 70px rgba(8,27,63,.24);
+  animation: ssc-fade-up .18s ease both;
+}
+.mobile-overflow-heading {
+  padding: .45rem .7rem .75rem;
+  color: var(--muted-foreground);
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.mobile-overflow-link {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  gap: .8rem;
+  padding: .65rem .75rem;
+  border-radius: .85rem;
+  color: var(--foreground);
+  font-size: 14px;
+  font-weight: 750;
+  transition: background .18s ease, color .18s ease;
+}
+.mobile-overflow-link > svg:first-child { flex: 0 0 auto; color: var(--muted-foreground); }
+.mobile-overflow-link > span { flex: 1; }
+.mobile-overflow-link .mobile-overflow-arrow { color: var(--muted-foreground); opacity: .55; }
+.mobile-overflow-link:hover,
+.mobile-overflow-link.is-active {
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 10%, var(--card));
+}
+.mobile-overflow-link.is-active > svg:first-child { color: var(--primary); }
+.dark .mobile-overflow-backdrop { background: rgba(0,0,0,.58); }
+@media (max-width: 767px) {
+  .mobile-overflow-trigger { display: inline-flex; }
+  .site-header .page-container { gap: .5rem; }
+  .site-header-actions { gap: .4rem !important; }
+  .site-header-actions .site-language-toggle { min-width: 42px; padding-inline: .55rem; }
+}
+@media (min-width: 768px) {
+  .mobile-overflow-trigger,
+  .mobile-overflow-menu,
+  .mobile-overflow-backdrop { display: none !important; }
+}
