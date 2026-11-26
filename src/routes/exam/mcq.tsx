@@ -43,7 +43,7 @@ function Mcq() {
         return { mode: "live", ...(data as unknown as LivePayload) };
       }
       if (routine) {
-        const { data: event, error: eventError } = await routineDb.from("routine_events").select("subject, subject_bn, stage, duration_minutes").eq("id", routine).single() ;
+        const { data: event, error: eventError } = await routineDb.from("routine_events").select("subject, subject_bn, stage, duration_minutes, total_marks").eq("id", routine).single() ;
         if (eventError) throw eventError;
         if (!event || ![1,2,3].includes(event.stage)) throw new Error("এই Routine Event-এর MCQ পরীক্ষা এখনো চালু নয়।");
         const { data: links, error: linkError } = await routineDb.from("routine_event_mcqs").select("question_id,position").eq("routine_event_id", routine).order("position") ;
