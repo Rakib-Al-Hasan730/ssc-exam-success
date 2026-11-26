@@ -242,7 +242,7 @@ function McqPaper({ subject, chapterId, paper, onDone }: { subject: string; chap
       setBusy(false);
       toast.error(err instanceof Error ? err.message : "Submit করা যায়নি।");
     }
-  }, [live, paper, questions, subject, elapsed, onDone]);
+  }, [live, paper, questions, subject, chapterId, elapsed, onDone]);
 
   useEffect(() => {
     if (!live || paper.mode !== "live" || !answersHydrated) return;
