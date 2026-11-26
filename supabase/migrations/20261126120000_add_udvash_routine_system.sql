@@ -290,7 +290,7 @@ create or replace function public.prevent_student_routine_cq_grade_mutation()
 returns trigger
 language plpgsql
 set search_path = ''
-as $
+as $udvash_guard$
 begin
   if not public.has_role((select auth.uid()), 'admin'::public.app_role) then
     if (tg_op = 'INSERT' and (
@@ -316,7 +316,7 @@ begin
 
   return new;
 end;
-$;
+$udvash_guard$;
 
 drop trigger if exists protect_routine_cq_grading_fields on public.routine_cq_submissions;
 create trigger protect_routine_cq_grading_fields
