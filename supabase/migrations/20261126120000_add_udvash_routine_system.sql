@@ -367,7 +367,9 @@ as $admin_submissions$
     s.answers, s.status, s.marks, s.part_marks, s.feedback,
     s.published_at, s.created_at
   from public.routine_cq_submissions s
-  where public.has_role((select auth.uid()), 'admin'::public.app_role);
+  where public.has_role((select auth.uid()), 'admin'::public.app_role)
+  order by s.created_at desc
+  limit 100;
 $admin_submissions$;
 
 revoke all on function public.get_own_routine_cq_submissions(uuid) from public, anon;
