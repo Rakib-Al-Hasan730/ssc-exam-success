@@ -43,6 +43,8 @@ select ok(
       and coalesce(qual, '') like '%routine-cq-answers%'
       and coalesce(qual, '') like '%storage.foldername(name)%'
       and coalesce(qual, '') like '%routine_cq_submissions%'
+      and coalesce(qual, '') like '%storage.objects%'
+      and coalesce(qual, '') like '%not (exists%'
       and coalesce(qual, '') like '%draft%'
       and coalesce(qual, '') like '%returned%'
       and coalesce(qual, '') not like '%routine_cq_submission_files%'
