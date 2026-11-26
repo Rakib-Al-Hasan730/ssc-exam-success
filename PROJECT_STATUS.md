@@ -631,3 +631,13 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - Mobile account bottom-sheet was hard-coded to a white surface in dark mode. Added dark-theme surface, text, icon, handle and active-state colors in commit `afe19e4c920467805d5b7e5c0ad7ec36f5a1c67c`; CI run `45788591638` passed.
 - Latest CI also passed for the migration/plan documentation commits: `82a7932dd9fd038bebb3ee2ea7414caf4b2930ce` run `45788417538`; `f8f0403f65fa70be00586c8f46b5d1cb17a55b44` run `45788445233`.
 - Remaining UI release checks: fresh mobile browser/device QA of current source, full authenticated browser Student/Admin flow, actual Storage API file upload/download and delete, and final regression. Do not deploy or merge until all are complete and owner explicitly approves.
+
+
+## CQ student submission reliability fixes (2026-11-26)
+- Final-submit validation now counts answer-file metadata already persisted for the existing student Draft, in addition to saved/new typed answers and newly selected files. This fixes the case where a student uploaded a page image in an earlier session, returned later with no new file selection, and was incorrectly blocked from submitting.
+- After each answer file is uploaded and its metadata row is saved, that file is removed from the pending client-side queue. If a later file fails, retry will not upload earlier successful files again.
+- Each ক/খ/গ/ঘ textarea now has an explicit accessible name through aria-label.
+- Added isolated unit tests covering saved typed answers, newly typed answers, previously persisted attachments, newly selected files, truly empty submissions and cross-submission attachment isolation.
+- No Storage/RLS migration was applied. The previously identified asymmetric Storage-object/metadata delete-policy gap remains an open release item because the connected database is Production; resolve it only through a separately reviewed migration with explicit approval.
+- Validation is pending CI for this commit. No authenticated browser E2E or real Storage binary API test was possible in the available free test environment.
+- No Production deployment, main merge, or database mutation was performed.
