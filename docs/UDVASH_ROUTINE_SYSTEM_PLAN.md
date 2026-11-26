@@ -191,3 +191,13 @@ Outstanding: fresh Preview/browser QA for the latest source, actual Storage API 
 - Supabase Local Development with Docker is the no-hosting-cost test environment. Supabase documents a container runtime prerequisite and recommends at least 7 GB RAM for the full stack. The connected account exposes only the Production Supabase project; no hosted branch was created because it incurs hourly charges.
 - GitHub Actions for a private repository consumes included monthly compute and can incur additional charges after the included allowance. Remaining minutes cannot be checked with the connected GitHub access, so the manual integration workflow must wait until the account owner confirms the free allowance and disabled overage.
 - Physical Android Chrome keyboard, safe-area, touch and file-picker checks remain a release gate. No Production DB, Auth, Storage, deployment, promotion or main merge is part of this work.
+
+
+## Verification result for follow-up commit — 2026-11-26
+
+- GitHub Actions run 45849023546 passed the E2E script syntax check, app build/route generation, TypeScript, ESLint and unit tests for commit `7b8c6d56d1ba6286d452b113be7b999658ab6f01`.
+- The 48-second run reports 0 billable milliseconds, but does not expose the remaining included-minute balance.
+- Primary Vercel project `rakibeducation` Preview reached READY. The secondary linked project `ssc-exam-success-da8j` failed on a Nitro preset-resolution error. The primary project is healthy; no Vercel settings were changed.
+- Authenticated Preview tests were intentionally skipped because its Supabase target was not verified and the only connected Supabase project is Production.
+- The 25-minute manual Local Supabase integration workflow remains pending until included GitHub Actions minutes and disabled paid overage are confirmed. The no-hosting-cost technical environment remains Supabase Local Development with Docker.
+- No pgTAP, actual Storage API or authenticated Playwright E2E pass is claimed yet. Physical Android Chrome QA also remains pending.

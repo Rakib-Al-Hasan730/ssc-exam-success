@@ -118,3 +118,11 @@ The runner uses temporary local Docker containers, not a hosted Supabase branch 
 - Attachment cleanup now requests the deleted metadata row ID and treats a zero-row DELETE as a partial-cleanup failure. This prevents RLS-filtered deletes from being reported as successful. Storage objects must still be removed through the Storage API first; never delete Storage rows with SQL.
 - pgTAP checks that no additional DELETE policy targets either routine bucket and that metadata has exactly one DELETE policy. These policy-shape tests and the real Storage API/browser tests remain pending execution on the isolated local stack.
 - The only identified no-hosting-cost environment is Supabase Local Development with a Docker-compatible runtime. The private GitHub repository's Actions runner may consume included monthly minutes; additional usage can be billed, and the remaining allowance is not visible here. Do not dispatch the manual workflow until the account owner verifies that included minutes remain and paid overage is disabled.
+
+
+## Latest CI checkpoint (2026-11-26)
+
+- Run [45849023546](https://github.com/Rakib-Al-Hasan730/ssc-exam-success/actions/runs/45849023546) passed dependency install, E2E harness syntax, build/route generation, TypeScript, ESLint and unit tests for commit `7b8c6d56d1ba6286d452b113be7b999658ab6f01`.
+- This CI run does not execute the manual Local Supabase pgTAP, Storage API or authenticated Playwright workflow.
+- The primary `rakibeducation` Vercel Preview is READY. The secondary linked `ssc-exam-success-da8j` Preview failed with a Nitro preset-resolution error; it is not the primary Production project.
+- Do not run the 25-minute integration workflow until the account owner verifies included GitHub Actions minutes remain and paid overage is disabled.

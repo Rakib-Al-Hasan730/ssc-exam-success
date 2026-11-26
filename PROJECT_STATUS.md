@@ -14,8 +14,8 @@ Last updated: 2026-11-26
 - The integration workflow is manual-only, pinned to Supabase CLI v3.4.0, and requires explicit confirmation that included free GitHub runner minutes remain and paid overage is disabled. It has a 25-minute timeout; no current integration run is claimed. Earlier automatic attempt 45813003955 stopped at local Supabase startup because the config TOML had a malformed section boundary; that config is corrected and a config-validation step now runs before startup.
 - Playwright covers Student Draft/reload/Final Submit with a persisted file, Admin review/file deletion/grading/publication, Booster manual and timer-expiry results, critical axe scan and 320/360/375/390/412/430px light/dark viewport checks. These checks remain pending the manual workflow.
 - Physical Android Chrome keyboard, safe-area and touch verification remains a release gate; viewport emulation is not a substitute.
-- Standard GitHub Actions CI run 45815299799 passed Node syntax checks for all E2E scripts, application build/route generation, TypeScript, lint and unit tests for latest code commit 5c7e4ea1efdf84d13e81ee63f2799f8c9a6d7c1c. Vercel Preview may auto-attempt and may be blocked by the known build-rate limit. No Production deploy is part of this work.
-- Next gates: standard CI for this commit, manually run isolated integration only within free included minutes, fix failures, then physical Android QA. No Production database change, \`main\` merge or Production promotion without explicit approval.
+- Standard GitHub Actions CI run 45849023546 passed E2E harness syntax, application build/route generation, TypeScript, ESLint and unit tests for commit 7b8c6d56d1ba6286d452b113be7b999658ab6f01. Run timing: 48 seconds, 0 billable milliseconds; remaining included minutes are not exposed.
+- Next gates: run isolated pgTAP + real Storage API + authenticated browser workflow only after free included runner minutes and disabled paid overage are verified; then physical Android QA. Primary `rakibeducation` Preview is READY. Secondary duplicate `ssc-exam-success-da8j` Preview failed with a Nitro preset-resolution error; do not alter its Vercel settings while the primary project is healthy. No Production database change, `main` merge or Production promotion without explicit approval.
 
 ## UDVASH release blocker follow-up (2026-11-26)
 - Branch head before this follow-up: `d1da92e2d69195592306c8f99273b0565109079f`; all changes remain on `feature/udvash-routine-system`.
@@ -27,6 +27,14 @@ Last updated: 2026-11-26
 - Free test environment: local Supabase + Docker is the no-hosting-cost option. GitHub Actions private-repository free minutes are not visible to this connection; do not run the manual workflow until included minutes and disabled overage are confirmed. The connected Supabase account exposes only Production; no hosted branch was created.
 - Supabase docs recommend at least 7 GB RAM for the full local stack. Viewport emulation is not physical Android QA; keyboard, safe-area, touch and file-picker checks remain pending.
 - No Production database/Auth/Storage changes, Production deployment/promotion, `main` merge, or paid Vercel Sandbox use.
+
+## Verification result for follow-up commit (2026-11-26)
+- GitHub Actions run 45849023546 completed successfully for `7b8c6d56d1ba6286d452b113be7b999658ab6f01`: dependency installation, E2E script syntax, application build/route generation, TypeScript, ESLint and unit tests passed.
+- The run timing endpoint reports 48 seconds elapsed and 0 billable milliseconds; it does not show how many included minutes remain.
+- Vercel Preview `rakibeducation` reached READY for this commit. The secondary linked project `ssc-exam-success-da8j` failed during Nitro preset resolution. The primary project is healthy; no Vercel project settings were changed.
+- The Preview's Supabase target was not verified, and the only connected Supabase project is Production. Authenticated browser tests were therefore not run against Preview.
+- The manual local Supabase integration workflow remains unrun because GitHub Actions' remaining free allowance and paid-overage setting are not visible through the connected GitHub tools. Do not start its 25-minute job until the account owner confirms both.
+- No Production DB/Auth/Storage changes, Production deployment/promotion, `main` merge, hosted Supabase branch, or paid Vercel Sandbox use.
 
 ## Project
 - Repository: https://github.com/Rakib-Al-Hasan730/ssc-exam-success
