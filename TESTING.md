@@ -47,3 +47,10 @@ Use a separate staging Supabase project with test-only data. Never run these che
 ## Before a real exam
 
 Test on at least one low-end Android phone and one desktop browser. Use a separate student account per device. Record the exact exam ID, attempt IDs, browser, network conditions, and expected/actual results. Do not use real student data in automated tests.
+
+
+## UDVASH CQ student workflow regression tests
+
+The unit suite includes focused tests for final-submit content validation: previously saved typed answers, newly typed answers, attachments persisted during an earlier Draft session, newly selected attachments, truly empty submissions, and attachment isolation between different submissions. The student page also labels each ক/খ/গ/ঘ answer textarea for assistive technology. Successfully uploaded files are removed from the pending client-side queue after their metadata is saved, so retrying after a later upload failure does not upload the same successful file again.
+
+These are pure unit tests; they do not replace authenticated browser tests or real Supabase Storage API upload/download/delete verification.
