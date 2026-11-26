@@ -12,9 +12,9 @@ const a=await login(process.env.TEST_STUDENT_A_EMAIL),b=await login(process.env.
 async function makeDraft(c,cq){const {data,error}=await c.from("routine_cq_submissions").insert({routine_event_id:event,cq_question_id:cq,answers:{},status:"draft"}).select("id").single();if(error)throw error;return data.id;}
 async function upload(c,bucket,path,body=png,type="image/png"){return c.storage.from(bucket).upload(path,body,{contentType:type,upsert:false});}
 async function remove(c,bucket,path){return c.storage.from(bucket).remove([path]);}
-async function deniedObjectDelete(c,bucket,path,label){await remove(c,bucket,path);const {data,error}=await c.storage.from(bucket).download(path);assert.ok(!error&&data,label);}
+async function deniedObjectDelete(c,bucket,path,label){await remove(c,bucket,path);const {data,error}=await admin.storage.from(bucket).download(path);assert.ok(!error&&data,label);}
 async function addMeta(c,submission,path,name){const {data,error}=await c.from("routine_cq_submission_files").insert({submission_id:submission,bucket_id:answerBucket,object_path:path,file_name:name,content_type:"image/png",file_size:png.length}).select("id").single();if(error)throw error;return data.id;}
-async function deniedMetaDelete(c,id,label){const {data,error}=await c.from("routine_cq_submission_files").delete().eq("id",id).select("id");assert.ok(error||!(data??[]).length,label);}
+async function deniedMetaDelete(c,id,label){const {data,error}=await c.from("routine_cq_submission_files").delete().eq("id",id).select("id");assert.ok(error||!(data??[]).length,label);const {data:remaining,error:checkError}=await admin.from("routine_cq_submission_files").select("id").eq("id",id).maybeSingle();assert.equal(checkError,null);assert.ok(remaining,label+" metadata remains");}
 
 const draftA=await makeDraft(a,storageCq),draftB=await makeDraft(b,storageCq);
 const pathA=A+"/"+draftA+"/student-a.png",pathB=B+"/"+draftB+"/student-b.png";
