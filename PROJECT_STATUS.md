@@ -742,3 +742,9 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - Religion is a multi-track syllabus (Islam, Hinduism, Buddhism, Christianity) represented by one shared `religion` subject key. A correct full question bank needs a per-student religion track or an explicit per-paper track selector; mixing all four religions into one scored 50-MCQ paper would be unfair. Do not publish a mixed religion booster as a normal single-track exam.
 - The production database has 14 applied migrations through `20261126090032_optimize_udvash_rls_policy_overlaps`. No new migration, content insert, Production RLS/Storage change, Production deployment, or merge to `main` has been performed in this continuation.
 - Remaining: author/verify syllabus-matched questions for all 52 events; add a fair religion-track selection mechanism; configure Stage 3 marks/durations and paper structure; attach idempotently; verify all event papers, Student submissions/results, Admin grading, and build/E2E before Production release.
+
+
+## Final Model Test timing/marks correction (2026-11-27)
+- Applied Supabase migration `20261127000000_set_final_model_test_marks_duration` to the connected production project and committed the same idempotent migration at `supabase/migrations/20261127000000_set_final_model_test_marks_duration.sql`.
+- Stage 3 Final Model Test event metadata now uses 180 minutes / 100 marks for the 11 regular SSC subjects and 120 minutes / 50 marks for ICT. Verified all 12 rows after the update.
+- This is routine metadata needed for correct exam duration and CQ grading ceilings; it did not alter RLS, Storage policies, Student attempts, or existing grades.
