@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type ChangeEvent } from "react";
-import { ArrowLeft, CheckCircle2, ChevronRight, FileImage, FileText, Save, Send, UploadCloud } from "lucide-react";
+import { ArrowLeft, CheckCircle2, ChevronRight, FileImage, FileText, Save, Send, UploadCloud, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { RequireAuth, useAuth } from "@/hooks/use-auth";
 import { useLang } from "@/lib/i18n";
@@ -10,7 +10,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { formatRoutineDate } from "@/lib/udvash-routine";
 import { hasRoutineCqContent } from "@/lib/routine-cq-submission";
 import { removeRoutineCqAttachment } from "@/lib/routine-cq-files";
-import { Trash2 } from "lucide-react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export const Route=createFileRoute("/model-test-event/$eventId")({
@@ -37,7 +36,7 @@ function RoutineEventPage(){
  const submissionFilesQuery=useQuery({queryKey:["routine-cq-submission-files",eventId,user?.id],enabled:!!submissionsQuery.data?.length,queryFn:async()=>{const ids=(submissionsQuery.data??[]).map(row=>row.id);const {data,error}=await db.from("routine_cq_submission_files").select("id,submission_id,bucket_id,object_path,file_name").in("submission_id",ids);if(error)throw error;return (data??[]) as SavedSubmissionFile[];}});
  const existing=new Map((submissionsQuery.data??[]).map(s=>[s.cq_question_id,s]));
  const setAnswer=(questionId:string,part:string,value:string)=>setAnswers(prev=>({...prev,[questionId]:{...(prev[questionId]??{}),[part]:value}}));
- const deleteAnswerFile=async(file:SavedSubmissionFile)=>{const ownerSubmission=(submissionsQuery.data??[]).find(row=>row.id===file.submission_id);if(!ownerSubmission||!["draft","returned"].includes(ownerSubmission.status))return void toast.error("শুধু Draft বা সংশোধনের জন্য ফেরত আসা উত্তরের ফাইল মুছতে পারবে।");setBusy(true);try{await removeRoutineCqAttachment(()=>supabase.storage.from(file.bucket_id).remove([file.object_path]),()=>db.from("routine_cq_submission_files").delete().eq("id",file.id).eq("submission_id",file.submission_id));toast.success("সংযুক্ত ফাইল মুছে ফেলা হয়েছে।");await qc.invalidateQueries({queryKey:["routine-cq-submission-files",eventId,user?.id]});}catch(error){toast.error(error instanceof Error?error.message:"ফাইল মুছতে সমস্যা হয়েছে।");}finally{setBusy(false);}};
+ const deleteAnswerFile=async(file:SavedSubmissionFile)=>{const ownerSubmission=(submissionsQuery.data??[]).find(row=>row.id===file.submission_id);if(!ownerSubmission||!["draft","returned"].includes(ownerSubmission.status))return void toast.error("শুধু Draft বা সংশোধনের জন্য ফেরত আসা উত্তরের ফাইল মুছতে পারবে।");setBusy(true);try{await removeRoutineCqAttachment(async()=>await supabase.storage.from(file.bucket_id).remove([file.object_path]),async()=>await db.from("routine_cq_submission_files").delete().eq("id",file.id).eq("submission_id",file.submission_id));toast.success("সংযুক্ত ফাইল মুছে ফেলা হয়েছে।");await qc.invalidateQueries({queryKey:["routine-cq-submission-files",eventId,user?.id]});}catch(error){toast.error(error instanceof Error?error.message:"ফাইল মুছতে সমস্যা হয়েছে।");}finally{setBusy(false);}};
  const onFiles=(questionId:string,event:ChangeEvent<HTMLInputElement>)=>{const picked=Array.from(event.target.files??[]);if(picked.some(f=>!ALLOWED_TYPES.includes(f.type)||f.size>MAX_FILE_BYTES)){toast.error("JPG, PNG, WEBP বা PDF; প্রতি ফাইল সর্বোচ্চ ১০ MB।");event.target.value="";return;}setFiles(prev=>({...prev,[questionId]:[...(prev[questionId]??[]),...picked].slice(0,10)}));event.target.value="";};
  const saveAll=async(submit:boolean)=>{
   if(!user?.id)return;const questions=(questionsQuery.data??[]).map(x=>x.cq_questions?.[0]??null).filter((x):x is CqQuestion=>!!x);if(!questions.length)return void toast.error("এই পরীক্ষার জন্য এখনো CQ যুক্ত করা হয়নি।");
