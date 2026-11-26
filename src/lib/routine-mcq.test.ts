@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildRoutineMcqPaper } from "./routine-mcq";
 
-const event = { stage: 2, duration_minutes: 45, subject_bn: "পদার্থবিজ্ঞান" };
+const event = { stage: 2, duration_minutes: 45, subject_bn: "পদার্থবিজ্ঞান", total_marks: 2 };
 const links = [
   { question_id: "q-2", position: 0 },
   { question_id: "q-1", position: 1 },
@@ -25,6 +25,10 @@ describe("routine-linked MCQ paper", () => {
 
   it("rejects an empty Booster paper", () => {
     expect(() => buildRoutineMcqPaper(event, [], rows)).toThrow("প্রশ্ন যুক্ত করেনি");
+  });
+
+  it("requires the Booster question count to match its configured total marks", () => {
+    expect(() => buildRoutineMcqPaper({ ...event, total_marks: 50 }, links, rows)).toThrow("ঠিক 50টি MCQ যুক্ত করতে হবে");
   });
 
   it("does not assign the Booster timer to non-Booster routine stages", () => {
