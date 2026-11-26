@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 import { CalendarDays, FileUp, Layers3, ShieldCheck, UploadCloud } from "lucide-react";
 import { toast } from "sonner";
 import { RequireAuth } from "@/hooks/use-auth";
-import { useLang } from "@/lib/i18n";
 import { card, btn, input, meta } from "@/components/site-shell";
 import { UDVASH_PROGRAM, STAGE_META, formatRoutineDate } from "@/lib/udvash-routine";
 import { supabase } from "@/integrations/supabase/client";
@@ -25,7 +24,7 @@ function parseCqBulk(source:string):ParsedCq[]{
   }catch{return source.trim()?[{subject:"",stem:"",parts:[],error:"JSON format সঠিক নয়।"}]:[];}
 }
 function AdminRoutine(){
- useLang();const qc=useQueryClient();const [stage,setStage]=useState("1");const [bulk,setBulk]=useState("");const [selectedEvent,setSelectedEvent]=useState("");const [busy,setBusy]=useState(false);
+ const qc=useQueryClient();const [stage,setStage]=useState("1");const [bulk,setBulk]=useState("");const [selectedEvent,setSelectedEvent]=useState("");const [busy,setBusy]=useState(false);
  const programQuery=useQuery({queryKey:["udvash-admin-program"],queryFn:async()=>{const {data,error}=await db.from("exam_programs").select("id,is_published").eq("slug",UDVASH_PROGRAM.slug).maybeSingle();if(error)throw error;return data;}});
  const eventsQuery=useQuery({queryKey:["udvash-admin-events"],enabled:!!programQuery.data?.id,queryFn:async()=>{const {data,error}=await db.from("routine_events").select("id,stage,sequence_no,girls_exam_date,boys_exam_date,subject_bn,syllabus,status").eq("program_id",programQuery.data.id).order("stage").order("sequence_no");if(error)throw error;return data as RoutineEvent[];}});
  const parsed=useMemo(()=>parseCqBulk(bulk),[bulk]);const valid=parsed.filter(x=>!x.error);
