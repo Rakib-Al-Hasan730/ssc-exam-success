@@ -43,6 +43,13 @@ function PracticeExams() {
   return <>
     <PageTitle title={t("Practice Exam", "অনুশীলন পরীক্ষা")} sub={t("Choose a subject first. Then select a chapter and start practising MCQs.", "প্রথমে বিষয় বেছে নাও। এরপর অধ্যায় নির্বাচন করে MCQ অনুশীলন শুরু করো।")} />
     <main className="exam-hub mx-auto max-w-7xl space-y-7 px-4 py-7 sm:px-6 lg:px-8">
+      <Link to="/model-test-2027" className="group relative block overflow-hidden rounded-3xl bg-gradient-to-r from-[#081B3F] via-[#12306E] to-[#1D4ED8] p-5 text-white shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl sm:p-7">
+        <div className="pointer-events-none absolute -right-8 -top-16 h-48 w-48 rounded-full border border-white/15"/>
+        <div className="relative flex flex-wrap items-center justify-between gap-4">
+          <div><span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-blue-100">NEW · ROUTINE BASED</span><h2 className="mt-3 font-display text-xl font-extrabold sm:text-2xl">{t("SSC Model Test 2027","এসএসসি মডেল টেস্ট ২০২৭")}</h2><p className="mt-1 max-w-2xl text-sm text-blue-100">{t("Follow the UDVASH routine: chapter-wise CQ, MCQ booster and final model tests.","উদ্ভাসের রুটিন অনুযায়ী অধ্যায়ভিত্তিক CQ, MCQ Booster ও Final Model Test।")}</p></div>
+          <span className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-extrabold text-[#12306E]">{t("Open routine","রুটিন দেখো")}<ChevronRight className="h-4 w-4"/></span>
+        </div>
+      </Link>
       <section className="flex flex-wrap items-end justify-between gap-4">
         <div><p className="eyebrow mb-1">{t("YOUR PRACTICE SPACE", "তোমার অনুশীলনের জায়গা")}</p><h2 className="font-display text-2xl font-extrabold text-foreground">{t("Choose a subject", "বিষয় নির্বাচন করো")}</h2><p className="mt-1 text-sm text-muted-foreground">{t("Open any subject to see its chapters and available MCQs.", "যেকোনো বিষয় খুলে অধ্যায় ও MCQ দেখো।")}</p></div>
         <label className="exam-hub-search"><Search /><input value={search} onChange={e => setSearch(e.target.value)} placeholder={t("Find a subject", "বিষয় খুঁজুন")} aria-label={t("Find a subject", "বিষয় খুঁজুন")} /></label>
