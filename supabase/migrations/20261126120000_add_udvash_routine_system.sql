@@ -160,8 +160,8 @@ create policy "insert own routine cq submissions" on public.routine_cq_submissio
 with check (user_id=(select auth.uid()) and status='draft');
 drop policy if exists "update own draft routine cq submissions" on public.routine_cq_submissions;
 create policy "update own draft routine cq submissions" on public.routine_cq_submissions for update to authenticated
-using (user_id=(select auth.uid()) and status='draft')
-with check (user_id=(select auth.uid()) and status in ('draft','submitted'));
+using (user_id=(select auth.uid()) and status in ('draft','returned'))
+with check (user_id=(select auth.uid()) and status in ('draft','returned','submitted'));
 drop policy if exists "admin grade routine cq submissions" on public.routine_cq_submissions;
 create policy "admin grade routine cq submissions" on public.routine_cq_submissions for update to authenticated
 using (public.has_role((select auth.uid()), 'admin'::public.app_role))
@@ -172,7 +172,7 @@ create policy "read own routine cq files" on public.routine_cq_submission_files 
 using (exists (select 1 from public.routine_cq_submissions s where s.id=submission_id and (s.user_id=(select auth.uid()) or public.has_role((select auth.uid()), 'admin'::public.app_role))));
 drop policy if exists "insert own routine cq files" on public.routine_cq_submission_files;
 create policy "insert own routine cq files" on public.routine_cq_submission_files for insert to authenticated
-with check (exists (select 1 from public.routine_cq_submissions s where s.id=submission_id and s.user_id=(select auth.uid()) and s.status='draft'));
+with check (exists (select 1 from public.routine_cq_submissions s where s.id=submission_id and s.user_id=(select auth.uid()) and s.status in ('draft','returned')));
 drop policy if exists "admin manage routine cq files" on public.routine_cq_submission_files;
 create policy "admin manage routine cq files" on public.routine_cq_submission_files for all to authenticated
 using (public.has_role((select auth.uid()), 'admin'::public.app_role))
