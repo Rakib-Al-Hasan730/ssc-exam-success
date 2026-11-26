@@ -158,7 +158,7 @@ create policy "read own routine cq submissions" on public.routine_cq_submissions
 using (user_id=(select auth.uid()) or public.has_role((select auth.uid()), 'admin'::public.app_role));
 drop policy if exists "insert own routine cq submissions" on public.routine_cq_submissions;
 create policy "insert own routine cq submissions" on public.routine_cq_submissions for insert to authenticated
-with check (user_id=(select auth.uid()) and status='draft');
+with check (user_id=(select auth.uid()) and status='draft' and exists (select 1 from public.routine_event_cqs ec join public.routine_events e on e.id=ec.routine_event_id join public.exam_programs p on p.id=e.program_id where ec.routine_event_id=routine_cq_submissions.routine_event_id and ec.cq_question_id=routine_cq_submissions.cq_question_id and e.status='published' and p.is_published));
 drop policy if exists "update own draft routine cq submissions" on public.routine_cq_submissions;
 create policy "update own draft routine cq submissions" on public.routine_cq_submissions for update to authenticated
 using (user_id=(select auth.uid()) and status in ('draft','returned'))
