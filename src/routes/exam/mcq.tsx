@@ -13,7 +13,7 @@ const routineDb = supabase as unknown as SupabaseClient;
 
 type Question = { id: string; question: string; options: string[]; position?: number; points?: number };
 type LivePayload = { attempt_id: string; exam_id: string; title: string; duration_minutes: number; negative_mark: number; started_at: string; server_time: string; deadline_at: string; saved_answers: Record<string, number>; questions: Question[] };
-type Paper = { mode: "practice"; questions: Question[]; chapterTitle: string; durationSeconds?: number } | ({ mode: "live" } & LivePayload);
+type Paper = { mode: "practice"; questions: Question[]; chapterTitle: string; durationSeconds?: number | undefined } | ({ mode: "live" } & LivePayload);
 type Feedback = { correct: number; is_correct: boolean; explanation: string };
 
 export const Route = createFileRoute("/exam/mcq")({
