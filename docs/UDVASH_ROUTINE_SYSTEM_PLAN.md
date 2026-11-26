@@ -132,3 +132,9 @@ Outstanding: fresh Preview/browser QA for the latest source, actual Storage API 
 - Added pgTAP policy-expression assertions and unit tests for rollback cleanup success/failure. The student UI refreshes persisted attachment metadata after save.
 - This migration is feature-branch-only. It must be run against an isolated Supabase environment and reviewed before any future production release. No Production migration or data change was made.
 - The Supabase organization is currently on the Free plan. Account-specific GitHub Actions included-minute balance could not be verified, so no additional Docker/Playwright browser stack was launched. Vercel Sandbox was not used.
+
+
+## Phone-first interaction refinements (2026-11-26)
+- The Student CQ sticky Draft/Final Submit controls now sit above the fixed mobile bottom navigation and respect the phone safe-area inset; desktop positioning remains unchanged.
+- CQ answer textarea names include the question number and part letter. Long CQ/MCQ text, Admin student IDs and typed answers wrap safely on narrow viewports.
+- Source review only; 320–430px visual/device QA remains pending an available no-cost browser environment.
