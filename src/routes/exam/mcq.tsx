@@ -44,7 +44,7 @@ function Mcq() {
       if (routine) {
         const { data: event, error: eventError } = await routineDb.from("routine_events").select("subject, subject_bn, stage, duration_minutes").eq("id", routine).single() ;
         if (eventError) throw eventError;
-        if (!event || event.stage !== 2) throw new Error("এই Routine Event-এর MCQ পরীক্ষা এখনো চালু নয়।");
+        if (!event || ![1,2,3].includes(event.stage)) throw new Error("এই Routine Event-এর MCQ পরীক্ষা এখনো চালু নয়।");
         const { data: links, error: linkError } = await routineDb.from("routine_event_mcqs").select("question_id,position").eq("routine_event_id", routine).order("position") ;
         if (linkError) throw linkError;
         const ids = (links ?? []).map(row => row.question_id);
@@ -53,7 +53,7 @@ function Mcq() {
         if (rowsError) throw rowsError;
         const order = new Map(ids.map((id,index)=>[id,index]));
         const questions = (rows ?? []).sort((a,b)=>(order.get(a.id)??0)-(order.get(b.id)??0));
-        return { mode: "practice", questions, chapterTitle: event.subject_bn, durationSeconds: event.duration_minutes * 60 };
+        return { mode: "practice", questions, chapterTitle: event.subject_bn, durationSeconds: event.stage === 2 ? event.duration_minutes * 60 : undefined };
       }
       let query = supabase.from("mcq_questions").select("id, question, options, chapter_id, set_name").eq("subject", s);
       if (chapter) query = query.eq("chapter_id", chapter);
