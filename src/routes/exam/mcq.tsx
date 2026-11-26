@@ -9,7 +9,7 @@ import { subjectName } from "@/lib/data";
 import { RequireAuth } from "@/hooks/use-auth";
 import { btn, btnLight, card, meta } from "@/components/site-shell";
 import type { SupabaseClient } from "@supabase/supabase-js";
-const routineDb = supabase as unknown as SupabaseClient<any>;
+const routineDb = supabase as unknown as SupabaseClient;
 
 type Question = { id: string; question: string; options: string[]; position?: number; points?: number };
 type LivePayload = { attempt_id: string; exam_id: string; title: string; duration_minutes: number; negative_mark: number; started_at: string; server_time: string; deadline_at: string; saved_answers: Record<string, number>; questions: Question[] };
