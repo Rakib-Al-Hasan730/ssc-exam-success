@@ -353,24 +353,6 @@ function McqPaper({ subject, chapterId, paper, onDone }: { subject: string; chap
 
       <div className="mx-auto max-w-3xl px-4 py-7 sm:px-6">
         <section className="min-w-0">
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-muted-foreground">
-            <span>Question navigator</span>
-            <span>{answered} answered · {questions.length - answered} remaining</span>
-          </div>
-          <nav aria-label="Question navigation" className="exam-question-jump">
-            {questions.map((question, index) => {
-              const answeredQuestion = answers[question.id] !== undefined;
-              const currentQuestion = current === index;
-              return <button
-                key={question.id}
-                type="button"
-                onClick={() => { setCurrent(index); window.scrollTo({ top: 0, behavior: "auto" }); }}
-                aria-label={`Go to question ${index + 1}, ${answeredQuestion ? "answered" : "not answered"}`}
-                aria-current={currentQuestion ? "step" : undefined}
-                className={"exam-question-jump-item " + (currentQuestion ? "is-current" : answeredQuestion ? "is-answered" : "is-unanswered")}
-              >{index + 1}</button>;
-            })}
-          </nav>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-sm"><span className="font-semibold text-primary">Question {current+1} <span className="font-normal text-muted-foreground">of {questions.length}</span></span><span className="text-muted-foreground">{answered} answered</span></div>
           <div className="exam-question mcq-question-card rounded-2xl border border-border/70 bg-card p-3.5 shadow-[0_10px_28px_-20px_rgba(8,27,63,0.28)] sm:p-5">
             
