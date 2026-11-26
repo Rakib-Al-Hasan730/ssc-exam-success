@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { CalendarDays, FileUp, Layers3, ShieldCheck, UploadCloud } from "lucide-react";
+import { FileUp, Layers3, ShieldCheck, UploadCloud } from "lucide-react";
 import { toast } from "sonner";
 import { RequireAuth } from "@/hooks/use-auth";
 import { card, btn, input, meta } from "@/components/site-shell";
