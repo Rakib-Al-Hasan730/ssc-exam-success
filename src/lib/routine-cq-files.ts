@@ -19,3 +19,22 @@ export async function removeRoutineCqAttachment(
     );
   }
 }
+
+/**
+ * If the object upload succeeds but metadata insertion fails, try to remove
+ * the untracked object. The Storage DELETE policy permits this only below the
+ * authenticated user's own Draft/returned submission path.
+ */
+export async function rollbackRoutineCqUpload(
+  removeStorageObject: () => PromiseLike<OperationResult>,
+  metadataError: Error,
+): Promise<never> {
+  const cleanupResult = await removeStorageObject();
+  if (cleanupResult.error) {
+    throw new Error(
+      "ফাইলের তথ্য সংরক্ষণ হয়নি এবং অস্থায়ী ফাইল পরিষ্কার করা যায়নি। Admin-কে জানাও।",
+      { cause: cleanupResult.error },
+    );
+  }
+  throw metadataError;
+}
