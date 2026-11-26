@@ -509,3 +509,22 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - No Supabase development branches currently exist. A temporary Supabase development branch was quoted at **US$0.01344/hour** (approximately US$0.32/day if left running continuously). Creation requires owner approval of this recurring cost. No test accounts were created; no authenticated Student/Admin E2E tests have run.
 - Pending: confirm CI for the SQL-only commits; obtain approval to create a temporary Supabase development branch at the quoted hourly cost (or provide another approved staging project); apply and test the migration only there; create disposable Student/Admin users and run the requested CQ/MCQ/upload/grading and regression tests; retry latest Preview after Vercel quota clears; update this document again with actual test outcomes.
 - Guardrails remain: no Lovable, no merge to `main`, no Production deployment/promotion, and no Production database changes without explicit approval.
+
+
+## Free-tier continuation and latest Preview QA (2026-11-26)
+- Owner clarified: **do not use any paid service or incur additional charges**. No paid Supabase development branch will be created. The previously quoted Supabase branch compute rate (US$0.01344/hour) is not acceptable under this instruction. The connected Supabase project is the Production project only; its migration history was read-only checked and migration `20261126120000` is still absent. No Production schema/data/auth/storage changes were made.
+- Latest verified branch head before this status update: `5c7c800f19cee2637dfbf9794e92dd628ec8d935`. Security-hardening migration commits all passed GitHub Actions:
+  - `3f91bd232809e4fd124bd9374713ccad2df62102` — run `45780384585`: PASS.
+  - `a08a6eb9d7a19e9113729e4e6f19ecd3c9481b41` — run `45780400345`: PASS.
+  - `8cbb57e12d85882d3665f7af13c928443b885861` — run `45780434150`: PASS.
+  - `5c7c800f19cee2637dfbf9794e92dd628ec8d935` — run `45780454548`: PASS (install, build/route generation, TypeScript, lint, unit tests).
+- Vercel daily quota had cleared sufficiently to create a fresh free Preview for exact branch head `5c7c800f19cee2637dfbf9794e92dd628ec8d935`. Deployment `dpl_74PjdLNGcTMBmnLbzG6scYEsgPS5` reached READY at `https://rakibeducation-rivcelquk-rakibul-730.vercel.app`. This is Preview only; it was not promoted or assigned the Production domain.
+- Browser QA on that READY Preview used Playwright Chromium:
+  - 9 routes (`/`, `/exams`, `/subjects`, `/live-exams`, `/leaderboard`, `/login`, `/register`, `/model-test-2027`, `/admin-routine`) × 5 viewport widths (320, 360, 375, 390, 430px) = **45 checks**.
+  - All 45 returned HTTP 200, exactly one main landmark, no document horizontal overflow, and no uncaught page JavaScript errors.
+  - axe-core WCAG 2.1 A/AA and best-practice scans at 390px on `/`, `/exams`, `/model-test-2027`, `/admin-routine`, `/login`, and `/register`: **0 reported violation nodes** on each route.
+  - Protected student/admin/exam pages were checked only in unauthenticated state; this does not verify their authenticated content or database workflows. Automated axe is not a screen-reader test.
+- Free-only test-environment constraint: Supabase branch creation has hourly compute charges, so it was deliberately not used. No separate free staging Supabase project is currently connected. Therefore the migration trigger/RLS/storage policies have received source review and CI but **not live database execution**. Disposable Student/Admin users have not been created.
+- Not yet verified: CQ bulk import persistence, original/stimulus image upload, MCQ linking and timed Booster results, typed answers, student image/PDF uploads, draft/return/resubmit, admin grading, student feedback/result visibility, and authenticated regression for MCQ Practice, Live Exams, Results and auth. The current Preview verifies public routes and unauthenticated gates only.
+- To complete database-backed E2E without any paid branch, owner needs to connect/provide a separate **free-tier Supabase test project** (project ref and access through the Supabase connection). Do not use the connected Production project as a substitute.
+- Guardrails: no Lovable, no main merge, no Production deployment/promotion, no Production DB writes/schema/auth/storage changes, and no paid services. Preserve the existing design and exam/security behavior.
