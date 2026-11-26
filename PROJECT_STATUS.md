@@ -2,6 +2,25 @@
 
 Last updated: 2026-11-26
 
+## Authoritative current checkpoint — 2026-11-26
+
+> This section supersedes older historical notes below where they conflict. Older entries are retained as an audit trail, not as current state.
+
+- Active branch: `feature/udvash-routine-system`; requested checkpoint was `42a84af1a778ea4f0edc1714a53929e152fed185`. Latest code/documentation fixes are committed after that checkpoint; verify the current branch HEAD and CI before further edits.
+- The three UDVASH database migrations are present in remote Supabase migration history:
+  - Remote version `20261126085228` — `add_udvash_routine_system`
+  - Remote version `20261126085529` — `add_udvash_routine_fk_indexes`
+  - Remote version `20261126090032` — `optimize_udvash_routine_rls_policy_overlaps`
+- Important migration filename correction: the base schema had been committed under local filename/version `20261126120000_add_udvash_routine_system.sql`, while the already-applied remote migration version is `20261126085228`. This would appear as a pending migration to Supabase CLI. Renamed the source migration to `20261126085228_add_udvash_routine_system.sql` and updated its header to record the applied remote version. Do not re-apply it. The FK-index and policy migrations already match their remote versions.
+- Latest verified remote migration history contains all three UDVASH versions. Database contains 1 published program and 52 routine events (30/10/12). No test data remains.
+- Core Student/Admin CQ and Storage RLS behavior passed rollback-only SQL transaction checks. These validate policies/trigger/RPC logic but are not real binary Storage API tests or browser E2E.
+- Security Advisor: 13 authenticated-callable SECURITY DEFINER warnings and one leaked-password-protection warning. Performance Advisor: 14 legacy auth-RLS-initplan warnings, 4 multiple-permissive-policy warnings (legacy tables), 13 unused-index INFO notices. The new routine foreign-key indexes have no unindexed-FK finding. Review exact advisor objects before deciding whether further changes are warranted; do not weaken access controls merely to silence warnings.
+- Latest CI at checkpoint `42a84af1`: runs `45788949713` and `45788968326` both passed; build/route generation, TypeScript, lint and unit tests all succeeded. Subsequent migration filename, plan, fallback-copy and status-only commits require their own final CI verification.
+- A prior READY Preview exists for older commit `5c7c800f19cee2637dfbf9794e92dd628ec8d935`; it is not a Preview of current branch HEAD. Do not create another Preview or Production deployment until the full Master Plan is complete and the owner explicitly authorizes the release stage.
+- No merge to `main`. No further Production schema/auth/storage changes are authorized by this checkpoint.
+- Remaining release gates: authenticated browser Student/Admin E2E, actual Storage API binary upload/download/delete, MCQ Booster end-to-end result flow, fresh 320/360/375/390/430px browser QA of current source, full existing-route regression, accessibility/dark-mode/performance/security review, and final CI. Current tool connection has GitHub and Supabase database access but no authenticated browser session or Storage file API operation, so do not claim those E2E checks passed until a supported runner/session is available.
+
+
 ## Project
 - Repository: https://github.com/Rakib-Al-Hasan730/ssc-exam-success
 - Production: https://rakibeducation.vercel.app
