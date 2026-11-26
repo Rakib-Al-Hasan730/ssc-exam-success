@@ -1,6 +1,6 @@
 begin;
 
-select plan(4);
+select plan(6);
 
 select policy_cmd_is(
   'storage',
@@ -36,3 +36,35 @@ select policy_roles_are(
 
 select * from finish();
 rollback;
+
+select ok(
+  (
+    select coalesce(qual, '') like '%routine-question-media%'
+      and coalesce(qual, '') like '%routine-cq-answers%'
+      and coalesce(qual, '') like '%storage.foldername(name)%'
+      and coalesce(qual, '') like '%routine_cq_submissions%'
+      and coalesce(qual, '') like '%draft%'
+      and coalesce(qual, '') like '%returned%'
+      and coalesce(qual, '') not like '%routine_cq_submission_files%'
+    from pg_policies
+    where schemaname = 'storage'
+      and tablename = 'objects'
+      and policyname = 'delete routine media or own cq answers'
+  ),
+  'Student object deletion is scoped to their own editable submission path and can clean an upload without metadata'
+);
+
+select ok(
+  (
+    select coalesce(qual, '') like '%has_role%'
+      and coalesce(qual, '') like '%routine_cq_submissions%'
+      and coalesce(qual, '') like '%user_id%'
+      and coalesce(qual, '') like '%draft%'
+      and coalesce(qual, '') like '%returned%'
+    from pg_policies
+    where schemaname = 'public'
+      and tablename = 'routine_cq_submission_files'
+      and policyname = 'delete own or admin routine cq files'
+  ),
+  'Metadata deletion remains limited to admins or the owner of an editable submission'
+);
