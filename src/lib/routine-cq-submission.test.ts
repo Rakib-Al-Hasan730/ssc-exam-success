@@ -21,7 +21,7 @@ describe("routine CQ final-submit content validation", () => {
     expect(hasRoutineCqContent({ ...base, persistedFileSubmissionIds: new Set(["submission-1"]), submissionIdsByQuestion: { "cq-1": "submission-1" } })).toBe(true);
   });
   it("accepts a newly selected attachment", () => {
-    const pending = { name: "answer.png" } as File;
+    const pending = { name: "answer.png" } as unknown as File;
     expect(hasRoutineCqContent({ ...base, pendingFiles: { "cq-1": [pending] } })).toBe(true);
   });
   it("rejects a truly empty submission", () => {
