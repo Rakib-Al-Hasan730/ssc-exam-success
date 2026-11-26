@@ -124,3 +124,11 @@ Outstanding: fresh Preview/browser QA for the latest source, actual Storage API 
 - The 45-minute timer applies only to Stage 2; other routine-linked MCQ sets remain untimed practice.
 - Application code commit 1ad47cae638273d0cdff1789cd19344e91f624d3 passed GitHub Actions run 45805451268: install, build/route generation, TypeScript, lint and unit tests.
 - Vercel Preview remains blocked by build-rate limit; authenticated browser/Storage E2E and physical-device checks remain pending.
+
+
+## Storage deletion edge-case hardening (2026-11-26)
+- Reviewed the branch-only deletion policy against Supabase Storage's API-first deletion requirement. A partial upload could previously be orphaned if object upload succeeded but its metadata insert failed, because the Student DELETE policy required the metadata row.
+- The proposed policy now permits Student deletion only when the object's first path segment is the authenticated user's ID and its second segment identifies that user's own Draft/returned submission. It deliberately does not require a metadata row, allowing safe cleanup of untracked partial uploads. Admin remains able to delete only the two routine buckets; metadata remains Admin-or-owner-of-editable-submission.
+- Added pgTAP policy-expression assertions and unit tests for rollback cleanup success/failure. The student UI refreshes persisted attachment metadata after save.
+- This migration is feature-branch-only. It must be run against an isolated Supabase environment and reviewed before any future production release. No Production migration or data change was made.
+- The Supabase organization is currently on the Free plan. Account-specific GitHub Actions included-minute balance could not be verified, so no additional Docker/Playwright browser stack was launched. Vercel Sandbox was not used.
