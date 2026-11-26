@@ -10,13 +10,21 @@ on public.routine_cq_submission_files
 for delete
 to authenticated
 using (
-  public.has_role((select auth.uid()), 'admin'::public.app_role)
-  or exists (
+  not exists (
     select 1
-    from public.routine_cq_submissions s
-    where s.id = routine_cq_submission_files.submission_id
-      and s.user_id = (select auth.uid())
-      and s.status in ('draft', 'returned')
+    from storage.objects o
+    where o.bucket_id = routine_cq_submission_files.bucket_id
+      and o.name = routine_cq_submission_files.object_path
+  )
+  and (
+    public.has_role((select auth.uid()), 'admin'::public.app_role)
+    or exists (
+      select 1
+      from public.routine_cq_submissions s
+      where s.id = routine_cq_submission_files.submission_id
+        and s.user_id = (select auth.uid())
+        and s.status in ('draft', 'returned')
+    )
   )
 );
 
@@ -50,7 +58,7 @@ using (
 );
 
 comment on policy "delete own or admin routine cq files" on public.routine_cq_submission_files
-is 'Allows admins to clean any routine answer metadata and students to delete only their own editable Draft/returned attachments. Remove the Storage object first through the Storage API.';
+is 'Allows admins and students to delete routine answer metadata only after the matching Storage object has been removed through the Storage API; student access is limited to their own Draft/returned submissions.';
 
 comment on policy "delete routine media or own cq answers" on storage.objects
 is 'Admins may delete routine question media and any routine CQ answer object. Students may delete only their own answer objects while the parent submission is Draft/returned including an upload whose metadata insert failed.';
