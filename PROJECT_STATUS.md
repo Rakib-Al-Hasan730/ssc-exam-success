@@ -745,6 +745,8 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 
 
 ## Final Model Test timing/marks correction (2026-11-27)
-- Applied Supabase migration `20261127000000_set_final_model_test_marks_duration` to the connected production project and committed the same idempotent migration at `supabase/migrations/20261127000000_set_final_model_test_marks_duration.sql`.
+- Applied Supabase migration `20261126194957_set_final_model_test_marks_duration` to the connected production project and committed the same idempotent migration at `supabase/migrations/20261127000000_set_final_model_test_marks_duration.sql`.
 - Stage 3 Final Model Test event metadata now uses 180 minutes / 100 marks for the 11 regular SSC subjects and 120 minutes / 50 marks for ICT. Verified all 12 rows after the update.
 - This is routine metadata needed for correct exam duration and CQ grading ceilings; it did not alter RLS, Storage policies, Student attempts, or existing grades.
+
+- Reconciled the committed migration filename with Supabase's recorded version `20261126194957` to prevent a duplicate pending migration on the next CLI migration sync.
