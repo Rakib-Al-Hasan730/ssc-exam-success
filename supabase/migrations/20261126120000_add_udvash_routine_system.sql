@@ -73,6 +73,7 @@ create table if not exists public.routine_cq_submissions (
   answers jsonb not null default '{}'::jsonb check (jsonb_typeof(answers) = 'object'),
   status text not null default 'draft' check (status in ('draft','submitted','graded','returned')),
   marks numeric(7,2),
+  part_marks jsonb not null default '{}'::jsonb check (jsonb_typeof(part_marks) = 'object'),
   feedback text not null default '',
   graded_by uuid references auth.users(id) on delete set null,
   submitted_at timestamptz,
@@ -214,7 +215,7 @@ using (bucket_id='routine-cq-answers' and (
 ));
 drop policy if exists "delete own routine cq draft answers" on storage.objects;
 create policy "delete own routine cq draft answers" on storage.objects for delete to authenticated
-using (bucket_id='routine-cq-answers' and (storage.foldername(name))[1]=(select auth.uid())::text);
+using (bucket_id='routine-cq-answers' and (storage.foldername(name))[1]=(select auth.uid())::text and exists (select 1 from public.routine_cq_submission_files f join public.routine_cq_submissions s on s.id=f.submission_id where f.bucket_id=storage.objects.bucket_id and f.object_path=storage.objects.name and s.user_id=(select auth.uid()) and s.status in ('draft','returned')));
 
 -- Seed the published program shell and exact date/subject schedule from the supplied two-page routine.
 insert into public.exam_programs (slug,title,title_bn,description,is_published)
