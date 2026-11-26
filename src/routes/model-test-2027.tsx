@@ -85,7 +85,7 @@ function ModelTest2027() {
       </div>
 
       {isLoading&&!remoteEvents ? <div role="status" className="py-10 text-center text-sm text-muted-foreground">{t("Loading published routine…","প্রকাশিত রুটিন লোড হচ্ছে…")}</div> : null}
-      {!remoteReady&&<div className="mb-4 flex items-start gap-2 rounded-xl border border-amber-500/25 bg-amber-500/5 p-3 text-xs leading-5 text-amber-800 dark:text-amber-200"><FileText className="mt-0.5 h-4 w-4 shrink-0"/><span>{t("Showing the verified schedule while the routine database migration is awaiting approval and setup.","রুটিনের Database Setup অনুমোদন ও সম্পন্ন হওয়ার অপেক্ষায় থাকায় যাচাইকৃত PDF সূচি দেখানো হচ্ছে।")}</span></div>}
+      {!remoteReady&&<div className="mb-4 flex items-start gap-2 rounded-xl border border-amber-500/25 bg-amber-500/5 p-3 text-xs leading-5 text-amber-800 dark:text-amber-200"><FileText className="mt-0.5 h-4 w-4 shrink-0"/><span>{t("Showing the verified static schedule because the published routine data could not be loaded. Refresh later or contact support if this continues.","প্রকাশিত অনলাইন রুটিন লোড করা যায়নি, তাই যাচাইকৃত সংরক্ষিত সূচি দেখানো হচ্ছে। পরে আবার চেষ্টা করো।")}</span></div>}
       <div className="grid gap-3">
         {filtered.map(e=><article key={e.id??`${e.stage}-${e.sequence}`} className={`${card} overflow-hidden rounded-2xl border-border/70 p-0`}>
           <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:p-5">
