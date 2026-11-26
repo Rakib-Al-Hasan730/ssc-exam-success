@@ -283,4 +283,34 @@ cross join (values
 where p.slug='ssc-model-test-2027-science'
 on conflict (program_id,stage,sequence_no) do nothing;
 
+
+-- Prevent students from forging grading metadata through direct Data API writes.
+-- RLS protects row ownership; this trigger separately protects grade/result columns.
+create or replace function public.prevent_student_routine_cq_grade_mutation()
+returns trigger
+language plpgsql
+set search_path = ''
+as $
+begin
+  if not public.has_role((select auth.uid()), 'admin'::public.app_role) then
+    if new.marks is not null
+      or new.part_marks is distinct from '{}'::jsonb
+      or new.feedback is distinct from ''
+      or new.graded_by is not null
+      or new.graded_at is not null
+      or new.published_at is not null then
+      raise exception 'Only admins can set routine CQ grading fields'
+        using errcode = '42501';
+    end if;
+  end if;
+
+  return new;
+end;
+$;
+
+drop trigger if exists protect_routine_cq_grading_fields on public.routine_cq_submissions;
+create trigger protect_routine_cq_grading_fields
+before insert or update on public.routine_cq_submissions
+for each row execute function public.prevent_student_routine_cq_grade_mutation();
+
 commit;
