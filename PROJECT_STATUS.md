@@ -8,6 +8,7 @@ Last updated: 2026-11-27
 - Religion event links now carry `religion_track` (`islam`, `hinduism`, `buddhism`, `christianity`); student event page requires a track choice and filters both MCQ and CQ links; admin bulk import/attachment filters by the selected track. Demo religion items are generic ethics/value placeholders, not doctrinal question banks.
 - Demo MCQ top-ups are labelled in the bank as demo variants and reuse existing subject-bank source questions where needed. These are functional placeholders; they should be replaced/refined with curriculum-verified questions before public launch. No official UDVASH content was copied.
 - Supabase migration `20261126201308_add_religion_track_to_routine_question_links` applied; matching migration file is committed on this branch.
+- GitHub Actions `Verify application` passed on commit `170a662f4cfdda45c919d23c57cdf73df1990241`: application build/route generation, TypeScript, ESLint and unit tests all passed. This is code CI only; no browser/real-student manual QA is claimed.
 - Production deploy and Preview were not requested and were not performed.
 
 - Active branch: \`feature/udvash-routine-system\`; inspected pre-change HEAD: \`8c4fd8915988bce874e45f3bb209903bf042b03\`.
