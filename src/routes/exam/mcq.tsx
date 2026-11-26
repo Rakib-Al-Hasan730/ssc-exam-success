@@ -133,7 +133,7 @@ function TimedChapterExam({ subject, chapterId, paper, onDone }: { subject: stri
         <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-bold text-primary">{t("All Questions", "সব প্রশ্ন")}</h2><span className="text-xs text-muted-foreground">{answered}/{questions.length} {t("answered", "উত্তর দেওয়া হয়েছে")}</span></div>
         {questions.map((question, index) => <article key={question.id} className="mcq-question-card rounded-2xl border border-border/70 bg-card p-5 shadow-sm sm:p-6">
           <div className="mb-4 flex items-center justify-between gap-3"><span className="rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-extrabold text-blue-700">QUESTION {String(index + 1).padStart(2, "0")}</span><span className="text-xs text-muted-foreground">{answers[question.id] === undefined ? t("Not answered", "উত্তর দেওয়া হয়নি") : t("Answered", "উত্তর দেওয়া হয়েছে")}</span></div>
-          <h3 className="font-semibold leading-relaxed text-foreground">{question.question}</h3>
+          <h3 className="break-words [overflow-wrap:anywhere] font-semibold leading-relaxed text-foreground">{question.question}</h3>
           <div className="mt-4 grid gap-2 sm:grid-cols-2">{question.options.map((option, optionIndex) => {
             const selected = answers[question.id] === optionIndex;
             return <button key={optionIndex} type="button" disabled={busy} onClick={() => {
