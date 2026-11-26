@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { BookOpen, CalendarDays, CheckCircle2, ChevronRight, Clock3, FileText, GraduationCap, Layers3, Target } from "lucide-react";
+import { CalendarDays, CheckCircle2, ChevronRight, Clock3, FileText, GraduationCap, Layers3, Target } from "lucide-react";
 import { RequireAuth } from "@/hooks/use-auth";
 import { useLang } from "@/lib/i18n";
 import { card, meta } from "@/components/site-shell";
@@ -38,18 +38,18 @@ function ModelTest2027() {
     },
     staleTime:60_000,
   });
-  const events = remoteEvents?.length ? remoteEvents : UDVASH_ROUTINE;
+  const events:NormalizedEvent[] = remoteEvents?.length ? remoteEvents.map((e:EventRow)=>({id:e.id,stage:e.stage,sequence:e.sequence_no,girlsDate:e.girls_exam_date,boysDate:e.boys_exam_date,subject:e.subject,subjectBn:e.subject_bn,syllabus:e.syllabus,format:e.exam_format,durationMinutes:e.duration_minutes,marks:e.total_marks})) : UDVASH_ROUTINE;
   const filtered=useMemo(()=>events.filter(e=>e.stage===stage&&(subjectFilter==="all"||e.subject===subjectFilter)),[events,stage,subjectFilter]);
   const subjects=useMemo(()=>Array.from(new Map(events.filter(e=>e.stage===stage).map(e=>[e.subject,e.subject_bn])).entries()),[events,stage]);
   const stageMeta=STAGE_META.find(x=>x.stage===stage)!;
-  const dateFor=(e:typeof events[number])=>batch==="girls"?e.girlsDate??e.girls_exam_date:e.boysDate??e.boys_exam_date;
+  const dateFor=(e:NormalizedEvent)=>batch==="girls"?e.girlsDate:e.boysDate;
   const dateLabel=(e:typeof events[number])=>formatRoutineDate(dateFor(e),lang);
-  const title=(e:typeof events[number])=>e.subjectBn??e.subject_bn;
+  const title=(e:NormalizedEvent)=>e.subjectBn;
   const syllabus=(e:typeof events[number])=>e.syllabus;
-  const format=(e:typeof events[number])=>e.format??e.exam_format;
-  const duration=(e:typeof events[number])=>e.durationMinutes??e.duration_minutes;
-  const marks=(e:typeof events[number])=>e.marks??e.total_marks;
-  const sequence=(e:typeof events[number])=>e.sequence??e.sequence_no;
+  const format=(e:NormalizedEvent)=>e.format;
+  const duration=(e:NormalizedEvent)=>e.durationMinutes;
+  const marks=(e:NormalizedEvent)=>e.marks;
+  const sequence=(e:NormalizedEvent)=>e.sequence;
   const remoteReady=!!remoteEvents?.length;
   return <div className="min-h-[80vh] bg-[radial-gradient(ellipse_at_top,_rgba(29,78,216,0.08),_transparent_45%)] px-4 py-7 sm:py-10">
     <div className="mx-auto max-w-6xl">
@@ -85,7 +85,7 @@ function ModelTest2027() {
           <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:p-5">
             <div className="flex shrink-0 items-center gap-3 sm:w-44"><span className="grid h-11 w-11 place-items-center rounded-xl bg-primary/10 text-primary"><CalendarDays className="h-5 w-5"/></span><div><p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">TEST {String(sequence(e)).padStart(2,"0")}</p><p className="font-extrabold text-foreground">{dateLabel(e)}</p></div></div>
             <div className="min-w-0 flex-1"><h3 className="font-display text-base font-extrabold text-foreground sm:text-lg">{title(e)}</h3><p className="mt-1 break-words text-xs leading-5 text-muted-foreground">{syllabus(e)}</p><div className="mt-2 flex flex-wrap gap-2"><span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-[10px] font-bold text-secondary-foreground"><Layers3 className="h-3 w-3"/> {format(e)}</span>{duration(e)>0&&<span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-[10px] font-bold text-secondary-foreground"><Clock3 className="h-3 w-3"/> {duration(e)} min</span>}{marks(e)&&<span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-[10px] font-bold text-secondary-foreground"><Target className="h-3 w-3"/> {marks(e)} marks</span>}</div></div>
-            <div className="flex items-center justify-between gap-3 border-t border-border/60 pt-3 sm:w-36 sm:flex-col sm:items-end sm:border-0 sm:pt-0"><span className="rounded-full bg-emerald-500/10 px-3 py-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">{stage===3?t("Model test","মডেল টেস্ট"):stage===2?t("MCQ test","MCQ পরীক্ষা"):t("Chapter test","অধ্যায় পরীক্ষা")}</span>{remoteReady&&"id" in e?<Link to="/exam/cq" search={{s:e.subject}} className="inline-flex items-center gap-1 text-xs font-extrabold text-primary hover:underline">{t("Open practice","অনুশীলন")}<ChevronRight className="h-4 w-4"/></Link>:<span className="text-[10px] text-muted-foreground">{t("Questions will be added","প্রশ্ন যুক্ত করা হবে")}</span>}</div>
+            <div className="flex items-center justify-between gap-3 border-t border-border/60 pt-3 sm:w-36 sm:flex-col sm:items-end sm:border-0 sm:pt-0"><span className="rounded-full bg-emerald-500/10 px-3 py-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">{stage===3?t("Model test","মডেল টেস্ট"):stage===2?t("MCQ test","MCQ পরীক্ষা"):t("Chapter test","অধ্যায় পরীক্ষা")}</span>{remoteReady&&e.id?<Link to="/exam/cq" search={{s:e.subject}} className="inline-flex items-center gap-1 text-xs font-extrabold text-primary hover:underline">{t("Open practice","অনুশীলন")}<ChevronRight className="h-4 w-4"/></Link>:<span className="text-[10px] text-muted-foreground">{t("Questions will be added","প্রশ্ন যুক্ত করা হবে")}</span>}</div>
           </div>
         </article>)}
       </div>
