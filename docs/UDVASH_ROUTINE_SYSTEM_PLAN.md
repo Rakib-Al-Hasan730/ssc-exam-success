@@ -106,3 +106,14 @@ Outstanding: fresh Preview/browser QA for the latest source, actual Storage API 
 - Added pure unit regression tests for saved/new typed answers, previously persisted files, newly selected files, empty submissions and cross-submission attachment isolation.
 - The Storage object/metadata deletion-policy asymmetry remains an explicit release blocker; no Production policy changes are included in this code fix.
 - GitHub Actions run 45803121952 passed build/route generation, TypeScript, lint and unit tests for the CQ submission reliability changes. This does not constitute authenticated browser or real Storage API E2E evidence.
+
+
+## Release hardening and phone-first verification (2026-11-26)
+- Branch-only migration 20261126130000_harden_routine_cq_file_deletion.sql consolidates DELETE policies: Admins can delete routine question media and CQ answer objects/metadata; Students can delete only their own answer objects and metadata while the submission is Draft/returned. Storage object removal must precede metadata deletion. Not applied to Production.
+- Student/Admin pages now expose safe attachment cleanup. Storage failure preserves metadata; metadata cleanup failure is reported as a partial operation.
+- MCQ Booster assembly validates linked questions, preserves Admin order and applies the Stage 2 timer. Unit tests cover order, missing/empty question sets and timing.
+- Phone improvements include 44px minimum touch targets, full-width CQ action buttons on narrow screens, safe-area padding and responsive MCQ controls.
+- Supabase Local Development (Postgres/Auth/Storage) is the free isolated environment candidate, but requires Docker-compatible runtime and CLI. Current execution environment lacks these. The repo's migration history does not fully recreate existing core app schema, so a reviewed baseline is required before clean local reset/E2E.
+- Private GitHub Actions runners draw from included account compute and may incur charges beyond it; remaining allowance cannot be verified through current read-only access. Do not launch extra long-running E2E until no-charge allowance is confirmed.
+- Remaining blockers: run pgTAP on complete isolated schema; authenticated Student/Admin browser E2E; real Storage binary upload/download/delete; 320–430px phone QA in light/dark themes; full timed Booster result verification; final accessibility/regression review.
+- No Production schema/storage/auth change, Production deployment, main merge or promotion.

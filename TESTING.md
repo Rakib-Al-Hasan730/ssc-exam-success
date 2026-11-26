@@ -54,3 +54,37 @@ Test on at least one low-end Android phone and one desktop browser. Use a separa
 The unit suite includes focused tests for final-submit content validation: previously saved typed answers, newly typed answers, attachments persisted during an earlier Draft session, newly selected attachments, truly empty submissions, and attachment isolation between different submissions. The student page also labels each ক/খ/গ/ঘ answer textarea for assistive technology. Successfully uploaded files are removed from the pending client-side queue after their metadata is saved, so retrying after a later upload failure does not upload the same successful file again.
 
 These are pure unit tests; they do not replace authenticated browser tests or real Supabase Storage API upload/download/delete verification.
+
+
+## UDVASH CQ attachment deletion and MCQ Booster
+
+The deletion sequence is mandatory: remove the object through the authenticated Supabase Storage API first; only after success delete the matching routine_cq_submission_files metadata row. If Storage fails, keep metadata unchanged. If metadata cleanup fails, report partial cleanup and retry metadata only.
+
+Branch-only migration 20261126130000_harden_routine_cq_file_deletion.sql consolidates DELETE policies: Students may delete only their own answer objects/metadata while a submission is Draft or returned; Admins may delete routine question media and routine CQ answer objects/metadata. Student Storage deletion requires the matching metadata row to exist. The migration is not applied to Production. pgTAP policy checks are in supabase/tests/database/udvash_cq_file_delete_policy.test.sql.
+
+Unit tests cover safe deletion ordering/failure handling and MCQ Booster paper order, missing linked questions, empty papers and Stage 2-only timing. Stage 2 receives the configured 45-minute timer.
+
+Phone-focused source changes use 44px minimum touch targets for Student CQ upload/delete, Admin Routine actions, MCQ options and submit controls. The Student CQ sticky action bar is full-width on narrow screens and includes safe-area padding.
+
+## Isolated browser / Storage API test environment
+
+Supabase Local Development is the no-hosting-cost option: it includes local Postgres, Auth and Storage, but requires the Supabase CLI plus a Docker-compatible runtime. Neither Docker nor a working Supabase CLI is available in the current execution environment. The connected Supabase project is Production; no new Supabase project or branch was created.
+
+The current migration folder does not bootstrap all pre-existing application schema dependencies used by the UDVASH migrations (app role/profile/question schema and authorization helpers). A clean local db reset therefore cannot yet reproduce the connected schema. A reviewed, scrubbed baseline schema or separately provisioned isolated database is required before real authenticated browser/Storage API E2E.
+
+The GitHub repository is private. Hosted runners use the account's included Actions compute and may be billable beyond that allowance; remaining quota is not visible through the connected read-only tools. Do not start an extra long-running E2E workflow until a no-charge allowance is confirmed. No paid Vercel Sandbox or Supabase project/branch is used.
+
+## Phone/accessibility release checklist
+
+Test at 320, 360, 375, 390, 412 and 430 CSS px in light and dark themes:
+- [ ] Routine filters/cards wrap without horizontal overflow.
+- [ ] Bengali CQ prompts and long answers wrap; keyboard/focus does not hide the active field.
+- [ ] Android file picker, invalid MIME/10MB rejection and long file names work.
+- [ ] Students can remove only own Draft/returned files; submitted/graded and other users' files are denied.
+- [ ] Sticky Draft/Final buttons stay above safe area and do not cover answers.
+- [ ] Admin filters, schedule edit/publish, import, MCQ linking, file review/delete and grading work by touch.
+- [ ] MCQ Booster timer/options/submit/result work; key controls are at least 44px high.
+- [ ] All fields and delete/upload controls have accessible names and visible focus.
+- [ ] Existing Practice, Live Exams, Results, CQ pages, login and navigation regressions pass.
+
+These are pending release checks, not claims of completed browser/device QA.

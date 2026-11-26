@@ -641,3 +641,15 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - No Storage/RLS migration was applied. The previously identified asymmetric Storage-object/metadata delete-policy gap remains an open release item because the connected database is Production; resolve it only through a separately reviewed migration with explicit approval.
 - GitHub Actions run 45803121952 passed dependency installation, application build and route generation, TypeScript, lint and unit tests for commit 4a202916f167e4dff32c04d9598e9e4af6da9421. No authenticated browser E2E or real Storage binary API test was possible in the available free test environment.
 - No Production deployment, main merge, or database mutation was performed.
+
+
+## CQ deletion policy, MCQ Booster and phone hardening (2026-11-26)
+- Read-only Production policy inspection confirmed the deletion gap: Students could remove own editable answer Storage objects but lacked metadata DELETE; Admins could delete metadata but lacked Storage DELETE for routine-cq-answers.
+- Added branch-only migration 20261126130000_harden_routine_cq_file_deletion.sql. It consolidates all routine Storage-object DELETE rules into one policy (Admin delete in both private routine buckets; Student delete only own Draft/returned CQ object while matching metadata exists) and metadata DELETE rules into one policy (Admin or owner of Draft/returned submission). This avoids overlapping permissive DELETE policies. Not applied to Production.
+- Student and Admin UI now remove Storage objects first, then matching metadata. Student can remove only own persisted Draft/returned attachments; Admin can clean answer sheets from review. Storage failure preserves metadata; metadata failure after object removal is reported as partial cleanup.
+- Added pgTAP policy-shape tests and unit tests for deletion ordering/failure handling.
+- MCQ Booster assembly now filters by event subject, preserves Admin question order, fails closed if linked questions are missing and applies the configured timer only to Stage 2. Added unit tests for these cases.
+- Phone controls now have 44px minimum touch targets for CQ upload/delete, MCQ options/submit and key Admin Routine actions. CQ sticky actions are full-width on narrow screens and safe-area padded.
+- Latest branch-head CI is still being checked. Earlier intermediate commits failed TypeScript while the Supabase delete callback type was refined; later source runs passed TypeScript. Do not treat intermediate failures as the final branch result.
+- Authenticated browser E2E, real Storage binary API testing and fresh device viewport QA are not yet verified. The repo lacks a full migration baseline for existing app schema dependencies; this runtime has no Docker/Supabase CLI. Private GitHub Actions remaining compute allowance is not visible, so no additional long-running E2E job is started.
+- No Production DB mutation, Production deploy, main merge or promotion was performed.
