@@ -74,14 +74,14 @@ function ModelTest2027() {
       <div className="mb-5 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-center">
         <div><p className="text-xs font-extrabold uppercase tracking-[.15em] text-primary">Step {stage}</p><h2 className="mt-1 font-display text-2xl font-extrabold text-foreground">{lang==="bn"?stageMeta.titleBn:stageMeta.title}</h2><p className="mt-1 text-sm text-muted-foreground">{lang==="bn"?stageMeta.descriptionBn:stageMeta.description}</p></div>
         <div className="inline-flex rounded-xl border border-border bg-card p-1 shadow-sm" aria-label={t("Select batch","ব্যাচ নির্বাচন")}>
-          <button type="button" onClick={()=>setBatch("girls")} aria-pressed={batch==="girls"} className={`rounded-lg px-3 py-2 text-xs font-bold ${batch==="girls"?"bg-primary text-primary-foreground":"text-muted-foreground"}`}>{t("Girls' batch","মেয়েদের ব্যাচ")}</button>
-          <button type="button" onClick={()=>setBatch("boys")} aria-pressed={batch==="boys"} className={`rounded-lg px-3 py-2 text-xs font-bold ${batch==="boys"?"bg-primary text-primary-foreground":"text-muted-foreground"}`}>{t("Boys' batch","ছেলেদের ব্যাচ")}</button>
+          <button type="button" onClick={()=>setBatch("girls")} aria-pressed={batch==="girls"} className={`min-h-11 rounded-lg px-3 py-2 text-xs font-bold ${batch==="girls"?"bg-primary text-primary-foreground":"text-muted-foreground"}`}>{t("Girls' batch","মেয়েদের ব্যাচ")}</button>
+          <button type="button" onClick={()=>setBatch("boys")} aria-pressed={batch==="boys"} className={`min-h-11 rounded-lg px-3 py-2 text-xs font-bold ${batch==="boys"?"bg-primary text-primary-foreground":"text-muted-foreground"}`}>{t("Boys' batch","ছেলেদের ব্যাচ")}</button>
         </div>
       </div>
 
       <div className="mb-5 flex flex-wrap gap-2">
-        <button type="button" onClick={()=>setSubjectFilter("all")} className={`rounded-full border px-3 py-1.5 text-xs font-bold ${subjectFilter==="all"?"border-primary bg-primary text-primary-foreground":"border-border bg-card text-muted-foreground"}`}>{t("All subjects","সব বিষয়")}</button>
-        {subjects.map(([id,name])=><button key={id} type="button" onClick={()=>setSubjectFilter(id)} className={`rounded-full border px-3 py-1.5 text-xs font-bold ${subjectFilter===id?"border-primary bg-primary text-primary-foreground":"border-border bg-card text-muted-foreground"}`}>{name}</button>)}
+        <button type="button" onClick={()=>setSubjectFilter("all")} className={`min-h-11 rounded-full border px-3 py-1.5 text-xs font-bold ${subjectFilter==="all"?"border-primary bg-primary text-primary-foreground":"border-border bg-card text-muted-foreground"}`}>{t("All subjects","সব বিষয়")}</button>
+        {subjects.map(([id,name])=><button key={id} type="button" onClick={()=>setSubjectFilter(id)} className={`min-h-11 rounded-full border px-3 py-1.5 text-xs font-bold ${subjectFilter===id?"border-primary bg-primary text-primary-foreground":"border-border bg-card text-muted-foreground"}`}>{name}</button>)}
       </div>
 
       {isLoading&&!remoteEvents ? <div role="status" className="py-10 text-center text-sm text-muted-foreground">{t("Loading published routine…","প্রকাশিত রুটিন লোড হচ্ছে…")}</div> : null}
