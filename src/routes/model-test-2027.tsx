@@ -20,7 +20,7 @@ type EventRow = {
   total_marks:number|null; status:string; printed_solution_sheet:boolean;
 };
 type NormalizedEvent = { id?:string; stage:RoutineStage; sequence:number; girlsDate:string; boysDate:string; subject:string; subjectBn:string; syllabus:string; format:string; durationMinutes:number; marks:number|null };
-const db = supabase as unknown as SupabaseClient<any>;
+const db = supabase as unknown as SupabaseClient;
 
 function ModelTest2027() {
   const {t,lang}=useLang();
