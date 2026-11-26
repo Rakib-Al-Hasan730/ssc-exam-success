@@ -16,6 +16,8 @@ import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as ExamsRouteImport } from './routes/exams'
 import { Route as LeaderboardRouteImport } from './routes/leaderboard'
 import { Route as LiveExamsRouteImport } from './routes/live-exams'
+import { Route as ModelTest2027RouteImport } from './routes/model-test-2027'
+import { Route as AdminRoutineRouteImport } from './routes/admin-routine'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ResultRouteImport } from './routes/result'
@@ -55,6 +57,8 @@ const LeaderboardRoute = LeaderboardRouteImport.update({
   path: '/leaderboard',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ModelTest2027Route = ModelTest2027RouteImport.update({ id: '/model-test-2027', path: '/model-test-2027', getParentRoute: () => rootRouteImport } as any)
+const AdminRoutineRoute = AdminRoutineRouteImport.update({ id: '/admin-routine', path: '/admin-routine', getParentRoute: () => rootRouteImport } as any)
 const LiveExamsRoute = LiveExamsRouteImport.update({
   id: '/live-exams',
   path: '/live-exams',
@@ -118,6 +122,8 @@ export interface FileRoutesByFullPath {
   '/exam/mcq': typeof ExamMcqRoute
   '/subjects/chapters': typeof SubjectsChaptersRouteWithChildren
   '/subjects/chapters/$chapterId': typeof SubjectsChaptersChapterIdRoute
+  '/admin-routine': typeof AdminRoutineRoute
+  '/model-test-2027': typeof ModelTest2027Route
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -135,6 +141,8 @@ export interface FileRoutesByTo {
   '/exam/mcq': typeof ExamMcqRoute
   '/subjects/chapters': typeof SubjectsChaptersRouteWithChildren
   '/subjects/chapters/$chapterId': typeof SubjectsChaptersChapterIdRoute
+  '/admin-routine': typeof AdminRoutineRoute
+  '/model-test-2027': typeof ModelTest2027Route
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -153,12 +161,16 @@ export interface FileRoutesById {
   '/exam/mcq': typeof ExamMcqRoute
   '/subjects/chapters': typeof SubjectsChaptersRouteWithChildren
   '/subjects/chapters/$chapterId': typeof SubjectsChaptersChapterIdRoute
+  '/admin-routine': typeof AdminRoutineRoute
+  '/model-test-2027': typeof ModelTest2027Route
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/admin'
+    | '/admin-routine'
+    | '/model-test-2027'
     | '/cq-upload'
     | '/dashboard'
     | '/exams'
@@ -211,6 +223,8 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
+  AdminRoutineRoute: typeof AdminRoutineRoute
+  ModelTest2027Route: typeof ModelTest2027Route
   CqUploadRoute: typeof CqUploadRoute
   DashboardRoute: typeof DashboardRoute
   ExamsRoute: typeof ExamsRoute
@@ -233,6 +247,8 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin-routine': { id: '/admin-routine'; path: '/admin-routine'; fullPath: '/admin-routine'; preLoaderRoute: typeof AdminRoutineRouteImport; parentRoute: typeof rootRouteImport }
+    '/model-test-2027': { id: '/model-test-2027'; path: '/model-test-2027'; fullPath: '/model-test-2027'; preLoaderRoute: typeof ModelTest2027RouteImport; parentRoute: typeof rootRouteImport }
     '/admin': {
       id: '/admin'
       path: '/admin'
@@ -360,6 +376,8 @@ const SubjectsRouteWithChildren = SubjectsRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
+  AdminRoutineRoute: AdminRoutineRoute,
+  ModelTest2027Route: ModelTest2027Route,
   CqUploadRoute: CqUploadRoute,
   DashboardRoute: DashboardRoute,
   ExamsRoute: ExamsRoute,
