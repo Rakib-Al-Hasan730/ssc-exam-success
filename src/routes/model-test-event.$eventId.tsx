@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type ChangeEvent } from "react";
-import { ArrowLeft, CheckCircle2, FileImage, FileText, Save, Send, UploadCloud } from "lucide-react";
+import { ArrowLeft, CheckCircle2, ChevronRight, FileImage, FileText, Save, Send, UploadCloud } from "lucide-react";
 import { toast } from "sonner";
 import { RequireAuth, useAuth } from "@/hooks/use-auth";
 import { useLang } from "@/lib/i18n";
@@ -16,7 +16,7 @@ export const Route=createFileRoute("/model-test-event/$eventId")({
 });
 const db=supabase as unknown as SupabaseClient<any>;
 type CqQuestion={id:string;subject:string;stem:string;parts:string[]};
-type EventRow={id:string;stage:number;sequence_no:number;girls_exam_date:string;boys_exam_date:string;subject_bn:string;syllabus:string;exam_format:string;duration_minutes:number;total_marks:number|null};
+type EventRow={id:string;stage:number;sequence_no:number;girls_exam_date:string;boys_exam_date:string;subject:string;subject_bn:string;syllabus:string;exam_format:string;duration_minutes:number;total_marks:number|null};
 type CqLink={cq_question_id:string;position:number;cq_questions:CqQuestion|null};
 type SavedSubmission={id:string;cq_question_id:string;answers:Record<string,string>;status:string;marks:number|null;feedback:string;published_at:string|null};
 const PARTS=["ক","খ","গ","ঘ"];
@@ -25,8 +25,9 @@ const ALLOWED_TYPES=["image/jpeg","image/png","image/webp","application/pdf"];
 function RoutineEventPage(){
  const {eventId}=Route.useParams();const {user}=useAuth();const {t,lang}=useLang();const qc=useQueryClient();
  const [answers,setAnswers]=useState<Record<string,Record<string,string>>>({});const [files,setFiles]=useState<Record<string,File[]>>({});const [busy,setBusy]=useState(false);
- const eventQuery=useQuery({queryKey:["routine-event",eventId],queryFn:async()=>{const {data,error}=await db.from("routine_events").select("id,stage,sequence_no,girls_exam_date,boys_exam_date,subject_bn,syllabus,exam_format,duration_minutes,total_marks").eq("id",eventId).maybeSingle();if(error)throw error;if(!data)throw new Error("এই পরীক্ষা পাওয়া যায়নি অথবা এখনো প্রকাশ করা হয়নি।");return data as EventRow;}});
+ const eventQuery=useQuery({queryKey:["routine-event",eventId],queryFn:async()=>{const {data,error}=await db.from("routine_events").select("id,stage,sequence_no,girls_exam_date,boys_exam_date,subject,subject_bn,syllabus,exam_format,duration_minutes,total_marks").eq("id",eventId).maybeSingle();if(error)throw error;if(!data)throw new Error("এই পরীক্ষা পাওয়া যায়নি অথবা এখনো প্রকাশ করা হয়নি।");return data as EventRow;}});
  const questionsQuery=useQuery({queryKey:["routine-event-cqs",eventId],enabled:!!eventQuery.data,queryFn:async()=>{const {data,error}=await db.from("routine_event_cqs").select("cq_question_id,position,cq_questions(id,subject,stem,parts)").eq("routine_event_id",eventId).order("position");if(error)throw error;return (data??[]) as CqLink[];}});
+ const mcqQuery=useQuery({queryKey:["routine-event-mcqs",eventId],enabled:!!eventQuery.data,queryFn:async()=>{const {data,error}=await db.from("routine_event_mcqs").select("question_id,position").eq("routine_event_id",eventId).order("position");if(error)throw error;return data??[];}});
  const mediaQuery=useQuery({queryKey:["routine-cq-media",eventId],enabled:!!questionsQuery.data?.length,queryFn:async()=>{const ids=(questionsQuery.data??[]).map((x:CqLink)=>x.cq_question_id);if(!ids.length)return [];const {data,error}=await db.from("cq_question_media").select("id,cq_question_id,bucket_id,object_path,media_kind,alt_text").in("cq_question_id",ids).order("position");if(error)throw error;return Promise.all((data??[]).map(async(row:{id:string;cq_question_id:string;bucket_id:string;object_path:string;media_kind:string;alt_text:string})=>{const {data:signed,error:signedError}=await supabase.storage.from(row.bucket_id).createSignedUrl(row.object_path,3600);if(signedError)throw signedError;return {...row,url:signed.signedUrl};}));}});
  const submissionsQuery=useQuery({queryKey:["routine-cq-submissions",eventId,user?.id],enabled:!!user?.id,queryFn:async()=>{const {data,error}=await db.from("routine_cq_submissions").select("id,cq_question_id,answers,status,marks,feedback,published_at").eq("routine_event_id",eventId).eq("user_id",user!.id);if(error)throw error;return (data??[]) as SavedSubmission[];}});
  const existing=new Map((submissionsQuery.data??[]).map(s=>[s.cq_question_id,s]));
@@ -61,6 +62,7 @@ function RoutineEventPage(){
  return <main className="mx-auto max-w-4xl space-y-5 px-4 py-7 sm:py-10">
   <Link to="/model-test-2027" className="inline-flex items-center gap-2 text-sm font-bold text-primary hover:underline"><ArrowLeft className="h-4 w-4"/> {t("Back to routine","রুটিনে ফিরে যাও")}</Link>
   <section className="rounded-[2rem] bg-gradient-to-br from-[#081B3F] via-[#12306E] to-[#1D4ED8] p-6 text-white shadow-xl sm:p-8"><p className="text-xs font-bold uppercase tracking-widest text-blue-100">STEP {event.stage} · TEST {event.sequence_no}</p><h1 className="mt-2 font-display text-2xl font-extrabold sm:text-3xl">{event.subject_bn}</h1><p className="mt-2 text-sm leading-6 text-blue-100">{event.syllabus}</p><p className="mt-3 text-xs text-blue-100">{formatRoutineDate(event.girls_exam_date,lang)} · Girls / {formatRoutineDate(event.boys_exam_date,lang)} · Boys</p></section>
+  {event.stage===2&&(mcqQuery.data?.length??0)>0&&<section className={card+" flex flex-wrap items-center justify-between gap-3"}><div><h2 className="font-bold text-foreground">MCQ Booster Test</h2><p className="mt-1 text-xs text-muted-foreground">{mcqQuery.data?.length}টি MCQ · {event.duration_minutes} মিনিট</p></div><Link to="/exam/mcq" search={{s:event.subject,routine:event.id,mode:"timed"}} className={btn}>Start timed MCQ <ChevronRight className="h-4 w-4"/></Link></section>}
   {questionsQuery.isLoading?<p className="py-8 text-center text-muted-foreground">Loading questions…</p>:!questions.length?<div className={card+" text-center"}><FileText className="mx-auto h-8 w-8 text-muted-foreground"/><h2 className="mt-3 font-bold text-foreground">প্রশ্ন এখনো যুক্ত করা হয়নি</h2><p className="mt-1 text-sm text-muted-foreground">Admin এই Routine Test-এর সঙ্গে CQ প্রশ্ন যুক্ত করলে এখানে দেখা যাবে।</p></div>:<>
    {questions.map((q,index)=>{const prior=existing.get(q.id);const locked=!!prior&&(prior.status==="submitted"||prior.status==="graded");const value=answers[q.id]??(prior?.answers??{});return <article key={q.id} className={card+" space-y-4"}>
     <div className="flex items-center justify-between gap-3"><h2 className="font-display text-lg font-extrabold text-foreground">প্রশ্ন {index+1}</h2>{prior&&<span className="rounded-full bg-secondary px-3 py-1 text-[10px] font-bold text-secondary-foreground">{prior.status==="graded"?"মূল্যায়িত":prior.status==="submitted"?"জমা হয়েছে":prior.status==="returned"?"সংশোধন প্রয়োজন":"Draft"}</span>}</div>
