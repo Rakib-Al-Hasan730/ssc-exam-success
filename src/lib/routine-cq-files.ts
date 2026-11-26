@@ -5,8 +5,8 @@ type OperationResult = { error: Error | null };
  * Storage DELETE policy verifies that the metadata row still exists.
  */
 export async function removeRoutineCqAttachment(
-  removeStorageObject: () => Promise<OperationResult>,
-  removeMetadataRow: () => Promise<OperationResult>,
+  removeStorageObject: () => PromiseLike<OperationResult>,
+  removeMetadataRow: () => PromiseLike<OperationResult>,
 ): Promise<void> {
   const storageResult = await removeStorageObject();
   if (storageResult.error) throw storageResult.error;
