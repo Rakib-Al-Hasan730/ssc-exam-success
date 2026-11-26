@@ -11,7 +11,7 @@ import { btn, btnLight, card, meta } from "@/components/site-shell";
 
 type Question = { id: string; question: string; options: string[]; position?: number; points?: number };
 type LivePayload = { attempt_id: string; exam_id: string; title: string; duration_minutes: number; negative_mark: number; started_at: string; server_time: string; deadline_at: string; saved_answers: Record<string, number>; questions: Question[] };
-type Paper = { mode: "practice"; questions: Question[]; chapterTitle: string } | ({ mode: "live" } & LivePayload);
+type Paper = { mode: "practice"; questions: Question[]; chapterTitle: string; durationSeconds?: number } | ({ mode: "live" } & LivePayload);
 type Feedback = { correct: number; is_correct: boolean; explanation: string };
 
 export const Route = createFileRoute("/exam/mcq")({
@@ -21,6 +21,7 @@ export const Route = createFileRoute("/exam/mcq")({
     set: typeof q["set"] === "string" ? q["set"] : undefined,
     exam: typeof q["exam"] === "string" ? q["exam"] : undefined,
     mode: q["mode"] === "timed" ? "timed" : "practice",
+    routine: typeof q["routine"] === "string" ? q["routine"] : undefined,
   }),
   head: () => meta("MCQ Examination", "Chapter-wise practice and scheduled live MCQ exams."),
   component: () => <RequireAuth><Mcq /></RequireAuth>,
@@ -28,17 +29,17 @@ export const Route = createFileRoute("/exam/mcq")({
 
 function Mcq() {
   const { t, lang } = useLang();
-  const { s, chapter, set, exam, mode } = Route.useSearch();
+  const { s, chapter, set, exam, mode, routine } = Route.useSearch();
   const nav = useNavigate();
   const { data: paper, isLoading, error } = useQuery({
-    queryKey: ["mcq-paper", s, chapter, set, exam],
+    queryKey: ["mcq-paper", s, chapter, set, exam, routine],
     queryFn: async (): Promise<Paper> => {
       if (exam) {
         const { data, error } = await supabase.rpc("start_live_exam", { _exam_id: exam });
         if (error) throw error;
         return { mode: "live", ...(data as unknown as LivePayload) };
       }
-      let query = supabase.from("mcq_questions").select("id, question, options, chapter_id, set_name").eq("subject", s);
+      if (routine) {\n        const { data: event, error: eventError } = await supabase.from("routine_events" as never).select("subject, subject_bn, stage, duration_minutes").eq("id", routine).single() as unknown as {data:{subject:string;subject_bn:string;stage:number;duration_minutes:number}|null;error:Error|null};\n        if (eventError) throw eventError;\n        if (!event || event.stage !== 2) throw new Error("এই Routine Event-এর MCQ পরীক্ষা এখনো চালু নয়।");\n        const { data: links, error: linkError } = await supabase.from("routine_event_mcqs" as never).select("question_id,position").eq("routine_event_id", routine).order("position") as unknown as {data:{question_id:string;position:number}[]|null;error:Error|null};\n        if (linkError) throw linkError;\n        const ids = (links ?? []).map(row => row.question_id);\n        if (!ids.length) throw new Error("এই MCQ Booster Test-এর সঙ্গে Admin এখনো প্রশ্ন যুক্ত করেনি।");\n        const { data: rows, error: rowsError } = await supabase.from("mcq_questions").select("id, question, options").in("id", ids);\n        if (rowsError) throw rowsError;\n        const order = new Map(ids.map((id,index)=>[id,index]));\n        const questions = (rows ?? []).sort((a,b)=>(order.get(a.id)??0)-(order.get(b.id)??0));\n        return { mode: "practice", questions, chapterTitle: event.subject_bn, durationSeconds: event.duration_minutes * 60 };\n      }\n      let query = supabase.from("mcq_questions").select("id, question, options, chapter_id, set_name").eq("subject", s);
       if (chapter) query = query.eq("chapter_id", chapter);
       if (set) query = query.eq("set_name", set);
       const { data: questions, error: questionError } = await query.order("created_at").limit(500);
@@ -57,7 +58,7 @@ function Mcq() {
 
   if (isLoading) return <div role="status" aria-live="polite" aria-label={t("Loading exam questions", "পরীক্ষার প্রশ্ন লোড হচ্ছে")} className="mx-auto max-w-3xl px-4 py-24 text-center"><div className="mx-auto mb-3 h-10 w-10 animate-spin rounded-full border-4 border-primary/20 border-t-primary"/><p className="text-sm text-muted-foreground">পরীক্ষার প্রশ্ন প্রস্তুত হচ্ছে…</p></div>;
   if (error || !paper) return <div role="alert" className="mx-auto max-w-xl px-4 py-16"><div className={card+" text-center"}><p className="font-semibold text-primary">{error?.message || "পরীক্ষা লোড করা যায়নি।"}</p><Link to="/subjects" search={{s}} className={btn+" mt-5"}>ফিরে যাও</Link></div></div>;
-  if (mode === "timed" && paper.mode === "practice") return <TimedChapterExam key={`${chapter || s}-${set || "all"}`} subject={s} chapterId={chapter ?? null} paper={paper} onDone={id => nav({ to: "/result", search: { id, live: false, timed: true } })} />;
+  if (mode === "timed" && paper.mode === "practice") return <TimedChapterExam key={`${routine || chapter || s}-${set || "all"}`} subject={s} chapterId={chapter ?? null} paper={paper} onDone={id => nav({ to: "/result", search: { id, live: false, timed: true } })} />;
   return <McqPaper key={exam || `${chapter || s}-${set || "all"}`} subject={s} chapterId={chapter ?? null} paper={paper} onDone={(id, live) => nav({ to: "/result", search: { id, live, timed: false } })} />;
 }
 
@@ -65,7 +66,7 @@ function Mcq() {
 function TimedChapterExam({ subject, chapterId, paper, onDone }: { subject: string; chapterId: string | null; paper: Extract<Paper, { mode: "practice" }>; onDone: (id: string) => void }) {
   const { t, lang } = useLang();
   const questions = paper.questions;
-  const duration = Math.max(10, questions.length) * 60;
+  const duration = paper.durationSeconds ?? Math.max(10, questions.length) * 60;
   const [remaining, setRemaining] = useState(duration);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [busy, setBusy] = useState(false);
