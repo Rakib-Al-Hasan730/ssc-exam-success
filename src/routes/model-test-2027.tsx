@@ -66,6 +66,11 @@ function ModelTest2027() {
         </div>
       </section>
 
+      <section aria-label={t("Routine notices","রুটিনের নোটিশ")} className="mb-6 grid gap-2 sm:grid-cols-3">
+        <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-3"><p className="text-xs font-extrabold text-foreground">১৬ ডিসেম্বর</p><p className="mt-1 text-xs leading-5 text-muted-foreground">{t("Victory Day holiday; no test.","বিজয় দিবস উপলক্ষে পরীক্ষা বন্ধ।")}</p><p className="mt-1 text-[10px] text-muted-foreground">১৮ ডিসেম্বর · Service Feedback Seminar</p></div>
+        <div className="rounded-xl border border-blue-500/20 bg-blue-500/5 p-3"><p className="text-xs font-extrabold text-foreground">২১ জানুয়ারি ২০২৭</p><p className="mt-1 text-xs leading-5 text-muted-foreground">{t("Student–guardian online seminar.","শিক্ষার্থী–অভিভাবক অনলাইন সেমিনার।")}</p></div>
+        <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-3"><p className="text-xs font-extrabold text-foreground">২১ ফেব্রুয়ারি ২০২৭</p><p className="mt-1 text-xs leading-5 text-muted-foreground">{t("International Mother Language Day holiday; no test.","আন্তর্জাতিক মাতৃভাষা দিবস উপলক্ষে পরীক্ষা বন্ধ।")}</p></div>
+      </section>
       <div className="mb-5 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-center">
         <div><p className="text-xs font-extrabold uppercase tracking-[.15em] text-primary">Step {stage}</p><h2 className="mt-1 font-display text-2xl font-extrabold text-foreground">{lang==="bn"?stageMeta.titleBn:stageMeta.title}</h2><p className="mt-1 text-sm text-muted-foreground">{lang==="bn"?stageMeta.descriptionBn:stageMeta.description}</p></div>
         <div className="inline-flex rounded-xl border border-border bg-card p-1 shadow-sm" aria-label={t("Select batch","ব্যাচ নির্বাচন")}>
