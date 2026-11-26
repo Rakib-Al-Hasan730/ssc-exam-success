@@ -4,7 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, ArrowUp, BookOpen, BarChart3, ChevronDown, ClipboardList, Home, LayoutDashboard, LogIn, LogOut, Library, ShieldCheck, Sparkles, UserRound, Languages, Radio, Trophy } from "lucide-react";
+import { ArrowRight, ArrowUp, BookOpen, BarChart3, CalendarDays, ChevronDown, ClipboardList, Home, LayoutDashboard, LogIn, LogOut, Library, ShieldCheck, Sparkles, UserRound, Languages, Radio, Trophy } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 
 export function SiteHeader() {
@@ -46,7 +46,7 @@ export function SiteHeader() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const hideMobileTabs = /^\/exam\//.test(pathname) || ["/login", "/register"].includes(pathname);
   const isSubjectsActive = pathname.startsWith("/subjects");
-  const isExamsActive = pathname === "/exams" || pathname === "/live-exams";
+  const isExamsActive = pathname === "/exams" || pathname === "/live-exams" || pathname === "/model-test-2027";
   const isProgressActive = pathname === "/dashboard" || pathname === "/result";
   const nav = useNavigate();
   const qc = useQueryClient();
@@ -56,6 +56,7 @@ export function SiteHeader() {
     { to: "/exams", l: t("Practice Exam", "অনুশীলন পরীক্ষা"), icon: ClipboardList },
     { to: "/subjects", l: t("Subjects", "বিষয়সমূহ"), search: { s: undefined }, icon: Library },
     { to: "/dashboard", l: t("Progress", "অগ্রগতি"), icon: BarChart3 },
+    { to: "/model-test-2027", l: t("Model Test 2027", "মডেল টেস্ট ২০২৭"), icon: CalendarDays },
   ] as const;
   // These shortcuts intentionally lead to existing, working destinations.
   const desktopLinks = [
