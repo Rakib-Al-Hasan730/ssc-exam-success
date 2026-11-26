@@ -1,4 +1,4 @@
-type OperationResult = { error: Error | null };
+type OperationResult = { data?: unknown[] | null; error: Error | null };
 
 /**
  * Storage objects must be removed before their metadata row. Student Storage
@@ -18,6 +18,11 @@ export async function removeRoutineCqAttachment(
     throw new Error(
       "ফাইলটি Storage থেকে মুছে গেছে, কিন্তু metadata পরিষ্কার হয়নি। আবার চেষ্টা করো।",
       { cause: metadataResult.error },
+    );
+  }
+  if (!Array.isArray(metadataResult.data) || metadataResult.data.length !== 1) {
+    throw new Error(
+      "Storage থেকে ফাইল মুছে গেছে, কিন্তু metadata row delete নিশ্চিত করা যায়নি। Refresh করে আবার চেষ্টা করো।",
     );
   }
 }

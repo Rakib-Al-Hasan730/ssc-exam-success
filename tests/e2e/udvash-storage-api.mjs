@@ -34,6 +34,17 @@ const orphan=A+"/"+draftA+"/partial-without-metadata.png";
 assert.equal((await upload(a,answerBucket,orphan)).error,null);
 assert.equal((await remove(a,answerBucket,orphan)).error,null,"Student can clean an untracked partial upload");
 
+const returned=await makeDraft(b,submittedCq);
+const returnedPath=B+"/"+returned+"/returned-answer.png";
+assert.equal((await upload(b,answerBucket,returnedPath)).error,null);
+const returnedMetaId=await addMeta(b,returned,returnedPath,"returned-answer.png");
+const {error:returnedStatusError}=await admin.from("routine_cq_submissions").update({status:"returned"}).eq("id",returned);
+assert.equal(returnedStatusError,null,"Admin can return a submission for revision");
+await deniedMetaDelete(b,returnedMetaId,"Student cannot delete returned metadata before Storage removal");
+assert.equal((await remove(b,answerBucket,returnedPath)).error,null,"Student can remove own returned answer object");
+const {data:returnedMeta,error:returnedMetaError}=await b.from("routine_cq_submission_files").delete().eq("id",returnedMetaId).select("id");
+assert.equal(returnedMetaError,null);assert.equal(returnedMeta.length,1,"Student can delete returned metadata after Storage removal");
+
 const adminPath=A+"/"+draftA+"/admin-remove.png";
 assert.equal((await upload(a,answerBucket,adminPath)).error,null);
 const adminMetaId=await addMeta(a,draftA,adminPath,"admin-remove.png");

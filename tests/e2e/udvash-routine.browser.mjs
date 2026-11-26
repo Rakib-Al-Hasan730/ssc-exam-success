@@ -15,12 +15,20 @@ try{
  const studentContext=await browser.newContext({viewport:{width:390,height:844}}),student=await studentContext.newPage();
  student.on("pageerror",e=>errors.push(e.message));await login(student,process.env.TEST_STUDENT_A_EMAIL);
  await student.goto(base+"/model-test-2027");await student.getByText(/SSC \/ Dakhil Model Test 2027/).first().waitFor();
- assert.ok(await student.locator('a[href*="/model-test-event/"]').count()>0);await overflow(student,"Student routine");
+ assert.ok(await student.locator('a[href*="/model-test-event/"]').count()>0);await axeCritical(student,"Student routine");await overflow(student,"Student routine");
+ await student.goto(base+"/admin-routine");await student.getByRole("heading",{name:/Admins only|শুধু অ্যাডমিনদের জন্য/}).waitFor();
+ assert.equal(await student.getByRole("heading",{name:"Routine & Question Manager"}).count(),0,"Student must not see the Admin routine manager");
  await student.goto(base+"/model-test-event/"+process.env.TEST_CQ_EVENT_ID);
  const answer=student.getByRole("textbox",{name:/প্রশ্ন 1, ক অংশের উত্তর/});await answer.waitFor();
  await axeCritical(student,"Student CQ");
  await touchTarget(student.getByRole("button",{name:"Final Submit"}),"Student Final Submit");
  await overflow(student,"Student CQ");
+ await student.locator('input[type="file"][multiple]').first().setInputFiles({name:"answer-draft.png",mimeType:"image/png",buffer:png});
+ const draftSave=student.getByRole("button",{name:"Draft Save"});await touchTarget(draftSave,"Student Draft Save");await draftSave.click();
+ await student.getByText("উত্তর Draft হিসেবে Save হয়েছে।").waitFor();
+ await student.reload();await student.getByText("answer-draft.png").waitFor();
+ const studentDelete=student.getByRole("button",{name:"ফাইল মুছুন: answer-draft.png"});await touchTarget(studentDelete,"Student attachment delete");await studentDelete.click();
+ await student.getByText("সংযুক্ত ফাইল মুছে ফেলা হয়েছে।").waitFor();
  await student.locator('input[type="file"][multiple]').first().setInputFiles({name:"answer-draft.png",mimeType:"image/png",buffer:png});
  await student.getByRole("button",{name:"Draft Save"}).click();await student.getByText("উত্তর Draft হিসেবে Save হয়েছে।").waitFor();
  await student.reload();await student.getByText("answer-draft.png").waitFor();
@@ -41,7 +49,8 @@ try{
 
  await student.goto(base+"/exam/mcq?s=bangla&routine="+process.env.TEST_MCQ_EVENT_ID+"&mode=timed");
  const timer=student.getByRole("timer");await timer.waitFor();assert.match((await timer.getAttribute("aria-label"))||"",/45:00|44:59/);
- assert.equal(await student.locator(".mcq-question-card").count(),50);await overflow(student,"MCQ Booster");
+ assert.equal(await student.locator(".mcq-question-card").count(),50);await axeCritical(student,"MCQ Booster");await overflow(student,"MCQ Booster");
+ await touchTarget(student.locator(".mcq-option").first(),"Booster answer option");
  const submit=student.getByRole("button",{name:/Submit Exam|পরীক্ষা জমা দাও/}).first();await touchTarget(submit,"Booster submit");
  await student.locator(".mcq-option").first().click();student.once("dialog",d=>d.accept());await submit.click();
  await student.getByText("পরীক্ষা সম্পন্ন!").waitFor();await student.getByText("50 Questions").waitFor();

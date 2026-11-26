@@ -108,3 +108,13 @@ The feature branch adds a dedicated GitHub Actions workflow that assembles a syn
 The workflow runs pgTAP policy assertions, authenticated Storage API binary upload/download/delete checks for Student A, Student B and Admin, and Playwright Student/Admin browser workflows covering CQ Draft-to-Final Submit, Admin file review/deletion/grading/publication, and the 50-question/45-minute MCQ Booster result. Responsive overflow is checked at 320, 360, 375, 390, 412 and 430 CSS px in light and dark modes.
 
 The runner uses temporary local Docker containers, not a hosted Supabase branch or Vercel Sandbox. GitHub-hosted private-repository Actions minutes are subject to the account's included monthly allowance; the remaining balance is not exposed by the connected integration. The workflow has a 25-minute hard timeout and contains no Production credentials. Its local MCQ scoring RPC is a test-only fixture, not an application migration.
+
+
+## Follow-up release verification review (2026-11-26)
+
+- The Student browser flow covers Admin-route denial, Draft upload, reload, Student-side attachment deletion, re-upload, and final submission of a persisted file.
+- The Admin browser flow covers answer review, file deletion, grading, publication and Student feedback visibility. MCQ Booster checks the 50-question paper, 45-minute timer, answer-option touch target, manual submit and timer expiry.
+- Browser viewport emulation checks 320, 360, 375, 390, 412 and 430 CSS px in light and dark themes. It is not a substitute for physical Android Chrome keyboard, safe-area, touch and file-picker checks.
+- Attachment cleanup now requests the deleted metadata row ID and treats a zero-row DELETE as a partial-cleanup failure. This prevents RLS-filtered deletes from being reported as successful. Storage objects must still be removed through the Storage API first; never delete Storage rows with SQL.
+- pgTAP checks that no additional DELETE policy targets either routine bucket and that metadata has exactly one DELETE policy. These policy-shape tests and the real Storage API/browser tests remain pending execution on the isolated local stack.
+- The only identified no-hosting-cost environment is Supabase Local Development with a Docker-compatible runtime. The private GitHub repository's Actions runner may consume included monthly minutes; additional usage can be billed, and the remaining allowance is not visible here. Do not dispatch the manual workflow until the account owner verifies that included minutes remain and paid overage is disabled.

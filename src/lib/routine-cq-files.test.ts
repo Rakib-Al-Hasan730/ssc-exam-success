@@ -6,7 +6,7 @@ describe("routine CQ attachment deletion", () => {
     const order: string[] = [];
     await removeRoutineCqAttachment(
       async () => { order.push("storage"); return { error: null }; },
-      async () => { order.push("metadata"); return { error: null }; },
+      async () => { order.push("metadata"); return { data: [{ id: "file-1" }], error: null }; },
     );
     expect(order).toEqual(["storage", "metadata"]);
   });
@@ -25,6 +25,13 @@ describe("routine CQ attachment deletion", () => {
       async () => ({ error: null }),
       async () => ({ error: new Error("RLS denied metadata delete") }),
     )).rejects.toThrow("ফাইলটি Storage থেকে মুছে গেছে, কিন্তু metadata পরিষ্কার হয়নি");
+  });
+
+  it("reports partial cleanup when RLS silently affects zero metadata rows", async () => {
+    await expect(removeRoutineCqAttachment(
+      async () => ({ error: null }),
+      async () => ({ data: [], error: null }),
+    )).rejects.toThrow("metadata row delete নিশ্চিত করা যায়নি");
   });
 });
 

@@ -17,6 +17,17 @@ Last updated: 2026-11-26
 - Standard GitHub Actions CI run 45815299799 passed Node syntax checks for all E2E scripts, application build/route generation, TypeScript, lint and unit tests for latest code commit 5c7e4ea1efdf84d13e81ee63f2799f8c9a6d7c1c. Vercel Preview may auto-attempt and may be blocked by the known build-rate limit. No Production deploy is part of this work.
 - Next gates: standard CI for this commit, manually run isolated integration only within free included minutes, fix failures, then physical Android QA. No Production database change, \`main\` merge or Production promotion without explicit approval.
 
+## UDVASH release blocker follow-up (2026-11-26)
+- Branch head before this follow-up: `d1da92e2d69195592306c8f99273b0565109079f`; all changes remain on `feature/udvash-routine-system`.
+- Storage policy review: Student answer-object DELETE requires owner_id + own folder + editable Draft/returned submission; Admin is restricted to the two private routine buckets; metadata DELETE requires the object to be absent. Client deletion now verifies exactly one metadata row was returned after DELETE, preventing silent RLS zero-row success.
+- pgTAP now checks all DELETE policies targeting the two routine buckets and requires exactly one metadata DELETE policy. Policy tests have not yet executed.
+- Browser coverage was expanded for Student denial of Admin route access, Student-side own-file deletion/re-upload before Final Submit, Booster axe scan and 44px answer-option target. Storage API coverage now includes Returned submissions.
+- Standard CI run 45815299799 passed build/route generation, TypeScript, lint, unit tests and E2E-script syntax for code commit 5c7e4ea1efdf84d13e81ee63f2799f8c9a6d7c1c. The new follow-up still requires its own CI result.
+- Isolated integration is not yet verified: run 45813003955 failed before local Supabase startup; TOML validation was added afterward, but the manual workflow has not been rerun.
+- Free test environment: local Supabase + Docker is the no-hosting-cost option. GitHub Actions private-repository free minutes are not visible to this connection; do not run the manual workflow until included minutes and disabled overage are confirmed. The connected Supabase account exposes only Production; no hosted branch was created.
+- Supabase docs recommend at least 7 GB RAM for the full local stack. Viewport emulation is not physical Android QA; keyboard, safe-area, touch and file-picker checks remain pending.
+- No Production database/Auth/Storage changes, Production deployment/promotion, `main` merge, or paid Vercel Sandbox use.
+
 ## Project
 - Repository: https://github.com/Rakib-Al-Hasan730/ssc-exam-success
 - Production: https://rakibeducation.vercel.app

@@ -179,3 +179,15 @@ Outstanding: fresh Preview/browser QA for the latest source, actual Storage API 
 - Earlier automatic integration attempt \`45813003955\` failed before Supabase startup because the local TOML config had a malformed section boundary. The TOML was corrected and the current manual workflow runs \`supabase config validate\` before starting the local stack.
 - The current local pgTAP, Storage API and browser E2E workflow has not yet been run. No pass is claimed for those checks.
 - The Vercel Preview checks remain blocked by the account's build-rate limit; no Production deployment occurred.
+
+
+## Release blocker review — 2026-11-26
+
+- Storage DELETE remains Storage API first, metadata second. Student object DELETE is constrained by authenticated owner_id, the user's folder, and the parent Draft/returned submission. Admin DELETE is limited to the two routine private buckets.
+- Metadata DELETE requires the corresponding object to be absent from storage.objects and is restricted to Admin or the owner of an editable submission. The client now checks the returned deleted metadata ID; a zero-row RLS-filtered DELETE is surfaced as partial cleanup instead of a success toast.
+- pgTAP now counts all DELETE policies targeting the two routine buckets and requires exactly one metadata DELETE policy. Real behavior is additionally covered by Storage API tests for cross-user denial, Draft/Returned/Submitted states, metadata-first denial, Storage-first success, partial upload cleanup, Admin scope, MIME and size limits.
+- The authenticated browser harness covers Student Admin-route denial, Student CQ Draft/reload/file deletion/re-upload/Final Submit, Admin review/delete/grading/publication, Booster manual and timer-expiry results, critical axe checks and 320/360/375/390/412/430px light/dark overflow and touch targets.
+- **No isolated integration pass is claimed.** The previous run 45813003955 failed before local Supabase startup; the TOML was corrected and config validation added, but the updated workflow has not been rerun.
+- Supabase Local Development with Docker is the no-hosting-cost test environment. Supabase documents a container runtime prerequisite and recommends at least 7 GB RAM for the full stack. The connected account exposes only the Production Supabase project; no hosted branch was created because it incurs hourly charges.
+- GitHub Actions for a private repository consumes included monthly compute and can incur additional charges after the included allowance. Remaining minutes cannot be checked with the connected GitHub access, so the manual integration workflow must wait until the account owner confirms the free allowance and disabled overage.
+- Physical Android Chrome keyboard, safe-area, touch and file-picker checks remain a release gate. No Production DB, Auth, Storage, deployment, promotion or main merge is part of this work.

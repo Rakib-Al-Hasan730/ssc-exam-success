@@ -68,15 +68,15 @@ select ok((
 ), 'Metadata insertion is restricted to answer-bucket objects under the matching owner/submission path');
 
 select is((
-  select count(*)::integer from pg_policies where schemaname='storage' and tablename='objects'
-    and policyname in ('admin delete routine question media','delete own routine cq draft answers',
-      'admin delete routine cq answer objects','delete routine media or own cq answers')
-), 1, 'Only one known routine Storage DELETE policy remains');
+  select count(*)::integer from pg_policies
+  where schemaname='storage' and tablename='objects' and cmd='DELETE'
+    and (coalesce(qual, '') ilike '%routine-question-media%'
+      or coalesce(qual, '') ilike '%routine-cq-answers%')
+), 1, 'No additional permissive Storage DELETE policy targets either routine bucket');
 select is((
-  select count(*)::integer from pg_policies where schemaname='public' and tablename='routine_cq_submission_files'
-    and policyname in ('admin delete routine cq files','delete own draft routine cq files',
-      'delete own or admin routine cq files')
-), 1, 'Only one known CQ attachment metadata DELETE policy remains');
+  select count(*)::integer from pg_policies
+  where schemaname='public' and tablename='routine_cq_submission_files' and cmd='DELETE'
+), 1, 'CQ attachment metadata has exactly one DELETE policy');
 
 select * from finish();
 rollback;
