@@ -177,6 +177,8 @@ export interface FileRouteTypes {
     | '/admin-routine'
     | '/model-test-2027'
     | '/model-test-event/$eventId'
+    | '/admin-routine'
+    | '/model-test-2027'
     | '/cq-upload'
     | '/dashboard'
     | '/exams'
