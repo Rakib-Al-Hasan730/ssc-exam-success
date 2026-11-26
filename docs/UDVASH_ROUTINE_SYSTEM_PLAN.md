@@ -79,7 +79,7 @@ Implemented on `feature/udvash-routine-system`:
 - Routine-linked CQ question reading, private CQ image rendering, typed ক/খ/গ/ঘ answers, handwritten image/PDF submissions, draft/final submit, returned-for-revision workflow and student-visible published feedback.
 - Routine-linked MCQ selection from the existing question bank; Step 2 timed booster tests reuse the current timed MCQ engine and scoring path.
 - Separate Admin Routine Manager with schedule editing/publishing, CQ JSON bulk import and duplicate/subject validation, private CQ image upload, MCQ linking, submission review, part-wise/overall marks and feedback publication.
-- Additive database migration with RLS/storage policies and 52 routine seed rows. Migration is committed only; it has not been applied to Production.
+- Additive database migrations with RLS/storage policies, 52 routine seed rows, FK indexes and action-scoped policy tuning. Applied to the connected Supabase project on 2026-11-26 after source review and owner go-ahead; details and live transactional checks are recorded in `PROJECT_STATUS.md`.
 - Gemini OCR JSON import instructions: `docs/GEMINI_CQ_OCR_IMPORT_FORMAT.md`.
 
 Verification:
@@ -87,4 +87,4 @@ Verification:
 - Earlier READY Vercel Preview `1379cd7d...`: 45 responsive route checks across 320–430 px passed; axe scan of six public/auth-gated routes had zero violations. This is not an authenticated end-to-end test and is not the latest source commit.
 - Latest Preview creation was blocked by Vercel's 100 deployments/day API quota. No Production deploy/promote, main merge or database write was made.
 
-Outstanding: latest commit CI confirmation, fresh Preview after quota reset, migration approval/application in an approved environment, authenticated end-to-end Student/Admin workflow tests, and regression verification before release.
+Outstanding: fresh Preview/browser QA for the latest source, Storage upload/download E2E, full authenticated browser E2E for Student/Admin workflows, and regression verification before release. Database schema/RLS has been applied and the core CQ authorization/grade-masking behavior has passed rollback-based transactional tests; this does not replace full browser E2E.
