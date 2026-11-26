@@ -17,6 +17,7 @@ The Student Storage policy requires matching metadata to exist during object del
 - [ ] Stage 2 loads only linked MCQs for the event subject.
 - [ ] Questions retain Admin-configured order.
 - [ ] Missing linked MCQ fails closed.
+- [ ] Exactly 50 MCQs are linked for the 50-mark Booster; an incomplete paper is rejected.
 - [ ] Timer uses configured 45-minute Stage 2 duration.
 - [ ] Answers remain selected while navigating and scrolling.
 - [ ] Manual submit confirms and creates one result.
@@ -45,3 +46,7 @@ Test widths 320, 360, 375, 390, 412 and 430 CSS px on Android Chrome and desktop
 Supabase Local Development provides isolated Postgres, Auth and Storage without hosted-project charges, but requires the Supabase CLI and a Docker-compatible runtime. A reviewed/scrubbed baseline schema is needed because current migrations do not fully bootstrap existing application dependencies.
 
 The repository is private. Do not assume GitHub-hosted runners are free beyond the account's included compute allowance. Do not start long-running E2E until a no-charge allowance is confirmed. Do not use paid Vercel Sandbox or create a paid Supabase project/branch.
+
+
+## Latest automated verification
+Application code commit 1ad47cae638273d0cdff1789cd19344e91f624d3 passed GitHub Actions run 45805451268: build/route generation, TypeScript, lint and unit tests. This is not authenticated browser or real Storage API E2E evidence.

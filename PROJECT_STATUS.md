@@ -653,3 +653,12 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - Latest branch-head CI is still being checked. Earlier intermediate commits failed TypeScript while the Supabase delete callback type was refined; later source runs passed TypeScript. Do not treat intermediate failures as the final branch result.
 - Authenticated browser E2E, real Storage binary API testing and fresh device viewport QA are not yet verified. The repo lacks a full migration baseline for existing app schema dependencies; this runtime has no Docker/Supabase CLI. Private GitHub Actions remaining compute allowance is not visible, so no additional long-running E2E job is started.
 - No Production DB mutation, Production deploy, main merge or promotion was performed.
+
+
+## Final code verification checkpoint (2026-11-26)
+- Latest application-code commit: 1ad47cae638273d0cdff1789cd19344e91f624d3.
+- GitHub Actions run 45805451268 passed all stages: dependency installation, build/route generation, TypeScript, lint and unit tests. This includes CQ attachment cleanup ordering, routine MCQ order/availability, Stage 2 duration and exact question-count checks.
+- Stage 2 Booster now fails closed unless the number of linked MCQs matches the configured total marks (50 MCQs for the 50-mark routine). This prevents a partial question set from silently creating a lower-maximum result.
+- Vercel Preview checks for this commit still fail due the account's build-rate-limit response. No READY Preview is available for fresh browser QA.
+- The separate documentation-only commit may trigger another standard CI run; the application code verification above is the verified code checkpoint.
+- Authenticated browser E2E, actual Storage API binary operations and physical-device QA remain unverified for the isolated-environment reasons recorded above.

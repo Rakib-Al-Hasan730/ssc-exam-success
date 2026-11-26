@@ -117,3 +117,10 @@ Outstanding: fresh Preview/browser QA for the latest source, actual Storage API 
 - Private GitHub Actions runners draw from included account compute and may incur charges beyond it; remaining allowance cannot be verified through current read-only access. Do not launch extra long-running E2E until no-charge allowance is confirmed.
 - Remaining blockers: run pgTAP on complete isolated schema; authenticated Student/Admin browser E2E; real Storage binary upload/download/delete; 320–430px phone QA in light/dark themes; full timed Booster result verification; final accessibility/regression review.
 - No Production schema/storage/auth change, Production deployment, main merge or promotion.
+
+
+## MCQ Booster scoring guard and CI checkpoint (2026-11-26)
+- Stage 2 now requires the linked MCQ count to equal its configured total marks. The published Booster is 50 marks, so all 50 questions must be linked before the timed paper can start. This matches the current scoring RPC, which awards one mark per valid question.
+- The 45-minute timer applies only to Stage 2; other routine-linked MCQ sets remain untimed practice.
+- Application code commit 1ad47cae638273d0cdff1789cd19344e91f624d3 passed GitHub Actions run 45805451268: install, build/route generation, TypeScript, lint and unit tests.
+- Vercel Preview remains blocked by build-rate limit; authenticated browser/Storage E2E and physical-device checks remain pending.
