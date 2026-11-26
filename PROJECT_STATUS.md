@@ -471,3 +471,13 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - Branch head at this checkpoint: `49cf939061488b37d48678345a0747898c3e85fb`; comparison: 158 commits ahead of `main`, 0 behind. No merge or Production deployment/promotion.
 - Still NOT TESTED: real screen-reader walkthrough; full keyboard walkthrough across authenticated pages; Supabase registration/login with a dedicated test account; practice exam start/answer/save/submit/result; live-exam join/resume/submit/result. No test account credentials were available or used; no auth/database writes or user records were created.
 - Next: wait for a READY Preview for `49cf939` and rerun the axe registration scan; obtain an owner-provided dedicated Supabase test account for authenticated E2E; perform a real screen-reader session (NVDA/VoiceOver). Keep all changes on this feature branch and do not merge/deploy to Production without explicit approval.
+
+
+## UDVASH routine-based exam system — started (2026-11-26)
+- Created isolated feature branch `feature/udvash-routine-system` from prior branch head `81774ab3b8f24ea06f84471b38ce3998ccc0964f`; no changes to `main`, production, or database.
+- Added `docs/UDVASH_ROUTINE_SYSTEM_PLAN.md` defining an additive Model Test 2027 area, preserving existing site design and current MCQ/Live Exam/CQ flows.
+- Product architecture: separate program/routine pages and Admin manager; reuse existing MCQ/live exam engines; add routine-linked CQ/media and typed/file-based submissions with grading/feedback. New database work will be additive migrations with RLS/storage policies, not applied to production without explicit approval.
+- Schedule source: user-uploaded `BVSSCMT27RoutineScience.pdf` (2 pages). Page 1 contains Step 1 chapter-wise tests; page 2 contains Step 2 (10 MCQ Booster tests) and Step 3 (12 Final Model tests). Exact event rows and dates must be transcribed and checked against the source before publishing; unclear OCR values will not be guessed.
+- Existing CQ page currently lists text-only questions from `cq_questions`; existing answer upload accepts up to 10 JPG/PNG/WEBP/PDF files (10 MB each); Admin has CQ submission review and marks/feedback. It does not yet support routine mapping, CQ media, typed answers, or student-facing published CQ grades.
+- Next: inspect route registration/navigation and existing Supabase policies; implement the separate student entry page and additive schema design, then Admin schedule/import and CQ workflow. Preserve all existing exam behavior.
+- Verification: plan/documentation commit only; no app source changes or tests yet. No production deployment, merge, or database writes.
