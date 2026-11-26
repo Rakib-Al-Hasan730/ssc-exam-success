@@ -43,9 +43,9 @@ function ModelTest2027() {
   const subjects=useMemo(()=>Array.from(new Map(events.filter(e=>e.stage===stage).map(e=>[e.subject,e.subject_bn])).entries()),[events,stage]);
   const stageMeta=STAGE_META.find(x=>x.stage===stage)!;
   const dateFor=(e:NormalizedEvent)=>batch==="girls"?e.girlsDate:e.boysDate;
-  const dateLabel=(e:typeof events[number])=>formatRoutineDate(dateFor(e),lang);
+  const dateLabel=(e:NormalizedEvent)=>formatRoutineDate(dateFor(e),lang);
   const title=(e:NormalizedEvent)=>e.subjectBn;
-  const syllabus=(e:typeof events[number])=>e.syllabus;
+  const syllabus=(e:NormalizedEvent)=>e.syllabus;
   const format=(e:NormalizedEvent)=>e.format;
   const duration=(e:NormalizedEvent)=>e.durationMinutes;
   const marks=(e:NormalizedEvent)=>e.marks;
