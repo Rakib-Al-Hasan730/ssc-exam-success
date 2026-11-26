@@ -574,3 +574,12 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - The CQ grade visibility RPC now checks workflow status (`graded` or `returned`) rather than a stale `published_at` timestamp, so a student's new `draft`/`submitted` resubmission does not continue showing the previous attempt's feedback.
 - Latest code checkpoint: `a584b470ceacf9106b2ef6621b1af8ac4cf6041f`; latest status/documentation checkpoint before this note: `ced84a69bf7490e459aee9e0d23f4296c4c950a7`.
 - Remaining blockers unchanged: migration remains unapplied; only Production Supabase is connected; no authenticated student/admin E2E or browser test of the latest code has run. No preview deployment was created. Do not merge or deploy.
+
+
+## Mobile touch-target refinement and current branch checkpoint (2026-11-26)
+- Current active branch: `feature/udvash-routine-system`. Compared with `main`, it is 247 commits ahead and 0 behind (merge base `a21e88d944026422fef5ee9f02ff541ae6d0e8cd`). This is branch history only; do not merge it.
+- On the student Model Test 2027 hub, Girls/Boys batch selectors and subject filter chips now have a 44px minimum touch height. The per-event “Open test” action is now a full, high-contrast, 44px-minimum-height button-style link, improving tap reliability on small phones.
+- Mobile class changes are source-reviewed but have not yet received fresh browser/device QA. Previous 45-check Preview evidence remains for commit `5c7c800f19cee2637dfbf9794e92dd628ec8d935` only.
+- Latest application change: `70948459c8e572fb3f4c0eac088a8fbf0642f70b`. GitHub Actions run `45786550040` was in progress when this note was written; wait for its final result.
+- Latest earlier CQ security/masking code commit `a584b470ceacf9106b2ef6621b1af8ac4cf6041f` passed GitHub Actions run `45786075123`.
+- No preview deployment, Production deploy, main merge or Supabase migration/data/auth/storage write was performed. Existing Production migration history still does not include `20261126120000`.
