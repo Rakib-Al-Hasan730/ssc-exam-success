@@ -712,3 +712,13 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - Code commits: Admin uploader `afa5081dfefe0544ecf0e57ad2dd4bdecf8992f3`, Student PDF display `e9fcbb0cd6933d0b125b2902a25e63284e9f7abc`, PDF bucket migration `dabece8114c454e742de37f2576fd3f29416ea66`. Latest branch commit at time of this note: `dabece8114c454e742de37f2576fd3f29416ea66`.
 - CI and new Preview for these commits are pending inspection. No claim is made that the new UI was built or exercised in a browser yet. PDF upload will remain unavailable until the new migration is applied to the intended isolated/staging database; do not apply it to Production without separate approval.
 - Release still requires isolated pgTAP + real Storage API + authenticated Student/Admin Playwright tests, plus physical Android file-picker/keyboard/safe-area verification. No Production deployment/promotion or `main` merge was performed.
+
+
+## Latest CQ batch-media verification (2026-11-26)
+
+- Corrected an Admin CQ media uploader JSX syntax issue detected by CI on the first attempt; no failed build was treated as a successful release.
+- Latest verified code commit: `d681b95d104e440a68b147ee76f616b2ae8185e6` (`fix: correct bulk media input JSX syntax`). GitHub Actions run `45851322684` completed successfully: isolated E2E harness syntax, application build/route generation, TypeScript, ESLint and unit tests all passed.
+- The Admin bulk image/PDF uploader and Student PDF link renderer are build/type/lint/unit-test verified, but not yet authenticated-browser or real-Storage tested.
+- PDF MIME allow-list migration `20261126150000_allow_routine_question_pdf_media.sql` remains unapplied to Production. Do not expect Admin PDF uploads to work against the currently connected Production bucket until a separately approved non-Production migration is applied.
+- The manual isolated integration workflow remains gated on explicit confirmation of included free GitHub Actions minutes and disabled paid overage; no confirmation has been received, so it was not dispatched. Physical Android QA also remains outstanding.
+- Production deployment is not approved by this release checkpoint: the branch is not merged to `main`, and release gates are incomplete. Only feature-branch Preview may be used for further verification; no Production deployment/promotion or database change was performed.
