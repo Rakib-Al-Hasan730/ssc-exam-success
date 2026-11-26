@@ -4,12 +4,13 @@ import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, ArrowUp, BookOpen, BarChart3, CalendarDays, ChevronDown, ClipboardList, Home, LayoutDashboard, LogIn, LogOut, Library, ShieldCheck, Sparkles, UserRound, Languages, Radio, Trophy } from "lucide-react";
+import { ArrowRight, ArrowUp, BookOpen, BarChart3, CalendarDays, ChevronDown, ClipboardList, Home, LayoutDashboard, LogIn, LogOut, Library, ShieldCheck, Sparkles, UserRound, Languages, Radio, Trophy, Menu, X } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 
 export function SiteHeader() {
   const { t, lang, setLang } = useLang();
   const [accountOpen, setAccountOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [showBackToTop, setShowBackToTop] = useState(false);
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -44,6 +45,13 @@ export function SiteHeader() {
   }, []);
   const { user, isAdmin } = useAuth();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  useEffect(() => { setMobileMenuOpen(false); }, [pathname]);
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape") setMobileMenuOpen(false); };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [mobileMenuOpen]);
   const hideMobileTabs = /^\/exam\//.test(pathname) || ["/login", "/register"].includes(pathname);
   const isSubjectsActive = pathname.startsWith("/subjects");
   const isExamsActive = pathname === "/exams" || pathname === "/live-exams" || pathname === "/model-test-2027";
@@ -108,12 +116,20 @@ export function SiteHeader() {
               <button type="button" onClick={logout} className="site-account-action is-danger"><LogOut />{t("Logout", "লগআউট")}</button>
             </div>}
           </div> : <Link to="/login" className="site-login-link hidden items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-extrabold text-primary-foreground sm:inline-flex"><LogIn className="h-3.5 w-3.5" />{t("Login", "লগইন")}</Link>}
+          <button type="button" className="mobile-overflow-trigger" aria-label={mobileMenuOpen ? t("Close navigation menu", "নেভিগেশন মেনু বন্ধ করুন") : t("Open navigation menu", "নেভিগেশন মেনু খুলুন")} aria-expanded={mobileMenuOpen} aria-controls="mobile-overflow-menu" onClick={() => setMobileMenuOpen(value => !value)}><span>{mobileMenuOpen ? <X size={20}/> : <Menu size={20}/>}</span></button>
           {!user && <button ref={mobileAccountTriggerRef} type="button" onClick={(event) => { accountOpenerRef.current = event.currentTarget; setAccountOpen(true); }} aria-expanded={accountOpen} className="site-mobile-account-trigger" aria-label={t("Open account menu", "অ্যাকাউন্ট মেনু খুলুন")}><UserRound size={19}/></button>}
           {user && <button ref={mobileAccountTriggerRef} type="button" onClick={(event) => { accountOpenerRef.current = event.currentTarget; setAccountOpen(true); }} aria-expanded={accountOpen} className="site-mobile-account-trigger" aria-label={t("Open account menu", "অ্যাকাউন্ট মেনু খুলুন")}><span>{initial}</span></button>}
         </div>
       </div>
 
     </header>
+    {mobileMenuOpen && <>
+      <button type="button" className="mobile-overflow-backdrop" aria-label={t("Close navigation menu", "নেভিগেশন মেনু বন্ধ করুন")} onClick={() => setMobileMenuOpen(false)} />
+      <nav id="mobile-overflow-menu" className="mobile-overflow-menu" aria-label={t("All navigation options", "সব নেভিগেশন অপশন")}>
+        <div className="mobile-overflow-heading">{t("Explore RAKIB EDUCATION", "RAKIB EDUCATION ঘুরে দেখো")}</div>
+        {desktopLinks.map(x => <Link key={`mobile-${x.to}-${x.l}`} to={x.to} search={"search" in x ? x.search : {}} aria-current={activeDesktopLink === x ? "page" : undefined} onClick={() => setMobileMenuOpen(false)} className={`mobile-overflow-link ${activeDesktopLink === x ? "is-active" : ""}`}><x.icon size={18}/><span>{x.l}</span><ArrowRight size={15} className="mobile-overflow-arrow"/></Link>)}
+      </nav>
+    </>}
     {accountOpen && <div className="mobile-account-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) { setAccountOpen(false); accountOpenerRef.current?.focus(); } }}><section ref={sheetRef} className="mobile-account-sheet" role="dialog" aria-modal="true" aria-label={t("Account menu", "অ্যাকাউন্ট মেনু")}><div className="mobile-sheet-handle" /><div className="mobile-account-identity"><span className="site-avatar">{initial}</span><div><h2>{(user?.email?.endsWith("@phone.ssc-exam-success.com") ? accountLabel(user.email) : user?.email?.split("@")[0]) || t("Welcome", "স্বাগতম")}</h2><p>{accountLabel(user?.email) || t("Your SSC study space", "তোমার এসএসসি প্রস্তুতির জায়গা")}</p></div></div>{user ? <><Link to="/dashboard" onClick={() => setAccountOpen(false)}><UserRound />{t("My account", "আমার অ্যাকাউন্ট")}</Link>{isAdmin && <Link to="/admin" onClick={() => setAccountOpen(false)}><ShieldCheck />{t("Admin panel", "অ্যাডমিন প্যানেল")}</Link>}<button type="button" onClick={() => setLang(lang === "en" ? "bn" : "en")}><Languages />{t("Language", "ভাষা")}<span>{lang === "en" ? "EN | বাং" : "বাং | EN"}</span></button><button type="button" className="mobile-sheet-logout" onClick={logout}><LogOut />{t("Logout", "লগআউট")}</button></> : <><Link to="/login" onClick={() => setAccountOpen(false)}><LogIn />{t("Login", "লগইন")}</Link><Link to="/register" onClick={() => setAccountOpen(false)}><UserRound />{t("Create account", "অ্যাকাউন্ট তৈরি")}</Link><button type="button" onClick={() => setLang(lang === "en" ? "bn" : "en")}><Languages />{t("Language", "ভাষা")}<span>{lang === "en" ? "EN | বাং" : "বাং | EN"}</span></button></>}</section></div>}
     {!hideMobileTabs && <nav className="mobile-bottom-nav" aria-label={t("Primary navigation", "প্রধান নেভিগেশন")}>
       <Link to="/" aria-current={pathname === "/" ? "page" : undefined} className={`mobile-bottom-nav-item ${pathname === "/" ? "is-active" : ""}`}><span className="mobile-bottom-nav-icon"><Home size={21}/></span><span>{t("Home", "হোম")}</span></Link>
