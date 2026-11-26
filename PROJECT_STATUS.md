@@ -7,9 +7,9 @@ Last updated: 2026-11-26
 > This checkpoint supersedes older historical notes below where they conflict. Older sections are retained as an audit trail.
 
 - Active branch: `feature/udvash-routine-system`.
-- Latest branch HEAD: `d161ba9decc893a2b6b51b09426962464614783b`.
-- Latest GitHub Actions run: `45808041329` — completed successfully. Dependency install, application build/route generation, TypeScript, ESLint and Vitest unit tests all passed.
-- No merge to `main`, Production deployment/promotion, Production schema/data/auth/Storage change, or Vercel Preview deployment was made. Vercel deployment lookup for the latest commit returned no deployment.
+- Latest branch HEAD (including the current documentation checkpoint): `6f03ea6326de17f04cdebd6f65a15e01c7ee433b`.
+- Latest GitHub Actions run: `45808334131` — completed successfully on that exact HEAD. Dependency install, application build/route generation, TypeScript, ESLint and Vitest unit tests all passed. Dependency install, application build/route generation, TypeScript, ESLint and Vitest unit tests all passed.
+- No merge to `main`, Production deployment/promotion, Production schema/data/auth/Storage change, or Vercel Preview deployment was made. Vercel deployment lookup for the latest commit returned no deployment. The Git integration status checks report Vercel build-rate-limit failures; no Preview URL was created.
 - The three core UDVASH migrations remain in remote Supabase history: `20261126085228`, `20261126085529`, and `20261126090032`. The new deletion hardening migration `20261126130000_harden_routine_cq_file_deletion.sql` exists only on this feature branch and is NOT in remote migration history; do not apply it to Production.
 - Storage deletion policy review identified and addressed two edge cases in the branch-only migration:
   1. Student object DELETE is limited to the authenticated user's folder and their own Draft/returned submission folder, but does not require a metadata row. This allows cleanup when object upload succeeded but metadata insertion failed.
