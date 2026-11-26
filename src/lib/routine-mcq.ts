@@ -10,6 +10,7 @@ export type RoutineMcqEvent = {
   stage: number;
   duration_minutes: number;
   subject_bn: string;
+  total_marks: number | null;
 };
 
 export type RoutineMcqLink = { question_id: string; position: number };
@@ -20,6 +21,9 @@ export function buildRoutineMcqPaper(
   rows: RoutineMcqQuestion[],
 ) {
   const ids = links.map((link) => link.question_id);
+  if (event.stage === 2 && event.total_marks !== null && ids.length !== event.total_marks) {
+    throw new Error(`এই Booster-এর পূর্ণ নম্বর ${event.total_marks}; ঠিক ${event.total_marks}টি MCQ যুক্ত করতে হবে।`);
+  }
   if (ids.length === 0) {
     throw new Error("এই MCQ Booster Test-এর সঙ্গে Admin এখনো প্রশ্ন যুক্ত করেনি।");
   }
