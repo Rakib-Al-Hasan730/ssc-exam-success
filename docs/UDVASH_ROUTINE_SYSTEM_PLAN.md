@@ -145,7 +145,7 @@ Outstanding: fresh Preview/browser QA for the latest source, actual Storage API 
 - Metadata rows can be deleted only after the matching object has been removed through the Storage API and is no longer present in `storage.objects`. This applies to Admin and Student and prevents metadata-only deletion from orphaning the object. Student metadata access remains limited to their own Draft/returned submission.
 - The client now reports failed cleanup after metadata insert errors, refreshes saved file metadata after submit, and preserves Storage-first then metadata-second deletion.
 - pgTAP policy-shape tests have eight assertions but remain unexecuted pending an isolated Supabase test database.
-- The latest branch HEAD `d161ba9decc893a2b6b51b09426962464614783b` passed GitHub Actions run `45808041329`: install, build/route generation, TypeScript, lint and unit tests.
+- The latest branch HEAD `6f03ea6326de17f04cdebd6f65a15e01c7ee433b` passed GitHub Actions run `45808334131`: install, build/route generation, TypeScript, lint and unit tests.
 - Phone refinements keep CQ submit controls above the mobile bottom nav and safe area; improve part/question labels and long-text wrapping. These are source-level changes only; actual viewport/device QA remains pending.
 - No hosted test database branch was created: the Supabase Free organization was quoted `$0.01344/hour` for a hosted branch. Local Supabase is the no-hosting-cost option, but Docker and a complete scrubbed app-schema baseline are still needed. GitHub Actions remaining included minutes could not be confirmed; no extra long-running E2E workflow was started.
 - No Preview deployment, Production deployment, main merge or Production database mutation was performed.
