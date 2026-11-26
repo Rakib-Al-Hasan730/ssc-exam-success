@@ -97,3 +97,12 @@ Outstanding: fresh Preview/browser QA for the latest source, actual Storage API 
 - The static schedule fallback message now correctly describes a data-load fallback rather than claiming the database migration is pending.
 - Database/RLS checks confirm all seven routine tables have RLS, both buckets are private with 10 MB limits and allowed MIME restrictions, and the published program contains 52 events (30/10/12).
 - Release remains blocked on authenticated browser E2E, real Storage API binary upload/download/delete, full MCQ Booster timed-result E2E, fresh mobile viewport QA, route regression and final accessibility/performance/security review. Do not create a new Preview, merge, or deploy until the owner explicitly authorizes that stage.
+
+
+## Student CQ submission reliability refinement (2026-11-26)
+- Final-submit validation queries existing submission-file metadata and counts attachments saved during an earlier Draft session.
+- Successfully uploaded files are removed from the pending local selection as soon as their metadata insert succeeds. A retry after a later file failure therefore processes only files that remain pending.
+- ক/খ/গ/ঘ textareas expose explicit accessible names.
+- Added pure unit regression tests for saved/new typed answers, previously persisted files, newly selected files, empty submissions and cross-submission attachment isolation.
+- The Storage object/metadata deletion-policy asymmetry remains an explicit release blocker; no Production policy changes are included in this code fix.
+- These changes require fresh CI and do not constitute authenticated browser or real Storage API E2E evidence.
