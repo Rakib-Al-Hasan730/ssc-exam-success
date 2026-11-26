@@ -19,6 +19,7 @@ type EventRow = {
   subject:string; subject_bn:string; syllabus:string; exam_format:string; duration_minutes:number;
   total_marks:number|null; status:string; printed_solution_sheet:boolean;
 };
+type NormalizedEvent = { id?:string; stage:RoutineStage; sequence:number; girlsDate:string; boysDate:string; subject:string; subjectBn:string; syllabus:string; format:string; durationMinutes:number; marks:number|null };
 const db = supabase as unknown as SupabaseClient<any>;
 
 function ModelTest2027() {
@@ -40,7 +41,7 @@ function ModelTest2027() {
   });
   const events:NormalizedEvent[] = remoteEvents?.length ? remoteEvents.map((e:EventRow)=>({id:e.id,stage:e.stage,sequence:e.sequence_no,girlsDate:e.girls_exam_date,boysDate:e.boys_exam_date,subject:e.subject,subjectBn:e.subject_bn,syllabus:e.syllabus,format:e.exam_format,durationMinutes:e.duration_minutes,marks:e.total_marks})) : UDVASH_ROUTINE;
   const filtered=useMemo(()=>events.filter(e=>e.stage===stage&&(subjectFilter==="all"||e.subject===subjectFilter)),[events,stage,subjectFilter]);
-  const subjects=useMemo(()=>Array.from(new Map(events.filter(e=>e.stage===stage).map(e=>[e.subject,e.subject_bn])).entries()),[events,stage]);
+  const subjects=useMemo(()=>Array.from(new Map(events.filter(e=>e.stage===stage).map(e=>[e.subject,e.subjectBn])).entries()),[events,stage]);
   const stageMeta=STAGE_META.find(x=>x.stage===stage)!;
   const dateFor=(e:NormalizedEvent)=>batch==="girls"?e.girlsDate:e.boysDate;
   const dateLabel=(e:NormalizedEvent)=>formatRoutineDate(dateFor(e),lang);
