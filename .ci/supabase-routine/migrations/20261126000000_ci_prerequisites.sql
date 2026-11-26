@@ -1,4 +1,6 @@
 -- Minimal synthetic schema prerequisites for local-only UDVASH integration tests.
+create schema if not exists extensions;
+create extension if not exists pgtap with schema extensions;
 create type public.app_role as enum ('admin', 'student');
 create table public.user_roles (
  id uuid primary key default gen_random_uuid(),
@@ -59,42 +61,70 @@ create table public.exam_attempts (
  incorrect integer not null default 0, unanswered integer not null default 0,
  total integer not null default 0, details jsonb not null default '[]'::jsonb,
  answers jsonb not null default '{}'::jsonb, started_at timestamptz not null default now(),
- submitted_at timestamptz
+ submitted_at timestamptz, created_at timestamptz not null default now()
 );
 alter table public.exam_attempts enable row level security;
 create policy "CI students read own practice attempts" on public.exam_attempts
  for select to authenticated using(user_id=(select auth.uid()));
 grant select on public.exam_attempts to authenticated;
 
+-- Minimal live-exam tables required by the current Production scoring RPC guard.
+create table public.live_exams (
+ id uuid primary key default gen_random_uuid(), status text not null default 'draft',
+ starts_at timestamptz not null default now(), ends_at timestamptz not null default now(),
+ duration_minutes integer not null default 45
+);
+create table public.live_exam_questions (
+ id uuid primary key default gen_random_uuid(),
+ exam_id uuid not null references public.live_exams(id) on delete cascade,
+ question_id uuid not null references public.mcq_questions(id) on delete cascade
+);
+create table public.live_exam_attempts (
+ id uuid primary key default gen_random_uuid(),
+ exam_id uuid not null references public.live_exams(id) on delete cascade,
+ started_at timestamptz not null default now(), submitted_at timestamptz
+);
+alter table public.live_exams enable row level security;
+alter table public.live_exam_questions enable row level security;
+alter table public.live_exam_attempts enable row level security;
+revoke all on public.live_exams,public.live_exam_questions,public.live_exam_attempts from anon,authenticated;
+
+-- Read-only copy of current Production submit_practice_mcq for this local fixture only.
 create or replace function public.submit_practice_mcq(
  _subject text,_chapter_id uuid,_question_ids uuid[],_answers jsonb,_duration_seconds integer default 0
-) returns uuid language plpgsql security definer set search_path=public,pg_temp as $$
-declare v_id uuid; v_correct integer; v_wrong integer; v_skip integer; v_total integer; v_details jsonb;
-begin
- if auth.uid() is null then raise exception 'Authentication required'; end if;
- if coalesce(array_length(_question_ids,1),0)=0 or array_length(_question_ids,1)>500 then raise exception 'Invalid question list'; end if;
- if _duration_seconds<0 or _duration_seconds>86400 then raise exception 'Invalid duration'; end if;
- with qset as (
-  select q.id,q.question,q.options,q.explanation,a.correct,
-   case when coalesce(_answers,'{}'::jsonb) ? q.id::text then (_answers->>q.id::text)::integer else null end picked
-  from public.mcq_questions q join public.mcq_answers a on a.question_id=q.id
-  where q.id=any(_question_ids) and q.subject=_subject and (_chapter_id is null or q.chapter_id=_chapter_id)
- ), stats as (
-  select count(*)::integer total,count(*) filter(where picked=correct)::integer correct,
-   count(*) filter(where picked is not null and picked<>correct)::integer wrong,
-   count(*) filter(where picked is null)::integer skipped,
-   coalesce(jsonb_agg(jsonb_build_object('id',id,'question',question,'options',options,
-    'correct',correct,'picked',picked,'explanation',explanation) order by array_position(_question_ids,id)),'[]'::jsonb) details
-  from qset
- )
- select total,correct,wrong,skipped,details into v_total,v_correct,v_wrong,v_skip,v_details from stats;
- if v_total=0 or v_total<>array_length(_question_ids,1) then raise exception 'No valid questions found'; end if;
- insert into public.exam_attempts(user_id,subject,chapter_id,attempt_type,duration_seconds,
-  correct,incorrect,unanswered,total,details,submitted_at)
- values(auth.uid(),_subject,_chapter_id,'practice',_duration_seconds,v_correct,v_wrong,v_skip,v_total,v_details,now())
- returning id into v_id;
- return v_id;
-end;
-$$;
+) returns uuid language plpgsql security definer set search_path=public,pg_temp as $function$
+DECLARE v_uid uuid:=auth.uid(); v_id uuid; v_correct integer:=0; v_wrong integer:=0; v_skip integer:=0;
+ v_total integer:=0; v_details jsonb; v_now timestamptz:=clock_timestamp();
+BEGIN
+ IF v_uid IS NULL THEN RAISE EXCEPTION 'Authentication required'; END IF;
+ IF COALESCE(array_length(_question_ids,1),0)=0 OR array_length(_question_ids,1)>500 THEN RAISE EXCEPTION 'Invalid question list'; END IF;
+ IF _duration_seconds<0 OR _duration_seconds>86400 THEN RAISE EXCEPTION 'Invalid duration'; END IF;
+ IF EXISTS(
+  SELECT 1 FROM public.live_exam_questions leq JOIN public.live_exams le ON le.id=leq.exam_id
+  WHERE leq.question_id=ANY(_question_ids) AND le.status='published'
+   AND (le.starts_at>v_now OR le.ends_at>v_now OR EXISTS(
+    SELECT 1 FROM public.live_exam_attempts a WHERE a.exam_id=le.id AND a.submitted_at IS NULL
+     AND a.started_at+make_interval(mins=>le.duration_minutes)>v_now
+   ))
+ ) THEN RAISE EXCEPTION 'One or more questions are reserved for an upcoming or active live exam'; END IF;
+ WITH qset AS (
+  SELECT q.id,q.question,q.options,q.explanation,a.correct,
+   CASE WHEN COALESCE(_answers,'{}'::jsonb) ? q.id::text THEN (_answers->>q.id::text)::integer ELSE NULL END picked
+  FROM public.mcq_questions q JOIN public.mcq_answers a ON a.question_id=q.id
+  WHERE q.id=ANY(_question_ids) AND q.subject=_subject AND (_chapter_id IS NULL OR q.chapter_id=_chapter_id)
+ ), stats AS (
+  SELECT count(*)::integer total,count(*) FILTER(WHERE picked=correct)::integer correct,
+   count(*) FILTER(WHERE picked IS NOT NULL AND picked<>correct)::integer wrong,
+   count(*) FILTER(WHERE picked IS NULL)::integer skipped,
+   COALESCE(jsonb_agg(jsonb_build_object('id',id,'question',question,'options',options,'correct',correct,'picked',picked,'explanation',explanation)
+   ORDER BY array_position(_question_ids,id)),'[]'::jsonb) details FROM qset
+ ) SELECT total,correct,wrong,skipped,details INTO v_total,v_correct,v_wrong,v_skip,v_details FROM stats;
+ IF v_total=0 THEN RAISE EXCEPTION 'No valid questions found'; END IF;
+ INSERT INTO public.exam_attempts(user_id,subject,chapter_id,attempt_type,duration_seconds,correct,incorrect,unanswered,total,details,submitted_at)
+ VALUES(v_uid,_subject,_chapter_id,'practice',_duration_seconds,v_correct,v_wrong,v_skip,v_total,v_details,v_now)
+ RETURNING id INTO v_id;
+ RETURN v_id;
+END;
+$function$;
 revoke all on function public.submit_practice_mcq(text,uuid,uuid[],jsonb,integer) from public,anon;
 grant execute on function public.submit_practice_mcq(text,uuid,uuid[],jsonb,integer) to authenticated;

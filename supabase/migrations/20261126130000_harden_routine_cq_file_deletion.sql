@@ -72,6 +72,7 @@ using (
   )
   or (
     bucket_id = 'routine-cq-answers'
+    and owner_id = (select auth.uid())::text
     and (storage.foldername(name))[1] = (select auth.uid())::text
     and exists (
       select 1

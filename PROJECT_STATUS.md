@@ -2,28 +2,20 @@
 
 Last updated: 2026-11-26
 
-## Authoritative current checkpoint — 2026-11-26
+## Active UDVASH release checkpoint
 
-> This checkpoint supersedes older historical notes below where they conflict. Older sections are retained as an audit trail.
-
-- Active branch: `feature/udvash-routine-system`.
-- Latest fully verified implementation checkpoint: `6f03ea6326de17f04cdebd6f65a15e01c7ee433b`; subsequent commits only refreshed release documentation.
-- GitHub Actions run `45808554368` passed on documentation checkpoint `3a1e1ccaec2b042c171b4d53e868500a2cce7b24`. Dependency install, application build/route generation, TypeScript, ESLint and Vitest unit tests all passed. Dependency install, application build/route generation, TypeScript, ESLint and Vitest unit tests all passed.
-- No merge to `main`, Production deployment/promotion, Production schema/data/auth/Storage change, or Vercel Preview deployment was made. Vercel deployment lookup for the latest commit returned no deployment. The Git integration status checks report Vercel build-rate-limit failures; no Preview URL was created.
-- The three core UDVASH migrations remain in remote Supabase history: `20261126085228`, `20261126085529`, and `20261126090032`. The new deletion hardening migration `20261126130000_harden_routine_cq_file_deletion.sql` exists only on this feature branch and is NOT in remote migration history; do not apply it to Production.
-- Storage deletion policy review identified and addressed two edge cases in the branch-only migration:
-  1. Student object DELETE is limited to the authenticated user's folder and their own Draft/returned submission folder, but does not require a metadata row. This allows cleanup when object upload succeeded but metadata insertion failed.
-  2. Metadata DELETE is allowed only after the corresponding Storage object is absent from `storage.objects`, for both Admin and Student. This enforces Storage API object removal before metadata deletion and prevents direct metadata deletion from orphaning a stored object.
-  3. Admin object deletion is limited to `routine-question-media` and `routine-cq-answers`; Student object deletion is limited to their own editable submission path. Student metadata deletion remains own Draft/returned only.
-- Added pgTAP policy-shape tests covering policy names, commands, roles, scope, ownership, status checks, no metadata dependency for object cleanup, and Storage-first metadata cleanup. The eight pgTAP assertions are committed but have NOT been executed because no isolated Supabase database is available.
-- CQ upload cleanup now attempts to remove an uploaded object if metadata insertion fails and reports cleanup failure instead of hiding a potential orphan. Student save refreshes the persisted attachment list after Draft/Final Submit.
-- Phone-first source refinements: CQ sticky action bar is offset above the fixed mobile bottom navigation and safe-area; accessible textarea labels include question number and part; long CQ/MCQ text, Admin student IDs and typed answers wrap safely.
-- MCQ Booster source checks: Stage 2 requires the exact configured MCQ count (50 for the 50-mark Booster), preserves Admin question order, uses the 45-minute timed flow and sends results through the existing practice-result RPC. Unit tests cover order, missing/empty questions, exact count and Stage 2-only timer. This is not yet a full authenticated Booster E2E result test.
-- Latest code test coverage includes CQ persisted/new answer validation, file deletion ordering/failure handling, failed-upload rollback handling and MCQ Booster assembly/timing.
-- Test environment: Supabase organization is on the Free plan. Supabase Local Development is the preferred no-hosting-cost environment but requires Docker + CLI and a complete scrubbed baseline schema; the repository migration set does not currently recreate every pre-existing app dependency. A hosted Supabase development branch was quoted at `$0.01344/hour` and was NOT created. GitHub Actions account-specific remaining included minutes cannot be read through the connected integration, so no extra long-running Docker/Playwright stack was started. No paid Vercel Sandbox was used.
-- Vercel deployment lookup for the latest branch commit returned zero deployment records. No new Preview was manually created.
-- Remaining release gates: execute pgTAP on an isolated schema; authenticated Student/Admin browser E2E; actual Storage binary upload/download/delete API tests; full MCQ Booster timed result E2E; fresh 320/360/375/390/412/430px phone QA in light/dark themes; existing-route regression and final accessibility/performance/security review. Do not claim these as passed until a supported no-cost runner/session is available.
-- Continue only on this feature branch. No Production changes, `main` merge, Preview creation, Production deployment or promotion without the required explicit release approval.
+- Active branch: \`feature/udvash-routine-system\`; inspected pre-change HEAD: \`8c4fd8915988bce874e45f3bb209903bf042b03\`.
+- Owner-supplied starting checkpoint: \`d56eacea55f483b518063ccc63d8771ee029a425\`. Subsequent CQ hardening and local integration scaffolding were already present on the branch.
+- No Production deployment/promotion, \`main\` merge, Production schema/data/auth/Storage mutation, or paid Vercel Sandbox was used.
+- Read-only Production inspection confirms \`storage.objects.owner_id\` exists as nullable text. Student Storage DELETE now additionally requires \`owner_id = auth.uid()::text\`, own user folder and matching Draft/returned submission. Partial uploads without metadata remain cleanable only by their authenticated owner. Admin deletion remains limited to the two routine private buckets.
+- Metadata DELETE is limited to Admin or the owner of a Draft/returned submission and requires the matching Storage object to be absent. Required sequence: Storage API first, exact metadata row second.
+- pgTAP now checks owner_id, combined Storage/metadata DELETE policy shapes and metadata ordering. Local pgTAP execution is pending.
+- The isolated local Supabase fixture uses synthetic Auth users, separate CQ IDs for browser and Storage tests, 50 linked Booster MCQs and a read-only copy of current Production \`submit_practice_mcq\` in its test-only baseline. No remote RPC or database is changed.
+- The integration workflow is manual-only, pinned to Supabase CLI v3.4.0, and requires explicit confirmation that included free GitHub runner minutes remain and paid overage is disabled. It has a 25-minute timeout; no run is claimed until an actual result is available.
+- Playwright covers Student Draft/reload/Final Submit with a persisted file, Admin review/file deletion/grading/publication, Booster manual and timer-expiry results, critical axe scan and 320/360/375/390/412/430px light/dark viewport checks. These checks remain pending the manual workflow.
+- Physical Android Chrome keyboard, safe-area and touch verification remains a release gate; viewport emulation is not a substitute.
+- Standard GitHub Actions CI will run on the feature branch push. Vercel Preview may auto-attempt and may be blocked by the known build-rate limit. No Production deploy is part of this work.
+- Next gates: standard CI for this commit, manually run isolated integration only within free included minutes, fix failures, then physical Android QA. No Production database change, \`main\` merge or Production promotion without explicit approval.
 
 ## Project
 - Repository: https://github.com/Rakib-Al-Hasan730/ssc-exam-success

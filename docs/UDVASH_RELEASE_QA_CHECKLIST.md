@@ -1,52 +1,42 @@
 # UDVASH Routine System — Release QA Checklist
 
-## CQ attachment deletion
-
+## CQ attachment deletion and ownership
 | Actor | Storage object | Metadata |
 |---|---|---|
-| Student, own Draft/returned | Own matching answer object only | Own row while submission is Draft/returned |
-| Student, submitted/graded or other user | Denied | Denied |
-| Admin | Routine question media and CQ answer objects | Routine CQ attachment metadata |
+| Student, own Draft/returned | Only their own uploaded object, with matching \`owner_id\`, user folder and submission folder | Own row while Draft/returned, only after object removal |
+| Student, submitted/graded or another user | Denied | Denied |
+| Admin | Routine question-media and CQ answer objects | Routine CQ attachment metadata, only after object removal |
 | Anonymous | Denied | Denied |
 
-Required sequence: (1) remove object using authenticated Storage API; (2) stop if Storage errors; (3) delete exact metadata row scoped by file ID and submission ID only after Storage success; (4) if metadata cleanup fails, report partial cleanup and retry metadata only.
+Deletion sequence: authenticated Storage API remove first; stop on Storage error; delete the exact metadata row only after Storage confirms removal. If metadata cleanup fails, report partial cleanup and retry metadata only. A student may remove an untracked partial upload only when \`owner_id = auth.uid()::text\`, the user folder matches, and the parent submission is Draft/returned. No SQL DELETE is used against \`storage.objects\`.
 
-The Student Storage policy requires matching metadata to exist during object deletion. The feature migration is branch-only and must not be applied to Production without separate release approval.
+The owner_id hardening migration is feature-branch-only. It is not applied to Production.
 
 ## MCQ Booster
-- [ ] Stage 2 loads only linked MCQs for the event subject.
-- [ ] Questions retain Admin-configured order.
-- [ ] Missing linked MCQ fails closed.
-- [ ] Exactly 50 MCQs are linked for the 50-mark Booster; an incomplete paper is rejected.
-- [ ] Timer uses configured 45-minute Stage 2 duration.
-- [ ] Answers remain selected while navigating and scrolling.
+- [ ] Stage 2 loads only linked MCQs for the event subject and preserves Admin order.
+- [ ] Incomplete 50-mark paper fails closed; Booster is exactly 50 MCQs and 45 minutes.
 - [ ] Manual submit confirms and creates one result.
 - [ ] Timer expiry submits once and routes to result.
-- [ ] Result contains only linked questions and does not expose answer keys early.
+- [ ] Answer keys remain hidden before submission.
+- [ ] Local E2E runs a read-only copy of current Production \`submit_practice_mcq\` against synthetic local tables.
 
-## Phone-first checks
-
-Test widths 320, 360, 375, 390, 412 and 430 CSS px on Android Chrome and desktop, in light/dark themes.
-- [ ] No horizontal overflow; filters and cards wrap.
-- [ ] Bengali CQ prompts and long answers wrap; keyboard does not hide the active field.
-- [ ] File picker opens; invalid MIME/over-10MB files are rejected.
-- [ ] Student can delete only own Draft/returned attachments.
-- [ ] Sticky Draft/Final buttons remain above safe area and do not cover content.
-- [ ] Admin schedule, filters, import, MCQ linking, file review/delete and grading are touch-usable.
-- [ ] Dark-mode surfaces, borders, labels, errors and selected states remain readable.
-- [ ] Key touch controls are at least 44px high.
+## Phone-first
+Playwright viewport checks: 320, 360, 375, 390, 412 and 430 CSS px, light and dark themes. These do not replace physical Android Chrome testing.
+- [ ] Student routine, CQ, MCQ Booster and Admin pages have no horizontal overflow.
+- [ ] Sticky Draft/Final controls remain reachable above the safe area.
+- [ ] Bengali prompts/answers wrap; file picker and keyboard do not obscure controls.
+- [ ] Main touch controls are at least 44px high.
+- [ ] Dark surfaces, borders, selected states, errors and text remain readable.
+- [ ] Physical Android keyboard, safe-area and touch test completed.
 
 ## Accessibility and regression
-- [ ] CQ textareas, file controls and delete buttons have accessible names.
-- [ ] Keyboard navigation and focus indicators work on Student/Admin flows.
-- [ ] Authenticated axe scan has no serious/critical violations.
-- [ ] Existing Practice, Live Exams, Results, CQ, authentication and navigation remain unchanged.
+- [ ] CQ textareas and file/delete controls have accessible names.
+- [ ] Authenticated Student and Admin pages have no critical axe violations.
+- [ ] Keyboard navigation and focus visibility work.
+- [ ] Existing Practice, Live Exams, Results, CQ, auth and navigation regressions checked.
 
-## Test environment
-Supabase Local Development provides isolated Postgres, Auth and Storage without hosted-project charges, but requires the Supabase CLI and a Docker-compatible runtime. A reviewed/scrubbed baseline schema is needed because current migrations do not fully bootstrap existing application dependencies.
+## Isolated test environment
+The CI fixture under \`.ci/supabase-routine\` is a separate local Supabase project using synthetic users and generated data. It copies exact branch migrations; it does not link to Production and uses no Production credentials. Supabase CLI v3.4.0 runs local Docker services only. GitHub Actions is manual-only with a required confirmation that included free minutes remain and paid overage is disabled. No paid Vercel Sandbox or hosted Supabase branch is used.
 
-The repository is private. Do not assume GitHub-hosted runners are free beyond the account's included compute allowance. Do not start long-running E2E until a no-charge allowance is confirmed. Do not use paid Vercel Sandbox or create a paid Supabase project/branch.
-
-
-## Latest automated verification
-Application code commit 1ad47cae638273d0cdff1789cd19344e91f624d3 passed GitHub Actions run 45805451268: build/route generation, TypeScript, lint and unit tests. This is not authenticated browser or real Storage API E2E evidence.
+## Verification state
+Standard app CI and isolated integration are separate. Build/typecheck/lint/unit success does not prove authenticated browser or real Storage API tests passed. Record exact workflow run IDs; never mark pending checks as passed.

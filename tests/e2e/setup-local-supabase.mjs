@@ -29,7 +29,9 @@ const env={
  TEST_STUDENT_A_EMAIL:accounts[0].email,TEST_STUDENT_A_ID:ids.STUDENT_A,
  TEST_STUDENT_B_EMAIL:accounts[1].email,TEST_STUDENT_B_ID:ids.STUDENT_B,
  TEST_ADMIN_EMAIL:accounts[2].email,TEST_ADMIN_ID:ids.ADMIN,
- TEST_CQ_EVENT_ID:ids.CQ_EVENT,TEST_MCQ_EVENT_ID:ids.MCQ_EVENT
+ TEST_CQ_EVENT_ID:ids.CQ_EVENT,TEST_MCQ_EVENT_ID:ids.MCQ_EVENT,
+ TEST_STORAGE_CQ_ID:"22222222-2222-2222-2222-222222222222",
+ TEST_SUBMITTED_CQ_ID:"33333333-3333-3333-3333-333333333333"
 };
 if(process.env.GITHUB_ENV) appendFileSync(process.env.GITHUB_ENV,Object.entries(env).map(([k,v])=>k+"="+v).join("\n")+"\n");
 console.log("Created isolated local Student A, Student B and Admin accounts with routine event IDs.");

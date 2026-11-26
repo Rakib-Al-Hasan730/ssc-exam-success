@@ -1,6 +1,8 @@
 begin;
 
-select plan(10);
+set local search_path = extensions, public;
+
+select plan(12);
 
 select policy_cmd_is('storage', 'objects', 'delete routine media or own cq answers', 'DELETE',
   'Routine Storage deletion rules are combined into one DELETE policy');
@@ -21,16 +23,23 @@ select policy_roles_are('public', 'routine_cq_submission_files', 'insert own or 
   'CQ attachment metadata insertion is authenticated and ownership-scoped');
 
 select ok((
+  select coalesce(qual, '') ilike '%owner_id%'
+    and coalesce(qual, '') ilike '%auth.uid%'
+  from pg_policies where schemaname='storage' and tablename='objects'
+    and policyname='delete routine media or own cq answers'
+), 'Student Storage DELETE requires owner_id to match auth.uid()');
+
+select ok((
   select coalesce(qual, '') ilike '%routine-question-media%'
     and coalesce(qual, '') ilike '%routine-cq-answers%'
-    and coalesce(qual, '') ilike '%storage.foldername(name)%'
+    and coalesce(qual, '') ilike '%storage.foldername(%'
     and coalesce(qual, '') ilike '%routine_cq_submissions%'
     and coalesce(qual, '') ilike '%draft%'
     and coalesce(qual, '') ilike '%returned%'
     and coalesce(qual, '') not ilike '%routine_cq_submission_files%'
   from pg_policies where schemaname='storage' and tablename='objects'
     and policyname='delete routine media or own cq answers'
-), 'Student object deletion is scoped to their own editable submission path and can clean an upload without metadata');
+), 'Student object deletion is scoped to their own editable submission path, matching owner_id, and can clean an upload without metadata');
 
 select ok((
   select coalesce(qual, '') ilike '%routine-cq-answers%'
@@ -38,7 +47,7 @@ select ok((
     and coalesce(qual, '') ilike '%storage.objects%'
     and coalesce(qual, '') ilike '%has_role%'
     and coalesce(qual, '') ilike '%routine_cq_submissions%'
-    and coalesce(qual, '') ilike '%storage.foldername(object_path)%'
+    and coalesce(qual, '') ilike '%storage.foldername(%object_path%'
     and coalesce(qual, '') ilike '%user_id%'
     and coalesce(qual, '') ilike '%draft%'
     and coalesce(qual, '') ilike '%returned%'

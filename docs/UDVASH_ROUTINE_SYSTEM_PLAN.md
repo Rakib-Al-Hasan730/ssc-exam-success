@@ -156,3 +156,14 @@ Outstanding: fresh Preview/browser QA for the latest source, actual Storage API 
 - Admin question-media upload cleanup now reports compensating Storage deletion failures.
 - A synthetic local Supabase + Playwright CI harness covers pgTAP, real binary Storage API permissions, authenticated Student/Admin CQ grading workflow, the Stage 2 50-question/45-minute Booster result, and 320–430px light/dark responsive overflow.
 - No hosted Supabase branch, Vercel Sandbox or Production database is used. The CI-only MCQ scoring function is not part of production migrations. Await the first isolated run before marking E2E as verified.
+
+
+## Storage ownership and isolated integration (2026-11-26)
+- Student answer-object DELETE requires matching \`storage.objects.owner_id = auth.uid()::text\`, own user folder and a Draft/returned parent submission. An untracked partial upload can still be removed by its authenticated owner.
+- Metadata deletion is permitted only after the Storage object is absent; the application sequence remains Storage API first, metadata second.
+- pgTAP asserts owner_id and the single combined Storage/metadata DELETE policy shapes.
+- The isolated local Supabase fixture uses synthetic users and data, separate browser/Storage CQ questions, exact branch migrations, actual Storage API binary calls, and Playwright Student/Admin/Booster flows.
+- The fixture carries a read-only copy of the current Production \`submit_practice_mcq\` function for local result-path tests; no remote function is changed.
+- The GitHub Actions workflow is manual-only, pins Supabase CLI v3.4.0, has a 25-minute timeout, and requires confirmation that included free runner minutes remain and paid overage is disabled.
+- The integration workflow has not run yet. Phone viewport emulation does not replace physical Android Chrome testing.
+- No Production policy/database, Auth, deployment, \`main\` merge or promotion is changed by this branch work.

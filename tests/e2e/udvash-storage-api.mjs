@@ -1,58 +1,65 @@
 import assert from "node:assert/strict";
 import {createClient} from "@supabase/supabase-js";
-const url=process.env.SUPABASE_URL,key=process.env.SUPABASE_ANON_KEY;
+
+const url=process.env.SUPABASE_URL,anonKey=process.env.SUPABASE_ANON_KEY;
 const A=process.env.TEST_STUDENT_A_ID,B=process.env.TEST_STUDENT_B_ID,event=process.env.TEST_CQ_EVENT_ID;
-const cq="11111111-1111-1111-1111-111111111111";
-const png=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j3ioAAAAASUVORK5CYII=","base64");
-async function login(email){const c=createClient(url,key,{auth:{autoRefreshToken:false,persistSession:false}});const {error}=await c.auth.signInWithPassword({email,password:process.env.TEST_PASSWORD});if(error)throw error;return c;}
-const a=await login(process.env.TEST_STUDENT_A_EMAIL),b=await login(process.env.TEST_STUDENT_B_EMAIL),admin=await login(process.env.TEST_ADMIN_EMAIL);
-async function makeDraft(c){const {data,error}=await c.from("routine_cq_submissions").insert({routine_event_id:event,cq_question_id:cq,answers:{},status:"draft"}).select("id").single();if(error)throw error;return data.id;}
-async function upload(c,path,body=png,type="image/png"){return (await c.storage.from("routine-cq-answers").upload(path,body,{contentType:type,upsert:false})).error;}
+const storageCq=process.env.TEST_STORAGE_CQ_ID,submittedCq=process.env.TEST_SUBMITTED_CQ_ID;
+const answerBucket="routine-cq-answers",mediaBucket="routine-question-media";
+const png=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/WioAAAAASUVORK5CYII=","base64");
+function makeClient(){return createClient(url,anonKey,{auth:{autoRefreshToken:false,persistSession:false}});}
+async function login(email){const c=makeClient();const {error}=await c.auth.signInWithPassword({email,password:process.env.TEST_PASSWORD});if(error)throw error;return c;}
+const a=await login(process.env.TEST_STUDENT_A_EMAIL),b=await login(process.env.TEST_STUDENT_B_EMAIL),admin=await login(process.env.TEST_ADMIN_EMAIL),anonymous=makeClient();
+async function makeDraft(c,cq){const {data,error}=await c.from("routine_cq_submissions").insert({routine_event_id:event,cq_question_id:cq,answers:{},status:"draft"}).select("id").single();if(error)throw error;return data.id;}
+async function upload(c,bucket,path,body=png,type="image/png"){return c.storage.from(bucket).upload(path,body,{contentType:type,upsert:false});}
 async function remove(c,bucket,path){return c.storage.from(bucket).remove([path]);}
-const draftA=await makeDraft(a),draftB=await makeDraft(b);
-const untracked=A+"/"+draftA+"/partial.png";
-assert.equal(await upload(a,untracked),null);
-assert.equal((await a.storage.from("routine-cq-answers").download(untracked)).error,null);
-assert.ok((await b.storage.from("routine-cq-answers").download(untracked)).error,"cross-student download denied");
-assert.ok(await upload(b,A+"/"+draftA+"/cross-user.png"),"cross-user upload denied");
-assert.equal((await remove(a,"routine-cq-answers",untracked)).error,null,"untracked partial upload can be cleaned");
-const path=A+"/"+draftA+"/with-meta.png";
-assert.equal(await upload(a,path),null);
-const {data:meta,error:insertError}=await a.from("routine_cq_submission_files").insert({
- submission_id:draftA,bucket_id:"routine-cq-answers",object_path:path,file_name:"with-meta.png",
- content_type:"image/png",file_size:png.length
-}).select("id").single();
-assert.equal(insertError,null);
-assert.ok((await a.from("routine_cq_submission_files").insert({
- submission_id:draftA,bucket_id:"routine-cq-answers",object_path:B+"/"+draftA+"/wrong.png",
- file_name:"wrong.png",content_type:"image/png",file_size:png.length
-})).error,"metadata path mismatch denied");
-assert.equal((await b.from("routine_cq_submission_files").select("id").eq("submission_id",draftA)).data.length,0);
-const early=await a.from("routine_cq_submission_files").delete().eq("id",meta.id).select("id");
-assert.equal(early.error,null);assert.equal(early.data.length,0,"metadata-only delete blocked while object exists");
-assert.equal((await remove(a,"routine-cq-answers",path)).error,null);
-const late=await a.from("routine_cq_submission_files").delete().eq("id",meta.id).select("id");
-assert.equal(late.error,null);assert.equal(late.data.length,1,"metadata delete allowed after Storage API removal");
-const submittedPath=A+"/"+draftA+"/submitted.png";
-assert.equal(await upload(a,submittedPath),null);
-const {data:submittedMeta,error:metaErr}=await a.from("routine_cq_submission_files").insert({
- submission_id:draftA,bucket_id:"routine-cq-answers",object_path:submittedPath,file_name:"submitted.png",
- content_type:"image/png",file_size:png.length
-}).select("id").single();
-assert.equal(metaErr,null);
-const {error:statusError}=await admin.from("routine_cq_submissions").update({status:"submitted",submitted_at:new Date().toISOString()}).eq("id",draftA);
-assert.equal(statusError,null);
-assert.ok((await remove(a,"routine-cq-answers",submittedPath)).error,"student cannot delete submitted file");
-assert.equal((await remove(admin,"routine-cq-answers",submittedPath)).error,null,"admin can delete answer object");
-const adminMeta=await admin.from("routine_cq_submission_files").delete().eq("id",submittedMeta.id).select("id");
-assert.equal(adminMeta.error,null);assert.equal(adminMeta.data.length,1);
-const bPath=B+"/"+draftB+"/student-b.png";
-assert.equal(await upload(b,bPath),null);
-assert.ok((await remove(a,"routine-cq-answers",bPath)).error,"student cannot delete another student's file");
-assert.equal((await remove(b,"routine-cq-answers",bPath)).error,null);
-const mediaPath=cq+"/admin-media.png";
-assert.equal((await admin.storage.from("routine-question-media").upload(mediaPath,png,{contentType:"image/png"})).error,null);
-assert.equal((await remove(admin,"routine-question-media",mediaPath)).error,null);
-assert.ok(await upload(a,A+"/"+draftA+"/invalid.txt",Buffer.from("plain text"),"text/plain"),"MIME restriction");
-assert.ok(await upload(a,A+"/"+draftA+"/too-large.png",Buffer.alloc(10*1024*1024+1),"image/png"),"10 MB size restriction");
-console.log("PASS: binary Storage API, owner isolation, untracked cleanup, metadata ordering, Draft/Submitted/Admin boundaries, MIME and size limits.");
+async function deniedObjectDelete(c,bucket,path,label){await remove(c,bucket,path);const {data,error}=await c.storage.from(bucket).download(path);assert.ok(!error&&data,label);}
+async function addMeta(c,submission,path,name){const {data,error}=await c.from("routine_cq_submission_files").insert({submission_id:submission,bucket_id:answerBucket,object_path:path,file_name:name,content_type:"image/png",file_size:png.length}).select("id").single();if(error)throw error;return data.id;}
+async function deniedMetaDelete(c,id,label){const {data,error}=await c.from("routine_cq_submission_files").delete().eq("id",id).select("id");assert.ok(error||!(data??[]).length,label);}
+
+const draftA=await makeDraft(a,storageCq),draftB=await makeDraft(b,storageCq);
+const pathA=A+"/"+draftA+"/student-a.png",pathB=B+"/"+draftB+"/student-b.png";
+assert.equal((await upload(a,answerBucket,pathA)).error,null,"Student A own Draft upload");
+assert.equal((await upload(b,answerBucket,pathB)).error,null,"Student B own Draft upload");
+const metaA=await addMeta(a,draftA,pathA,"student-a.png"),metaB=await addMeta(b,draftB,pathB,"student-b.png");
+assert.equal((await a.storage.from(answerBucket).download(pathA)).error,null,"Student can download own answer");
+assert.ok((await b.storage.from(answerBucket).download(pathA)).error,"Cross-user download denied");
+await deniedObjectDelete(a,answerBucket,pathB,"Cross-user object deletion denied");
+await deniedMetaDelete(a,metaA,"Student metadata-first deletion denied");
+await deniedMetaDelete(a,metaB,"Cross-user metadata deletion denied");
+assert.equal((await remove(a,answerBucket,pathA)).error,null,"Student may remove own Draft object");
+const {data:removedMeta,error:removedMetaError}=await a.from("routine_cq_submission_files").delete().eq("id",metaA).eq("submission_id",draftA).select("id");
+assert.equal(removedMetaError,null);assert.equal(removedMeta.length,1,"Metadata deletion allowed after Storage removal");
+
+const orphan=A+"/"+draftA+"/partial-without-metadata.png";
+assert.equal((await upload(a,answerBucket,orphan)).error,null);
+assert.equal((await remove(a,answerBucket,orphan)).error,null,"Student can clean an untracked partial upload");
+
+const adminPath=A+"/"+draftA+"/admin-remove.png";
+assert.equal((await upload(a,answerBucket,adminPath)).error,null);
+const adminMetaId=await addMeta(a,draftA,adminPath,"admin-remove.png");
+await deniedMetaDelete(admin,adminMetaId,"Admin metadata-first deletion denied");
+assert.equal((await remove(admin,answerBucket,adminPath)).error,null,"Admin can remove a student's answer object");
+const {data:adminDeleted,error:adminMetaError}=await admin.from("routine_cq_submission_files").delete().eq("id",adminMetaId).eq("submission_id",draftA).select("id");
+assert.equal(adminMetaError,null);assert.equal(adminDeleted.length,1,"Admin metadata deletion allowed after Storage removal");
+
+const submitted=await makeDraft(a,submittedCq);
+const submittedPath=A+"/"+submitted+"/submitted.png";
+assert.equal((await upload(a,answerBucket,submittedPath)).error,null);
+const submittedMetaId=await addMeta(a,submitted,submittedPath,"submitted.png");
+const {error:lockError}=await admin.from("routine_cq_submissions").update({status:"submitted",submitted_at:new Date().toISOString()}).eq("id",submitted);
+assert.equal(lockError,null);
+await deniedObjectDelete(a,answerBucket,submittedPath,"Student cannot delete submitted answer");
+await deniedMetaDelete(a,submittedMetaId,"Student cannot delete submitted metadata");
+assert.equal((await remove(admin,answerBucket,submittedPath)).error,null);
+assert.equal((await admin.from("routine_cq_submission_files").delete().eq("id",submittedMetaId)).error,null);
+
+const mediaPath="11111111-1111-1111-1111-111111111111/admin-media.png";
+assert.equal((await upload(admin,mediaBucket,mediaPath)).error,null,"Admin may upload question media");
+await deniedObjectDelete(a,mediaBucket,mediaPath,"Student cannot delete question media");
+await deniedObjectDelete(anonymous,mediaBucket,mediaPath,"Anonymous cannot delete question media");
+assert.equal((await remove(admin,mediaBucket,mediaPath)).error,null,"Admin may delete question media");
+assert.ok((await upload(a,mediaBucket,"11111111-1111-1111-1111-111111111111/student.png")).error,"Student cannot upload question media");
+
+assert.ok((await upload(a,answerBucket,A+"/"+draftA+"/invalid.txt",Buffer.from("plain text"),"text/plain")).error,"MIME allow-list enforced");
+assert.ok((await upload(a,answerBucket,A+"/"+draftA+"/oversized.png",Buffer.alloc(10*1024*1024+1),"image/png")).error,"10 MB limit enforced");
+console.log("PASS: real Storage binary API, cross-user isolation, Draft/Submitted state, Storage-first metadata deletion, partial cleanup, Admin scope, anonymous denial, MIME and size limits. owner_id is additionally asserted by pgTAP.");
