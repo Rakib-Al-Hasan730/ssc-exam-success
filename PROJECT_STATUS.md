@@ -673,3 +673,10 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - The migration remains branch-only and is NOT present in Production migration history. No Production database, Storage policy, deployment or main-branch change was made.
 - Previous branch-head CI run 45805655555 passed build, route generation, TypeScript, lint and unit tests. The new policy/test changes require a fresh CI run. pgTAP has not yet been executed in an isolated database.
 - Environment review: Supabase organization is on the Free plan. No separate Supabase branch/project or Vercel Sandbox was created. GitHub Actions account-specific remaining included minutes are not visible from the available read-only integration, so a new Docker/Playwright + Supabase Local stack was not started to avoid unverified compute charges.
+
+
+## Phone-first CQ layout refinements (2026-11-26)
+- Moved the sticky Student CQ Draft/Final Submit bar above the fixed five-item mobile bottom navigation using the navigation height plus safe-area inset; desktop keeps its compact sticky offset. This prevents the bottom navigation from covering the main submit controls on phones.
+- CQ textarea accessible names now include the question number as well as ক/খ/গ/ঘ, so screen-reader users can distinguish identical part labels across multiple questions.
+- Added safe wrapping for long CQ stems, Admin student IDs and typed answers, and long MCQ question text to avoid horizontal overflow on narrow screens.
+- These are source-level responsive/accessibility refinements. No real-device or browser viewport claim is made until a browser runner is available.
