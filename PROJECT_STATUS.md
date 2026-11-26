@@ -1,8 +1,14 @@
 # RAKIB EDUCATION — Project Status & Roadmap
 
-Last updated: 2026-11-26
+Last updated: 2026-11-27
 
 ## Active UDVASH release checkpoint
+
+- Demo question content has now been seeded in Supabase for all 52 routine events. Stage 1: subject-format-aware MCQ/CQ links (English written-only; ICT MCQ-only); Stage 2: 50 MCQs per subject, 45 minutes, 50 marks; Stage 3: board-style MCQ/CQ demo sets (ICT 50 marks / 120 minutes; other subjects 100 marks / 180 minutes).
+- Religion event links now carry `religion_track` (`islam`, `hinduism`, `buddhism`, `christianity`); student event page requires a track choice and filters both MCQ and CQ links; admin bulk import/attachment filters by the selected track. Demo religion items are generic ethics/value placeholders, not doctrinal question banks.
+- Demo MCQ top-ups are labelled in the bank as demo variants and reuse existing subject-bank source questions where needed. These are functional placeholders; they should be replaced/refined with curriculum-verified questions before public launch. No official UDVASH content was copied.
+- Supabase migration `20261126201308_add_religion_track_to_routine_question_links` applied; matching migration file is committed on this branch.
+- Production deploy and Preview were not requested and were not performed.
 
 - Active branch: \`feature/udvash-routine-system\`; inspected pre-change HEAD: \`8c4fd8915988bce874e45f3bb209903bf042b03\`.
 - Owner-supplied starting checkpoint: \`d56eacea55f483b518063ccc63d8771ee029a425\`. Subsequent CQ hardening and local integration scaffolding were already present on the branch.
