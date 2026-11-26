@@ -23,7 +23,7 @@ type CqLink={cq_question_id:string;position:number;cq_questions:CqQuestion[]|nul
 type SavedSubmission={id:string;cq_question_id:string;answers:Record<string,string>;status:string;marks:number|null;part_marks:Record<string,number>|null;feedback:string;published_at:string|null};
 type SavedSubmissionFile={id:string;submission_id:string;bucket_id:string;object_path:string;file_name:string};
 const PARTS=["ক","খ","গ","ঘ"];
-const partLabel=(part:string,index:number)=>/^[\\s([]*([A-D])[).:\\s]/i.exec(part)?.[1]?.toUpperCase()??PARTS[index]??String(index+1);
+const partLabel=(part:string,index:number)=>/^\\s*([A-D])(?:[).:]|\\s)/i.exec(part)?.[1]?.toUpperCase()??PARTS[index]??String(index+1);
 const MAX_FILE_BYTES=10*1024*1024;
 const ALLOWED_TYPES=["image/jpeg","image/png","image/webp","application/pdf"];
 function RoutineEventPage(){
