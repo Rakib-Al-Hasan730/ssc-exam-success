@@ -41,10 +41,8 @@ using (
     and (storage.foldername(name))[1] = (select auth.uid())::text
     and exists (
       select 1
-      from public.routine_cq_submission_files f
-      join public.routine_cq_submissions s on s.id = f.submission_id
-      where f.bucket_id = storage.objects.bucket_id
-        and f.object_path = storage.objects.name
+      from public.routine_cq_submissions s
+      where s.id::text = (storage.foldername(name))[2]
         and s.user_id = (select auth.uid())
         and s.status in ('draft', 'returned')
     )
@@ -55,6 +53,6 @@ comment on policy "delete own or admin routine cq files" on public.routine_cq_su
 is 'Allows admins to clean any routine answer metadata and students to delete only their own editable Draft/returned attachments. Remove the Storage object first through the Storage API.';
 
 comment on policy "delete routine media or own cq answers" on storage.objects
-is 'Admins may delete routine question media and any routine CQ answer object. Students may delete only their own answer objects while the parent submission is Draft/returned and the matching metadata row still exists.';
+is 'Admins may delete routine question media and any routine CQ answer object. Students may delete only their own answer objects while the parent submission is Draft/returned including an upload whose metadata insert failed.';
 
 commit;
