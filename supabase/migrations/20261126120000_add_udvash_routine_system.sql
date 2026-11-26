@@ -343,10 +343,10 @@ security definer
 set search_path = ''
 as $student_submissions$
   select s.id, s.cq_question_id, s.answers, s.status,
-    case when s.published_at is not null or s.status = 'returned' then s.marks else null end,
-    case when s.published_at is not null or s.status = 'returned' then s.part_marks else '{}'::jsonb end,
-    case when s.published_at is not null or s.status = 'returned' then s.feedback else '' end,
-    case when s.published_at is not null or s.status = 'returned' then s.published_at else null end
+    case when s.status in ('graded','returned') then s.marks else null end,
+    case when s.status in ('graded','returned') then s.part_marks else '{}'::jsonb end,
+    case when s.status in ('graded','returned') then s.feedback else '' end,
+    case when s.status in ('graded','returned') then s.published_at else null end
   from public.routine_cq_submissions s
   where s.routine_event_id = _event_id
     and s.user_id = (select auth.uid());
