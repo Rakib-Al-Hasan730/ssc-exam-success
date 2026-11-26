@@ -54,14 +54,14 @@ Existing `mcq_questions`, `mcq_answers`, `cq_questions`, `cq_submissions`, `live
 ## Delivery sequence
 
 1. Preserve baseline: work on this feature branch; no edits to existing exam logic or global design unless a new entry point is required.
-2. Add the new program/routine schema and security design as migrations only; do not apply to production.
+2. Review the additive program/routine schema and security design; apply only after explicit owner approval. The three approved UDVASH migrations are now applied to the connected Supabase project, with remote migration versions recorded in `PROJECT_STATUS.md`.
 3. Build the isolated student Model Test 2027 landing page and event detail experience.
 4. Build Admin routine management and schedule import/preview.
 5. Add CQ bulk import and question-image support.
 6. Add typed + file-based student submissions and admin grading/student feedback.
 7. Link routine MCQ/model events to existing MCQ/live exam engines.
-8. Run build, typecheck, lint, unit tests, security/RLS review and responsive checks; verify on Preview only.
-9. Update PROJECT_STATUS.md and present a preview for review. No merge to main or Production deploy/promote without explicit approval.
+8. Run build, typecheck, lint, unit tests, security/RLS review, authenticated browser workflows, Storage API tests and responsive checks. Do not create a new Preview or Production deployment until the owner approves the release stage.
+9. Update `PROJECT_STATUS.md` and the plan with evidence. No merge to `main`, Preview creation, Production deploy or promote without explicit owner approval.
 
 ## Acceptance principles
 
