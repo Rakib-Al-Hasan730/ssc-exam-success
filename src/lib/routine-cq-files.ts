@@ -1,8 +1,10 @@
 type OperationResult = { error: Error | null };
 
 /**
- * Storage objects must be removed before their metadata row. The student
- * Storage DELETE policy verifies that the metadata row still exists.
+ * Storage objects must be removed before their metadata row. Student Storage
+ * DELETE access is scoped by the authenticated user's own editable submission
+ * path; it intentionally does not require metadata to exist so partial uploads
+ * can be cleaned up safely.
  */
 export async function removeRoutineCqAttachment(
   removeStorageObject: () => PromiseLike<OperationResult>,
@@ -32,7 +34,7 @@ export async function rollbackRoutineCqUpload(
   const cleanupResult = await removeStorageObject();
   if (cleanupResult.error) {
     throw new Error(
-      "ফাইলের তথ্য সংরক্ষণ হয়নি এবং অস্থায়ী ফাইল পরিষ্কার করা যায়নি। Admin-কে জানাও।",
+      "ফাইলের তথ্য সংরক্ষণ হয়নি এবং অস্থায়ী ফাইল পরিষ্কার করা যায়নি।",
       { cause: cleanupResult.error },
     );
   }

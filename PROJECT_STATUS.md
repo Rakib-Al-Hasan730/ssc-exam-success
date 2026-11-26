@@ -683,3 +683,11 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - CQ textarea accessible names now include the question number as well as ক/খ/গ/ঘ, so screen-reader users can distinguish identical part labels across multiple questions.
 - Added safe wrapping for long CQ stems, Admin student IDs and typed answers, and long MCQ question text to avoid horizontal overflow on narrow screens.
 - These are source-level responsive/accessibility refinements. No real-device or browser viewport claim is made until a browser runner is available.
+
+
+## Branch-only CQ policy scope and isolated integration harness (2026-11-26)
+- Tightened metadata INSERT/DELETE: only `routine-cq-answers` metadata is accepted; Student paths must match both auth.uid() and the parent submission ID; metadata deletion requires the matching Storage object to be absent after Storage API removal.
+- Admin CQ question-media upload now reports failure if compensating Storage cleanup also fails after metadata insertion error.
+- Added a synthetic local Supabase integration harness and bounded GitHub Actions workflow for pgTAP, real Storage API ownership/bucket/MIME/size tests, authenticated Student/Admin browser workflows and responsive phone checks.
+- The isolated fixture contains no Production data/credentials; its practice-MCQ RPC is test-only.
+- CI result pending the first isolated integration run. No Production schema/data/auth/Storage changes, main merge, Production deploy or promotion.

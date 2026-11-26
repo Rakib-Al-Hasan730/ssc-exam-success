@@ -149,3 +149,10 @@ Outstanding: fresh Preview/browser QA for the latest source, actual Storage API 
 - Phone refinements keep CQ submit controls above the mobile bottom nav and safe area; improve part/question labels and long-text wrapping. These are source-level changes only; actual viewport/device QA remains pending.
 - No hosted test database branch was created: the Supabase Free organization was quoted `$0.01344/hour` for a hosted branch. Local Supabase is the no-hosting-cost option, but Docker and a complete scrubbed app-schema baseline are still needed. GitHub Actions remaining included minutes could not be confirmed; no extra long-running E2E workflow was started.
 - No Preview deployment, Production deployment, main merge or Production database mutation was performed.
+
+
+## Isolated Storage and browser verification (2026-11-26)
+- Metadata INSERT/DELETE is scoped to the private answer bucket. Student paths must match auth.uid() and the parent editable submission; metadata deletion is permitted only after the Storage API object is absent.
+- Admin question-media upload cleanup now reports compensating Storage deletion failures.
+- A synthetic local Supabase + Playwright CI harness covers pgTAP, real binary Storage API permissions, authenticated Student/Admin CQ grading workflow, the Stage 2 50-question/45-minute Booster result, and 320–430px light/dark responsive overflow.
+- No hosted Supabase branch, Vercel Sandbox or Production database is used. The CI-only MCQ scoring function is not part of production migrations. Await the first isolated run before marking E2E as verified.
