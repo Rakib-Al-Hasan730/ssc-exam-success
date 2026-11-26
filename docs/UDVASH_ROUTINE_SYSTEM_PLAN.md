@@ -201,3 +201,11 @@ Outstanding: fresh Preview/browser QA for the latest source, actual Storage API 
 - Authenticated Preview tests were intentionally skipped because its Supabase target was not verified and the only connected Supabase project is Production.
 - The 25-minute manual Local Supabase integration workflow remains pending until included GitHub Actions minutes and disabled paid overage are confirmed. The no-hosting-cost technical environment remains Supabase Local Development with Docker.
 - No pgTAP, actual Storage API or authenticated Playwright E2E pass is claimed yet. Physical Android Chrome QA also remains pending.
+
+
+### CQ source media batch workflow (2026-11-26)
+
+- Admin can select up to 10 JPG/PNG/WEBP/PDF files for one selected CQ and upload them sequentially; per-file limit remains 10 MB. Partial success is retained and remaining files can be retried without re-uploading successful files.
+- Student view displays image media responsively and presents PDFs as open-in-new-tab links to avoid embedding a heavy PDF viewer in a narrow phone layout.
+- PDF source media requires the additive migration `20261126150000_allow_routine_question_pdf_media.sql`, which only extends the private question-media bucket MIME allow-list. It is committed on the feature branch and not applied to Production.
+- Student answer-sheet attachments continue to accept multiple image/PDF files (up to 10 per CQ, 10 MB each). Real upload and mobile device QA are still required before release sign-off.
