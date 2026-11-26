@@ -126,3 +126,11 @@ The runner uses temporary local Docker containers, not a hosted Supabase branch 
 - This CI run does not execute the manual Local Supabase pgTAP, Storage API or authenticated Playwright workflow.
 - The primary `rakibeducation` Vercel Preview is READY. The secondary linked `ssc-exam-success-da8j` Preview failed with a Nitro preset-resolution error; it is not the primary Production project.
 - Do not run the 25-minute integration workflow until the account owner verifies included GitHub Actions minutes remain and paid overage is disabled.
+
+
+## CQ bulk source media (2026-11-26)
+
+- Admin CQ question media uploader now accepts up to 10 files per selected CQ in one batch: JPG, PNG, WEBP and PDF, each up to 10 MB. Uploads are sequential so successful files remain saved if a later file fails; the UI reports partial completion and keeps only failed/pending files queued for retry.
+- The Student CQ page renders source/stimulus images responsively and exposes attached PDFs through a separate open-in-new-tab link for mobile-friendly viewing.
+- Migration `20261126150000_allow_routine_question_pdf_media.sql` adds `application/pdf` to the private `routine-question-media` bucket allow-list without changing bucket privacy, existing RLS, or the 10 MB limit. This migration is branch-only and must be applied only to an explicitly approved non-Production environment before PDF upload can work.
+- Existing Student answer-sheet upload remains multi-file (up to 10 files, each up to 10 MB) for JPG, PNG, WEBP and PDF. Real Storage upload/download/delete verification and authenticated E2E remain pending; these changes are not yet verified in a running browser.
