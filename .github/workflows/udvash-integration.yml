@@ -43,7 +43,7 @@ jobs:
           cp supabase/tests/database/udvash_cq_file_delete_policy.test.sql .ci/supabase-routine/supabase/tests/database/
       - name: Start local Supabase Auth, Postgres and Storage
         working-directory: .ci/supabase-routine
-        run: supabase start --exclude studio,imgproxy,inbucket
+        run: supabase start --exclude studio,imgproxy,mailpit
       - name: Run pgTAP policy assertions
         working-directory: .ci/supabase-routine
         run: supabase test db
