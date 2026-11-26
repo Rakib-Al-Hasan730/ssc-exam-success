@@ -7,8 +7,8 @@ Last updated: 2026-11-26
 > This checkpoint supersedes older historical notes below where they conflict. Older sections are retained as an audit trail.
 
 - Active branch: `feature/udvash-routine-system`.
-- Latest branch HEAD (including the current documentation checkpoint): `6f03ea6326de17f04cdebd6f65a15e01c7ee433b`.
-- Latest GitHub Actions run: `45808334131` — completed successfully on that exact HEAD. Dependency install, application build/route generation, TypeScript, ESLint and Vitest unit tests all passed. Dependency install, application build/route generation, TypeScript, ESLint and Vitest unit tests all passed.
+- Latest fully verified implementation checkpoint: `6f03ea6326de17f04cdebd6f65a15e01c7ee433b`; subsequent commits only refreshed release documentation.
+- GitHub Actions run `45808554368` passed on documentation checkpoint `3a1e1ccaec2b042c171b4d53e868500a2cce7b24`. Dependency install, application build/route generation, TypeScript, ESLint and Vitest unit tests all passed. Dependency install, application build/route generation, TypeScript, ESLint and Vitest unit tests all passed.
 - No merge to `main`, Production deployment/promotion, Production schema/data/auth/Storage change, or Vercel Preview deployment was made. Vercel deployment lookup for the latest commit returned no deployment. The Git integration status checks report Vercel build-rate-limit failures; no Preview URL was created.
 - The three core UDVASH migrations remain in remote Supabase history: `20261126085228`, `20261126085529`, and `20261126090032`. The new deletion hardening migration `20261126130000_harden_routine_cq_file_deletion.sql` exists only on this feature branch and is NOT in remote migration history; do not apply it to Production.
 - Storage deletion policy review identified and addressed two edge cases in the branch-only migration:
