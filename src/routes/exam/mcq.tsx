@@ -25,6 +25,7 @@ export const Route = createFileRoute("/exam/mcq")({
     exam: typeof q["exam"] === "string" ? q["exam"] : undefined,
     mode: q["mode"] === "timed" ? "timed" : "practice",
     routine: typeof q["routine"] === "string" ? q["routine"] : undefined,
+    religionTrack: typeof q["religionTrack"] === "string" ? q["religionTrack"] : undefined,
   }),
   head: () => meta("MCQ Examination", "Chapter-wise practice and scheduled live MCQ exams."),
   component: () => <RequireAuth><Mcq /></RequireAuth>,
@@ -32,10 +33,10 @@ export const Route = createFileRoute("/exam/mcq")({
 
 function Mcq() {
   const { t, lang } = useLang();
-  const { s, chapter, set, exam, mode, routine } = Route.useSearch();
+  const { s, chapter, set, exam, mode, routine, religionTrack } = Route.useSearch();
   const nav = useNavigate();
   const { data: paper, isLoading, error } = useQuery({
-    queryKey: ["mcq-paper", s, chapter, set, exam, routine],
+    queryKey: ["mcq-paper", s, chapter, set, exam, routine, religionTrack],
     queryFn: async (): Promise<Paper> => {
       if (exam) {
         const { data, error } = await supabase.rpc("start_live_exam", { _exam_id: exam });
@@ -46,7 +47,12 @@ function Mcq() {
         const { data: event, error: eventError } = await routineDb.from("routine_events").select("subject, subject_bn, stage, duration_minutes, total_marks").eq("id", routine).single() ;
         if (eventError) throw eventError;
         if (!event || ![1,2,3].includes(event.stage)) throw new Error("এই Routine Event-এর MCQ পরীক্ষা এখনো চালু নয়।");
-        const { data: links, error: linkError } = await routineDb.from("routine_event_mcqs").select("question_id,position").eq("routine_event_id", routine).order("position") ;
+        let linkQuery = routineDb.from("routine_event_mcqs").select("question_id,position").eq("routine_event_id", routine);
+        if (event.subject === "religion") {
+          if (!religionTrack) throw new Error("ধর্মের পরীক্ষা দিতে নিজের ধর্মীয় Track নির্বাচন করো।");
+          linkQuery = linkQuery.eq("religion_track", religionTrack);
+        }
+        const { data: links, error: linkError } = await linkQuery.order("position") ;
         if (linkError) throw linkError;
         const ids = (links ?? []).map(row => row.question_id);
         if (!ids.length) throw new Error("এই MCQ Booster Test-এর সঙ্গে Admin এখনো প্রশ্ন যুক্ত করেনি।");
