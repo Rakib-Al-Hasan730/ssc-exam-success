@@ -662,3 +662,14 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - Vercel Preview checks for this commit still fail due the account's build-rate-limit response. No READY Preview is available for fresh browser QA.
 - The separate documentation-only commit may trigger another standard CI run; the application code verification above is the verified code checkpoint.
 - Authenticated browser E2E, actual Storage API binary operations and physical-device QA remain unverified for the isolated-environment reasons recorded above.
+
+
+## CQ Storage deletion policy review refinement (2026-11-26)
+- Reviewed the branch-only deletion migration against live policy names and current Supabase Storage guidance. Found a cleanup edge case: if a Student's object upload succeeds but inserting its metadata row fails, the original Student Storage DELETE predicate required that metadata row, so the attempted rollback could itself be denied and leave an orphan object.
+- Updated the feature-branch migration so a Student can delete only objects under their own user folder and their own Draft/returned submission folder. The policy checks the parent submission's owner and editable status, but no longer requires metadata to exist. This enables safe cleanup of an untracked partial upload without widening access to another user's files or submitted/graded work.
+- Admin deletion remains restricted to the two private routine buckets. Metadata deletion remains Admin-or-owner-of-Draft/returned only. Application cleanup order remains Storage API first, metadata second; no direct SQL delete from Storage tables.
+- Added pgTAP policy-shape assertions for bucket scope, user/submission ownership, editable status, and the intentional absence of a metadata-row dependency. Added unit tests that ensure failed metadata insertion attempts Storage cleanup and that cleanup failures are surfaced to the student.
+- Student CQ save now refreshes the persisted attachment list after Draft/Final Submit, so a successfully uploaded file does not disappear from the interface when the pending local selection clears.
+- The migration remains branch-only and is NOT present in Production migration history. No Production database, Storage policy, deployment or main-branch change was made.
+- Previous branch-head CI run 45805655555 passed build, route generation, TypeScript, lint and unit tests. The new policy/test changes require a fresh CI run. pgTAP has not yet been executed in an isolated database.
+- Environment review: Supabase organization is on the Free plan. No separate Supabase branch/project or Vercel Sandbox was created. GitHub Actions account-specific remaining included minutes are not visible from the available read-only integration, so a new Docker/Playwright + Supabase Local stack was not started to avoid unverified compute charges.
