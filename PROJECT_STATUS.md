@@ -722,3 +722,13 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - PDF MIME allow-list migration `20261126150000_allow_routine_question_pdf_media.sql` remains unapplied to Production. Do not expect Admin PDF uploads to work against the currently connected Production bucket until a separately approved non-Production migration is applied.
 - The manual isolated integration workflow remains gated on explicit confirmation of included free GitHub Actions minutes and disabled paid overage; no confirmation has been received, so it was not dispatched. Physical Android QA also remains outstanding.
 - Production deployment is not approved by this release checkpoint: the branch is not merged to `main`, and release gates are incomplete. Only feature-branch Preview may be used for further verification; no Production deployment/promotion or database change was performed.
+
+
+## Continuation — mobile navigation and Model Test hero contrast (2026-11-27)
+- Added a mobile header overflow menu beside the language/profile controls. It exposes all existing primary and secondary destinations in a vertically scrollable list, includes active-route state, closes after navigation, and supports Escape/backdrop dismissal.
+- Added responsive styling for the menu, backdrop, touch target, and dark theme. Existing mobile bottom navigation remains in place.
+- Fixed the UDVASH Model Test 2027 hero heading contrast: the heading now explicitly renders white against the dark blue gradient; supporting copy uses a stronger light-blue contrast.
+- Vercel Preview for commit `ae56236d382e561a7e10c096889d4ed803b35d6c` reached READY: `https://rakibeducation-kly498w64-rakibul-730.vercel.app`. Server fetch returned HTTP 200 for the homepage and `/model-test-2027`; the homepage HTML includes the new mobile menu trigger.
+- Database read-only inspection: 52 routine events are published; 333 MCQ questions and 2 CQ questions exist; zero routine MCQ/CQ links are currently attached. Subject-bank counts are uneven and there are no existing religion MCQs. Therefore the requested 52 date-specific complete generated sets are NOT yet complete and must not be represented as done.
+- No Production deployment/promotion, `main` merge, or database writes were performed in this continuation. Production remains unchanged.
+- Remaining release work: author and validate one syllabus-matched set per routine event (honor each event's actual format and marks, including 50-question Booster tests), attach MCQ/CQ content with correct answer keys and safe result visibility, test Student/Admin exam flows and mobile menu/hero, run available checks, then perform the explicitly requested Production release only after the content and QA gates pass.
