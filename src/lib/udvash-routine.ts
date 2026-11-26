@@ -52,10 +52,10 @@ export const UDVASH_ROUTINE: RoutineEventSeed[] = [
   {stage:1,sequence:30,girlsDate:"2027-01-19",boysDate:"2027-01-20",subject:"hmath",subjectBn:"উচ্চতর গণিত–৩",syllabus:"অধ্যায়: ৮, ১২, ১৪",format:"বহুনির্বাচনি + সৃজনশীল ও সংক্ষিপ্ত প্রশ্ন",durationMinutes:110,marks:55},
   ...[
     ["2027-01-22","বাংলা ১ম পত্র","bangla"],["2027-01-23","বাংলা ২য় পত্র","bangla-grammar"],["2027-01-24","তথ্য ও যোগাযোগ প্রযুক্তি","ict"],["2027-01-25","জীববিজ্ঞান","biology"],["2027-01-27","গণিত","math"],["2027-01-28","বাংলাদেশ ও বিশ্বপরিচয়","bgs"],["2027-01-29","ধর্ম ও নৈতিক শিক্ষা","religion"],["2027-01-31","উচ্চতর গণিত","hmath"],["2027-02-01","পদার্থবিজ্ঞান","physics"],["2027-02-02","রসায়ন","chemistry"]
-  ].map((r,i)=>({stage:2 as const,sequence:i+1,girlsDate:r[0],boysDate:r[0],subject:r[2],subjectBn:r[1],syllabus:"পূর্ণ সিলেবাস ২০২৭",format:"বহুনির্বাচনি ১ সেট",durationMinutes:45,marks:50})),
+  ].map((r,i)=>({stage:2 as const,sequence:i+1,girlsDate:r[0]!,boysDate:r[0]!,subject:r[2]!,subjectBn:r[1]!,syllabus:"পূর্ণ সিলেবাস ২০২৭",format:"বহুনির্বাচনি ১ সেট",durationMinutes:45,marks:50})),
   ...[
     ["2027-02-04","2027-02-05","বাংলা ১ম পত্র","bangla"],["2027-02-06","2027-02-07","ইংরেজি ১ম পত্র","english"],["2027-02-08","2027-02-09","বাংলা ২য় পত্র","bangla-grammar"],["2027-02-10","2027-02-11","ইংরেজি ২য় পত্র","english"],["2027-02-12","2027-02-13","গণিত","math"],["2027-02-14","2027-02-15","বাংলাদেশ ও বিশ্বপরিচয়","bgs"],["2027-02-16","2027-02-17","জীববিজ্ঞান","biology"],["2027-02-18","2027-02-19","ধর্ম ও নৈতিক শিক্ষা","religion"],["2027-02-20","2027-02-22","রসায়ন","chemistry"],["2027-02-23","2027-02-24","পদার্থবিজ্ঞান","physics"],["2027-02-25","2027-02-26","উচ্চতর গণিত","hmath"],["2027-02-27","2027-02-28","তথ্য ও যোগাযোগ প্রযুক্তি","ict"]
-  ].map((r,i)=>({stage:3 as const,sequence:i+1,girlsDate:r[0],boysDate:r[1],subject:r[3],subjectBn:r[2],syllabus:"পূর্ণ সিলেবাস ২০২৭",format:"বোর্ড পরীক্ষার অনুরূপ; প্রিন্টেড সলভ শীট",durationMinutes:0,marks:null})),
+  ].map((r,i)=>({stage:3 as const,sequence:i+1,girlsDate:r[0]!,boysDate:r[1]!,subject:r[3]!,subjectBn:r[2]!,syllabus:"পূর্ণ সিলেবাস ২০২৭",format:"বোর্ড পরীক্ষার অনুরূপ; প্রিন্টেড সলভ শীট",durationMinutes:0,marks:null})),
 ];
 
 export const STAGE_META = [
