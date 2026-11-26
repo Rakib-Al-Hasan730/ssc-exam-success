@@ -41,7 +41,21 @@ function Mcq() {
         if (error) throw error;
         return { mode: "live", ...(data as unknown as LivePayload) };
       }
-      if (routine) {\n        const { data: event, error: eventError } = await routineDb.from("routine_events").select("subject, subject_bn, stage, duration_minutes").eq("id", routine).single() ;\n        if (eventError) throw eventError;\n        if (!event || event.stage !== 2) throw new Error("এই Routine Event-এর MCQ পরীক্ষা এখনো চালু নয়।");\n        const { data: links, error: linkError } = await routineDb.from("routine_event_mcqs").select("question_id,position").eq("routine_event_id", routine).order("position") ;\n        if (linkError) throw linkError;\n        const ids = (links ?? []).map(row => row.question_id);\n        if (!ids.length) throw new Error("এই MCQ Booster Test-এর সঙ্গে Admin এখনো প্রশ্ন যুক্ত করেনি।");\n        const { data: rows, error: rowsError } = await supabase.from("mcq_questions").select("id, question, options").in("id", ids);\n        if (rowsError) throw rowsError;\n        const order = new Map(ids.map((id,index)=>[id,index]));\n        const questions = (rows ?? []).sort((a,b)=>(order.get(a.id)??0)-(order.get(b.id)??0));\n        return { mode: "practice", questions, chapterTitle: event.subject_bn, durationSeconds: event.duration_minutes * 60 };\n      }\n      let query = supabase.from("mcq_questions").select("id, question, options, chapter_id, set_name").eq("subject", s);
+      if (routine) {
+        const { data: event, error: eventError } = await routineDb.from("routine_events").select("subject, subject_bn, stage, duration_minutes").eq("id", routine).single() ;
+        if (eventError) throw eventError;
+        if (!event || event.stage !== 2) throw new Error("এই Routine Event-এর MCQ পরীক্ষা এখনো চালু নয়।");
+        const { data: links, error: linkError } = await routineDb.from("routine_event_mcqs").select("question_id,position").eq("routine_event_id", routine).order("position") ;
+        if (linkError) throw linkError;
+        const ids = (links ?? []).map(row => row.question_id);
+        if (!ids.length) throw new Error("এই MCQ Booster Test-এর সঙ্গে Admin এখনো প্রশ্ন যুক্ত করেনি।");
+        const { data: rows, error: rowsError } = await supabase.from("mcq_questions").select("id, question, options").in("id", ids);
+        if (rowsError) throw rowsError;
+        const order = new Map(ids.map((id,index)=>[id,index]));
+        const questions = (rows ?? []).sort((a,b)=>(order.get(a.id)??0)-(order.get(b.id)??0));
+        return { mode: "practice", questions, chapterTitle: event.subject_bn, durationSeconds: event.duration_minutes * 60 };
+      }
+      let query = supabase.from("mcq_questions").select("id, question, options, chapter_id, set_name").eq("subject", s);
       if (chapter) query = query.eq("chapter_id", chapter);
       if (set) query = query.eq("set_name", set);
       const { data: questions, error: questionError } = await query.order("created_at").limit(500);
