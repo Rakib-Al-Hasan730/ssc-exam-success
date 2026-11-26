@@ -49,6 +49,11 @@ function RoutineEventPage(){
       const {error:fileError}=await db.from("routine_cq_submission_files").insert({submission_id:data.id,bucket_id:"routine-cq-answers",object_path:path,file_name:file.name,content_type:file.type,file_size:file.size});
       if(fileError){await supabase.storage.from("routine-cq-answers").remove([path]);throw fileError;}
     }
+    // Keep the insert/upsert as a draft for student RLS; finalize only after all attachments are saved.
+    if(submit){
+      const {error:submitError}=await db.from("routine_cq_submissions").update({status:"submitted",submitted_at:new Date().toISOString()}).eq("id",data.id);
+      if(submitError)throw submitError;
+    }
    }
    setFiles({});toast.success(submit?"উত্তর জমা দেওয়া হয়েছে।":"উত্তর Draft হিসেবে Save হয়েছে।");
    await qc.invalidateQueries({queryKey:["routine-cq-submissions",eventId,user.id]});
