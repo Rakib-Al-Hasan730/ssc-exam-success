@@ -172,3 +172,10 @@ Outstanding: fresh Preview/browser QA for the latest source, actual Storage API 
 ## Verification checkpoint (2026-11-26)
 - GitHub Actions run \`45814922055\` passed the E2E harness Node syntax checks, application build/route generation, TypeScript, lint and unit tests for commit \`313ecb4cc1b67647a7eb119623b2b63e3f7e9d72\`.
 - This standard CI result does not include the manual local Supabase pgTAP, real Storage API or authenticated browser workflow. Those checks remain pending and must not be described as passed.
+
+
+## Latest CI and local-stack correction (2026-11-26)
+- Standard GitHub Actions run \`45815299799\` passed the E2E harness syntax check, build/route generation, TypeScript, lint and unit tests for latest code commit \`5c7e4ea1efdf84d13e81ee63f2799f8c9a6d7c1c\`.
+- Earlier automatic integration attempt \`45813003955\` failed before Supabase startup because the local TOML config had a malformed section boundary. The TOML was corrected and the current manual workflow runs \`supabase config validate\` before starting the local stack.
+- The current local pgTAP, Storage API and browser E2E workflow has not yet been run. No pass is claimed for those checks.
+- The Vercel Preview checks remain blocked by the account's build-rate limit; no Production deployment occurred.
