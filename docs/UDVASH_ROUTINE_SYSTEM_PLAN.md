@@ -105,4 +105,4 @@ Outstanding: fresh Preview/browser QA for the latest source, actual Storage API 
 - ক/খ/গ/ঘ textareas expose explicit accessible names.
 - Added pure unit regression tests for saved/new typed answers, previously persisted files, newly selected files, empty submissions and cross-submission attachment isolation.
 - The Storage object/metadata deletion-policy asymmetry remains an explicit release blocker; no Production policy changes are included in this code fix.
-- These changes require fresh CI and do not constitute authenticated browser or real Storage API E2E evidence.
+- GitHub Actions run 45803121952 passed build/route generation, TypeScript, lint and unit tests for the CQ submission reliability changes. This does not constitute authenticated browser or real Storage API E2E evidence.
