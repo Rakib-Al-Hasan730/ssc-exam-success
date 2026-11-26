@@ -323,4 +323,55 @@ create trigger protect_routine_cq_grading_fields
 before insert or update on public.routine_cq_submissions
 for each row execute function public.prevent_student_routine_cq_grade_mutation();
 
+
+-- Keep unpublished grading fields out of direct student Data API reads.
+-- Students receive their own answers and only released/returned feedback via a scoped RPC.
+revoke select on table public.routine_cq_submissions from anon, authenticated;
+grant select (
+  id, routine_event_id, cq_question_id, user_id, answers, status,
+  submitted_at, created_at, updated_at
+) on table public.routine_cq_submissions to authenticated;
+
+create or replace function public.get_own_routine_cq_submissions(_event_id uuid)
+returns table (
+  id uuid, cq_question_id uuid, answers jsonb, status text,
+  marks numeric, part_marks jsonb, feedback text, published_at timestamptz
+)
+language sql
+stable
+security definer
+set search_path = ''
+as $student_submissions$
+  select s.id, s.cq_question_id, s.answers, s.status,
+    case when s.published_at is not null or s.status = 'returned' then s.marks else null end,
+    case when s.published_at is not null or s.status = 'returned' then s.part_marks else '{}'::jsonb end,
+    case when s.published_at is not null or s.status = 'returned' then s.feedback else '' end,
+    case when s.published_at is not null or s.status = 'returned' then s.published_at else null end
+  from public.routine_cq_submissions s
+  where s.routine_event_id = _event_id
+    and s.user_id = (select auth.uid());
+$student_submissions$;
+
+create or replace function public.get_routine_cq_submissions_for_admin()
+returns table (
+  id uuid, routine_event_id uuid, cq_question_id uuid, user_id uuid,
+  answers jsonb, status text, marks numeric, part_marks jsonb,
+  feedback text, published_at timestamptz, created_at timestamptz
+)
+language sql
+stable
+security definer
+set search_path = ''
+as $admin_submissions$
+  select s.id, s.routine_event_id, s.cq_question_id, s.user_id,
+    s.answers, s.status, s.marks, s.part_marks, s.feedback,
+    s.published_at, s.created_at
+  from public.routine_cq_submissions s
+  where public.has_role((select auth.uid()), 'admin'::public.app_role);
+$admin_submissions$;
+
+revoke all on function public.get_own_routine_cq_submissions(uuid) from public, anon;
+revoke all on function public.get_routine_cq_submissions_for_admin() from public, anon;
+grant execute on function public.get_own_routine_cq_submissions(uuid) to authenticated;
+grant execute on function public.get_routine_cq_submissions_for_admin() to authenticated;
 commit;
