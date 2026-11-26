@@ -702,3 +702,13 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - Added a synthetic local Supabase integration harness and bounded GitHub Actions workflow for pgTAP, real Storage API ownership/bucket/MIME/size tests, authenticated Student/Admin browser workflows and responsive phone checks.
 - The isolated fixture contains no Production data/credentials; its practice-MCQ RPC is test-only.
 - CI result pending the first isolated integration run. No Production schema/data/auth/Storage changes, main merge, Production deploy or promotion.
+
+
+## CQ media workflow follow-up (2026-11-26)
+
+- Branch-only Admin media enhancement: one CQ can now receive up to 10 JPG/PNG/WEBP/PDF source files in a single selection, uploaded sequentially with partial-success retention and retryable remaining files. Each file is capped at 10 MB.
+- Student CQ reader now renders images responsively and exposes PDF attachments as an accessible open-in-new-tab link. Student answer-sheet uploads already support up to 10 image/PDF files per CQ, each up to 10 MB.
+- Added branch-only migration `20261126150000_allow_routine_question_pdf_media.sql` to add `application/pdf` to the private `routine-question-media` bucket MIME allow-list; it does not change privacy, RLS, or size limit. Not applied to the connected Production Supabase project.
+- Code commits: Admin uploader `afa5081dfefe0544ecf0e57ad2dd4bdecf8992f3`, Student PDF display `e9fcbb0cd6933d0b125b2902a25e63284e9f7abc`, PDF bucket migration `dabece8114c454e742de37f2576fd3f29416ea66`. Latest branch commit at time of this note: `dabece8114c454e742de37f2576fd3f29416ea66`.
+- CI and new Preview for these commits are pending inspection. No claim is made that the new UI was built or exercised in a browser yet. PDF upload will remain unavailable until the new migration is applied to the intended isolated/staging database; do not apply it to Production without separate approval.
+- Release still requires isolated pgTAP + real Storage API + authenticated Student/Admin Playwright tests, plus physical Android file-picker/keyboard/safe-area verification. No Production deployment/promotion or `main` merge was performed.
