@@ -583,3 +583,22 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - Latest application change: `70948459c8e572fb3f4c0eac088a8fbf0642f70b`. GitHub Actions run `45786550040` was in progress when this note was written; wait for its final result.
 - Latest earlier CQ security/masking code commit `a584b470ceacf9106b2ef6621b1af8ac4cf6041f` passed GitHub Actions run `45786075123`.
 - No preview deployment, Production deploy, main merge or Supabase migration/data/auth/storage write was performed. Existing Production migration history still does not include `20261126120000`.
+
+
+## Production schema validation, RLS tests and policy/index tuning (2026-11-26)
+- The owner authorized continuing with the connected Supabase project after the migration was source-reviewed. Applied additive migration `20261126085228_add_udvash_routine_system`; it created the seven routine tables, enabled RLS on all seven, created two private 10 MB media/answer buckets with MIME restrictions, installed the grading-field trigger and scoped student/Admin RPCs, and seeded the schedule.
+- Verified database seed counts: 1 program, 52 events total (30 Step 1, 10 Step 2, 12 Step 3). No student submissions or CQ rows were added by the migration.
+- Verified permissions: anon cannot SELECT the submission table; authenticated users can SELECT allowed identity/workflow columns but cannot SELECT `marks`, `part_marks`, or `feedback`. Student and Admin RPCs have `search_path=''`, `anon EXECUTE=false`, `authenticated EXECUTE=true`. Grading trigger is enabled.
+- Source and live transactional checks passed using existing student/admin roles, with every test inside an explicit transaction that was rolled back:
+  - Student can read published routine events and linked CQ questions.
+  - Student RPC returns only their own submissions; Admin grading queue returns no rows to a student.
+  - Direct student SELECT of grading columns is denied.
+  - Student attempts to forge grading metadata on INSERT or UPDATE are rejected by the trigger.
+  - Unpublished grading data is masked; Admin can grade and see the queue; returned feedback is visible; after student edits/resubmits, the previous grade is masked again.
+  - Post-rollback verification: 0 test programs, 0 routine submissions, original CQ question count unchanged (2). No test users or persistent test data were created.
+- Supabase Performance Advisor initially identified eight missing indexes on new foreign keys. Applied and committed follow-up migration `20261126085529_add_udvash_routine_fk_indexes` with all eight indexes; the unindexed-FK finding is now absent.
+- Advisor then identified overlapping permissive policies on new routine tables. Applied and committed `20261126090032_optimize_udvash_rls_policy_overlaps`: admin ALL policies were split by action and student/admin submission policies combined safely. Multiple-permissive-policy findings dropped from 12 to 4; remaining findings are on legacy `chapters`, `cq_questions`, `live_exams`, and `mcq_questions`, not the new routine tables.
+- Current performance advisor still reports 14 legacy auth-RLS-initplan warnings and 15 unused-index INFO notices (some indexes have not yet seen production workload). No unindexed-FK warning remains. Security advisor reports 13 authenticated-callable SECURITY DEFINER warnings, including the two scoped RPCs; those RPCs are intentionally authenticated-only, use empty search paths and enforce owner/Admin checks. Existing leaked-password protection warning remains unchanged.
+- CI passed for mobile touch improvements (`70948459c8e572fb3f4c0eac088a8fbf0642f70b`, run `45786550040`), FK indexes (`66e51315c7a12c4c4483547912c5ad2a634a66f3`, run `45787320701`), and policy tuning (`6d6ae0990751f3e052c551d8842020e364ea4a57`, run `45788082070`).
+- Still not verified: real file upload/download through Storage, authenticated browser E2E for student/Admin screens, MCQ Booster submission/result via the deployed app, and fresh mobile browser QA of the latest code. The earlier 45 viewport checks apply only to Preview commit `5c7c800f19cee2637dfbf9794e92dd628ec8d935`.
+- No Preview or Production application deployment, no main merge, and no student/admin test accounts created. Continue only on the feature branch. Deployment remains deferred until the complete Master Plan and release checks are finished and owner gives explicit approval.
