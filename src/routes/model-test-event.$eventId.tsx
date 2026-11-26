@@ -8,6 +8,7 @@ import { useLang } from "@/lib/i18n";
 import { card, btn, btnLight, input, meta } from "@/components/site-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { formatRoutineDate } from "@/lib/udvash-routine";
+import { hasRoutineCqContent } from "@/lib/routine-cq-submission";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export const Route=createFileRoute("/model-test-event/$eventId")({
@@ -35,7 +36,17 @@ function RoutineEventPage(){
  const onFiles=(questionId:string,event:ChangeEvent<HTMLInputElement>)=>{const picked=Array.from(event.target.files??[]);if(picked.some(f=>!ALLOWED_TYPES.includes(f.type)||f.size>MAX_FILE_BYTES)){toast.error("JPG, PNG, WEBP বা PDF; প্রতি ফাইল সর্বোচ্চ ১০ MB।");event.target.value="";return;}setFiles(prev=>({...prev,[questionId]:[...(prev[questionId]??[]),...picked].slice(0,10)}));event.target.value="";};
  const saveAll=async(submit:boolean)=>{
   if(!user?.id)return;const questions=(questionsQuery.data??[]).map(x=>x.cq_questions?.[0]??null).filter((x):x is CqQuestion=>!!x);if(!questions.length)return void toast.error("এই পরীক্ষার জন্য এখনো CQ যুক্ত করা হয়নি।");
-  const hasAnyAnswer=questions.some(q=>Object.values({...existing.get(q.id)?.answers,...(answers[q.id]??{})}).some(value=>String(value).trim().length>0)||(files[q.id]?.length??0)>0);if(submit&&!hasAnyAnswer)return void toast.error("Final Submit করার আগে অন্তত একটি উত্তর লিখো অথবা খাতার ছবি/PDF যুক্ত করো।");
+  let persistedFileSubmissionIds=new Set<string>();
+  if(submit){
+   const submissionIds=questions.map(q=>existing.get(q.id)?.id).filter((id):id is string=>!!id);
+   if(submissionIds.length){
+    const {data:fileRows,error:fileQueryError}=await db.from("routine_cq_submission_files").select("submission_id").in("submission_id",submissionIds);
+    if(fileQueryError)return void toast.error(fileQueryError.message);
+    persistedFileSubmissionIds=new Set((fileRows??[]).map((row:{submission_id:string})=>row.submission_id));
+   }
+   const hasAnyAnswer=hasRoutineCqContent({questionIds:questions.map(q=>q.id),savedAnswers:Object.fromEntries(questions.map(q=>[q.id,existing.get(q.id)?.answers??{}])),currentAnswers:answers,persistedFileSubmissionIds,pendingFiles:files,submissionIdsByQuestion:Object.fromEntries(questions.map(q=>[q.id,existing.get(q.id)?.id??""]))});
+   if(!hasAnyAnswer)return void toast.error("Final Submit করার আগে অন্তত একটি উত্তর লিখো অথবা খাতার ছবি/PDF যুক্ত করো।");
+  }
   setBusy(true);
   try{
    for(const q of questions){
@@ -49,6 +60,7 @@ function RoutineEventPage(){
       const {error:uploadError}=await supabase.storage.from("routine-cq-answers").upload(path,file,{contentType:file.type,upsert:false});if(uploadError)throw uploadError;
       const {error:fileError}=await db.from("routine_cq_submission_files").insert({submission_id:data.id,bucket_id:"routine-cq-answers",object_path:path,file_name:file.name,content_type:file.type,file_size:file.size});
       if(fileError){await supabase.storage.from("routine-cq-answers").remove([path]);throw fileError;}
+      setFiles(prev=>({...prev,[q.id]:(prev[q.id]??[]).filter(pending=>pending!==file)}));
     }
     // Keep the insert/upsert as a draft for student RLS; finalize only after all attachments are saved.
     if(submit){
@@ -73,7 +85,7 @@ function RoutineEventPage(){
    {questions.map((q,index)=>{const prior=existing.get(q.id);const locked=!!prior&&(prior.status==="submitted"||prior.status==="graded");const value=answers[q.id]??(prior?.answers??{});return <article key={q.id} className={card+" space-y-4"}>
     <div className="flex items-center justify-between gap-3"><h2 className="font-display text-lg font-extrabold text-foreground">প্রশ্ন {index+1}</h2>{prior&&<span className="rounded-full bg-secondary px-3 py-1 text-[10px] font-bold text-secondary-foreground">{prior.status==="graded"?"মূল্যায়িত":prior.status==="submitted"?"জমা হয়েছে":prior.status==="returned"?"সংশোধন প্রয়োজন":"Draft"}</span>}</div>
     <div className="whitespace-pre-line rounded-xl border border-primary/10 bg-primary/[.035] p-4 text-sm leading-7 text-foreground">{q.stem}</div>{(mediaQuery.data??[]).filter(m=>m.cq_question_id===q.id).map(m=><figure key={m.id} className="overflow-hidden rounded-xl border border-border/70 bg-muted/20"><img src={m.url} alt={m.alt_text||"প্রশ্নের সংযুক্ত চিত্র"} className="mx-auto max-h-[520px] w-full object-contain"/><figcaption className="px-3 py-2 text-xs text-muted-foreground">{m.media_kind==="diagram"?"চিত্র / গ্রাফ":m.media_kind==="source"?"মূল প্রশ্নপত্র":m.media_kind==="table"?"টেবিল":"উদ্দীপকের ছবি"}</figcaption></figure>)}
-    {q.parts.map((part,i)=><div key={i} className="flex gap-3"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-sm font-extrabold text-primary">{PARTS[i]??i+1}</span><div className="min-w-0 flex-1 space-y-2"><p className="text-sm font-semibold text-foreground">{part}</p><textarea disabled={locked} rows={3} value={value[PARTS[i]!]??""} onChange={e=>setAnswer(q.id,PARTS[i]!,e.target.value)} placeholder={`${PARTS[i]} অংশের উত্তর লিখো…`} className={input+" resize-y disabled:opacity-70"}/></div></div>)}
+    {q.parts.map((part,i)=><div key={i} className="flex gap-3"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-sm font-extrabold text-primary">{PARTS[i]??i+1}</span><div className="min-w-0 flex-1 space-y-2"><p className="text-sm font-semibold text-foreground">{part}</p><textarea disabled={locked} rows={3} value={value[PARTS[i]!]??""} onChange={e=>setAnswer(q.id,PARTS[i]!,e.target.value)} placeholder={`${PARTS[i]} অংশের উত্তর লিখো…`} aria-label={`${PARTS[i]} অংশের উত্তর`} className={input+" resize-y disabled:opacity-70"}/></div></div>)}
     {!locked&&<div className="rounded-xl border border-dashed border-primary/25 p-4"><label className="flex cursor-pointer items-center gap-3 text-sm font-bold text-foreground"><FileImage className="h-5 w-5 text-primary"/> খাতার ছবি / PDF যুক্ত করো<input className="sr-only" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf" onChange={e=>onFiles(q.id,e)}/></label><p className="mt-1 text-xs text-muted-foreground">সর্বোচ্চ ১০টি ফাইল, প্রতিটি ১০ MB। টাইপ করা উত্তর ও ফাইল একসঙ্গে জমা দেওয়া যাবে।</p>{(files[q.id]??[]).length>0&&<ul className="mt-2 space-y-1 text-xs text-muted-foreground">{files[q.id]!.map((f,i)=><li key={i}>{f.name} · {(f.size/1024/1024).toFixed(1)} MB</li>)}</ul>}</div>}
     {(prior?.published_at||prior?.status==="returned")&&<div className="rounded-xl bg-emerald-500/5 p-3"><p className="text-sm font-bold text-foreground">প্রাপ্ত নম্বর: {prior.marks??"—"}</p>{prior.part_marks&&<p className="mt-1 text-xs text-muted-foreground">ক: {prior.part_marks["ক"]??"—"} · খ: {prior.part_marks["খ"]??"—"} · গ: {prior.part_marks["গ"]??"—"} · ঘ: {prior.part_marks["ঘ"]??"—"}</p>}<p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{prior.feedback||"শিক্ষকের মন্তব্য নেই।"}</p></div>}
    </article>})}
