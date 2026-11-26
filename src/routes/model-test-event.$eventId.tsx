@@ -14,7 +14,7 @@ export const Route=createFileRoute("/model-test-event/$eventId")({
  head:()=>meta("Routine Test","Read the scheduled question and submit your CQ answers."),
  component:()=> <RequireAuth><RoutineEventPage /></RequireAuth>,
 });
-const db=supabase as unknown as SupabaseClient<any>;
+const db=supabase as unknown as SupabaseClient;
 type CqQuestion={id:string;subject:string;stem:string;parts:string[]};
 type EventRow={id:string;stage:number;sequence_no:number;girls_exam_date:string;boys_exam_date:string;subject:string;subject_bn:string;syllabus:string;exam_format:string;duration_minutes:number;total_marks:number|null};
 type CqLink={cq_question_id:string;position:number;cq_questions:CqQuestion|null};
