@@ -9,7 +9,7 @@ import { card, btn, btnLight, input, meta } from "@/components/site-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { formatRoutineDate } from "@/lib/udvash-routine";
 import { hasRoutineCqContent } from "@/lib/routine-cq-submission";
-import { removeRoutineCqAttachment } from "@/lib/routine-cq-files";
+import { removeRoutineCqAttachment, rollbackRoutineCqUpload } from "@/lib/routine-cq-files";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export const Route=createFileRoute("/model-test-event/$eventId")({
@@ -63,7 +63,7 @@ function RoutineEventPage(){
       const path=`${user.id}/${data.id}/${crypto.randomUUID()}-${safeName}`;
       const {error:uploadError}=await supabase.storage.from("routine-cq-answers").upload(path,file,{contentType:file.type,upsert:false});if(uploadError)throw uploadError;
       const {error:fileError}=await db.from("routine_cq_submission_files").insert({submission_id:data.id,bucket_id:"routine-cq-answers",object_path:path,file_name:file.name,content_type:file.type,file_size:file.size});
-      if(fileError){await supabase.storage.from("routine-cq-answers").remove([path]);throw fileError;}
+      if(fileError){await rollbackRoutineCqUpload(async()=>await supabase.storage.from("routine-cq-answers").remove([path]),fileError);}
       setFiles(prev=>({...prev,[q.id]:(prev[q.id]??[]).filter(pending=>pending!==file)}));
     }
     // Keep the insert/upsert as a draft for student RLS; finalize only after all attachments are saved.
@@ -74,6 +74,7 @@ function RoutineEventPage(){
    }
    setFiles({});toast.success(submit?"উত্তর জমা দেওয়া হয়েছে।":"উত্তর Draft হিসেবে Save হয়েছে।");
    await qc.invalidateQueries({queryKey:["routine-cq-submissions",eventId,user.id]});
+   await qc.invalidateQueries({queryKey:["routine-cq-submission-files",eventId,user.id]});
   }catch(error){toast.error(error instanceof Error?error.message:"উত্তর Save করা যায়নি।");}
   finally{setBusy(false);}
  };
