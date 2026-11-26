@@ -1,6 +1,6 @@
 begin;
 
-select plan(6);
+select plan(8);
 
 select policy_cmd_is(
   'storage',
@@ -67,4 +67,37 @@ select ok(
       and policyname = 'delete own or admin routine cq files'
   ),
   'Metadata deletion remains limited to admins or the owner of an editable submission'
+);
+
+select is(
+  (
+    select count(*)::integer
+    from pg_policies
+    where schemaname = 'storage'
+      and tablename = 'objects'
+      and policyname in (
+        'admin delete routine question media',
+        'delete own routine cq draft answers',
+        'admin delete routine cq answer objects',
+        'delete routine media or own cq answers'
+      )
+  ),
+  1,
+  'Only one known routine Storage DELETE policy remains, avoiding permissive-policy overlap'
+);
+
+select is(
+  (
+    select count(*)::integer
+    from pg_policies
+    where schemaname = 'public'
+      and tablename = 'routine_cq_submission_files'
+      and policyname in (
+        'admin delete routine cq files',
+        'delete own draft routine cq files',
+        'delete own or admin routine cq files'
+      )
+  ),
+  1,
+  'Only one known CQ attachment metadata DELETE policy remains'
 );
