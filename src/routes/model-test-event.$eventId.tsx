@@ -35,13 +35,14 @@ function RoutineEventPage(){
  const onFiles=(questionId:string,event:ChangeEvent<HTMLInputElement>)=>{const picked=Array.from(event.target.files??[]);if(picked.some(f=>!ALLOWED_TYPES.includes(f.type)||f.size>MAX_FILE_BYTES)){toast.error("JPG, PNG, WEBP বা PDF; প্রতি ফাইল সর্বোচ্চ ১০ MB।");event.target.value="";return;}setFiles(prev=>({...prev,[questionId]:[...(prev[questionId]??[]),...picked].slice(0,10)}));event.target.value="";};
  const saveAll=async(submit:boolean)=>{
   if(!user?.id)return;const questions=(questionsQuery.data??[]).map(x=>x.cq_questions?.[0]??null).filter((x):x is CqQuestion=>!!x);if(!questions.length)return void toast.error("এই পরীক্ষার জন্য এখনো CQ যুক্ত করা হয়নি।");
+  const hasAnyAnswer=questions.some(q=>Object.values({...existing.get(q.id)?.answers,...(answers[q.id]??{})}).some(value=>String(value).trim().length>0)||(files[q.id]?.length??0)>0);if(submit&&!hasAnyAnswer)return void toast.error("Final Submit করার আগে অন্তত একটি উত্তর লিখো অথবা খাতার ছবি/PDF যুক্ত করো।");
   setBusy(true);
   try{
    for(const q of questions){
     const prior=existing.get(q.id);if(prior&&(prior.status==="submitted"||prior.status==="graded"))continue;
-    const payload={routine_event_id:eventId,cq_question_id:q.id,user_id:user.id,answers:{...(prior?.answers??{}),...(answers[q.id]??{})},status:submit?"submitted":"draft",submitted_at:submit?new Date().toISOString():null};
+    const mergedAnswers={...(prior?.answers??{}),...(answers[q.id]??{})};const selected=files[q.id]??[];const hasQuestionContent=Object.values(mergedAnswers).some(value=>String(value).trim().length>0)||selected.length>0;if(!prior&&!hasQuestionContent)continue;
+    const payload={routine_event_id:eventId,cq_question_id:q.id,user_id:user.id,answers:mergedAnswers,status:submit?"submitted":"draft",submitted_at:submit?new Date().toISOString():null};
     const {data,error}=await db.from("routine_cq_submissions").upsert({...payload,status:"draft",submitted_at:null},{onConflict:"routine_event_id,cq_question_id,user_id"}).select("id").single();if(error)throw error;
-    const selected=files[q.id]??[];
     for(const file of selected){
       const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
       const path=`${user.id}/${data.id}/${crypto.randomUUID()}-${safeName}`;
