@@ -757,3 +757,15 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - This is routine metadata needed for correct exam duration and CQ grading ceilings; it did not alter RLS, Storage policies, Student attempts, or existing grades.
 
 - Reconciled the committed migration filename with Supabase's recorded version `20261126194957` to prevent a duplicate pending migration on the next CLI migration sync.
+
+
+## Routine CQ demo sets, student visibility and timed submission (2026-11-27)
+- Verified the connected Supabase database contains 96 CQ question-bank records for the routine subjects, 52 published routine events, and 102 routine CQ links.
+- Routine coverage audit: all 28 Stage 1 events whose formats require written/CQ work have one linked demo CQ; both ICT Stage 1 tests are MCQ-only and correctly have no CQ; all 10 Stage 2 Booster tests are MCQ-only and have no CQ links; all 12 Stage 3 Final Model Tests have CQ links (68 total, including separate religion-track links).
+- Fixed the Student Routine Test CQ relationship mapping. PostgREST embeds the many-to-one `cq_questions` relation as an object, not a one-item array; the old `?.[0]` mapping discarded valid linked questions and showed “প্রশ্ন এখনো যুক্ত করা হয়নি” despite database links being present.
+- Fixed the matching Admin CQ media selector to read the embedded question object, so linked CQ items can be selected for image/diagram/PDF attachments.
+- Added a timed CQ attempt start: the student starts the CQ paper, the routine event's configured duration countdown begins, and the first draft timestamp anchors the deadline across refreshes.
+- Added server-side RLS checks for draft updates, answer-file uploads and file metadata inserts. Upload/final submit is blocked after the duration; saved work is automatically finalized as submitted when the timer expires and the student page is active/reopened. Admin grading and teacher-returned revisions remain supported.
+- Applied Supabase migration version `20261127043756` (`enforce_routine_cq_time_limit`) and committed matching file `supabase/migrations/20261127043756_enforce_routine_cq_time_limit.sql`.
+- Existing question sets remain clearly marked as demo placeholders, not official UDVASH material; Admin can add more sets later through CQ Bulk Import and attach them to individual routine events.
+- Production deployment has NOT been run for these changes. Production domain still points to the previously verified deployment at commit `44d531d`; release is pending branch checks and functional QA.
