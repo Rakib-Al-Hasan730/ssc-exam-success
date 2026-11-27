@@ -19,7 +19,7 @@ export const Route=createFileRoute("/model-test-event/$eventId")({
 const db=supabase as unknown as SupabaseClient;
 type CqQuestion={id:string;subject:string;stem:string;parts:string[]};
 type EventRow={id:string;stage:number;sequence_no:number;girls_exam_date:string;boys_exam_date:string;subject:string;subject_bn:string;syllabus:string;exam_format:string;duration_minutes:number;total_marks:number|null};
-type CqLink={cq_question_id:string;position:number;cq_questions:CqQuestion[]|null};
+type CqLink={cq_question_id:string;position:number;cq_questions:CqQuestion|null};
 type SavedSubmission={id:string;cq_question_id:string;answers:Record<string,string>;status:string;marks:number|null;part_marks:Record<string,number>|null;feedback:string;published_at:string|null};
 type SavedSubmissionFile={id:string;submission_id:string;bucket_id:string;object_path:string;file_name:string};
 const PARTS=["ক","খ","গ","ঘ"];
@@ -40,7 +40,7 @@ function RoutineEventPage(){
  const deleteAnswerFile=async(file:SavedSubmissionFile)=>{const ownerSubmission=(submissionsQuery.data??[]).find(row=>row.id===file.submission_id);if(!ownerSubmission||!["draft","returned"].includes(ownerSubmission.status))return void toast.error("শুধু Draft বা সংশোধনের জন্য ফেরত আসা উত্তরের ফাইল মুছতে পারবে।");setBusy(true);try{await removeRoutineCqAttachment(async()=>await supabase.storage.from(file.bucket_id).remove([file.object_path]),async()=>await db.from("routine_cq_submission_files").delete().eq("id",file.id).eq("submission_id",file.submission_id).select("id"));toast.success("সংযুক্ত ফাইল মুছে ফেলা হয়েছে।");await qc.invalidateQueries({queryKey:["routine-cq-submission-files",eventId,user?.id]});}catch(error){toast.error(error instanceof Error?error.message:"ফাইল মুছতে সমস্যা হয়েছে।");}finally{setBusy(false);}};
  const onFiles=(questionId:string,event:ChangeEvent<HTMLInputElement>)=>{const picked=Array.from(event.target.files??[]);if(picked.some(f=>!ALLOWED_TYPES.includes(f.type)||f.size>MAX_FILE_BYTES)){toast.error("JPG, PNG, WEBP বা PDF; প্রতি ফাইল সর্বোচ্চ ১০ MB।");event.target.value="";return;}setFiles(prev=>({...prev,[questionId]:[...(prev[questionId]??[]),...picked].slice(0,10)}));event.target.value="";};
  const saveAll=async(submit:boolean)=>{
-  if(!user?.id)return;const questions=(questionsQuery.data??[]).map(x=>x.cq_questions?.[0]??null).filter((x):x is CqQuestion=>!!x);if(!questions.length)return void toast.error("এই পরীক্ষার জন্য এখনো CQ যুক্ত করা হয়নি।");
+  if(!user?.id)return;const questions=(questionsQuery.data??[]).map(x=>x.cq_questions??null).filter((x):x is CqQuestion=>!!x);if(!questions.length)return void toast.error("এই পরীক্ষার জন্য এখনো CQ যুক্ত করা হয়নি।");
   let persistedFileSubmissionIds=new Set<string>();
   if(submit){
    const submissionIds=questions.map(q=>existing.get(q.id)?.id).filter((id):id is string=>!!id);
