@@ -771,3 +771,5 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - Production deployment has NOT been run for these changes. Production domain still points to the previously verified deployment at commit `44d531d`; release is pending branch checks and functional QA.
 
 - Added a separate, teacher-authorized returned-CQ revision path so students can revise and resubmit work explicitly returned by Admin without being blocked by the original attempt deadline. Applied migration `20261127044129` and committed the matching migration file.
+
+- Added a database trigger that resets the CQ deadline when an Admin-returned answer is reopened as a Draft. This preserves the existing returned-answer workflow while giving the student a fresh revision window. Applied migration `20261127044346` and committed the matching migration file.
