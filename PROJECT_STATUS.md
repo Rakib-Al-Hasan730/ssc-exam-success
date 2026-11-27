@@ -769,3 +769,5 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - Applied Supabase migration version `20261127043756` (`enforce_routine_cq_time_limit`) and committed matching file `supabase/migrations/20261127043756_enforce_routine_cq_time_limit.sql`.
 - Existing question sets remain clearly marked as demo placeholders, not official UDVASH material; Admin can add more sets later through CQ Bulk Import and attach them to individual routine events.
 - Production deployment has NOT been run for these changes. Production domain still points to the previously verified deployment at commit `44d531d`; release is pending branch checks and functional QA.
+
+- Added a separate, teacher-authorized returned-CQ revision path so students can revise and resubmit work explicitly returned by Admin without being blocked by the original attempt deadline. Applied migration `20261127044129` and committed the matching migration file.
