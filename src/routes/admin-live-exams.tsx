@@ -187,7 +187,7 @@ function AdminLiveExams() {
 
   const saveReviewAnnotations = async (fileId: string, strokes: AnswerStroke[]) => {
     const { error } = await db.from("routine_exam_written_files").update({ review_annotations: strokes }).eq("id", fileId);
-    if (error) toast.error("Marking Draft auto-save হয়নি: " + error.message);
+    if (error) { toast.error("Marking Draft auto-save হয়নি: " + error.message); throw error; }
   };
 
   const gradeDraftFor = (row: any) => gradeDrafts[row.id] ?? {
