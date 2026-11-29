@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
@@ -170,7 +171,7 @@ function AdminLiveExams() {
     setMcqMinutes(current?.mcq_duration_minutes ?? 30);
     setWrittenMinutes(current?.written_duration_minutes ?? 60);
     setGraceMinutes(current?.submission_grace_minutes ?? 7);
-  }, [selectedEvent?.id, batch, schedulesQuery.data]);
+  }, [selectedEvent, batch, schedulesQuery.data]);
 
   const refresh = async () => {
     await Promise.all([
