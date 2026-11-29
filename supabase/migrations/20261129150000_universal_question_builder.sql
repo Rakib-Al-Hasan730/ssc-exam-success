@@ -14,11 +14,20 @@ create table if not exists public.short_questions (
   id uuid primary key default gen_random_uuid(),
   subject text not null,
   question text not null,
-  answer text not null default '',
   explanation text not null default '',
   marks numeric not null default 2 check (marks > 0),
   created_at timestamptz not null default now()
 );
+create table if not exists public.short_question_answers (
+  question_id uuid primary key references public.short_questions(id) on delete cascade,
+  answer text not null default ''
+);
+alter table public.short_question_answers enable row level security;
+drop policy if exists "admin manage short question answers" on public.short_question_answers;
+create policy "admin manage short question answers" on public.short_question_answers for all to authenticated
+  using (has_role((select auth.uid()), 'admin'::app_role))
+  with check (has_role((select auth.uid()), 'admin'::app_role));
+grant select, insert, update, delete on public.short_question_answers to authenticated;
 alter table public.short_questions enable row level security;
 drop policy if exists "read short questions" on public.short_questions;
 create policy "read short questions" on public.short_questions for select to authenticated using (true);
