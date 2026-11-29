@@ -106,4 +106,42 @@ create policy "admin grade routine exam attempts" on public.routine_exam_attempt
 
 grant select on public.short_questions, public.routine_event_short_questions, public.routine_exam_attempts to authenticated;
 grant insert, update, delete on public.short_questions, public.routine_event_short_questions to authenticated;
-grant select, insert, update on public.routine_exam_attempts to authenticated;
+revoke insert, update on public.routine_exam_attempts from authenticated;
+grant select on public.routine_exam_attempts to authenticated;
+grant insert (routine_event_id, user_id) on public.routine_exam_attempts to authenticated;
+grant update (mcq_answers, cq_answers, short_answers, selected_cq_ids, selected_short_ids, status, submitted_at) on public.routine_exam_attempts to authenticated;
+
+create or replace function private.guard_routine_exam_attempt()
+returns trigger
+language plpgsql
+set search_path = public, pg_temp
+as $
+begin
+  if not has_role(auth.uid(), 'admin'::app_role) then
+    new.mcq_score := 0;
+    new.written_score := null;
+    new.total_score := null;
+    new.feedback := '';
+    new.graded_at := null;
+    if new.status = 'graded' then
+      raise exception 'Only an Admin can grade a routine exam';
+    end if;
+    if new.status = 'submitted' then
+      if new.submitted_at is null then new.submitted_at := now(); end if;
+      if exists (
+        select 1 from public.routine_events e
+        where e.id = new.routine_event_id
+          and (e.duration_minutes <= 0 or now() > new.started_at + make_interval(mins => e.duration_minutes))
+      ) then
+        raise exception 'Exam time has expired';
+      end if;
+    end if;
+  end if;
+  return new;
+end;
+$;
+revoke all on function private.guard_routine_exam_attempt() from public, anon, authenticated;
+drop trigger if exists guard_routine_exam_attempt on public.routine_exam_attempts;
+create trigger guard_routine_exam_attempt
+before insert or update on public.routine_exam_attempts
+for each row execute function private.guard_routine_exam_attempt();
