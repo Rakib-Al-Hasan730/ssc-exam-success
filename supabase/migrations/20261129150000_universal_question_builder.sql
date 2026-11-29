@@ -121,7 +121,7 @@ create or replace function private.guard_routine_exam_attempt()
 returns trigger
 language plpgsql
 set search_path = public, pg_temp
-as $
+as $$
 begin
   if not has_role(auth.uid(), 'admin'::app_role) then
     new.mcq_score := 0;
@@ -145,7 +145,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 revoke all on function private.guard_routine_exam_attempt() from public, anon, authenticated;
 drop trigger if exists guard_routine_exam_attempt on public.routine_exam_attempts;
 create trigger guard_routine_exam_attempt
