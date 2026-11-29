@@ -40,7 +40,7 @@ function AdminLiveExams() {
   const [writtenMinutes, setWrittenMinutes] = useState(60);
   const [graceMinutes, setGraceMinutes] = useState(7);
   const [busy, setBusy] = useState(false);
-  const [gradeDrafts, setGradeDrafts] = useState<Record<string, { written: string; feedback: string }>>({});
+  const [gradeDrafts, setGradeDrafts] = useState<Record<string, { cq: string; short: string; feedback: string }>>({});
 
   const eventsQuery = useQuery({
     queryKey: ["admin-live-routine-events"],
@@ -96,19 +96,22 @@ function AdminLiveExams() {
       const cqIds = [...new Set(rows.flatMap(row => row.selected_cq_ids ?? []))];
       const shortIds = [...new Set(rows.flatMap(row => row.selected_short_ids ?? []))];
       const mcqIds = [...new Set(rows.flatMap(row => Object.keys(row.mcq_answers ?? {})))];
-      const [eventRows, fileRows, cqRows, shortRows, answerRows] = await Promise.all([
+      const userIds = [...new Set(rows.map(row => row.user_id))];
+      const [eventRows, fileRows, cqRows, shortRows, answerRows, profileRows] = await Promise.all([
         db.from("routine_events").select("id,subject_bn,stage,sequence_no,total_marks,mcq_required,mcq_marks,cq_marks,short_marks").in("id", eventIds),
         db.from("routine_exam_written_files").select("id,attempt_id,section,question_id,bucket_id,object_path,file_name,content_type").in("attempt_id", rows.map(row => row.id)),
         cqIds.length ? db.from("cq_questions").select("id,stem,parts").in("id", cqIds) : Promise.resolve({ data: [], error: null }),
         shortIds.length ? db.from("short_questions").select("id,question,marks").in("id", shortIds) : Promise.resolve({ data: [], error: null }),
         mcqIds.length ? db.from("mcq_answers").select("question_id,correct").in("question_id", mcqIds) : Promise.resolve({ data: [], error: null }),
+        userIds.length ? db.from("profiles").select("id,full_name").in("id", userIds) : Promise.resolve({ data: [], error: null }),
       ]);
-      const failure = eventRows.error ?? fileRows.error ?? cqRows.error ?? shortRows.error ?? answerRows.error;
+      const failure = eventRows.error ?? fileRows.error ?? cqRows.error ?? shortRows.error ?? answerRows.error ?? profileRows.error;
       if (failure) throw failure;
       const eventMap = new Map<string, any>((eventRows.data ?? []).map((row: any) => [row.id, row]));
       const cqMap = new Map<string, any>((cqRows.data ?? []).map((row: any) => [row.id, row]));
       const shortMap = new Map<string, any>((shortRows.data ?? []).map((row: any) => [row.id, row]));
       const keyMap = new Map<string, number>((answerRows.data ?? []).map((row: any) => [row.question_id, row.correct]));
+      const profileMap = new Map<string, string>((profileRows.data ?? []).map((row: any) => [row.id, row.full_name]));
       const signedFiles = await Promise.all((fileRows.data ?? []).map(async (file: any) => {
         const { data, error } = await supabase.storage.from(file.bucket_id).createSignedUrl(file.object_path, 3600);
         if (error) throw error;
@@ -121,7 +124,7 @@ function AdminLiveExams() {
         const mcqScore = event && event.mcq_marks > 0 && event.mcq_required > 0
           ? Math.round((correct * event.mcq_marks / event.mcq_required) * 100) / 100 : 0;
         return {
-          ...row, event, correct, answered, mcqScore,
+          ...row, event, correct, answered, mcqScore, studentName: profileMap.get(row.user_id) ?? "",
           cqs: (row.selected_cq_ids ?? []).map((id: string) => cqMap.get(id)).filter(Boolean),
           shorts: (row.selected_short_ids ?? []).map((id: string) => shortMap.get(id)).filter(Boolean),
           files: signedFiles.filter((file: any) => file.attempt_id === row.id),
@@ -131,12 +134,15 @@ function AdminLiveExams() {
   });
 
   const saveWrittenGrade = async (row: NonNullable<typeof submissionsQuery.data>[number]) => {
-    const draft = gradeDrafts[row.id] ?? { written: row.written_score == null ? "" : String(row.written_score), feedback: row.feedback ?? "" };
-    const written = Number(draft.written);
-    const maxWritten = Math.max(0, Number(row.event?.total_marks ?? 100) - row.mcqScore);
-    if (!draft.written.trim() || !Number.isFinite(written) || written < 0 || written > maxWritten) {
-      return void toast.error("Written নম্বর ০ থেকে " + maxWritten + "-এর মধ্যে দাও।");
+    const draft = gradeDrafts[row.id] ?? { cq: row.written_score == null ? "" : String(row.written_score), short: "", feedback: row.feedback ?? "" };
+    const cq = Number(draft.cq);
+    const short = Number(draft.short);
+    const maxCq = Number(row.event?.cq_marks ?? 0);
+    const maxShort = Number(row.event?.short_marks ?? 0);
+    if (!draft.cq.trim() || !draft.short.trim() || !Number.isFinite(cq) || !Number.isFinite(short) || cq < 0 || cq > maxCq || short < 0 || short > maxShort) {
+      return void toast.error("CQ ও Short-এর নম্বর নির্ধারিত সর্বোচ্চ নম্বরের মধ্যে দাও।");
     }
+    const written = cq + short;
     const total = Math.round((row.mcqScore + written) * 100) / 100;
     setBusy(true);
     const { error } = await db.from("routine_exam_attempts").update({
@@ -313,7 +319,7 @@ function AdminLiveExams() {
           const maxWritten = Math.max(0, Number(row.event?.total_marks ?? 100) - row.mcqScore);
           return <article key={row.id} className="rounded-xl border border-border/70 p-4">
             <div className="flex flex-wrap items-start justify-between gap-2">
-              <div><h3 className="font-bold">{row.event?.subject_bn ?? "Routine Exam"} · Step {row.event?.stage ?? "—"} · Test {row.event?.sequence_no ?? "—"}</h3><p className="mt-1 break-all text-xs text-muted-foreground">Student ID: {row.user_id} · {row.status} · জমা: {row.submitted_at ? dateLabel(row.submitted_at) : "—"}</p></div>
+              <div><h3 className="font-bold">{row.event?.subject_bn ?? "Routine Exam"} · Step {row.event?.stage ?? "—"} · Test {row.event?.sequence_no ?? "—"}</h3><p className="mt-1 break-all text-xs text-muted-foreground">Student: {row.studentName || row.user_id} · {row.status} · জমা: {row.submitted_at ? dateLabel(row.submitted_at) : "—"}</p></div>
               <span className="rounded-full bg-secondary px-3 py-1 text-xs font-bold">MCQ {row.correct}/{row.answered} correct</span>
             </div>
             <div className="mt-3 grid gap-2 sm:grid-cols-3">
