@@ -44,7 +44,8 @@ function AdminLiveExams() {
   const [busy, setBusy] = useState(false);
   const [gradeDrafts, setGradeDrafts] = useState<Record<string, { marks: Record<string,string>; feedback: string }>>({});
   const [editingFileId, setEditingFileId] = useState<string | null>(null);
-  const [savingReviewFileId, setSavingReviewFileId] = useState<string | null>(null);\n  const [selectedReviewId, setSelectedReviewId] = useState<string | null>(null);
+  const [savingReviewFileId, setSavingReviewFileId] = useState<string | null>(null);
+  const [selectedReviewId, setSelectedReviewId] = useState<string | null>(null);
 
   const eventsQuery = useQuery({
     queryKey: ["admin-live-routine-events"],
@@ -109,13 +110,15 @@ function AdminLiveExams() {
         mcqIds.length ? db.from("mcq_answers").select("question_id,correct").in("question_id", mcqIds) : Promise.resolve({ data: [], error: null }),
         userIds.length ? db.from("profiles").select("id,full_name").in("id", userIds) : Promise.resolve({ data: [], error: null }),
         db.from("routine_event_cqs").select("routine_event_id,cq_question_id,position").in("routine_event_id", eventIds),
-        db.from("routine_event_short_questions").select("routine_event_id,short_question_id,position").in("routine_event_id", eventIds),\n        shortIds.length ? db.from("short_question_answers").select("question_id,answer").in("question_id", shortIds) : Promise.resolve({ data: [], error: null }),
+        db.from("routine_event_short_questions").select("routine_event_id,short_question_id,position").in("routine_event_id", eventIds),
+        shortIds.length ? db.from("short_question_answers").select("question_id,answer").in("question_id", shortIds) : Promise.resolve({ data: [], error: null }),
       ]);
       const failure = eventRows.error ?? fileRows.error ?? cqRows.error ?? shortRows.error ?? answerRows.error ?? profileRows.error ?? cqOrderRows.error ?? shortOrderRows.error ?? shortAnswerRows.error;
       if (failure) throw failure;
       const eventMap = new Map<string, any>((eventRows.data ?? []).map((row: any) => [row.id, row]));
       const cqMap = new Map<string, any>((cqRows.data ?? []).map((row: any) => [row.id, row]));
-      const shortAnswerMap = new Map<string, string>((shortAnswerRows.data ?? []).map((row: any) => [row.question_id, row.answer]));\n      const shortMap = new Map<string, any>((shortRows.data ?? []).map((row: any) => [row.id, { ...row, answer: shortAnswerMap.get(row.id) ?? "" }]));
+      const shortAnswerMap = new Map<string, string>((shortAnswerRows.data ?? []).map((row: any) => [row.question_id, row.answer]));
+      const shortMap = new Map<string, any>((shortRows.data ?? []).map((row: any) => [row.id, { ...row, answer: shortAnswerMap.get(row.id) ?? "" }]));
       const keyMap = new Map<string, number>((answerRows.data ?? []).map((row: any) => [row.question_id, row.correct]));
       const profileMap = new Map<string, string>((profileRows.data ?? []).map((row: any) => [row.id, row.full_name]));
       const cqPositionMap = new Map<string, number>((cqOrderRows.data ?? []).map((row: any) => [row.routine_event_id + ":" + row.cq_question_id, row.position]));
