@@ -2,6 +2,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
+import { AnswerSheetAnnotator, type AnswerStroke } from "@/components/answer-sheet-annotator";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { CalendarClock, CheckCircle2, Clock3, FileUp, Radio, ShieldCheck, XCircle } from "lucide-react";
 import { toast } from "sonner";
@@ -42,6 +43,8 @@ function AdminLiveExams() {
   const [graceMinutes, setGraceMinutes] = useState(7);
   const [busy, setBusy] = useState(false);
   const [gradeDrafts, setGradeDrafts] = useState<Record<string, { marks: Record<string,string>; feedback: string }>>({});
+  const [editingFileId, setEditingFileId] = useState<string | null>(null);
+  const [savingReviewFileId, setSavingReviewFileId] = useState<string | null>(null);
 
   const eventsQuery = useQuery({
     queryKey: ["admin-live-routine-events"],
@@ -100,7 +103,7 @@ function AdminLiveExams() {
       const userIds = [...new Set(rows.map(row => row.user_id))];
       const [eventRows, fileRows, cqRows, shortRows, answerRows, profileRows, cqOrderRows, shortOrderRows] = await Promise.all([
         db.from("routine_events").select("id,subject_bn,stage,sequence_no,total_marks,mcq_required,cq_attempt,short_attempt,mcq_marks,cq_marks,short_marks").in("id", eventIds),
-        db.from("routine_exam_written_files").select("id,attempt_id,section,question_id,bucket_id,object_path,file_name,content_type,review_object_path,review_file_name,review_content_type,reviewed_at").in("attempt_id", rows.map(row => row.id)),
+        db.from("routine_exam_written_files").select("id,attempt_id,section,question_id,bucket_id,object_path,file_name,content_type,review_object_path,review_file_name,review_content_type,reviewed_at,review_annotations").in("attempt_id", rows.map(row => row.id)),
         cqIds.length ? db.from("cq_questions").select("id,stem,parts").in("id", cqIds) : Promise.resolve({ data: [], error: null }),
         shortIds.length ? db.from("short_questions").select("id,question,marks").in("id", shortIds) : Promise.resolve({ data: [], error: null }),
         mcqIds.length ? db.from("mcq_answers").select("question_id,correct").in("question_id", mcqIds) : Promise.resolve({ data: [], error: null }),
@@ -158,6 +161,7 @@ function AdminLiveExams() {
     const allowed = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
     if (!allowed.includes(file.type) || file.size > 10 * 1024 * 1024) return void toast.error("JPG, PNG, WEBP বা PDF; সর্বোচ্চ ১০ MB।");
     setBusy(true);
+    setSavingReviewFileId(fileRow.id);
     const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
     const path = row.user_id + "/" + row.id + "/review-" + crypto.randomUUID() + "-" + safeName;
     try {
@@ -177,7 +181,13 @@ function AdminLiveExams() {
       toast.error(error instanceof Error ? error.message : "চিহ্নিত খাতা Upload হয়নি।");
     } finally {
       setBusy(false);
+      setSavingReviewFileId(null);
     }
+  };
+
+  const saveReviewAnnotations = async (fileId: string, strokes: AnswerStroke[]) => {
+    const { error } = await db.from("routine_exam_written_files").update({ review_annotations: strokes }).eq("id", fileId);
+    if (error) toast.error("Marking Draft auto-save হয়নি: " + error.message);
   };
 
   const gradeDraftFor = (row: any) => gradeDrafts[row.id] ?? {
@@ -188,7 +198,7 @@ function AdminLiveExams() {
   const saveWrittenGrade = async (row: NonNullable<typeof submissionsQuery.data>[number]) => {
     const draft = gradeDraftFor(row);
     const questionMarks: Record<string, { marks: number; max: number; section: "cq" | "short" }> = {};
-    const maxCqEach = Number(row.event?.cq_marks ?? 0) / Math.max(1, Number(row.cqs.length));
+    const maxCqEach = Number(row.event?.cq_marks ?? 0) / Math.max(1, Number(row.event?.cq_attempt ?? row.cqs.length));
     let cqTotal = 0;
     let shortTotal = 0;
     for (const question of row.cqs) {
@@ -417,8 +427,9 @@ function AdminLiveExams() {
                   <p className="mt-2 break-all text-xs font-semibold text-primary">{label} · {file.file_name}</p>
                 </a>
                 {file.reviewUrl && <a href={file.reviewUrl} target="_blank" rel="noreferrer" className="mt-2 block text-xs font-bold text-emerald-700 underline">চিহ্নিত খাতা: {file.review_file_name}</a>}
-                <label className="mt-3 flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-primary/40 p-2 text-xs font-bold text-primary"><FileUp className="h-4 w-4"/> টিক/ক্রস/দাগ দেওয়া খাতা Upload<input type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf" className="sr-only" disabled={busy} onChange={e=>{const selected=e.target.files?.[0];if(selected)void uploadReviewCopy(row,file,selected);e.target.value="";}}/></label>
-                <p className="mt-1 text-[11px] text-muted-foreground">ফোন/কম্পিউটারে খাতায় দাগ দিয়ে JPG বা PDF হিসেবে এখানে দাও।</p>
+                {file.content_type?.startsWith("image/") ? <button type="button" disabled={busy} onClick={() => setEditingFileId(editingFileId === file.id ? null : file.id)} className="mt-3 w-full rounded-lg border border-primary/40 bg-primary/5 p-2.5 text-xs font-extrabold text-primary">{editingFileId === file.id ? "Editor বন্ধ করো" : "✍️ ছবির ওপর Marking / Edit করো"}</button> : <label className="mt-3 flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-primary/40 p-2 text-xs font-bold text-primary"><FileUp className="h-4 w-4"/> Annotated PDF Upload<input type="file" accept=".pdf,application/pdf" className="sr-only" disabled={busy} onChange={e=>{const selected=e.target.files?.[0];if(selected)void uploadReviewCopy(row,file,selected);e.target.value="";}}/></label>}
+                {editingFileId === file.id && file.content_type?.startsWith("image/") && <AnswerSheetAnnotator src={file.url} fileName={file.file_name} initialStrokes={Array.isArray(file.review_annotations) ? file.review_annotations as AnswerStroke[] : []} onDraftChange={strokes => { void saveReviewAnnotations(file.id, strokes); }} onSave={marked => { void uploadReviewCopy(row, file, marked); }} saving={savingReviewFileId === file.id}/ >}
+                <p className="mt-1 text-[11px] text-muted-foreground">Pen, Highlighter, Eraser, Undo/Redo ব্যবহার করো। Marking Draft auto-save হবে; Save & Publish চাপলে চিহ্নিত কপি শিক্ষার্থীর কাছে যাবে।</p>
               </div>;
             })}</div>
             <div className="mt-4 space-y-3">
