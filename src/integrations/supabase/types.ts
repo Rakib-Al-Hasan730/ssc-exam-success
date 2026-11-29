@@ -246,12 +246,14 @@ export type Database = {
       }
       live_exams: {
         Row: {
+          batch: string | null
           created_at: string
           created_by: string
           duration_minutes: number
           ends_at: string
           id: string
           negative_mark: number
+          routine_event_id: string | null
           show_result: boolean
           starts_at: string
           status: string
@@ -259,12 +261,14 @@ export type Database = {
           title: string
         }
         Insert: {
+          batch?: string | null
           created_at?: string
           created_by: string
           duration_minutes: number
           ends_at: string
           id?: string
           negative_mark?: number
+          routine_event_id?: string | null
           show_result?: boolean
           starts_at: string
           status?: string
@@ -272,19 +276,29 @@ export type Database = {
           title: string
         }
         Update: {
+          batch?: string | null
           created_at?: string
           created_by?: string
           duration_minutes?: number
           ends_at?: string
           id?: string
           negative_mark?: number
+          routine_event_id?: string | null
           show_result?: boolean
           starts_at?: string
           status?: string
           subject?: string
           title?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "live_exams_routine_event_id_fkey"
+            columns: ["routine_event_id"]
+            isOneToOne: false
+            referencedRelation: "routine_events"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       mcq_answers: {
         Row: {
