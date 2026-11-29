@@ -1,12 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { CalendarClock, CheckCircle2, Clock3, Radio, ShieldCheck, XCircle } from "lucide-react";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { CalendarClock, CheckCircle2, Clock3, FileUp, Radio, ShieldCheck, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { RequireAuth, useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { card, btn, btnLight, input, meta } from "@/components/site-shell";
 import { UDVASH_PROGRAM } from "@/lib/udvash-routine";
+
+const db = supabase as unknown as SupabaseClient;
 
 export const Route = createFileRoute("/admin-live-exams")({
   head: () => meta("Live Exam Manager", "Schedule routine-based live examinations."),
@@ -36,6 +39,7 @@ function AdminLiveExams() {
   const [writtenMinutes, setWrittenMinutes] = useState(60);
   const [graceMinutes, setGraceMinutes] = useState(7);
   const [busy, setBusy] = useState(false);
+  const [gradeDrafts, setGradeDrafts] = useState<Record<string, { written: string; feedback: string }>>({});
 
   const eventsQuery = useQuery({
     queryKey: ["admin-live-routine-events"],
@@ -77,6 +81,73 @@ function AdminLiveExams() {
       return { mcq: mcqs.count ?? 0, cq: cqs.count ?? 0, short: shorts.count ?? 0 };
     },
   });
+
+  const submissionsQuery = useQuery({
+    queryKey: ["admin-routine-live-submissions"],
+    queryFn: async () => {
+      const { data: attempts, error: attemptError } = await db.from("routine_exam_attempts")
+        .select("id,routine_event_id,user_id,status,started_at,submitted_at,mcq_answers,selected_cq_ids,selected_short_ids,mcq_score,written_score,total_score,feedback")
+        .in("status", ["submitted", "graded"]).order("submitted_at", { ascending: false }).limit(100);
+      if (attemptError) throw attemptError;
+      const rows = attempts ?? [];
+      if (!rows.length) return [];
+      const eventIds = [...new Set(rows.map(row => row.routine_event_id))];
+      const cqIds = [...new Set(rows.flatMap(row => row.selected_cq_ids ?? []))];
+      const shortIds = [...new Set(rows.flatMap(row => row.selected_short_ids ?? []))];
+      const mcqIds = [...new Set(rows.flatMap(row => Object.keys(row.mcq_answers ?? {})))];
+      const [eventRows, fileRows, cqRows, shortRows, answerRows] = await Promise.all([
+        db.from("routine_events").select("id,subject_bn,stage,sequence_no,total_marks,mcq_marks,cq_marks,short_marks").in("id", eventIds),
+        db.from("routine_exam_written_files").select("id,attempt_id,section,question_id,bucket_id,object_path,file_name,content_type").in("attempt_id", rows.map(row => row.id)),
+        cqIds.length ? db.from("cq_questions").select("id,stem,parts").in("id", cqIds) : Promise.resolve({ data: [], error: null }),
+        shortIds.length ? db.from("short_questions").select("id,question,marks").in("id", shortIds) : Promise.resolve({ data: [], error: null }),
+        mcqIds.length ? db.from("mcq_answers").select("question_id,correct").in("question_id", mcqIds) : Promise.resolve({ data: [], error: null }),
+      ]);
+      const failure = eventRows.error ?? fileRows.error ?? cqRows.error ?? shortRows.error ?? answerRows.error;
+      if (failure) throw failure;
+      const eventMap = new Map((eventRows.data ?? []).map(row => [row.id, row]));
+      const cqMap = new Map((cqRows.data ?? []).map(row => [row.id, row]));
+      const shortMap = new Map((shortRows.data ?? []).map(row => [row.id, row]));
+      const keyMap = new Map((answerRows.data ?? []).map(row => [row.question_id, row.correct]));
+      const signedFiles = await Promise.all((fileRows.data ?? []).map(async file => {
+        const { data, error } = await supabase.storage.from(file.bucket_id).createSignedUrl(file.object_path, 3600);
+        if (error) throw error;
+        return { ...file, url: data.signedUrl };
+      }));
+      return rows.map(row => {
+        const correct = Object.entries(row.mcq_answers ?? {}).filter(([id, value]) => keyMap.get(id) === Number(value)).length;
+        const answered = Object.keys(row.mcq_answers ?? {}).length;
+        const event = eventMap.get(row.routine_event_id);
+        const mcqScore = event && event.mcq_marks > 0 && event.mcq_required > 0
+          ? Math.round((correct * event.mcq_marks / event.mcq_required) * 100) / 100 : 0;
+        return {
+          ...row, event, correct, answered, mcqScore,
+          cqs: (row.selected_cq_ids ?? []).map(id => cqMap.get(id)).filter(Boolean),
+          shorts: (row.selected_short_ids ?? []).map(id => shortMap.get(id)).filter(Boolean),
+          files: signedFiles.filter(file => file.attempt_id === row.id),
+        };
+      });
+    },
+  });
+
+  const saveWrittenGrade = async (row: NonNullable<typeof submissionsQuery.data>[number]) => {
+    const draft = gradeDrafts[row.id] ?? { written: row.written_score == null ? "" : String(row.written_score), feedback: row.feedback ?? "" };
+    const written = Number(draft.written);
+    const maxWritten = Math.max(0, Number(row.event?.total_marks ?? 100) - row.mcqScore);
+    if (!draft.written.trim() || !Number.isFinite(written) || written < 0 || written > maxWritten) {
+      return toast.error("Written নম্বর ০ থেকে " + maxWritten + "-এর মধ্যে দাও।");
+    }
+    const total = Math.round((row.mcqScore + written) * 100) / 100;
+    setBusy(true);
+    const { error } = await db.from("routine_exam_attempts").update({
+      status: "graded", mcq_score: row.mcqScore, written_score: written,
+      total_score: total, feedback: draft.feedback, graded_at: new Date().toISOString(),
+    }).eq("id", row.id);
+    setBusy(false);
+    if (error) return toast.error(error.message);
+    toast.success("নম্বর Save ও Publish হয়েছে।");
+    await qc.invalidateQueries({ queryKey: ["admin-routine-live-submissions"] });
+    await qc.invalidateQueries({ queryKey: ["routine-live-exams"] });
+  };
 
   const selectedEvent = useMemo(
     () => eventsQuery.data?.events.find(event => event.id === eventId) ?? null,
@@ -219,6 +290,42 @@ function AdminLiveExams() {
             {schedule.status === "published" && <button type="button" disabled={busy} onClick={() => void cancelSchedule(schedule.id)} className="mt-3 inline-flex items-center gap-2 rounded-lg border border-destructive/30 px-3 py-2 text-xs font-bold text-destructive"><XCircle className="h-4 w-4"/> Cancel Schedule</button>}
           </article>)}
         </div> : <p className="text-sm text-muted-foreground">এখনো কোনো Live Exam Schedule করা হয়নি।</p>}
+      </section>
+      <section className={card + " rounded-2xl border border-border/70 p-4 sm:p-6"}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div><h2 className="font-display text-lg font-extrabold">Student Answer Sheets · Review & Grading</h2><p className="mt-1 text-xs text-muted-foreground">MCQ auto-marking + handwritten CQ/Short answer sheets · সর্বশেষ ১০০টি</p></div>
+          <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">{submissionsQuery.data?.length ?? 0}</span>
+        </div>
+        {submissionsQuery.isLoading ? <p className="py-5 text-sm text-muted-foreground">Submission লোড হচ্ছে…</p>
+        : submissionsQuery.error ? <p role="alert" className="py-5 text-sm text-destructive">{submissionsQuery.error.message}</p>
+        : !submissionsQuery.data?.length ? <p className="py-5 text-sm text-muted-foreground">এখনো কোনো Live Exam উত্তর জমা হয়নি।</p>
+        : <div className="mt-4 space-y-4">{submissionsQuery.data.map(row => {
+          const draft = gradeDrafts[row.id] ?? { written: row.written_score == null ? "" : String(row.written_score), feedback: row.feedback ?? "" };
+          const maxWritten = Math.max(0, Number(row.event?.total_marks ?? 100) - row.mcqScore);
+          return <article key={row.id} className="rounded-xl border border-border/70 p-4">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div><h3 className="font-bold">{row.event?.subject_bn ?? "Routine Exam"} · Step {row.event?.stage ?? "—"} · Test {row.event?.sequence_no ?? "—"}</h3><p className="mt-1 break-all text-xs text-muted-foreground">Student ID: {row.user_id} · {row.status} · জমা: {row.submitted_at ? dateLabel(row.submitted_at) : "—"}</p></div>
+              <span className="rounded-full bg-secondary px-3 py-1 text-xs font-bold">MCQ {row.correct}/{row.answered} correct</span>
+            </div>
+            <div className="mt-3 grid gap-2 sm:grid-cols-3">
+              <div className="rounded-lg bg-muted/40 p-3"><p className="text-xs text-muted-foreground">MCQ Score (Auto)</p><p className="text-lg font-extrabold">{row.mcqScore}</p></div>
+              <div className="rounded-lg bg-muted/40 p-3"><p className="text-xs text-muted-foreground">Total Marks</p><p className="text-lg font-extrabold">{row.event?.total_marks ?? "—"}</p></div>
+              <div className="rounded-lg bg-muted/40 p-3"><p className="text-xs text-muted-foreground">Written Questions</p><p className="text-lg font-extrabold">{row.cqs.length} CQ · {row.shorts.length} Short</p></div>
+            </div>
+            <div className="mt-3 space-y-2">{row.cqs.map((q, index) => <div key={q.id} className="rounded-lg border border-border/60 p-3"><p className="text-xs font-extrabold text-primary">CQ {index + 1}</p><p className="mt-1 whitespace-pre-wrap text-sm">{q.stem}</p><p className="mt-1 text-xs text-muted-foreground">{q.parts?.map((part, i) => ["ক","খ","গ","ঘ"][i] + ". " + part).join(" · ")}</p></div>)}
+              {row.shorts.map((q, index) => <div key={q.id} className="rounded-lg border border-border/60 p-3"><p className="text-xs font-extrabold text-primary">Short {index + 1}</p><p className="mt-1 text-sm">{q.question}</p></div>)}</div>
+            <div className="mt-3 flex flex-wrap gap-2">{row.files.map(file => <a key={file.id} href={file.url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs font-bold text-primary hover:bg-secondary"><FileUp className="h-4 w-4"/>{file.section === "cq" ? "CQ" : "Short"} · {file.file_name}</a>)}</div>
+            <div className="mt-4 grid gap-3 sm:grid-cols-[150px_1fr]">
+              <label className="text-xs font-bold">Written Marks (max {maxWritten})
+                <input type="number" min={0} max={maxWritten} step="0.5" value={draft.written} onChange={e => setGradeDrafts(p => ({ ...p, [row.id]: { ...draft, written: e.target.value } }))} className={input + " mt-1"}/>
+              </label>
+              <label className="text-xs font-bold">Teacher Feedback
+                <textarea rows={2} value={draft.feedback} onChange={e => setGradeDrafts(p => ({ ...p, [row.id]: { ...draft, feedback: e.target.value } }))} className={input + " mt-1"}/>
+              </label>
+            </div>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2"><p className="text-xs text-muted-foreground">Final Total = MCQ {row.mcqScore} + Written {draft.written || "—"}</p><button type="button" disabled={busy} onClick={() => void saveWrittenGrade(row)} className={btn}>Save & Publish Result</button></div>
+          </article>;
+        })}</div>}
       </section>
       <div className="flex items-start gap-2 rounded-xl border border-primary/20 bg-primary/5 p-3 text-xs leading-5 text-muted-foreground"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary"/> Students only see published schedules. The database also checks the published schedule before allowing a new attempt. Existing Routine Question Bank and question links are not copied or deleted.</div>
       <Link to="/admin" className="inline-flex items-center gap-2 text-sm font-bold text-primary"><CheckCircle2 className="h-4 w-4"/> Admin Dashboard</Link>
