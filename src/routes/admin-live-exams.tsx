@@ -17,6 +17,7 @@ type RoutineEvent = {
   id: string; stage: number; sequence_no: number; girls_exam_date: string | null;
   boys_exam_date: string | null; subject: string; subject_bn: string;
   duration_minutes: number; total_marks: number | null; status: string;
+  mcq_required: number; cq_total: number; short_total: number;
 };
 type LiveSchedule = {
   id: string; routine_event_id: string; batch: "girls" | "boys";
@@ -41,7 +42,7 @@ function AdminLiveExams() {
       if (programError) throw programError;
       if (!program) throw new Error("SSC Model Test 2027 Program পাওয়া যায়নি।");
       const { data, error } = await supabase.from("routine_events")
-        .select("id,stage,sequence_no,girls_exam_date,boys_exam_date,subject,subject_bn,duration_minutes,total_marks,status")
+        .select("id,stage,sequence_no,girls_exam_date,boys_exam_date,subject,subject_bn,duration_minutes,total_marks,status,mcq_required,cq_total,short_total")
         .eq("program_id", program.id).order("stage").order("sequence_no");
       if (error) throw error;
       return { events: (data ?? []) as RoutineEvent[], programPublished: program.is_published };
@@ -56,6 +57,21 @@ function AdminLiveExams() {
         .not("routine_event_id", "is", null).order("starts_at", { ascending: false }).limit(200);
       if (error) throw error;
       return (data ?? []) as LiveSchedule[];
+    },
+  });
+
+  const questionCountsQuery = useQuery({
+    queryKey: ["admin-live-question-counts", eventId],
+    enabled: !!eventId,
+    queryFn: async () => {
+      const [mcqs, cqs, shorts] = await Promise.all([
+        supabase.from("routine_event_mcqs").select("id", { count: "exact", head: true }).eq("routine_event_id", eventId),
+        supabase.from("routine_event_cqs").select("id", { count: "exact", head: true }).eq("routine_event_id", eventId),
+        supabase.from("routine_event_short_questions").select("id", { count: "exact", head: true }).eq("routine_event_id", eventId),
+      ]);
+      const error = mcqs.error ?? cqs.error ?? shorts.error;
+      if (error) throw error;
+      return { mcq: mcqs.count ?? 0, cq: cqs.count ?? 0, short: shorts.count ?? 0 };
     },
   });
 
@@ -80,6 +96,11 @@ function AdminLiveExams() {
       return toast.error("আগে Program এবং Routine Test Publish করো।");
     }
     if (!scheduledDate) return toast.error("নির্বাচিত ব্যাচের Routine Date নেই।");
+    const counts = questionCountsQuery.data;
+    if (!counts) return toast.error("Question count যাচাই হচ্ছে; একটু পরে আবার চেষ্টা করো।");
+    if (counts.mcq !== selectedEvent.mcq_required || counts.cq !== selectedEvent.cq_total || counts.short !== selectedEvent.short_total) {
+      return toast.error(`প্রশ্নসংখ্যা মিলছে না। প্রয়োজন: MCQ ${selectedEvent.mcq_required}, CQ ${selectedEvent.cq_total}, Short ${selectedEvent.short_total}; যুক্ত আছে: MCQ ${counts.mcq}, CQ ${counts.cq}, Short ${counts.short}।`);
+    }
     const today = todayInDhaka();
     if (goLiveNow && scheduledDate !== today) {
       return toast.error("এখনই Live করতে হলে নির্বাচিত ব্যাচের Routine Date আজ হতে হবে।");
@@ -161,7 +182,7 @@ function AdminLiveExams() {
           {selectedEvent && <div className="rounded-xl border border-border bg-muted/40 p-3 text-sm">
             <p><strong>Routine Date:</strong> {scheduledDate || "তারিখ নির্ধারিত নেই"}</p>
             <p><strong>সময়:</strong> {selectedEvent.duration_minutes} মিনিট · <strong>পূর্ণমান:</strong> {selectedEvent.total_marks ?? "—"}</p>
-            <p><strong>Question status:</strong> MCQ/CQ/Short সংখ্যা Question Builder থেকে যুক্ত থাকবে।</p>
+            <p><strong>Question status:</strong> {questionCountsQuery.isLoading ? "যাচাই হচ্ছে…" : questionCountsQuery.data ? `MCQ ${questionCountsQuery.data.mcq}/${selectedEvent.mcq_required} · CQ ${questionCountsQuery.data.cq}/${selectedEvent.cq_total} · Short ${questionCountsQuery.data.short}/${selectedEvent.short_total}` : "Question count পাওয়া যায়নি"}</p>
           </div>}
           <div className="flex flex-wrap gap-2">
             <button type="button" disabled={busy || !selectedEvent || !scheduledDate} onClick={() => void saveSchedule(false)} className={btn}><CalendarClock className="h-4 w-4"/> Schedule & Publish</button>
