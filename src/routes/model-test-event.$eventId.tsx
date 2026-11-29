@@ -13,7 +13,7 @@ import { removeRoutineCqAttachment, rollbackRoutineCqUpload } from "@/lib/routin
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export const Route=createFileRoute("/model-test-event/$eventId")({
- validateSearch: (search: Record<string, unknown>) => ({ batch: search.batch === "boys" ? "boys" as const : "girls" as const }),
+ validateSearch: (search: Record<string, unknown>) => ({ batch: search["batch"] === "boys" ? "boys" as const : "girls" as const }),
  head:()=>meta("Routine Test","Read the scheduled question and submit your CQ answers."),
  component:()=> <RequireAuth><RoutineEventPage /></RequireAuth>,
 });
