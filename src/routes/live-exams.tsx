@@ -97,8 +97,8 @@ function LiveExams() {
       if (!rows.length) return [];
       const eventIds = rows.map(row => row.routine_event_id).filter((id): id is string => !!id);
       const [events, attempts] = await Promise.all([
-        db.from("routine_events").select("id,subject_bn,sequence_no,stage").in("id", eventIds),
-        db.from("routine_exam_attempts").select("id,routine_event_id,status,started_at,submitted_at,total_score")
+        db.from("routine_events").select("id,subject_bn,sequence_no,stage,total_marks").in("id", eventIds),
+        db.from("routine_exam_attempts").select("id,routine_event_id,status,started_at,submitted_at,total_score,mcq_score,written_score")
           .eq("user_id", user!.id).in("routine_event_id", eventIds),
       ]);
       if (events.error) throw events.error;
@@ -146,7 +146,7 @@ function LiveExams() {
             <p className="exam-live-subject">Step {event?.stage ?? "—"} · Test {event?.sequence_no ?? "—"} · {ex.batch === "boys" ? t("Boys' Batch", "ছেলেদের ব্যাচ") : t("Girls' Batch", "মেয়েদের ব্যাচ")}</p><p className="mt-1 text-xs text-muted-foreground">MCQ {ex.mcq_duration_minutes} min + Written {ex.written_duration_minutes} min + Upload grace {ex.submission_grace_minutes} min</p>
             <div className="exam-live-details"><span><CalendarClock />{new Date(ex.starts_at).toLocaleString(lang === "bn" ? "bn-BD" : "en-US")}</span><span>{t("Duration", "সময়")}: {ex.duration_minutes} min</span></div>
             {resumable || active ? <Link to="/model-test-exam/$eventId" params={{eventId: ex.routine_event_id!}} search={{batch: ex.batch}} className={btn + " w-full"}><Radio />{resumable ? t("Resume exam", "পরীক্ষা চালিয়ে যাও") : t("Join live exam", "লাইভ পরীক্ষায় অংশ নাও")}<ChevronRight /></Link>
-            : attempt?.submitted_at ? <Link to="/model-test-exam/$eventId" params={{eventId: ex.routine_event_id!}} search={{batch: ex.batch}} className={btnLight + " w-full"}><CheckCircle2 />{t("View submission", "জমা দেওয়া উত্তর দেখো")}</Link>
+            : attempt?.submitted_at ? <Link to="/model-test-exam/$eventId" params={{eventId: ex.routine_event_id!}} search={{batch: ex.batch}} className={btnLight + " w-full"}><CheckCircle2 />{attempt.status === "graded" ? t("View result & marked answer", "ফলাফল ও চিহ্নিত খাতা দেখো") + " · " + Number(attempt.total_score ?? 0) + "/" + Number(event?.total_marks ?? 0) : t("View submitted answer", "জমা দেওয়া উত্তর দেখো · ফলাফল অপেক্ষমাণ")}</Link>
             : !ended ? <div className="exam-live-wait">{t("The exam opens at the scheduled time.", "নির্ধারিত সময়ে পরীক্ষা শুরু হবে।")}</div>
             : <div className="exam-live-wait">{t("This routine exam has ended.", "এই পরীক্ষার সময় শেষ হয়েছে।")}</div>}
           </article>;
