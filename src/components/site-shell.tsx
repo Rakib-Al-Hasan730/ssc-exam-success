@@ -72,7 +72,7 @@ export function SiteHeader() {
     { to: "/live-exams", l: t("Live Exam", "লাইভ পরীক্ষা"), icon: Radio },
     { to: "/leaderboard", l: t("Leaderboard", "লিডারবোর্ড"), icon: Trophy },
     { to: "/#help", l: t("Help", "সহায়তা"), icon: BookOpen },
-    ...(isAdmin ? [{ to: "/admin", l: t("Admin", "অ্যাডমিন"), icon: ShieldCheck }] : []),
+    ...(isAdmin ? [{ to: "/admin", l: t("Admin", "অ্যাডমিন"), icon: ShieldCheck }, { to: "/admin-live-exams", l: t("Live Exam Manager", "লাইভ পরীক্ষা ম্যানেজার"), icon: Radio }] : []),
   ];
   const activeDesktopLink = desktopLinks.find(item => {
     if (item.to === "/subjects") return pathname.startsWith("/subjects");
