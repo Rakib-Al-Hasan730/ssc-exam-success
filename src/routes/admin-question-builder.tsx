@@ -40,7 +40,7 @@ function parseCq(source:string):CQ[] {
  const blocks=source.replace(/\r/g,"").split(/(?=^\s*(?:CQ\s*)?\d+\s*[.)।:-]?\s*$)/gim).filter(x=>x.trim());
  return blocks.map(block=>{const lines=block.split("\n").map(x=>x.trim()).filter(Boolean);const stem=lines.filter(x=>!/^([কখগঘ]|[a-d])\s*[).:：-]/i.test(x)&&!/^উদ্দীপক\s*[:：-]?/i.test(x)&&!/^CQ\s*\d+/i.test(x)&&!/^\d+\s*[.)।:-]/.test(x)).join("\n").trim()||lines.find(x=>/^উদ্দীপক\s*[:：-]?/i.test(x))?.replace(/^উদ্দীপক\s*[:：-]?\s*/i,"")||"";
  const parts=["ক","খ","গ","ঘ"].map(label=>{const re=new RegExp("^"+label+"\\s*[).:：-]\\s*(.*)$");return lines.find(x=>re.test(x))?.replace(re,"$1")??"";});
- const solutionStart=lines.findIndex(x=>/^(?:সমাধান|solution|answer|উত্তর)\s*[:：-]/i.test(x));const solution=solutionStart>=0?[lines[solutionStart].replace(/^(?:সমাধান|solution|answer|উত্তর)\s*[:：-]\s*/i,""),...lines.slice(solutionStart+1)].join("\n").trim():"";const error=!stem?"উদ্দীপক/Stem নেই":parts.some(x=>!x)?"ক/খ/গ/ঘ চারটি অংশ প্রয়োজন":undefined;return {stem,parts,solution,...(error?{error}:{})};});
+ const solutionStart=lines.findIndex(x=>/^(?:সমাধান|solution|answer|উত্তর)\s*[:：-]/i.test(x));const solution=solutionStart>=0?[(lines[solutionStart] ?? "").replace(/^(?:সমাধান|solution|answer|উত্তর)\s*[:：-]\s*/i,""),...lines.slice(solutionStart+1)].join("\n").trim():"";const error=!stem?"উদ্দীপক/Stem নেই":parts.some(x=>!x)?"ক/খ/গ/ঘ চারটি অংশ প্রয়োজন":undefined;return {stem,parts,solution,...(error?{error}:{})};});
 }
 function parseShort(source:string):ShortQ[] {
  const lines=source.replace(/\r/g,"").split("\n");const starts:number[]=[];lines.forEach((line,i)=>{if(/^\s*\d+\s*[.)।:-]\s*\S/.test(line))starts.push(i);});
