@@ -2,11 +2,14 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { CalendarClock, CheckCircle2, ChevronRight, Clock3, Radio, Trophy } from "lucide-react";
 import { useMemo } from "react";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { useLang } from "@/lib/i18n";
 import { subjectName } from "@/lib/data";
 import { supabase } from "@/integrations/supabase/client";
 import { RequireAuth, useAuth } from "@/hooks/use-auth";
 import { PageTitle, btn, btnLight, meta } from "@/components/site-shell";
+
+const db = supabase as unknown as SupabaseClient;
 
 type LeaderboardEntry = {
   rank: number;
@@ -85,7 +88,7 @@ function LiveExams() {
     queryKey: ["routine-live-exams", user?.id],
     enabled: !!user?.id,
     queryFn: async () => {
-      const { data: schedules, error: scheduleError } = await supabase.from("live_exams")
+      const { data: schedules, error: scheduleError } = await db.from("live_exams")
         .select("id,routine_event_id,batch,title,starts_at,ends_at,duration_minutes,status,mcq_duration_minutes,written_duration_minutes,submission_grace_minutes")
         .not("routine_event_id", "is", null).eq("status", "published")
         .order("starts_at", { ascending: false }).limit(100);
@@ -94,8 +97,8 @@ function LiveExams() {
       if (!rows.length) return [];
       const eventIds = rows.map(row => row.routine_event_id).filter((id): id is string => !!id);
       const [events, attempts] = await Promise.all([
-        supabase.from("routine_events").select("id,subject_bn,sequence_no,stage").in("id", eventIds),
-        supabase.from("routine_exam_attempts").select("id,routine_event_id,status,started_at,submitted_at,total_score")
+        db.from("routine_events").select("id,subject_bn,sequence_no,stage").in("id", eventIds),
+        db.from("routine_exam_attempts").select("id,routine_event_id,status,started_at,submitted_at,total_score")
           .eq("user_id", user!.id).in("routine_event_id", eventIds),
       ]);
       if (events.error) throw events.error;
