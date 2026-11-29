@@ -134,6 +134,20 @@ function AdminLiveExams() {
     },
   });
 
+  const finalizeExpiredAttempts = async () => {
+    setBusy(true);
+    try {
+      const { data, error } = await db.rpc("finalize_expired_routine_exam_attempts");
+      if (error) throw error;
+      toast.success(Number(data ?? 0) + "টি মেয়াদোত্তীর্ণ পরীক্ষা Submit করা হয়েছে।");
+      await qc.invalidateQueries({ queryKey: ["admin-routine-live-submissions"] });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Expired attempt finalization failed.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const saveWrittenGrade = async (row: NonNullable<typeof submissionsQuery.data>[number]) => {
     const draft = gradeDrafts[row.id] ?? { cq: row.written_score == null ? "" : String(row.written_score), short: "", feedback: row.feedback ?? "" };
     const cq = Number(draft.cq);
@@ -325,7 +339,7 @@ function AdminLiveExams() {
       <section className={card + " rounded-2xl border border-border/70 p-4 sm:p-6"}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div><h2 className="font-display text-lg font-extrabold">Student Answer Sheets · Review & Grading</h2><p className="mt-1 text-xs text-muted-foreground">MCQ auto-marking + handwritten CQ/Short answer sheets · সর্বশেষ ১০০টি</p></div>
-          <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">{submissionsQuery.data?.length ?? 0}</span>
+          <div className="flex items-center gap-2"><span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">{submissionsQuery.data?.length ?? 0}</span><button type="button" disabled={busy} onClick={() => void finalizeExpiredAttempts()} className={btnLight}>Finalize expired attempts</button></div>
         </div>
         {submissionsQuery.isLoading ? <p className="py-5 text-sm text-muted-foreground">Submission লোড হচ্ছে…</p>
         : submissionsQuery.error ? <p role="alert" className="py-5 text-sm text-destructive">{submissionsQuery.error.message}</p>
