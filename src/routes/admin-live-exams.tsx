@@ -98,13 +98,15 @@ function AdminLiveExams() {
       const shortIds = [...new Set(rows.flatMap(row => row.selected_short_ids ?? []))];
       const mcqIds = [...new Set(rows.flatMap(row => Object.keys(row.mcq_answers ?? {})))];
       const userIds = [...new Set(rows.map(row => row.user_id))];
-      const [eventRows, fileRows, cqRows, shortRows, answerRows, profileRows] = await Promise.all([
+      const [eventRows, fileRows, cqRows, shortRows, answerRows, profileRows, cqOrderRows, shortOrderRows] = await Promise.all([
         db.from("routine_events").select("id,subject_bn,stage,sequence_no,total_marks,mcq_required,cq_attempt,short_attempt,mcq_marks,cq_marks,short_marks").in("id", eventIds),
         db.from("routine_exam_written_files").select("id,attempt_id,section,question_id,bucket_id,object_path,file_name,content_type,review_object_path,review_file_name,review_content_type,reviewed_at").in("attempt_id", rows.map(row => row.id)),
         cqIds.length ? db.from("cq_questions").select("id,stem,parts").in("id", cqIds) : Promise.resolve({ data: [], error: null }),
         shortIds.length ? db.from("short_questions").select("id,question,marks").in("id", shortIds) : Promise.resolve({ data: [], error: null }),
         mcqIds.length ? db.from("mcq_answers").select("question_id,correct").in("question_id", mcqIds) : Promise.resolve({ data: [], error: null }),
         userIds.length ? db.from("profiles").select("id,full_name").in("id", userIds) : Promise.resolve({ data: [], error: null }),
+        db.from("routine_event_cqs").select("routine_event_id,cq_question_id,position").in("routine_event_id", eventIds),
+        db.from("routine_event_short_questions").select("routine_event_id,short_question_id,position").in("routine_event_id", eventIds),
       ]);
       const failure = eventRows.error ?? fileRows.error ?? cqRows.error ?? shortRows.error ?? answerRows.error ?? profileRows.error;
       if (failure) throw failure;
