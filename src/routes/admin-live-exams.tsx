@@ -407,23 +407,25 @@ function AdminLiveExams() {
             <div className="mt-3 grid gap-3 sm:grid-cols-2">{row.files.map((file: any) => {
               const cqIndex = row.cqs.findIndex((q: any) => q.id === file.question_id);
               const label = file.section === "cq" ? "CQ " + (cqIndex + 1) : "Short answer sheet";
-              return <a key={file.id} href={file.url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl border border-border p-2 hover:bg-secondary">
-                {file.content_type?.startsWith("image/") ? <img src={file.url} alt={label + " answer sheet"} className="max-h-72 w-full rounded-lg object-contain"/> : <div className="flex min-h-24 items-center gap-2 text-xs font-bold text-primary"><FileUp className="h-5 w-5"/>{label} · PDF খুলুন</div>}
-                <p className="mt-2 break-all text-xs font-semibold text-primary">{label} · {file.file_name}</p>
-              </a>;
+              return <div key={file.id} className="overflow-hidden rounded-xl border border-border p-3">
+                <a href={file.url} target="_blank" rel="noreferrer" className="block">
+                  {file.content_type?.startsWith("image/") ? <img src={file.url} alt={label + " answer sheet"} className="max-h-72 w-full rounded-lg object-contain"/> : <div className="flex min-h-24 items-center gap-2 text-xs font-bold text-primary"><FileUp className="h-5 w-5"/>{label} · PDF খুলুন</div>}
+                  <p className="mt-2 break-all text-xs font-semibold text-primary">{label} · {file.file_name}</p>
+                </a>
+                {file.reviewUrl && <a href={file.reviewUrl} target="_blank" rel="noreferrer" className="mt-2 block text-xs font-bold text-emerald-700 underline">চিহ্নিত খাতা: {file.review_file_name}</a>}
+                <label className="mt-3 flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-primary/40 p-2 text-xs font-bold text-primary"><FileUp className="h-4 w-4"/> টিক/ক্রস/দাগ দেওয়া খাতা Upload<input type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf" className="sr-only" disabled={busy} onChange={e=>{const selected=e.target.files?.[0];if(selected)void uploadReviewCopy(row,file,selected);e.target.value="";}}/></label>
+                <p className="mt-1 text-[11px] text-muted-foreground">ফোন/কম্পিউটারে খাতায় দাগ দিয়ে JPG বা PDF হিসেবে এখানে দাও।</p>
+              </div>;
             })}</div>
-            <div className="mt-4 grid gap-3 sm:grid-cols-3">
-              <label className="text-xs font-bold">CQ Marks (max {row.event?.cq_marks ?? 0})
-                <input type="number" min={0} max={row.event?.cq_marks ?? 0} step="0.5" value={draft.cq} onChange={e => setGradeDrafts(p => ({ ...p, [row.id]: { ...draft, cq: e.target.value } }))} className={input + " mt-1"}/>
-              </label>
-              <label className="text-xs font-bold">Short Marks (max {row.event?.short_marks ?? 0})
-                <input type="number" min={0} max={row.event?.short_marks ?? 0} step="0.5" value={draft.short} onChange={e => setGradeDrafts(p => ({ ...p, [row.id]: { ...draft, short: e.target.value } }))} className={input + " mt-1"}/>
-              </label>
-              <label className="text-xs font-bold">Teacher Feedback
+            <div className="mt-4 space-y-3">
+              <h4 className="font-bold">প্রশ্নভিত্তিক নম্বর দাও</h4>
+              {row.cqs.map((q: any,index: number) => {const max=Number(row.event?.cq_marks??0)/Math.max(1,row.cqs.length);return <label key={q.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border p-3 text-sm"><span className="min-w-0 flex-1"><strong>CQ {index+1}</strong><span className="mt-1 block text-xs text-muted-foreground">{q.stem}</span></span><span className="flex items-center gap-2"><input type="number" min={0} max={max} step="0.5" value={draft.marks[q.id]??""} onChange={e=>setGradeDrafts(p=>({...p,[row.id]:{...draft,marks:{...draft.marks,[q.id]:e.target.value}}}))} className={input+" w-24"}/><span className="text-xs text-muted-foreground">/ {max}</span></span></label>;})}
+              {row.shorts.map((q: any,index: number) => <label key={q.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border p-3 text-sm"><span className="min-w-0 flex-1"><strong>Short {index+1}</strong><span className="mt-1 block text-xs text-muted-foreground">{q.question}</span></span><span className="flex items-center gap-2"><input type="number" min={0} max={Number(q.marks??0)} step="0.5" value={draft.marks[q.id]??""} onChange={e=>setGradeDrafts(p=>({...p,[row.id]:{...draft,marks:{...draft.marks,[q.id]:e.target.value}}}))} className={input+" w-24"}/><span className="text-xs text-muted-foreground">/ {q.marks}</span></span></label>)}
+              <label className="block text-xs font-bold">শিক্ষকের মন্তব্য
                 <textarea rows={2} value={draft.feedback} onChange={e => setGradeDrafts(p => ({ ...p, [row.id]: { ...draft, feedback: e.target.value } }))} className={input + " mt-1"}/>
               </label>
             </div>
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2"><p className="text-xs text-muted-foreground">Final Total = MCQ {row.mcqScore} + CQ {draft.cq || "—"} + Short {draft.short || "—"}</p><button type="button" disabled={busy} onClick={() => void saveWrittenGrade(row)} className={btn}>Save & Publish Result</button></div>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2"><p className="text-xs text-muted-foreground">MCQ {row.mcqScore} + প্রতিটি CQ ও Short-এর নম্বর যোগ করে মোট তৈরি হবে।</p><button type="button" disabled={busy} onClick={() => void saveWrittenGrade(row)} className={btn}>Save & Publish Result</button></div>
           </article>;
         })}</div>}
       </section>
