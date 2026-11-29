@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { CalendarClock, CheckCircle2, Clock3, FileUp, Radio, ShieldCheck, XCircle } from "lucide-react";
 import { toast } from "sonner";
@@ -26,6 +26,7 @@ type LiveSchedule = {
   id: string; routine_event_id: string; batch: "girls" | "boys";
   title: string; starts_at: string; ends_at: string; status: string;
   duration_minutes: number; subject: string;
+  mcq_duration_minutes: number; written_duration_minutes: number; submission_grace_minutes: number;
 };
 const todayInDhaka = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(new Date());
 
@@ -60,7 +61,7 @@ function AdminLiveExams() {
     queryKey: ["admin-live-schedules"],
     queryFn: async () => {
       const { data, error } = await supabase.from("live_exams")
-        .select("id,routine_event_id,batch,title,starts_at,ends_at,status,duration_minutes,subject")
+        .select("id,routine_event_id,batch,title,starts_at,ends_at,status,duration_minutes,subject,mcq_duration_minutes,written_duration_minutes,submission_grace_minutes")
         .not("routine_event_id", "is", null).order("starts_at", { ascending: false }).limit(200);
       if (error) throw error;
       return (data ?? []) as LiveSchedule[];
@@ -156,6 +157,14 @@ function AdminLiveExams() {
   const scheduledDate = selectedEvent
     ? (batch === "girls" ? selectedEvent.girls_exam_date : selectedEvent.boys_exam_date)
     : null;
+
+  useEffect(() => {
+    if (!selectedEvent) return;
+    const current = schedulesQuery.data?.find(row => row.routine_event_id === selectedEvent.id && row.batch === batch);
+    setMcqMinutes(current?.mcq_duration_minutes ?? 30);
+    setWrittenMinutes(current?.written_duration_minutes ?? 60);
+    setGraceMinutes(current?.submission_grace_minutes ?? 7);
+  }, [selectedEvent?.id, batch, schedulesQuery.data]);
 
   const refresh = async () => {
     await Promise.all([
