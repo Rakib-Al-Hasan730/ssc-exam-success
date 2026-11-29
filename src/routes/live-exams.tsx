@@ -145,8 +145,8 @@ function LiveExams() {
             <h3>{event?.subject_bn ?? ex.title}</h3>
             <p className="exam-live-subject">Step {event?.stage ?? "—"} · Test {event?.sequence_no ?? "—"} · {ex.batch === "boys" ? t("Boys' Batch", "ছেলেদের ব্যাচ") : t("Girls' Batch", "মেয়েদের ব্যাচ")}</p><p className="mt-1 text-xs text-muted-foreground">MCQ {ex.mcq_duration_minutes} min + Written {ex.written_duration_minutes} min + Upload grace {ex.submission_grace_minutes} min</p>
             <div className="exam-live-details"><span><CalendarClock />{new Date(ex.starts_at).toLocaleString(lang === "bn" ? "bn-BD" : "en-US")}</span><span>{t("Duration", "সময়")}: {ex.duration_minutes} min</span></div>
-            {resumable || active ? <Link to="/model-test-exam/$eventId" params={{eventId: ex.routine_event_id!}} className={btn + " w-full"}><Radio />{resumable ? t("Resume exam", "পরীক্ষা চালিয়ে যাও") : t("Join live exam", "লাইভ পরীক্ষায় অংশ নাও")}<ChevronRight /></Link>
-            : attempt?.submitted_at ? <Link to="/model-test-exam/$eventId" params={{eventId: ex.routine_event_id!}} className={btnLight + " w-full"}><CheckCircle2 />{t("View submission", "জমা দেওয়া উত্তর দেখো")}</Link>
+            {resumable || active ? <Link to="/model-test-exam/$eventId" params={{eventId: ex.routine_event_id!}} search={{batch: ex.batch}} className={btn + " w-full"}><Radio />{resumable ? t("Resume exam", "পরীক্ষা চালিয়ে যাও") : t("Join live exam", "লাইভ পরীক্ষায় অংশ নাও")}<ChevronRight /></Link>
+            : attempt?.submitted_at ? <Link to="/model-test-exam/$eventId" params={{eventId: ex.routine_event_id!}} search={{batch: ex.batch}} className={btnLight + " w-full"}><CheckCircle2 />{t("View submission", "জমা দেওয়া উত্তর দেখো")}</Link>
             : !ended ? <div className="exam-live-wait">{t("The exam opens at the scheduled time.", "নির্ধারিত সময়ে পরীক্ষা শুরু হবে।")}</div>
             : <div className="exam-live-wait">{t("This routine exam has ended.", "এই পরীক্ষার সময় শেষ হয়েছে।")}</div>}
           </article>;
