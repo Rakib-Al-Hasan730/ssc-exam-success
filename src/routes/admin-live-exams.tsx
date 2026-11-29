@@ -45,7 +45,7 @@ function AdminLiveExams() {
   const eventsQuery = useQuery({
     queryKey: ["admin-live-routine-events"],
     queryFn: async () => {
-      const { data: program, error: programError } = await supabase
+      const { data: program, error: programError } = await (db as any)
         .from("exam_programs").select("id,is_published").eq("slug", UDVASH_PROGRAM.slug).maybeSingle();
       if (programError) throw programError;
       if (!program) throw new Error("SSC Model Test 2027 Program পাওয়া যায়নি।");
