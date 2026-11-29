@@ -10,6 +10,7 @@ import { card, btn, btnLight, input, meta } from "@/components/site-shell";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export const Route=createFileRoute("/model-test-exam/$eventId")({
+ validateSearch: (search: Record<string, unknown>) => ({ batch: search.batch === "boys" ? "boys" as const : "girls" as const }),
  head:()=>meta("Full Model Test","Timed MCQ and handwritten written examination."),
  component:()=> <RequireAuth><FullModelTest /></RequireAuth>,
 });
@@ -25,13 +26,13 @@ type WrittenFile={id:string;attempt_id:string;section:"cq"|"short";question_id:s
 type AttemptRow={id:string;status:string;exam_phase:"mcq"|"written"|"submitted";started_at:string;written_started_at:string|null;submitted_at:string|null;mcq_answers:Record<string,string>;selected_cq_ids:string[];selected_short_ids:string[];mcq_score:number;written_score:number|null;total_score:number|null;feedback:string};
 function fmt(seconds:number){return String(Math.floor(seconds/3600)).padStart(2,"0")+":"+String(Math.floor(seconds%3600/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");}
 function FullModelTest(){
- const {eventId}=Route.useParams();const {user}=useAuth();const qc=useQueryClient();
+ const {eventId}=Route.useParams();const {batch}=Route.useSearch();const {user}=useAuth();const qc=useQueryClient();
  const [track,setTrack]=useState("");const [mcqAnswers,setMcqAnswers]=useState<Record<string,string>>({});
  const [selectedCqs,setSelectedCqs]=useState<string[]>([]);const [selectedShorts,setSelectedShorts]=useState<string[]>([]);
  const [seconds,setSeconds]=useState<number|null>(null);const [busy,setBusy]=useState(false);const [transitioning,setTransitioning]=useState(false);
  const [pendingFiles,setPendingFiles]=useState<Record<string,File|null>>({});
  const event=useQuery({queryKey:["full-model-event",eventId],queryFn:async()=>{const {data,error}=await db.from("routine_events").select("id,subject,subject_bn,stage,sequence_no,duration_minutes,total_marks,mcq_required,cq_total,cq_attempt,short_total,short_attempt").eq("id",eventId).maybeSingle();if(error)throw error;if(!data)throw new Error("পরীক্ষাটি পাওয়া যায়নি।");return data as EventRow;}});
- const schedule=useQuery({queryKey:["full-model-live-schedule",eventId],queryFn:async()=>{const {data,error}=await db.from("live_exams").select("id,starts_at,ends_at,status,mcq_duration_minutes,written_duration_minutes,submission_grace_minutes").eq("routine_event_id",eventId).order("created_at",{ascending:false}).limit(1).maybeSingle();if(error)throw error;if(!data)throw new Error("এই Routine Test-এর Live Exam এখনো Schedule করা হয়নি।");return data as ScheduleRow;}});
+ const schedule=useQuery({queryKey:["full-model-live-schedule",eventId],queryFn:async()=>{const {data,error}=await db.from("live_exams").select("id,starts_at,ends_at,status,mcq_duration_minutes,written_duration_minutes,submission_grace_minutes").eq("routine_event_id",eventId).eq("batch",batch).order("created_at",{ascending:false}).limit(1).maybeSingle();if(error)throw error;if(!data)throw new Error("এই Routine Test-এর Live Exam এখনো Schedule করা হয়নি।");return data as ScheduleRow;}});
  const mcqQ=useQuery({queryKey:["full-model-mcqs",eventId,track],enabled:!!event.data&&(event.data.subject!=="religion"||!!track),queryFn:async()=>{let q=db.from("routine_event_mcqs").select("question_id,position,mcq_questions(id,question,options)").eq("routine_event_id",eventId);if(event.data?.subject==="religion")q=q.eq("religion_track",track);const {data,error}=await q.order("position");if(error)throw error;return (data??[]) as unknown as MCQRow[];}});
  const cqQ=useQuery({queryKey:["full-model-cqs",eventId,track],enabled:!!event.data&&(event.data.subject!=="religion"||!!track),queryFn:async()=>{let q=db.from("routine_event_cqs").select("cq_question_id,position,cq_questions(id,stem,parts)").eq("routine_event_id",eventId);if(event.data?.subject==="religion")q=q.eq("religion_track",track);const {data,error}=await q.order("position");if(error)throw error;return (data??[]) as unknown as CQRow[];}});
  const shortQ=useQuery({queryKey:["full-model-shorts",eventId],enabled:!!event.data,queryFn:async()=>{const {data,error}=await db.from("routine_event_short_questions").select("short_question_id,position,short_questions(id,question,marks)").eq("routine_event_id",eventId).order("position");if(error)throw error;return (data??[]) as unknown as ShortRow[];}});
