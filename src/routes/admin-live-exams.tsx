@@ -315,8 +315,7 @@ function AdminLiveExams() {
         : submissionsQuery.error ? <p role="alert" className="py-5 text-sm text-destructive">{submissionsQuery.error.message}</p>
         : !submissionsQuery.data?.length ? <p className="py-5 text-sm text-muted-foreground">এখনো কোনো Live Exam উত্তর জমা হয়নি।</p>
         : <div className="mt-4 space-y-4">{submissionsQuery.data.map(row => {
-          const draft = gradeDrafts[row.id] ?? { written: row.written_score == null ? "" : String(row.written_score), feedback: row.feedback ?? "" };
-          const maxWritten = Math.max(0, Number(row.event?.total_marks ?? 100) - row.mcqScore);
+          const draft = gradeDrafts[row.id] ?? { cq: "", short: "", feedback: row.feedback ?? "" };
           return <article key={row.id} className="rounded-xl border border-border/70 p-4">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div><h3 className="font-bold">{row.event?.subject_bn ?? "Routine Exam"} · Step {row.event?.stage ?? "—"} · Test {row.event?.sequence_no ?? "—"}</h3><p className="mt-1 break-all text-xs text-muted-foreground">Student: {row.studentName || row.user_id} · {row.status} · জমা: {row.submitted_at ? dateLabel(row.submitted_at) : "—"}</p></div>
