@@ -89,7 +89,7 @@ function AdminLiveExams() {
       return toast.error("ভবিষ্যতের সঠিক সময় নির্বাচন করো; এখনই শুরু করতে 'এখনই Live' চাপো।");
     }
     const duration = Math.max(1, selectedEvent.duration_minutes || 90);
-    const endsAt = new Date(startsAt.getTime() + duration * 60_000);
+    const endsAt = new Date(`${scheduledDate}T23:59:59+06:00`);
     setBusy(true);
     try {
       const payload = {
