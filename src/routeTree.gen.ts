@@ -130,8 +130,10 @@ export interface FileRoutesByFullPath {
   '/subjects/chapters/$chapterId': typeof SubjectsChaptersChapterIdRoute
   '/admin-routine': typeof AdminRoutineRoute
   '/admin-question-builder': typeof AdminQuestionBuilderRoute
+  '/admin-question-builder': typeof AdminQuestionBuilderRoute
   '/model-test-2027': typeof ModelTest2027Route
   '/model-test-event/$eventId': typeof ModelTestEventRoute
+  '/model-test-exam/$eventId': typeof ModelTestExamRoute
   '/model-test-exam/$eventId': typeof ModelTestExamRoute
 }
 export interface FileRoutesByTo {
@@ -151,8 +153,10 @@ export interface FileRoutesByTo {
   '/subjects/chapters': typeof SubjectsChaptersRouteWithChildren
   '/subjects/chapters/$chapterId': typeof SubjectsChaptersChapterIdRoute
   '/admin-routine': typeof AdminRoutineRoute
+  '/admin-question-builder': typeof AdminQuestionBuilderRoute
   '/model-test-2027': typeof ModelTest2027Route
   '/model-test-event/$eventId': typeof ModelTestEventRoute
+  '/model-test-exam/$eventId': typeof ModelTestExamRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -172,8 +176,10 @@ export interface FileRoutesById {
   '/subjects/chapters': typeof SubjectsChaptersRouteWithChildren
   '/subjects/chapters/$chapterId': typeof SubjectsChaptersChapterIdRoute
   '/admin-routine': typeof AdminRoutineRoute
+  '/admin-question-builder': typeof AdminQuestionBuilderRoute
   '/model-test-2027': typeof ModelTest2027Route
   '/model-test-event/$eventId': typeof ModelTestEventRoute
+  '/model-test-exam/$eventId': typeof ModelTestExamRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -183,6 +189,8 @@ export interface FileRouteTypes {
     | '/admin-routine'
     | '/model-test-2027'
     | '/model-test-event/$eventId'
+    | '/admin-question-builder'
+    | '/model-test-exam/$eventId'
     | '/cq-upload'
     | '/dashboard'
     | '/exams'
@@ -203,6 +211,8 @@ export interface FileRouteTypes {
     | '/admin-routine'
     | '/model-test-2027'
     | '/model-test-event/$eventId'
+    | '/admin-question-builder'
+    | '/model-test-exam/$eventId'
     | '/cq-upload'
     | '/dashboard'
     | '/exams'
@@ -223,6 +233,8 @@ export interface FileRouteTypes {
     | '/admin-routine'
     | '/model-test-2027'
     | '/model-test-event/$eventId'
+    | '/admin-question-builder'
+    | '/model-test-exam/$eventId'
     | '/cq-upload'
     | '/dashboard'
     | '/exams'
@@ -271,6 +283,8 @@ declare module '@tanstack/react-router' {
     '/admin-routine': { id: '/admin-routine'; path: '/admin-routine'; fullPath: '/admin-routine'; preLoaderRoute: typeof AdminRoutineRouteImport; parentRoute: typeof rootRouteImport }
     '/model-test-2027': { id: '/model-test-2027'; path: '/model-test-2027'; fullPath: '/model-test-2027'; preLoaderRoute: typeof ModelTest2027RouteImport; parentRoute: typeof rootRouteImport }
     '/model-test-event/$eventId': { id: '/model-test-event/$eventId'; path: '/model-test-event/$eventId'; fullPath: '/model-test-event/$eventId'; preLoaderRoute: typeof ModelTestEventRouteImport; parentRoute: typeof rootRouteImport }
+    '/admin-question-builder': { id: '/admin-question-builder'; path: '/admin-question-builder'; fullPath: '/admin-question-builder'; preLoaderRoute: typeof AdminQuestionBuilderRouteImport; parentRoute: typeof rootRouteImport }
+    '/model-test-exam/$eventId': { id: '/model-test-exam/$eventId'; path: '/model-test-exam/$eventId'; fullPath: '/model-test-exam/$eventId'; preLoaderRoute: typeof ModelTestExamRouteImport; parentRoute: typeof rootRouteImport }
     '/admin': {
       id: '/admin'
       path: '/admin'
@@ -399,8 +413,10 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
   AdminRoutineRoute: AdminRoutineRoute,
+  AdminQuestionBuilderRoute: AdminQuestionBuilderRoute,
   ModelTest2027Route: ModelTest2027Route,
   ModelTestEventRoute: ModelTestEventRoute,
+  ModelTestExamRoute: ModelTestExamRoute,
   CqUploadRoute: CqUploadRoute,
   DashboardRoute: DashboardRoute,
   ExamsRoute: ExamsRoute,
