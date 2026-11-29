@@ -323,16 +323,26 @@ function AdminLiveExams() {
             </div>
             <div className="mt-3 space-y-2">{row.cqs.map((q: any, index: number) => <div key={q.id} className="rounded-lg border border-border/60 p-3"><p className="text-xs font-extrabold text-primary">CQ {index + 1}</p><p className="mt-1 whitespace-pre-wrap text-sm">{q.stem}</p><p className="mt-1 text-xs text-muted-foreground">{q.parts?.map((part: string, i: number) => ["ক","খ","গ","ঘ"][i] + ". " + part).join(" · ")}</p></div>)}
               {row.shorts.map((q: any, index: number) => <div key={q.id} className="rounded-lg border border-border/60 p-3"><p className="text-xs font-extrabold text-primary">Short {index + 1}</p><p className="mt-1 text-sm">{q.question}</p></div>)}</div>
-            <div className="mt-3 flex flex-wrap gap-2">{row.files.map((file: any) => <a key={file.id} href={file.url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs font-bold text-primary hover:bg-secondary"><FileUp className="h-4 w-4"/>{file.section === "cq" ? "CQ" : "Short"} · {file.file_name}</a>)}</div>
-            <div className="mt-4 grid gap-3 sm:grid-cols-[150px_1fr]">
-              <label className="text-xs font-bold">Written Marks (max {maxWritten})
-                <input type="number" min={0} max={maxWritten} step="0.5" value={draft.written} onChange={e => setGradeDrafts(p => ({ ...p, [row.id]: { ...draft, written: e.target.value } }))} className={input + " mt-1"}/>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">{row.files.map((file: any) => {
+              const cqIndex = row.cqs.findIndex((q: any) => q.id === file.question_id);
+              const label = file.section === "cq" ? "CQ " + (cqIndex + 1) : "Short answer sheet";
+              return <a key={file.id} href={file.url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl border border-border p-2 hover:bg-secondary">
+                {file.content_type?.startsWith("image/") ? <img src={file.url} alt={label + " answer sheet"} className="max-h-72 w-full rounded-lg object-contain"/> : <div className="flex min-h-24 items-center gap-2 text-xs font-bold text-primary"><FileUp className="h-5 w-5"/>{label} · PDF খুলুন</div>}
+                <p className="mt-2 break-all text-xs font-semibold text-primary">{label} · {file.file_name}</p>
+              </a>;
+            })}</div>
+            <div className="mt-4 grid gap-3 sm:grid-cols-3">
+              <label className="text-xs font-bold">CQ Marks (max {row.event?.cq_marks ?? 0})
+                <input type="number" min={0} max={row.event?.cq_marks ?? 0} step="0.5" value={draft.cq} onChange={e => setGradeDrafts(p => ({ ...p, [row.id]: { ...draft, cq: e.target.value } }))} className={input + " mt-1"}/>
+              </label>
+              <label className="text-xs font-bold">Short Marks (max {row.event?.short_marks ?? 0})
+                <input type="number" min={0} max={row.event?.short_marks ?? 0} step="0.5" value={draft.short} onChange={e => setGradeDrafts(p => ({ ...p, [row.id]: { ...draft, short: e.target.value } }))} className={input + " mt-1"}/>
               </label>
               <label className="text-xs font-bold">Teacher Feedback
                 <textarea rows={2} value={draft.feedback} onChange={e => setGradeDrafts(p => ({ ...p, [row.id]: { ...draft, feedback: e.target.value } }))} className={input + " mt-1"}/>
               </label>
             </div>
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2"><p className="text-xs text-muted-foreground">Final Total = MCQ {row.mcqScore} + Written {draft.written || "—"}</p><button type="button" disabled={busy} onClick={() => void saveWrittenGrade(row)} className={btn}>Save & Publish Result</button></div>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2"><p className="text-xs text-muted-foreground">Final Total = MCQ {row.mcqScore} + CQ {draft.cq || "—"} + Short {draft.short || "—"}</p><button type="button" disabled={busy} onClick={() => void saveWrittenGrade(row)} className={btn}>Save & Publish Result</button></div>
           </article>;
         })}</div>}
       </section>
