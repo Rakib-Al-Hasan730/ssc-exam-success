@@ -49,7 +49,7 @@ function AdminLiveExams() {
         .from("exam_programs").select("id,is_published").eq("slug", UDVASH_PROGRAM.slug).maybeSingle();
       if (programError) throw programError;
       if (!program) throw new Error("SSC Model Test 2027 Program পাওয়া যায়নি।");
-      const { data, error } = await supabase.from("routine_events")
+      const { data, error } = await db.from("routine_events")
         .select("id,stage,sequence_no,girls_exam_date,boys_exam_date,subject,subject_bn,duration_minutes,total_marks,status,mcq_required,cq_total,short_total")
         .eq("program_id", program.id).order("stage").order("sequence_no");
       if (error) throw error;
@@ -60,7 +60,7 @@ function AdminLiveExams() {
   const schedulesQuery = useQuery({
     queryKey: ["admin-live-schedules"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("live_exams")
+      const { data, error } = await db.from("live_exams")
         .select("id,routine_event_id,batch,title,starts_at,ends_at,status,duration_minutes,subject,mcq_duration_minutes,written_duration_minutes,submission_grace_minutes")
         .not("routine_event_id", "is", null).order("starts_at", { ascending: false }).limit(200);
       if (error) throw error;
@@ -73,9 +73,9 @@ function AdminLiveExams() {
     enabled: !!eventId,
     queryFn: async () => {
       const [mcqs, cqs, shorts] = await Promise.all([
-        supabase.from("routine_event_mcqs").select("id", { count: "exact", head: true }).eq("routine_event_id", eventId),
-        supabase.from("routine_event_cqs").select("id", { count: "exact", head: true }).eq("routine_event_id", eventId),
-        supabase.from("routine_event_short_questions").select("id", { count: "exact", head: true }).eq("routine_event_id", eventId),
+        db.from("routine_event_mcqs").select("id", { count: "exact", head: true }).eq("routine_event_id", eventId),
+        db.from("routine_event_cqs").select("id", { count: "exact", head: true }).eq("routine_event_id", eventId),
+        db.from("routine_event_short_questions").select("id", { count: "exact", head: true }).eq("routine_event_id", eventId),
       ]);
       const error = mcqs.error ?? cqs.error ?? shorts.error;
       if (error) throw error;
@@ -90,14 +90,14 @@ function AdminLiveExams() {
         .select("id,routine_event_id,user_id,status,started_at,submitted_at,mcq_answers,selected_cq_ids,selected_short_ids,mcq_score,written_score,total_score,feedback")
         .in("status", ["submitted", "graded"]).order("submitted_at", { ascending: false }).limit(100);
       if (attemptError) throw attemptError;
-      const rows = attempts ?? [];
+      const rows: any[] = attempts ?? [];
       if (!rows.length) return [];
       const eventIds = [...new Set(rows.map(row => row.routine_event_id))];
       const cqIds = [...new Set(rows.flatMap(row => row.selected_cq_ids ?? []))];
       const shortIds = [...new Set(rows.flatMap(row => row.selected_short_ids ?? []))];
       const mcqIds = [...new Set(rows.flatMap(row => Object.keys(row.mcq_answers ?? {})))];
       const [eventRows, fileRows, cqRows, shortRows, answerRows] = await Promise.all([
-        db.from("routine_events").select("id,subject_bn,stage,sequence_no,total_marks,mcq_marks,cq_marks,short_marks").in("id", eventIds),
+        db.from("routine_events").select("id,subject_bn,stage,sequence_no,total_marks,mcq_required,mcq_marks,cq_marks,short_marks").in("id", eventIds),
         db.from("routine_exam_written_files").select("id,attempt_id,section,question_id,bucket_id,object_path,file_name,content_type").in("attempt_id", rows.map(row => row.id)),
         cqIds.length ? db.from("cq_questions").select("id,stem,parts").in("id", cqIds) : Promise.resolve({ data: [], error: null }),
         shortIds.length ? db.from("short_questions").select("id,question,marks").in("id", shortIds) : Promise.resolve({ data: [], error: null }),
@@ -105,16 +105,16 @@ function AdminLiveExams() {
       ]);
       const failure = eventRows.error ?? fileRows.error ?? cqRows.error ?? shortRows.error ?? answerRows.error;
       if (failure) throw failure;
-      const eventMap = new Map((eventRows.data ?? []).map(row => [row.id, row]));
-      const cqMap = new Map((cqRows.data ?? []).map(row => [row.id, row]));
-      const shortMap = new Map((shortRows.data ?? []).map(row => [row.id, row]));
-      const keyMap = new Map((answerRows.data ?? []).map(row => [row.question_id, row.correct]));
-      const signedFiles = await Promise.all((fileRows.data ?? []).map(async file => {
+      const eventMap = new Map<string, any>((eventRows.data ?? []).map((row: any) => [row.id, row]));
+      const cqMap = new Map<string, any>((cqRows.data ?? []).map((row: any) => [row.id, row]));
+      const shortMap = new Map<string, any>((shortRows.data ?? []).map((row: any) => [row.id, row]));
+      const keyMap = new Map<string, number>((answerRows.data ?? []).map((row: any) => [row.question_id, row.correct]));
+      const signedFiles = await Promise.all((fileRows.data ?? []).map(async (file: any) => {
         const { data, error } = await supabase.storage.from(file.bucket_id).createSignedUrl(file.object_path, 3600);
         if (error) throw error;
         return { ...file, url: data.signedUrl };
       }));
-      return rows.map(row => {
+      return rows.map((row: any) => {
         const correct = Object.entries(row.mcq_answers ?? {}).filter(([id, value]) => keyMap.get(id) === Number(value)).length;
         const answered = Object.keys(row.mcq_answers ?? {}).length;
         const event = eventMap.get(row.routine_event_id);
@@ -122,9 +122,9 @@ function AdminLiveExams() {
           ? Math.round((correct * event.mcq_marks / event.mcq_required) * 100) / 100 : 0;
         return {
           ...row, event, correct, answered, mcqScore,
-          cqs: (row.selected_cq_ids ?? []).map(id => cqMap.get(id)).filter(Boolean),
-          shorts: (row.selected_short_ids ?? []).map(id => shortMap.get(id)).filter(Boolean),
-          files: signedFiles.filter(file => file.attempt_id === row.id),
+          cqs: (row.selected_cq_ids ?? []).map((id: string) => cqMap.get(id)).filter(Boolean),
+          shorts: (row.selected_short_ids ?? []).map((id: string) => shortMap.get(id)).filter(Boolean),
+          files: signedFiles.filter((file: any) => file.attempt_id === row.id),
         };
       });
     },
@@ -135,7 +135,7 @@ function AdminLiveExams() {
     const written = Number(draft.written);
     const maxWritten = Math.max(0, Number(row.event?.total_marks ?? 100) - row.mcqScore);
     if (!draft.written.trim() || !Number.isFinite(written) || written < 0 || written > maxWritten) {
-      return toast.error("Written নম্বর ০ থেকে " + maxWritten + "-এর মধ্যে দাও।");
+      return void toast.error("Written নম্বর ০ থেকে " + maxWritten + "-এর মধ্যে দাও।");
     }
     const total = Math.round((row.mcqScore + written) * 100) / 100;
     setBusy(true);
@@ -144,7 +144,7 @@ function AdminLiveExams() {
       total_score: total, feedback: draft.feedback, graded_at: new Date().toISOString(),
     }).eq("id", row.id);
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) return void toast.error(error.message);
     toast.success("নম্বর Save ও Publish হয়েছে।");
     await qc.invalidateQueries({ queryKey: ["admin-routine-live-submissions"] });
     await qc.invalidateQueries({ queryKey: ["routine-live-exams"] });
@@ -174,20 +174,20 @@ function AdminLiveExams() {
   };
 
   const saveSchedule = async (goLiveNow: boolean) => {
-    if (!selectedEvent || !user?.id) return toast.error("প্রথমে Routine Test নির্বাচন করো।");
+    if (!selectedEvent || !user?.id) return void toast.error("প্রথমে Routine Test নির্বাচন করো।");
     if (!eventsQuery.data?.programPublished || selectedEvent.status !== "published") {
       return toast.error("আগে Program এবং Routine Test Publish করো।");
     }
-    if (!scheduledDate) return toast.error("নির্বাচিত ব্যাচের Routine Date নেই।");
-    if (mcqMinutes < 1 || writtenMinutes < 1 || mcqMinutes + writtenMinutes !== (selectedEvent.duration_minutes || 90) || graceMinutes < 0 || graceMinutes > 30) return toast.error("MCQ + Written সময় Routine-এর মোট সময়ের সমান হতে হবে; Grace ০–৩০ মিনিট রাখো।");
+    if (!scheduledDate) return void toast.error("নির্বাচিত ব্যাচের Routine Date নেই।");
+    if (mcqMinutes < 1 || writtenMinutes < 1 || mcqMinutes + writtenMinutes !== (selectedEvent.duration_minutes || 90) || graceMinutes < 0 || graceMinutes > 30) return void toast.error("MCQ + Written সময় Routine-এর মোট সময়ের সমান হতে হবে; Grace ০–৩০ মিনিট রাখো।");
     const counts = questionCountsQuery.data;
-    if (!counts) return toast.error("Question count যাচাই হচ্ছে; একটু পরে আবার চেষ্টা করো।");
+    if (!counts) return void toast.error("Question count যাচাই হচ্ছে; একটু পরে আবার চেষ্টা করো।");
     if (counts.mcq !== selectedEvent.mcq_required || counts.cq !== selectedEvent.cq_total || counts.short !== selectedEvent.short_total) {
-      return toast.error(`প্রশ্নসংখ্যা মিলছে না। প্রয়োজন: MCQ ${selectedEvent.mcq_required}, CQ ${selectedEvent.cq_total}, Short ${selectedEvent.short_total}; যুক্ত আছে: MCQ ${counts.mcq}, CQ ${counts.cq}, Short ${counts.short}।`);
+      return void toast.error(`প্রশ্নসংখ্যা মিলছে না। প্রয়োজন: MCQ ${selectedEvent.mcq_required}, CQ ${selectedEvent.cq_total}, Short ${selectedEvent.short_total}; যুক্ত আছে: MCQ ${counts.mcq}, CQ ${counts.cq}, Short ${counts.short}।`);
     }
     const today = todayInDhaka();
     if (goLiveNow && scheduledDate !== today) {
-      return toast.error("এখনই Live করতে হলে নির্বাচিত ব্যাচের Routine Date আজ হতে হবে।");
+      return void toast.error("এখনই Live করতে হলে নির্বাচিত ব্যাচের Routine Date আজ হতে হবে।");
     }
     const startsAt = goLiveNow ? new Date() : new Date(`${scheduledDate}T${startTime}:00+06:00`);
     if (!Number.isFinite(startsAt.getTime()) || (!goLiveNow && startsAt.getTime() <= Date.now())) {
@@ -213,12 +213,12 @@ function AdminLiveExams() {
         routine_event_id: selectedEvent.id,
         batch,
       };
-      const { data: existing, error: lookupError } = await supabase.from("live_exams")
+      const { data: existing, error: lookupError } = await db.from("live_exams")
         .select("id").eq("routine_event_id", selectedEvent.id).eq("batch", batch).maybeSingle();
       if (lookupError) throw lookupError;
       const result = existing
-        ? await supabase.from("live_exams").update(payload).eq("id", existing.id).select("id").single()
-        : await supabase.from("live_exams").insert(payload).select("id").single();
+        ? await db.from("live_exams").update(payload).eq("id", existing.id).select("id").single()
+        : await db.from("live_exams").insert(payload).select("id").single();
       if (result.error) throw result.error;
       toast.success(goLiveNow ? "পরীক্ষা এখন Live হয়েছে।" : "Routine অনুযায়ী Live Exam Schedule Publish হয়েছে।");
       await refresh();
@@ -231,7 +231,7 @@ function AdminLiveExams() {
 
   const cancelSchedule = async (id: string) => {
     setBusy(true);
-    const { error } = await supabase.from("live_exams").update({ status: "cancelled" }).eq("id", id);
+    const { error } = await db.from("live_exams").update({ status: "cancelled" }).eq("id", id);
     setBusy(false);
     if (error) return toast.error(error.message);
     toast.success("Live Exam বাতিল করা হয়েছে।");
@@ -321,8 +321,8 @@ function AdminLiveExams() {
               <div className="rounded-lg bg-muted/40 p-3"><p className="text-xs text-muted-foreground">Total Marks</p><p className="text-lg font-extrabold">{row.event?.total_marks ?? "—"}</p></div>
               <div className="rounded-lg bg-muted/40 p-3"><p className="text-xs text-muted-foreground">Written Questions</p><p className="text-lg font-extrabold">{row.cqs.length} CQ · {row.shorts.length} Short</p></div>
             </div>
-            <div className="mt-3 space-y-2">{row.cqs.map((q, index) => <div key={q.id} className="rounded-lg border border-border/60 p-3"><p className="text-xs font-extrabold text-primary">CQ {index + 1}</p><p className="mt-1 whitespace-pre-wrap text-sm">{q.stem}</p><p className="mt-1 text-xs text-muted-foreground">{q.parts?.map((part, i) => ["ক","খ","গ","ঘ"][i] + ". " + part).join(" · ")}</p></div>)}
-              {row.shorts.map((q, index) => <div key={q.id} className="rounded-lg border border-border/60 p-3"><p className="text-xs font-extrabold text-primary">Short {index + 1}</p><p className="mt-1 text-sm">{q.question}</p></div>)}</div>
+            <div className="mt-3 space-y-2">{row.cqs.map((q: any, index: number) => <div key={q.id} className="rounded-lg border border-border/60 p-3"><p className="text-xs font-extrabold text-primary">CQ {index + 1}</p><p className="mt-1 whitespace-pre-wrap text-sm">{q.stem}</p><p className="mt-1 text-xs text-muted-foreground">{q.parts?.map((part: string, i: number) => ["ক","খ","গ","ঘ"][i] + ". " + part).join(" · ")}</p></div>)}
+              {row.shorts.map((q: any, index: number) => <div key={q.id} className="rounded-lg border border-border/60 p-3"><p className="text-xs font-extrabold text-primary">Short {index + 1}</p><p className="mt-1 text-sm">{q.question}</p></div>)}</div>
             <div className="mt-3 flex flex-wrap gap-2">{row.files.map(file => <a key={file.id} href={file.url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs font-bold text-primary hover:bg-secondary"><FileUp className="h-4 w-4"/>{file.section === "cq" ? "CQ" : "Short"} · {file.file_name}</a>)}</div>
             <div className="mt-4 grid gap-3 sm:grid-cols-[150px_1fr]">
               <label className="text-xs font-bold">Written Marks (max {maxWritten})
