@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import type { PointerEvent } from "react";
 
 type Point = { x: number; y: number };
 export type AnswerStroke = {
@@ -12,7 +13,7 @@ type Props = {
   src: string;
   fileName: string;
   initialStrokes?: AnswerStroke[] | null;
-  onDraftChange: (strokes: AnswerStroke[]) => void;
+  onDraftChange: (strokes: AnswerStroke[]) => void | Promise<void>;
   onSave: (file: File) => void;
   saving?: boolean;
 };
@@ -29,6 +30,7 @@ export function AnswerSheetAnnotator({ src, fileName, initialStrokes, onDraftCha
   const [tool, setTool] = useState<AnswerStroke["tool"]>("pen");
   const [color, setColor] = useState("#dc2626");
   const [width, setWidth] = useState(5);
+  const [draftStatus, setDraftStatus] = useState<"saving" | "saved" | "error">("saved");
 
   useEffect(() => {
     setStrokes(Array.isArray(initialStrokes) ? initialStrokes : []);
@@ -36,7 +38,10 @@ export function AnswerSheetAnnotator({ src, fileName, initialStrokes, onDraftCha
   }, [src, initialStrokes]);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => onDraftChange(strokes), 700);
+    setDraftStatus("saving");
+    const timer = window.setTimeout(() => {
+      void Promise.resolve(onDraftChange(strokes)).then(() => setDraftStatus("saved")).catch(() => setDraftStatus("error"));
+    }, 700);
     return () => window.clearTimeout(timer);
   }, [strokes, onDraftChange]);
 
@@ -63,7 +68,7 @@ export function AnswerSheetAnnotator({ src, fileName, initialStrokes, onDraftCha
     }
   }, [strokes, activeStroke, size]);
 
-  const pointFromEvent = (event: React.PointerEvent<HTMLCanvasElement>): Point => {
+  const pointFromEvent = (event: PointerEvent<HTMLCanvasElement>): Point => {
     const rect = event.currentTarget.getBoundingClientRect();
     return {
       x: ((event.clientX - rect.left) / rect.width) * size.width,
@@ -71,14 +76,14 @@ export function AnswerSheetAnnotator({ src, fileName, initialStrokes, onDraftCha
     };
   };
 
-  const beginStroke = (event: React.PointerEvent<HTMLCanvasElement>) => {
+  const beginStroke = (event: PointerEvent<HTMLCanvasElement>) => {
     if (saving) return;
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
     setActiveStroke({ tool, color, width, points: [pointFromEvent(event)] });
   };
 
-  const moveStroke = (event: React.PointerEvent<HTMLCanvasElement>) => {
+  const moveStroke = (event: PointerEvent<HTMLCanvasElement>) => {
     if (!activeStroke) return;
     event.preventDefault();
     const point = pointFromEvent(event);
@@ -136,7 +141,7 @@ export function AnswerSheetAnnotator({ src, fileName, initialStrokes, onDraftCha
       <div className="mb-3 flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-1.5">{COLORS.map(value => <button key={value} type="button" aria-label={"Pen color " + value} onClick={() => { setColor(value); setTool("pen"); }} className={"h-7 w-7 rounded-full border-2 " + (color === value ? "border-foreground ring-2 ring-primary/30" : "border-white")} style={{ backgroundColor: value }}/>)}</div>
         <label className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">Pen size <input type="range" min={2} max={18} value={width} onChange={event => setWidth(Number(event.target.value))}/><span>{width}px</span></label>
-        <span className="text-[11px] text-muted-foreground">চিহ্নগুলো স্বয়ংক্রিয়ভাবে Draft হিসেবে Save হবে।</span>
+        <span className="text-[11px] text-muted-foreground">{draftStatus === "saving" ? "Draft save হচ্ছে…" : draftStatus === "saved" ? "Draft auto-saved ✓" : "Draft save হয়নি — আবার চেষ্টা করো"}</span>
       </div>
       <div className="relative mx-auto max-h-[72vh] w-full overflow-auto rounded-lg bg-white shadow-inner">
         <div className="relative mx-auto w-full" style={{ aspectRatio: size.width + " / " + size.height }}>
