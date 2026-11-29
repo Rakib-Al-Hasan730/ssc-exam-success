@@ -176,7 +176,7 @@ function AdminLiveExams() {
   const saveSchedule = async (goLiveNow: boolean) => {
     if (!selectedEvent || !user?.id) return void toast.error("প্রথমে Routine Test নির্বাচন করো।");
     if (!eventsQuery.data?.programPublished || selectedEvent.status !== "published") {
-      return toast.error("আগে Program এবং Routine Test Publish করো।");
+      return void toast.error("আগে Program এবং Routine Test Publish করো।");
     }
     if (!scheduledDate) return void toast.error("নির্বাচিত ব্যাচের Routine Date নেই।");
     if (mcqMinutes < 1 || writtenMinutes < 1 || mcqMinutes + writtenMinutes !== (selectedEvent.duration_minutes || 90) || graceMinutes < 0 || graceMinutes > 30) return void toast.error("MCQ + Written সময় Routine-এর মোট সময়ের সমান হতে হবে; Grace ০–৩০ মিনিট রাখো।");
@@ -191,7 +191,7 @@ function AdminLiveExams() {
     }
     const startsAt = goLiveNow ? new Date() : new Date(`${scheduledDate}T${startTime}:00+06:00`);
     if (!Number.isFinite(startsAt.getTime()) || (!goLiveNow && startsAt.getTime() <= Date.now())) {
-      return toast.error("ভবিষ্যতের সঠিক সময় নির্বাচন করো; এখনই শুরু করতে 'এখনই Live' চাপো।");
+      return void toast.error("ভবিষ্যতের সঠিক সময় নির্বাচন করো; এখনই শুরু করতে 'এখনই Live' চাপো।");
     }
     const duration = Math.max(1, selectedEvent.duration_minutes || 90);
     const endsAt = new Date(`${scheduledDate}T23:59:59+06:00`);
@@ -233,7 +233,7 @@ function AdminLiveExams() {
     setBusy(true);
     const { error } = await db.from("live_exams").update({ status: "cancelled" }).eq("id", id);
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) return void toast.error(error.message);
     toast.success("Live Exam বাতিল করা হয়েছে।");
     await refresh();
   };
