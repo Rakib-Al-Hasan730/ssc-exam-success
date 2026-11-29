@@ -111,6 +111,9 @@ grant select on public.routine_exam_attempts to authenticated;
 grant insert (routine_event_id, user_id) on public.routine_exam_attempts to authenticated;
 grant update (mcq_answers, cq_answers, short_answers, selected_cq_ids, selected_short_ids, status, submitted_at) on public.routine_exam_attempts to authenticated;
 
+create schema if not exists private;
+revoke all on schema private from public;
+
 create or replace function private.guard_routine_exam_attempt()
 returns trigger
 language plpgsql
