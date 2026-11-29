@@ -3,7 +3,7 @@ import type { PointerEvent } from "react";
 
 type Point = { x: number; y: number };
 export type AnswerStroke = {
-  tool: "pen" | "highlighter" | "eraser";
+  tool: "pen" | "marker" | "highlighter" | "eraser";
   color: string;
   width: number;
   points: Point[];
@@ -57,7 +57,7 @@ export function AnswerSheetAnnotator({ src, fileName, initialStrokes, onDraftCha
       context.globalCompositeOperation = stroke.tool === "eraser" ? "destination-out" : "source-over";
       context.globalAlpha = stroke.tool === "highlighter" ? 0.28 : 1;
       context.strokeStyle = stroke.tool === "highlighter" ? "#facc15" : stroke.color;
-      context.lineWidth = stroke.tool === "highlighter" ? Math.max(14, stroke.width * 3) : stroke.width;
+      context.lineWidth = stroke.tool === "highlighter" ? Math.max(14, stroke.width * 3) : stroke.tool === "marker" ? Math.max(10, stroke.width * 2.2) : stroke.width;
       context.lineCap = "round";
       context.lineJoin = "round";
       context.beginPath();
@@ -136,6 +136,7 @@ export function AnswerSheetAnnotator({ src, fileName, initialStrokes, onDraftCha
     <section className="mt-3 overflow-hidden rounded-xl border border-primary/30 bg-muted/20 p-2 sm:p-3">
       <div className="mb-2 flex flex-wrap items-center gap-2">
         <button type="button" aria-pressed={tool === "pen"} onClick={() => setTool("pen")} className={tool === "pen" ? "rounded-lg bg-primary px-3 py-2 text-xs font-bold text-primary-foreground" : "rounded-lg border border-border bg-background px-3 py-2 text-xs font-bold"}>Pen</button>
+        <button type="button" aria-pressed={tool === "marker"} onClick={() => setTool("marker")} className={tool === "marker" ? "rounded-lg bg-primary px-3 py-2 text-xs font-bold text-primary-foreground" : "rounded-lg border border-border bg-background px-3 py-2 text-xs font-bold"}>Marker</button>
         <button type="button" aria-pressed={tool === "highlighter"} onClick={() => setTool("highlighter")} className={tool === "highlighter" ? "rounded-lg bg-primary px-3 py-2 text-xs font-bold text-primary-foreground" : "rounded-lg border border-border bg-background px-3 py-2 text-xs font-bold"}>Highlighter</button>
         <button type="button" aria-pressed={tool === "eraser"} onClick={() => setTool("eraser")} className={tool === "eraser" ? "rounded-lg bg-primary px-3 py-2 text-xs font-bold text-primary-foreground" : "rounded-lg border border-border bg-background px-3 py-2 text-xs font-bold"}>Eraser</button>
         <span className="mx-1 h-6 border-l border-border"/>
