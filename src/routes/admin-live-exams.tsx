@@ -175,6 +175,10 @@ function AdminLiveExams() {
         await supabase.storage.from("routine-exam-answers").remove([path]);
         throw error;
       }
+      if (fileRow.review_object_path) {
+        const cleanup = await supabase.storage.from("routine-exam-answers").remove([fileRow.review_object_path]);
+        if (cleanup.error) toast.warning("নতুন চিহ্নিত খাতা Save হয়েছে; আগের review copy Storage থেকে মুছতে পারেনি।");
+      }
       toast.success("শিক্ষকের চিহ্নিত খাতা শিক্ষার্থীর জন্য সংরক্ষিত হয়েছে।");
       await qc.invalidateQueries({ queryKey: ["admin-routine-live-submissions"] });
     } catch (error) {
