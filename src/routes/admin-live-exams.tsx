@@ -102,10 +102,10 @@ function AdminLiveExams() {
       const shortIds = [...new Set(rows.flatMap(row => row.selected_short_ids ?? []))];
       const mcqIds = [...new Set(rows.flatMap(row => Object.keys(row.mcq_answers ?? {})))];
       const userIds = [...new Set(rows.map(row => row.user_id))];
-      const [eventRows, fileRows, cqRows, shortRows, answerRows, profileRows, cqOrderRows, shortOrderRows, shortAnswerRows] = await Promise.all([
+      const [eventRows, fileRows, cqRows, cqAnswerRows, shortRows, answerRows, profileRows, cqOrderRows, shortOrderRows, shortAnswerRows] = await Promise.all([
         db.from("routine_events").select("id,subject_bn,stage,sequence_no,total_marks,mcq_required,cq_attempt,short_attempt,mcq_marks,cq_marks,short_marks,short_attempt").in("id", eventIds),
         db.from("routine_exam_written_files").select("id,attempt_id,section,question_id,bucket_id,object_path,file_name,content_type,review_object_path,review_file_name,review_content_type,reviewed_at,review_annotations").in("attempt_id", rows.map(row => row.id)),
-        cqIds.length ? db.from("cq_questions").select("id,stem,parts,solution").in("id", cqIds) : Promise.resolve({ data: [], error: null }),
+        cqIds.length ? db.from("cq_questions").select("id,stem,parts").in("id", cqIds) : Promise.resolve({ data: [], error: null }),\n        cqIds.length ? db.from("cq_question_answers").select("question_id,answer").in("question_id", cqIds) : Promise.resolve({ data: [], error: null }),
         shortIds.length ? db.from("short_questions").select("id,question,marks").in("id", shortIds) : Promise.resolve({ data: [], error: null }),
         mcqIds.length ? db.from("mcq_answers").select("question_id,correct").in("question_id", mcqIds) : Promise.resolve({ data: [], error: null }),
         userIds.length ? db.from("profiles").select("id,full_name").in("id", userIds) : Promise.resolve({ data: [], error: null }),
@@ -113,10 +113,10 @@ function AdminLiveExams() {
         db.from("routine_event_short_questions").select("routine_event_id,short_question_id,position").in("routine_event_id", eventIds),
         shortIds.length ? db.from("short_question_answers").select("question_id,answer").in("question_id", shortIds) : Promise.resolve({ data: [], error: null }),
       ]);
-      const failure = eventRows.error ?? fileRows.error ?? cqRows.error ?? shortRows.error ?? answerRows.error ?? profileRows.error ?? cqOrderRows.error ?? shortOrderRows.error ?? shortAnswerRows.error;
+      const failure = eventRows.error ?? fileRows.error ?? cqRows.error ?? cqAnswerRows.error ?? shortRows.error ?? answerRows.error ?? profileRows.error ?? cqOrderRows.error ?? shortOrderRows.error ?? shortAnswerRows.error;
       if (failure) throw failure;
       const eventMap = new Map<string, any>((eventRows.data ?? []).map((row: any) => [row.id, row]));
-      const cqMap = new Map<string, any>((cqRows.data ?? []).map((row: any) => [row.id, row]));
+      const cqAnswerMap = new Map<string, string>((cqAnswerRows.data ?? []).map((row: any) => [row.question_id, row.answer]));\n      const cqMap = new Map<string, any>((cqRows.data ?? []).map((row: any) => [row.id, { ...row, solution: cqAnswerMap.get(row.id) ?? "" }]));
       const shortAnswerMap = new Map<string, string>((shortAnswerRows.data ?? []).map((row: any) => [row.question_id, row.answer]));
       const shortMap = new Map<string, any>((shortRows.data ?? []).map((row: any) => [row.id, { ...row, answer: shortAnswerMap.get(row.id) ?? "" }]));
       const keyMap = new Map<string, number>((answerRows.data ?? []).map((row: any) => [row.question_id, row.correct]));
