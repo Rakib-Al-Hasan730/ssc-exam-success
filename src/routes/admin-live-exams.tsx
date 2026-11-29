@@ -44,7 +44,7 @@ function AdminLiveExams() {
   const [busy, setBusy] = useState(false);
   const [gradeDrafts, setGradeDrafts] = useState<Record<string, { marks: Record<string,string>; feedback: string }>>({});
   const [editingFileId, setEditingFileId] = useState<string | null>(null);
-  const [savingReviewFileId, setSavingReviewFileId] = useState<string | null>(null);
+  const [savingReviewFileId, setSavingReviewFileId] = useState<string | null>(null);\n  const [selectedReviewId, setSelectedReviewId] = useState<string | null>(null);
 
   const eventsQuery = useQuery({
     queryKey: ["admin-live-routine-events"],
@@ -101,21 +101,21 @@ function AdminLiveExams() {
       const shortIds = [...new Set(rows.flatMap(row => row.selected_short_ids ?? []))];
       const mcqIds = [...new Set(rows.flatMap(row => Object.keys(row.mcq_answers ?? {})))];
       const userIds = [...new Set(rows.map(row => row.user_id))];
-      const [eventRows, fileRows, cqRows, shortRows, answerRows, profileRows, cqOrderRows, shortOrderRows] = await Promise.all([
+      const [eventRows, fileRows, cqRows, shortRows, answerRows, profileRows, cqOrderRows, shortOrderRows, shortAnswerRows] = await Promise.all([
         db.from("routine_events").select("id,subject_bn,stage,sequence_no,total_marks,mcq_required,cq_attempt,short_attempt,mcq_marks,cq_marks,short_marks,short_attempt").in("id", eventIds),
         db.from("routine_exam_written_files").select("id,attempt_id,section,question_id,bucket_id,object_path,file_name,content_type,review_object_path,review_file_name,review_content_type,reviewed_at,review_annotations").in("attempt_id", rows.map(row => row.id)),
-        cqIds.length ? db.from("cq_questions").select("id,stem,parts").in("id", cqIds) : Promise.resolve({ data: [], error: null }),
+        cqIds.length ? db.from("cq_questions").select("id,stem,parts,solution").in("id", cqIds) : Promise.resolve({ data: [], error: null }),
         shortIds.length ? db.from("short_questions").select("id,question,marks").in("id", shortIds) : Promise.resolve({ data: [], error: null }),
         mcqIds.length ? db.from("mcq_answers").select("question_id,correct").in("question_id", mcqIds) : Promise.resolve({ data: [], error: null }),
         userIds.length ? db.from("profiles").select("id,full_name").in("id", userIds) : Promise.resolve({ data: [], error: null }),
         db.from("routine_event_cqs").select("routine_event_id,cq_question_id,position").in("routine_event_id", eventIds),
-        db.from("routine_event_short_questions").select("routine_event_id,short_question_id,position").in("routine_event_id", eventIds),
+        db.from("routine_event_short_questions").select("routine_event_id,short_question_id,position").in("routine_event_id", eventIds),\n        shortIds.length ? db.from("short_question_answers").select("question_id,answer").in("question_id", shortIds) : Promise.resolve({ data: [], error: null }),
       ]);
-      const failure = eventRows.error ?? fileRows.error ?? cqRows.error ?? shortRows.error ?? answerRows.error ?? profileRows.error ?? cqOrderRows.error ?? shortOrderRows.error;
+      const failure = eventRows.error ?? fileRows.error ?? cqRows.error ?? shortRows.error ?? answerRows.error ?? profileRows.error ?? cqOrderRows.error ?? shortOrderRows.error ?? shortAnswerRows.error;
       if (failure) throw failure;
       const eventMap = new Map<string, any>((eventRows.data ?? []).map((row: any) => [row.id, row]));
       const cqMap = new Map<string, any>((cqRows.data ?? []).map((row: any) => [row.id, row]));
-      const shortMap = new Map<string, any>((shortRows.data ?? []).map((row: any) => [row.id, row]));
+      const shortAnswerMap = new Map<string, string>((shortAnswerRows.data ?? []).map((row: any) => [row.question_id, row.answer]));\n      const shortMap = new Map<string, any>((shortRows.data ?? []).map((row: any) => [row.id, { ...row, answer: shortAnswerMap.get(row.id) ?? "" }]));
       const keyMap = new Map<string, number>((answerRows.data ?? []).map((row: any) => [row.question_id, row.correct]));
       const profileMap = new Map<string, string>((profileRows.data ?? []).map((row: any) => [row.id, row.full_name]));
       const cqPositionMap = new Map<string, number>((cqOrderRows.data ?? []).map((row: any) => [row.routine_event_id + ":" + row.cq_question_id, row.position]));
@@ -440,7 +440,7 @@ function AdminLiveExams() {
         {submissionsQuery.isLoading ? <p className="py-5 text-sm text-muted-foreground">Submission লোড হচ্ছে…</p>
         : submissionsQuery.error ? <p role="alert" className="py-5 text-sm text-destructive">{submissionsQuery.error.message}</p>
         : !submissionsQuery.data?.length ? <p className="py-5 text-sm text-muted-foreground">এখনো কোনো Live Exam উত্তর জমা হয়নি।</p>
-        : <div className="mt-4 space-y-4">{submissionsQuery.data.map(row => {
+        : selectedReviewId ? <div className="mt-4 space-y-4"><button type="button" onClick={() => setSelectedReviewId(null)} className={btnLight}>← শিক্ষার্থীদের তালিকায় ফিরে যাও</button>{submissionsQuery.data.filter(row => row.id === selectedReviewId).map(row => {
           const draft = gradeDraftFor(row);
           return <article key={row.id} className="rounded-xl border border-border/70 p-4">
             <div className="flex flex-wrap items-start justify-between gap-2">
@@ -478,7 +478,7 @@ function AdminLiveExams() {
             </div>
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2"><p className="text-xs text-muted-foreground">MCQ {row.mcqScore} + প্রতিটি CQ ও Short-এর নম্বর যোগ করে মোট তৈরি হবে। Blank mark Draft-এ ফাঁকা থাকবে; Publish করতে সব উত্তর মূল্যায়ন করো।</p><div className="flex flex-wrap gap-2"><button type="button" disabled={busy} onClick={() => void saveWrittenGradeDraft(row)} className={btnLight}>Save Draft</button><button type="button" disabled={busy} onClick={() => void saveWrittenGrade(row)} className={btn}>Save & Publish Result</button></div></div>
           </article>;
-        })}</div>}
+        })}</div> : <div className="mt-4 space-y-5">{Array.from(new Map(submissionsQuery.data.map(row => [row.routine_event_id, submissionsQuery.data.filter(item => item.routine_event_id === row.routine_event_id)])).entries()).map(([groupId, rows]: [string, any[]]) => { const ranked = [...rows].filter(row => row.status === "graded").sort((a,b) => Number(b.total_score ?? 0) - Number(a.total_score ?? 0)); return <section key={groupId} className="rounded-xl border border-border/70 p-3"><h3 className="mb-3 font-bold">{rows[0]?.event?.subject_bn ?? "Routine Exam"} · Step {rows[0]?.event?.stage ?? "—"} · Test {rows[0]?.event?.sequence_no ?? "—"}</h3><div className="space-y-2">{rows.map((row,index) => { const rank = row.status === "graded" ? ranked.findIndex(item => item.id === row.id) + 1 : null; return <button key={row.id} type="button" onClick={() => setSelectedReviewId(row.id)} className="flex w-full flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-3 text-left transition hover:border-primary/50 hover:bg-primary/5"><span className="flex min-w-0 items-center gap-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-muted text-sm font-black">{index + 1}</span><span className="min-w-0"><strong className="block truncate">{row.studentName || row.user_id}</strong><span className="text-xs text-muted-foreground">{row.status === "graded" ? "মূল্যায়ন সম্পন্ন" : "মূল্যায়ন বাকি"} · {row.submitted_at ? dateLabel(row.submitted_at) : "—"}</span></span></span><span className="text-right text-xs font-bold">{rank ? "মেধাস্থান #" + rank + " · " + row.total_score + "/" + (row.event?.total_marks ?? "—") : "খাতা দেখুন →"}</span></button>; })}</div></section>; })}</div>}
       </section>
       <div className="flex items-start gap-2 rounded-xl border border-primary/20 bg-primary/5 p-3 text-xs leading-5 text-muted-foreground"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary"/> Students only see published schedules. The database also checks the published schedule before allowing a new attempt. Existing Routine Question Bank and question links are not copied or deleted.</div>
       <Link to="/admin" className="inline-flex items-center gap-2 text-sm font-bold text-primary"><CheckCircle2 className="h-4 w-4"/> Admin Dashboard</Link>
