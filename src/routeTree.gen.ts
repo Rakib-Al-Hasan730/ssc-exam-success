@@ -20,6 +20,7 @@ import { Route as ModelTest2027RouteImport } from './routes/model-test-2027'
 import { Route as AdminRoutineRouteImport } from './routes/admin-routine'
 import { Route as AdminQuestionBuilderRouteImport } from './routes/admin-question-builder'
 import { Route as ModelTestEventRouteImport } from './routes/model-test-event.$eventId'
+import { Route as ModelTestExamRouteImport } from './routes/model-test-exam.$eventId'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ResultRouteImport } from './routes/result'
@@ -63,6 +64,7 @@ const ModelTest2027Route = ModelTest2027RouteImport.update({ id: '/model-test-20
 const AdminRoutineRoute = AdminRoutineRouteImport.update({ id: '/admin-routine', path: '/admin-routine', getParentRoute: () => rootRouteImport } as any)
 const AdminQuestionBuilderRoute = AdminQuestionBuilderRouteImport.update({ id: '/admin-question-builder', path: '/admin-question-builder', getParentRoute: () => rootRouteImport } as any)
 const ModelTestEventRoute = ModelTestEventRouteImport.update({ id: '/model-test-event/$eventId', path: '/model-test-event/$eventId', getParentRoute: () => rootRouteImport } as any)
+const ModelTestExamRoute = ModelTestExamRouteImport.update({ id: '/model-test-exam/$eventId', path: '/model-test-exam/$eventId', getParentRoute: () => rootRouteImport } as any)
 const LiveExamsRoute = LiveExamsRouteImport.update({
   id: '/live-exams',
   path: '/live-exams',
@@ -130,6 +132,7 @@ export interface FileRoutesByFullPath {
   '/admin-question-builder': typeof AdminQuestionBuilderRoute
   '/model-test-2027': typeof ModelTest2027Route
   '/model-test-event/$eventId': typeof ModelTestEventRoute
+  '/model-test-exam/$eventId': typeof ModelTestExamRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -242,6 +245,7 @@ export interface RootRouteChildren {
   AdminQuestionBuilderRoute: typeof AdminQuestionBuilderRoute
   ModelTest2027Route: typeof ModelTest2027Route
   ModelTestEventRoute: typeof ModelTestEventRoute
+  ModelTestExamRoute: typeof ModelTestExamRoute
   CqUploadRoute: typeof CqUploadRoute
   DashboardRoute: typeof DashboardRoute
   ExamsRoute: typeof ExamsRoute
