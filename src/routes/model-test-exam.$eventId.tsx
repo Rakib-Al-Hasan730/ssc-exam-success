@@ -10,7 +10,7 @@ import { card, btn, btnLight, input, meta } from "@/components/site-shell";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export const Route=createFileRoute("/model-test-exam/$eventId")({
- validateSearch: (search: Record<string, unknown>) => ({ batch: search.batch === "boys" ? "boys" as const : "girls" as const }),
+ validateSearch: (search: Record<string, unknown>) => ({ batch: search["batch"] === "boys" ? "boys" as const : "girls" as const }),
  head:()=>meta("Full Model Test","Timed MCQ and handwritten written examination."),
  component:()=> <RequireAuth><FullModelTest /></RequireAuth>,
 });
@@ -68,7 +68,7 @@ function FullModelTest(){
  const phase=active?.exam_phase??"mcq";const completed=existing.data?.status==="submitted"||existing.data?.status==="graded";
  const showStudentResult=completed&&existing.data?.status==="graded";
  return <main className="page-container max-w-4xl space-y-5 py-7">
-  <Link to="/model-test-event/$eventId" params={{eventId}} className="inline-flex items-center gap-2 text-sm text-primary"><ArrowLeft className="h-4 w-4"/> Routine test</Link>
+  <Link to="/model-test-event/$eventId" params={{eventId}} search={{batch}} className="inline-flex items-center gap-2 text-sm text-primary"><ArrowLeft className="h-4 w-4"/> Routine test</Link>
   <header className={panel}>
    <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-widest text-primary">SSC MODEL TEST · STEP {e.stage} · TEST {e.sequence_no}</p><h1 className="mt-1 font-display text-2xl font-extrabold">{e.subject_bn}</h1><p className="mt-1 text-sm text-muted-foreground">{e.total_marks} Marks · MCQ {s.mcq_duration_minutes} min + Written {s.written_duration_minutes} min</p></div>{active&&seconds!==null&&<div className="flex items-center gap-2 rounded-xl bg-primary/10 px-3 py-2 font-bold tabular-nums text-primary"><Clock3 className="h-4 w-4"/>{fmt(seconds)}</div>}</div>
    {e.subject==="religion"&&<select className={input+" mt-3"} value={track} onChange={x=>setTrack(x.target.value)}><option value="">Religion Track নির্বাচন করো</option>{["ISLAM","HINDU","BUDDHIST","CHRISTIAN"].map(x=><option key={x}>{x}</option>)}</select>}
