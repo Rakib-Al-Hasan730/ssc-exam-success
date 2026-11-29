@@ -93,7 +93,7 @@ function AdminLiveExams() {
     queryFn: async () => {
       const { data: attempts, error: attemptError } = await db.from("routine_exam_attempts")
         .select("id,routine_event_id,user_id,status,started_at,submitted_at,mcq_answers,selected_cq_ids,selected_short_ids,mcq_score,written_score,total_score,feedback,written_question_marks")
-        .in("status", ["submitted", "graded"]).order("submitted_at", { ascending: false }).limit(100);
+        .in("status", ["submitted", "graded"]).order("submitted_at", { ascending: false });
       if (attemptError) throw attemptError;
       const rows: any[] = attempts ?? [];
       if (!rows.length) return [];
@@ -437,7 +437,7 @@ function AdminLiveExams() {
       </section>
       <section className={card + " rounded-2xl border border-border/70 p-4 sm:p-6"}>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div><h2 className="font-display text-lg font-extrabold">Student Answer Sheets · Review & Grading</h2><p className="mt-1 text-xs text-muted-foreground">MCQ auto-marking + handwritten CQ/Short answer sheets · সর্বশেষ ১০০টি</p></div>
+          <div><h2 className="font-display text-lg font-extrabold">Student Answer Sheets · Review & Grading</h2><p className="mt-1 text-xs text-muted-foreground">MCQ auto-marking + handwritten CQ/Short answer sheets · পরীক্ষাভিত্তিক সব শিক্ষার্থী</p></div>
           <div className="flex items-center gap-2"><span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">{submissionsQuery.data?.length ?? 0}</span><button type="button" disabled={busy} onClick={() => void finalizeExpiredAttempts()} className={btnLight}>Finalize expired attempts</button></div>
         </div>
         {submissionsQuery.isLoading ? <p className="py-5 text-sm text-muted-foreground">Submission লোড হচ্ছে…</p>
