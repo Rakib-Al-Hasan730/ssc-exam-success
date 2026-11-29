@@ -51,7 +51,8 @@ export function AnswerSheetAnnotator({ src, fileName, initialStrokes, onDraftCha
     if (!canvas || !context) return;
     context.clearRect(0, 0, canvas.width, canvas.height);
     for (const stroke of [...strokes, ...(activeStroke ? [activeStroke] : [])]) {
-      if (!stroke.points.length) continue;
+      const firstPoint = stroke.points[0];
+      if (!firstPoint) continue;
       context.save();
       context.globalCompositeOperation = stroke.tool === "eraser" ? "destination-out" : "source-over";
       context.globalAlpha = stroke.tool === "highlighter" ? 0.28 : 1;
@@ -60,9 +61,9 @@ export function AnswerSheetAnnotator({ src, fileName, initialStrokes, onDraftCha
       context.lineCap = "round";
       context.lineJoin = "round";
       context.beginPath();
-      context.moveTo(stroke.points[0].x, stroke.points[0].y);
+      context.moveTo(firstPoint.x, firstPoint.y);
       for (const point of stroke.points.slice(1)) context.lineTo(point.x, point.y);
-      if (stroke.points.length === 1) context.lineTo(stroke.points[0].x + 0.1, stroke.points[0].y + 0.1);
+      if (stroke.points.length === 1) context.lineTo(firstPoint.x + 0.1, firstPoint.y + 0.1);
       context.stroke();
       context.restore();
     }
@@ -99,13 +100,17 @@ export function AnswerSheetAnnotator({ src, fileName, initialStrokes, onDraftCha
 
   const undo = () => {
     if (!strokes.length) return;
-    setRedoStack(current => [...current, strokes[strokes.length - 1]]);
+    const last = strokes[strokes.length - 1];
+    if (!last) return;
+    setRedoStack(current => [...current, last]);
     setStrokes(current => current.slice(0, -1));
   };
 
   const redo = () => {
     if (!redoStack.length) return;
-    setStrokes(current => [...current, redoStack[redoStack.length - 1]]);
+    const next = redoStack[redoStack.length - 1];
+    if (!next) return;
+    setStrokes(current => [...current, next]);
     setRedoStack(current => current.slice(0, -1));
   };
 
