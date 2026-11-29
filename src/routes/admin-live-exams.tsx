@@ -108,13 +108,15 @@ function AdminLiveExams() {
         db.from("routine_event_cqs").select("routine_event_id,cq_question_id,position").in("routine_event_id", eventIds),
         db.from("routine_event_short_questions").select("routine_event_id,short_question_id,position").in("routine_event_id", eventIds),
       ]);
-      const failure = eventRows.error ?? fileRows.error ?? cqRows.error ?? shortRows.error ?? answerRows.error ?? profileRows.error;
+      const failure = eventRows.error ?? fileRows.error ?? cqRows.error ?? shortRows.error ?? answerRows.error ?? profileRows.error ?? cqOrderRows.error ?? shortOrderRows.error;
       if (failure) throw failure;
       const eventMap = new Map<string, any>((eventRows.data ?? []).map((row: any) => [row.id, row]));
       const cqMap = new Map<string, any>((cqRows.data ?? []).map((row: any) => [row.id, row]));
       const shortMap = new Map<string, any>((shortRows.data ?? []).map((row: any) => [row.id, row]));
       const keyMap = new Map<string, number>((answerRows.data ?? []).map((row: any) => [row.question_id, row.correct]));
       const profileMap = new Map<string, string>((profileRows.data ?? []).map((row: any) => [row.id, row.full_name]));
+      const cqPositionMap = new Map<string, number>((cqOrderRows.data ?? []).map((row: any) => [row.routine_event_id + ":" + row.cq_question_id, row.position]));
+      const shortPositionMap = new Map<string, number>((shortOrderRows.data ?? []).map((row: any) => [row.routine_event_id + ":" + row.short_question_id, row.position]));
       const signedFiles = await Promise.all((fileRows.data ?? []).map(async (file: any) => {
         const { data, error } = await supabase.storage.from(file.bucket_id).createSignedUrl(file.object_path, 3600);
         if (error) throw error;
@@ -130,8 +132,8 @@ function AdminLiveExams() {
           ? Math.round((correct * event.mcq_marks / event.mcq_required) * 100) / 100 : 0;
         return {
           ...row, event, correct, answered, mcqScore, studentName: profileMap.get(row.user_id) ?? "",
-          cqs: (row.selected_cq_ids ?? []).map((id: string) => cqMap.get(id)).filter(Boolean),
-          shorts: (row.selected_short_ids ?? []).map((id: string) => shortMap.get(id)).filter(Boolean),
+          cqs: (row.selected_cq_ids ?? []).map((id: string) => ({ question: cqMap.get(id), position: cqPositionMap.get(row.routine_event_id + ":" + id) ?? Number.MAX_SAFE_INTEGER })).filter((x: any) => x.question).sort((x: any, y: any) => x.position - y.position).map((x: any) => x.question),
+          shorts: (row.selected_short_ids ?? []).map((id: string) => ({ question: shortMap.get(id), position: shortPositionMap.get(row.routine_event_id + ":" + id) ?? Number.MAX_SAFE_INTEGER })).filter((x: any) => x.question).sort((x: any, y: any) => x.position - y.position).map((x: any) => x.question),
           files: signedFiles.filter((file: any) => file.attempt_id === row.id),
         };
       });
