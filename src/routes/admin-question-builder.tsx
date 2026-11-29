@@ -36,7 +36,7 @@ function parseMcq(source:string):MCQ[] {
  });
 }
 function parseCq(source:string):CQ[] {
- const blocks=source.replace(/\r/g,"").split(/(?=^\s*(?:CQ\s*)?\d+\s*[.)।:-])/gim).filter(x=>x.trim());
+ const blocks=source.replace(/\r/g,"").split(/(?=^\s*(?:CQ\s*)?\d+\s*[.)।:-]?\s*$)/gim).filter(x=>x.trim());
  return blocks.map(block=>{const lines=block.split("\n").map(x=>x.trim()).filter(Boolean);const stem=lines.filter(x=>!/^([কখগঘ]|[a-d])\s*[).:：-]/i.test(x)&&!/^উদ্দীপক\s*[:：-]?/i.test(x)&&!/^CQ\s*\d+/i.test(x)&&!/^\d+\s*[.)।:-]/.test(x)).join("\n").trim()||lines.find(x=>/^উদ্দীপক\s*[:：-]?/i.test(x))?.replace(/^উদ্দীপক\s*[:：-]?\s*/i,"")||"";
  const parts=["ক","খ","গ","ঘ"].map(label=>{const re=new RegExp("^"+label+"\\s*[).:：-]\\s*(.*)$");return lines.find(x=>re.test(x))?.replace(re,"$1")??"";});
  const error=!stem?"উদ্দীপক/Stem নেই":parts.some(x=>!x)?"ক/খ/গ/ঘ চারটি অংশ প্রয়োজন":undefined;return {stem,parts,...(error?{error}:{})};});
