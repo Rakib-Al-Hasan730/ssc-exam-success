@@ -150,6 +150,32 @@ function AdminLiveExams() {
     }
   };
 
+  const uploadReviewCopy = async (row: any, fileRow: any, file: File) => {
+    const allowed = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
+    if (!allowed.includes(file.type) || file.size > 10 * 1024 * 1024) return void toast.error("JPG, PNG, WEBP বা PDF; সর্বোচ্চ ১০ MB।");
+    setBusy(true);
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const path = row.user_id + "/" + row.id + "/review-" + crypto.randomUUID() + "-" + safeName;
+    try {
+      const { error: uploadError } = await supabase.storage.from("routine-exam-answers").upload(path, file, { contentType: file.type, upsert: false });
+      if (uploadError) throw uploadError;
+      const { error } = await db.from("routine_exam_written_files").update({
+        review_object_path: path, review_file_name: file.name,
+        review_content_type: file.type, reviewed_at: new Date().toISOString(),
+      }).eq("id", fileRow.id);
+      if (error) {
+        await supabase.storage.from("routine-exam-answers").remove([path]);
+        throw error;
+      }
+      toast.success("শিক্ষকের চিহ্নিত খাতা শিক্ষার্থীর জন্য সংরক্ষিত হয়েছে।");
+      await qc.invalidateQueries({ queryKey: ["admin-routine-live-submissions"] });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "চিহ্নিত খাতা Upload হয়নি।");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const gradeDraftFor = (row: any) => gradeDrafts[row.id] ?? {
     marks: Object.fromEntries(Object.entries(row.written_question_marks ?? {}).map(([id, value]: [string, any]) => [id, String(value.marks ?? "")])),
     feedback: row.feedback ?? "",
