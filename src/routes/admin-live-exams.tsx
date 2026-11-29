@@ -365,7 +365,7 @@ function AdminLiveExams() {
         : submissionsQuery.error ? <p role="alert" className="py-5 text-sm text-destructive">{submissionsQuery.error.message}</p>
         : !submissionsQuery.data?.length ? <p className="py-5 text-sm text-muted-foreground">এখনো কোনো Live Exam উত্তর জমা হয়নি।</p>
         : <div className="mt-4 space-y-4">{submissionsQuery.data.map(row => {
-          const draft = gradeDrafts[row.id] ?? { cq: "", short: "", feedback: row.feedback ?? "" };
+          const draft = gradeDraftFor(row);
           return <article key={row.id} className="rounded-xl border border-border/70 p-4">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div><h3 className="font-bold">{row.event?.subject_bn ?? "Routine Exam"} · Step {row.event?.stage ?? "—"} · Test {row.event?.sequence_no ?? "—"}</h3><p className="mt-1 break-all text-xs text-muted-foreground">Student: {row.studentName || row.user_id} · {row.status} · জমা: {row.submitted_at ? dateLabel(row.submitted_at) : "—"}</p></div>
@@ -376,7 +376,7 @@ function AdminLiveExams() {
               <div className="rounded-lg bg-muted/40 p-3"><p className="text-xs text-muted-foreground">Total Marks</p><p className="text-lg font-extrabold">{row.event?.total_marks ?? "—"}</p></div>
               <div className="rounded-lg bg-muted/40 p-3"><p className="text-xs text-muted-foreground">Written Questions</p><p className="text-lg font-extrabold">{row.cqs.length} CQ · {row.shorts.length} Short</p></div>
             </div>
-            <div className="mt-3 space-y-2">{row.cqs.map((q: any, index: number) => <div key={q.id} className="rounded-lg border border-border/60 p-3"><p className="text-xs font-extrabold text-primary">CQ {index + 1}</p><p className="mt-1 whitespace-pre-wrap text-sm">{q.stem}</p><p className="mt-1 text-xs text-muted-foreground">{q.parts?.map((part: string, i: number) => ["ক","খ","গ","ঘ"][i] + ". " + part).join(" · ")}</p></div>)}
+            <div className="mt-3 space-y-2">{row.cqs.map((q: any, index: number) => <div key={q.id} className="rounded-lg border border-border/60 p-3"><p className="text-xs font-extrabold text-primary">CQ {index + 1}</p><p className="mt-1 whitespace-pre-wrap text-sm">{q.stem}</p><div className="mt-2 grid gap-1 text-sm">{q.parts?.map((part: string, i: number) => <p key={i} className="flex gap-2"><strong className="w-5 shrink-0">{["ক","খ","গ","ঘ"][i]}.</strong><span>{part}</span></p>)}</div></div>)}
               {row.shorts.map((q: any, index: number) => <div key={q.id} className="rounded-lg border border-border/60 p-3"><p className="text-xs font-extrabold text-primary">Short {index + 1}</p><p className="mt-1 text-sm">{q.question}</p></div>)}</div>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">{row.files.map((file: any) => {
               const cqIndex = row.cqs.findIndex((q: any) => q.id === file.question_id);
