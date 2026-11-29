@@ -381,7 +381,7 @@ function AdminLiveExams() {
     <main className="mx-auto max-w-6xl space-y-6 px-4 py-7 sm:px-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div><p className="eyebrow">ADMIN · LIVE CONTROL</p><h1 className="font-display text-2xl font-extrabold text-foreground sm:text-3xl">Live Exam Manager</h1><p className="mt-1 text-sm text-muted-foreground">Routine অনুযায়ী প্রশ্নসহ MCQ + CQ + Short পরীক্ষা Live করো।</p></div>
-        <Link to="/admin-routine" className={btnLight}>Routine & Questions</Link>
+        <div className="flex flex-wrap gap-2"><Link to="/admin-question-builder" className={btn}>Question & Answer Bank</Link><Link to="/admin-routine" className={btnLight}>Routine & Questions</Link></div>
       </header>
 
       <section className={card + " space-y-4 rounded-2xl border border-border/70 p-4 sm:p-6"}>
