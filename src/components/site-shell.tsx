@@ -55,7 +55,7 @@ export function SiteHeader() {
   const hideMobileTabs = /^\/exam\//.test(pathname) || ["/login", "/register"].includes(pathname);
   const isSubjectsActive = pathname.startsWith("/subjects");
   const isExamsActive = pathname === "/exams";
-  const isLiveActive = pathname === "/live-exams" || pathname === "/model-test-2027" || pathname.startsWith("/model-test-exam/");
+  const isLiveActive = pathname === "/live-exams" || pathname === "/model-test-2027" || pathname.startsWith("/model-test-event/") || pathname.startsWith("/model-test-exam/");
   const isProgressActive = pathname === "/dashboard" || pathname === "/result";
   const nav = useNavigate();
   const qc = useQueryClient();
