@@ -199,6 +199,36 @@ function AdminLiveExams() {
     feedback: row.feedback ?? "",
   };
 
+  const saveWrittenGradeDraft = async (row: NonNullable<typeof submissionsQuery.data>[number]) => {
+    const draft = gradeDraftFor(row);
+    const questionMarks: Record<string, { marks: number; max: number; section: "cq" | "short" }> = {};
+    const maxCqEach = Number(row.event?.cq_marks ?? 0) / Math.max(1, Number(row.event?.cq_attempt ?? row.cqs.length));
+    for (const question of row.cqs) {
+      const raw = draft.marks[question.id] ?? "";
+      if (!raw.trim()) continue;
+      const marks = Number(raw);
+      if (!Number.isFinite(marks) || marks < 0 || marks > maxCqEach) return void toast.error("CQ-এর নম্বর ০ থেকে " + maxCqEach + "-এর মধ্যে দাও।");
+      questionMarks[question.id] = { marks, max: maxCqEach, section: "cq" };
+    }
+    for (const question of row.shorts) {
+      const raw = draft.marks[question.id] ?? "";
+      if (!raw.trim()) continue;
+      const max = Number(question.marks ?? 0);
+      const marks = Number(raw);
+      if (!Number.isFinite(marks) || marks < 0 || marks > max) return void toast.error("Short Question-এর নম্বর ০ থেকে " + max + "-এর মধ্যে দাও।");
+      questionMarks[question.id] = { marks, max, section: "short" };
+    }
+    setBusy(true);
+    const { error } = await db.from("routine_exam_attempts").update({
+      status: "submitted", written_score: null, total_score: null, graded_at: null,
+      written_question_marks: questionMarks, feedback: draft.feedback,
+    }).eq("id", row.id);
+    setBusy(false);
+    if (error) return void toast.error(error.message);
+    toast.success("নম্বর ও Feedback Draft হিসেবে Save হয়েছে; এখনো শিক্ষার্থীর কাছে প্রকাশ হয়নি।");
+    await qc.invalidateQueries({ queryKey: ["admin-routine-live-submissions"] });
+  };
+
   const saveWrittenGrade = async (row: NonNullable<typeof submissionsQuery.data>[number]) => {
     const draft = gradeDraftFor(row);
     const questionMarks: Record<string, { marks: number; max: number; section: "cq" | "short" }> = {};
@@ -444,7 +474,7 @@ function AdminLiveExams() {
                 <textarea rows={2} value={draft.feedback} onChange={e => setGradeDrafts(p => ({ ...p, [row.id]: { ...draft, feedback: e.target.value } }))} className={input + " mt-1"}/>
               </label>
             </div>
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2"><p className="text-xs text-muted-foreground">MCQ {row.mcqScore} + প্রতিটি CQ ও Short-এর নম্বর যোগ করে মোট তৈরি হবে।</p><button type="button" disabled={busy} onClick={() => void saveWrittenGrade(row)} className={btn}>Save & Publish Result</button></div>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2"><p className="text-xs text-muted-foreground">MCQ {row.mcqScore} + প্রতিটি CQ ও Short-এর নম্বর যোগ করে মোট তৈরি হবে। Blank mark Draft-এ ফাঁকা থাকবে; Publish করতে সব উত্তর মূল্যায়ন করো।</p><div className="flex flex-wrap gap-2"><button type="button" disabled={busy} onClick={() => void saveWrittenGradeDraft(row)} className={btnLight}>Save Draft</button><button type="button" disabled={busy} onClick={() => void saveWrittenGrade(row)} className={btn}>Save & Publish Result</button></div></div>
           </article>;
         })}</div>}
       </section>
