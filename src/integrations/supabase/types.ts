@@ -252,13 +252,16 @@ export type Database = {
           duration_minutes: number
           ends_at: string
           id: string
+          mcq_duration_minutes: number
           negative_mark: number
           routine_event_id: string | null
           show_result: boolean
           starts_at: string
           status: string
+          submission_grace_minutes: number
           subject: string
           title: string
+          written_duration_minutes: number
         }
         Insert: {
           batch?: string | null
@@ -267,13 +270,16 @@ export type Database = {
           duration_minutes: number
           ends_at: string
           id?: string
+          mcq_duration_minutes?: number
           negative_mark?: number
           routine_event_id?: string | null
           show_result?: boolean
           starts_at: string
           status?: string
+          submission_grace_minutes?: number
           subject: string
           title: string
+          written_duration_minutes?: number
         }
         Update: {
           batch?: string | null
@@ -282,13 +288,16 @@ export type Database = {
           duration_minutes?: number
           ends_at?: string
           id?: string
+          mcq_duration_minutes?: number
           negative_mark?: number
           routine_event_id?: string | null
           show_result?: boolean
           starts_at?: string
           status?: string
+          submission_grace_minutes?: number
           subject?: string
           title?: string
+          written_duration_minutes?: number
         }
         Relationships: [
           {
