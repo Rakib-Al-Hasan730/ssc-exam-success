@@ -41,7 +41,7 @@ function AdminLiveExams() {
   const [writtenMinutes, setWrittenMinutes] = useState(60);
   const [graceMinutes, setGraceMinutes] = useState(7);
   const [busy, setBusy] = useState(false);
-  const [gradeDrafts, setGradeDrafts] = useState<Record<string, { cq: string; short: string; feedback: string }>>({});
+  const [gradeDrafts, setGradeDrafts] = useState<Record<string, { marks: Record<string,string>; feedback: string }>>({});
 
   const eventsQuery = useQuery({
     queryKey: ["admin-live-routine-events"],
@@ -88,7 +88,7 @@ function AdminLiveExams() {
     queryKey: ["admin-routine-live-submissions"],
     queryFn: async () => {
       const { data: attempts, error: attemptError } = await db.from("routine_exam_attempts")
-        .select("id,routine_event_id,user_id,status,started_at,submitted_at,mcq_answers,selected_cq_ids,selected_short_ids,mcq_score,written_score,total_score,feedback")
+        .select("id,routine_event_id,user_id,status,started_at,submitted_at,mcq_answers,selected_cq_ids,selected_short_ids,mcq_score,written_score,total_score,feedback,written_question_marks")
         .in("status", ["submitted", "graded"]).order("submitted_at", { ascending: false }).limit(100);
       if (attemptError) throw attemptError;
       const rows: any[] = attempts ?? [];
@@ -99,8 +99,8 @@ function AdminLiveExams() {
       const mcqIds = [...new Set(rows.flatMap(row => Object.keys(row.mcq_answers ?? {})))];
       const userIds = [...new Set(rows.map(row => row.user_id))];
       const [eventRows, fileRows, cqRows, shortRows, answerRows, profileRows] = await Promise.all([
-        db.from("routine_events").select("id,subject_bn,stage,sequence_no,total_marks,mcq_required,mcq_marks,cq_marks,short_marks").in("id", eventIds),
-        db.from("routine_exam_written_files").select("id,attempt_id,section,question_id,bucket_id,object_path,file_name,content_type").in("attempt_id", rows.map(row => row.id)),
+        db.from("routine_events").select("id,subject_bn,stage,sequence_no,total_marks,mcq_required,cq_attempt,short_attempt,mcq_marks,cq_marks,short_marks").in("id", eventIds),
+        db.from("routine_exam_written_files").select("id,attempt_id,section,question_id,bucket_id,object_path,file_name,content_type,review_object_path,review_file_name,review_content_type,reviewed_at").in("attempt_id", rows.map(row => row.id)),
         cqIds.length ? db.from("cq_questions").select("id,stem,parts").in("id", cqIds) : Promise.resolve({ data: [], error: null }),
         shortIds.length ? db.from("short_questions").select("id,question,marks").in("id", shortIds) : Promise.resolve({ data: [], error: null }),
         mcqIds.length ? db.from("mcq_answers").select("question_id,correct").in("question_id", mcqIds) : Promise.resolve({ data: [], error: null }),
@@ -116,7 +116,9 @@ function AdminLiveExams() {
       const signedFiles = await Promise.all((fileRows.data ?? []).map(async (file: any) => {
         const { data, error } = await supabase.storage.from(file.bucket_id).createSignedUrl(file.object_path, 3600);
         if (error) throw error;
-        return { ...file, url: data.signedUrl };
+        let reviewUrl: string | null = null;
+        if (file.review_object_path) { const review = await supabase.storage.from(file.bucket_id).createSignedUrl(file.review_object_path, 3600); if (!review.error) reviewUrl = review.data.signedUrl; }
+        return { ...file, url: data.signedUrl, reviewUrl };
       }));
       return rows.map((row: any) => {
         const correct = Object.entries(row.mcq_answers ?? {}).filter(([id, value]) => keyMap.get(id) === Number(value)).length;
