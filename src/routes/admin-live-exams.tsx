@@ -222,6 +222,13 @@ function AdminLiveExams() {
       const { data: existing, error: lookupError } = await db.from("live_exams")
         .select("id").eq("routine_event_id", selectedEvent.id).eq("batch", batch).maybeSingle();
       if (lookupError) throw lookupError;
+      if (existing) {
+        const { count, error: activeError } = await db.from("routine_exam_attempts")
+          .select("id", { count: "exact", head: true })
+          .eq("routine_event_id", selectedEvent.id).eq("status", "in_progress");
+        if (activeError) throw activeError;
+        if ((count ?? 0) > 0) throw new Error("এই পরীক্ষায় শিক্ষার্থীরা পরীক্ষা দিচ্ছে; সবাই Submit না করা পর্যন্ত Schedule বা সময় পরিবর্তন করা যাবে না।");
+      }
       const result = existing
         ? await db.from("live_exams").update(payload).eq("id", existing.id).select("id").single()
         : await db.from("live_exams").insert(payload).select("id").single();
@@ -236,6 +243,14 @@ function AdminLiveExams() {
   };
 
   const cancelSchedule = async (id: string) => {
+    const schedule = schedulesQuery.data?.find(row => row.id === id);
+    if (schedule?.routine_event_id) {
+      const { count, error: activeError } = await db.from("routine_exam_attempts")
+        .select("id", { count: "exact", head: true })
+        .eq("routine_event_id", schedule.routine_event_id).eq("status", "in_progress");
+      if (activeError) return void toast.error(activeError.message);
+      if ((count ?? 0) > 0) return void toast.error("শিক্ষার্থীরা এখনো পরীক্ষা দিচ্ছে; পরীক্ষা শেষ না হওয়া পর্যন্ত Cancel করা যাবে না।");
+    }
     setBusy(true);
     const { error } = await db.from("live_exams").update({ status: "cancelled" }).eq("id", id);
     setBusy(false);
