@@ -10,9 +10,12 @@ alter table public.routine_events
   add column if not exists cq_marks numeric not null default 0 check (cq_marks >= 0),
   add column if not exists short_marks numeric not null default 0 check (short_marks >= 0);
 
+alter table public.cq_questions add column if not exists chapter_id uuid references public.chapters(id) on delete set null;
+
 create table if not exists public.short_questions (
   id uuid primary key default gen_random_uuid(),
   subject text not null,
+  chapter_id uuid references public.chapters(id) on delete set null,
   question text not null,
   explanation text not null default '',
   marks numeric not null default 2 check (marks > 0),
