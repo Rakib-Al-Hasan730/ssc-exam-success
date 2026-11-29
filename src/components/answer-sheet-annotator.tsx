@@ -30,6 +30,7 @@ export function AnswerSheetAnnotator({ src, fileName, initialStrokes, onDraftCha
   const [tool, setTool] = useState<AnswerStroke["tool"]>("pen");
   const [color, setColor] = useState("#dc2626");
   const [width, setWidth] = useState(5);
+  const [zoom, setZoom] = useState(100);
   const [draftStatus, setDraftStatus] = useState<"saving" | "saved" | "error">("saved");
 
   useEffect(() => {
@@ -147,10 +148,11 @@ export function AnswerSheetAnnotator({ src, fileName, initialStrokes, onDraftCha
       <div className="mb-3 flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-1.5">{COLORS.map(value => <button key={value} type="button" aria-label={"Pen color " + value} onClick={() => { setColor(value); setTool("pen"); }} className={"h-7 w-7 rounded-full border-2 " + (color === value ? "border-foreground ring-2 ring-primary/30" : "border-white")} style={{ backgroundColor: value }}/>)}</div>
         <label className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">Pen size <input type="range" min={2} max={18} value={width} onChange={event => setWidth(Number(event.target.value))}/><span>{width}px</span></label>
+        <div className="ml-auto flex items-center gap-1"><button type="button" onClick={() => setZoom(value => Math.max(50, value - 10))} className="rounded-md border border-border bg-background px-2 py-1 text-xs font-bold">−</button><span className="min-w-10 text-center text-xs font-semibold">{zoom}%</span><button type="button" onClick={() => setZoom(value => Math.min(200, value + 10))} className="rounded-md border border-border bg-background px-2 py-1 text-xs font-bold">+</button></div>
         <span className="text-[11px] text-muted-foreground">{draftStatus === "saving" ? "Draft save হচ্ছে…" : draftStatus === "saved" ? "Draft auto-saved ✓" : "Draft save হয়নি — আবার চেষ্টা করো"}</span>
       </div>
       <div className="relative mx-auto max-h-[72vh] w-full overflow-auto rounded-lg bg-white shadow-inner">
-        <div className="relative mx-auto w-full" style={{ aspectRatio: size.width + " / " + size.height }}>
+        <div className="relative mx-auto" style={{ aspectRatio: size.width + " / " + size.height, width: zoom + "%" }}>
           <img ref={imageRef} src={src} alt="Student answer sheet" className="absolute inset-0 h-full w-full select-none object-contain" draggable={false} onLoad={event => setSize({ width: event.currentTarget.naturalWidth || 1200, height: event.currentTarget.naturalHeight || 1600 })}/>
           <canvas ref={canvasRef} width={size.width} height={size.height} className="absolute inset-0 h-full w-full touch-none" onPointerDown={beginStroke} onPointerMove={moveStroke} onPointerUp={finishStroke} onPointerCancel={finishStroke} onPointerLeave={finishStroke}/>
         </div>
