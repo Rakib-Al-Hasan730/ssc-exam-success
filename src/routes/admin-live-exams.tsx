@@ -233,7 +233,8 @@ function AdminLiveExams() {
   const saveWrittenGrade = async (row: NonNullable<typeof submissionsQuery.data>[number]) => {
     const draft = gradeDraftFor(row);
     const questionMarks: Record<string, { marks: number; max: number; section: "cq" | "short" }> = {};
-    const maxCqEach = (Number(row.event?.cq_marks ?? 0) > 0 ? Number(row.event.cq_marks) / Math.max(1, Number(row.event?.cq_attempt ?? row.cqs.length)) : 10);
+    const maxCqEach = Number(row.event?.cq_marks ?? 0) > 0 ? Number(row.event.cq_marks) / Math.max(1, Number(row.event?.cq_attempt ?? row.cqs.length)) : 10;
+    const maxShortEach = (question: any) => Number(question.marks ?? 0) > 0 ? Number(question.marks) : (Number(row.event?.short_marks ?? 0) > 0 ? Number(row.event.short_marks) / Math.max(1, Number(row.event?.short_attempt ?? row.shorts.length)) : 2);
     let cqTotal = 0;
     let shortTotal = 0;
     for (const question of row.cqs) {
@@ -245,7 +246,7 @@ function AdminLiveExams() {
     }
     for (const question of row.shorts) {
       const raw = draft.marks[question.id] ?? "";
-      const max = Number(question.marks ?? 0);
+      const max = maxShortEach(question);
       const marks = Number(raw);
       if (!raw.trim() || !Number.isFinite(marks) || marks < 0 || marks > max) return void toast.error("প্রতিটি Short Question-এর নম্বর ০ থেকে " + max + "-এর মধ্যে দাও।");
       questionMarks[question.id] = { marks, max, section: "short" };
