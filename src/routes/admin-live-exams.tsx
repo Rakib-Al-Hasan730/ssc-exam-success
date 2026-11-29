@@ -102,7 +102,7 @@ function AdminLiveExams() {
       const mcqIds = [...new Set(rows.flatMap(row => Object.keys(row.mcq_answers ?? {})))];
       const userIds = [...new Set(rows.map(row => row.user_id))];
       const [eventRows, fileRows, cqRows, shortRows, answerRows, profileRows, cqOrderRows, shortOrderRows] = await Promise.all([
-        db.from("routine_events").select("id,subject_bn,stage,sequence_no,total_marks,mcq_required,cq_attempt,short_attempt,mcq_marks,cq_marks,short_marks").in("id", eventIds),
+        db.from("routine_events").select("id,subject_bn,stage,sequence_no,total_marks,mcq_required,cq_attempt,short_attempt,mcq_marks,cq_marks,short_marks,short_attempt").in("id", eventIds),
         db.from("routine_exam_written_files").select("id,attempt_id,section,question_id,bucket_id,object_path,file_name,content_type,review_object_path,review_file_name,review_content_type,reviewed_at,review_annotations").in("attempt_id", rows.map(row => row.id)),
         cqIds.length ? db.from("cq_questions").select("id,stem,parts").in("id", cqIds) : Promise.resolve({ data: [], error: null }),
         shortIds.length ? db.from("short_questions").select("id,question,marks").in("id", shortIds) : Promise.resolve({ data: [], error: null }),
@@ -202,7 +202,8 @@ function AdminLiveExams() {
   const saveWrittenGradeDraft = async (row: NonNullable<typeof submissionsQuery.data>[number]) => {
     const draft = gradeDraftFor(row);
     const questionMarks: Record<string, { marks: number; max: number; section: "cq" | "short" }> = {};
-    const maxCqEach = (Number(row.event?.cq_marks ?? 0) > 0 ? Number(row.event.cq_marks) / Math.max(1, Number(row.event?.cq_attempt ?? row.cqs.length)) : 10);
+    const maxCqEach = Number(row.event?.cq_marks ?? 0) > 0 ? Number(row.event.cq_marks) / Math.max(1, Number(row.event?.cq_attempt ?? row.cqs.length)) : 10;
+    const maxShortEach = (question: any) => Number(question.marks ?? 0) > 0 ? Number(question.marks) : (Number(row.event?.short_marks ?? 0) > 0 ? Number(row.event.short_marks) / Math.max(1, Number(row.event?.short_attempt ?? row.shorts.length)) : 2);
     for (const question of row.cqs) {
       const raw = draft.marks[question.id] ?? "";
       if (!raw.trim()) continue;
@@ -213,7 +214,7 @@ function AdminLiveExams() {
     for (const question of row.shorts) {
       const raw = draft.marks[question.id] ?? "";
       if (!raw.trim()) continue;
-      const max = Number(question.marks ?? 0);
+      const max = maxShortEach(question);
       const marks = Number(raw);
       if (!Number.isFinite(marks) || marks < 0 || marks > max) return void toast.error("Short Question-এর নম্বর ০ থেকে " + max + "-এর মধ্যে দাও।");
       questionMarks[question.id] = { marks, max, section: "short" };
