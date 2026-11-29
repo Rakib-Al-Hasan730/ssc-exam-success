@@ -150,25 +150,43 @@ function AdminLiveExams() {
     }
   };
 
+  const gradeDraftFor = (row: any) => gradeDrafts[row.id] ?? {
+    marks: Object.fromEntries(Object.entries(row.written_question_marks ?? {}).map(([id, value]: [string, any]) => [id, String(value.marks ?? "")])),
+    feedback: row.feedback ?? "",
+  };
+
   const saveWrittenGrade = async (row: NonNullable<typeof submissionsQuery.data>[number]) => {
-    const draft = gradeDrafts[row.id] ?? { cq: row.written_score == null ? "" : String(row.written_score), short: "", feedback: row.feedback ?? "" };
-    const cq = Number(draft.cq);
-    const short = Number(draft.short);
-    const maxCq = Number(row.event?.cq_marks ?? 0);
-    const maxShort = Number(row.event?.short_marks ?? 0);
-    if (!draft.cq.trim() || !draft.short.trim() || !Number.isFinite(cq) || !Number.isFinite(short) || cq < 0 || cq > maxCq || short < 0 || short > maxShort) {
-      return void toast.error("CQ ও Short-এর নম্বর নির্ধারিত সর্বোচ্চ নম্বরের মধ্যে দাও।");
+    const draft = gradeDraftFor(row);
+    const questionMarks: Record<string, { marks: number; max: number; section: "cq" | "short" }> = {};
+    const maxCqEach = Number(row.event?.cq_marks ?? 0) / Math.max(1, Number(row.cqs.length));
+    let cqTotal = 0;
+    let shortTotal = 0;
+    for (const question of row.cqs) {
+      const raw = draft.marks[question.id] ?? "";
+      const marks = Number(raw);
+      if (!raw.trim() || !Number.isFinite(marks) || marks < 0 || marks > maxCqEach) return void toast.error("প্রতিটি CQ-এর নম্বর ০ থেকে " + maxCqEach + "-এর মধ্যে দাও।");
+      questionMarks[question.id] = { marks, max: maxCqEach, section: "cq" };
+      cqTotal += marks;
     }
-    const written = cq + short;
+    for (const question of row.shorts) {
+      const raw = draft.marks[question.id] ?? "";
+      const max = Number(question.marks ?? 0);
+      const marks = Number(raw);
+      if (!raw.trim() || !Number.isFinite(marks) || marks < 0 || marks > max) return void toast.error("প্রতিটি Short Question-এর নম্বর ০ থেকে " + max + "-এর মধ্যে দাও।");
+      questionMarks[question.id] = { marks, max, section: "short" };
+      shortTotal += marks;
+    }
+    const written = Math.round((cqTotal + shortTotal) * 100) / 100;
     const total = Math.round((row.mcqScore + written) * 100) / 100;
     setBusy(true);
     const { error } = await db.from("routine_exam_attempts").update({
       status: "graded", mcq_score: row.mcqScore, written_score: written,
-      total_score: total, feedback: draft.feedback, graded_at: new Date().toISOString(),
+      total_score: total, written_question_marks: questionMarks,
+      feedback: draft.feedback, graded_at: new Date().toISOString(),
     }).eq("id", row.id);
     setBusy(false);
     if (error) return void toast.error(error.message);
-    toast.success("নম্বর Save ও Publish হয়েছে।");
+    toast.success("প্রশ্নভিত্তিক নম্বর Save ও Publish হয়েছে।");
     await qc.invalidateQueries({ queryKey: ["admin-routine-live-submissions"] });
     await qc.invalidateQueries({ queryKey: ["routine-live-exams"] });
   };
