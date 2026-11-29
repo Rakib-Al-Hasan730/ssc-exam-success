@@ -32,6 +32,9 @@ function AdminLiveExams() {
   const [eventId, setEventId] = useState("");
   const [batch, setBatch] = useState<"girls" | "boys">("boys");
   const [startTime, setStartTime] = useState("09:00");
+  const [mcqMinutes, setMcqMinutes] = useState(30);
+  const [writtenMinutes, setWrittenMinutes] = useState(60);
+  const [graceMinutes, setGraceMinutes] = useState(7);
   const [busy, setBusy] = useState(false);
 
   const eventsQuery = useQuery({
@@ -96,6 +99,7 @@ function AdminLiveExams() {
       return toast.error("আগে Program এবং Routine Test Publish করো।");
     }
     if (!scheduledDate) return toast.error("নির্বাচিত ব্যাচের Routine Date নেই।");
+    if (mcqMinutes < 1 || writtenMinutes < 1 || mcqMinutes + writtenMinutes !== (selectedEvent.duration_minutes || 90) || graceMinutes < 0 || graceMinutes > 30) return toast.error("MCQ + Written সময় Routine-এর মোট সময়ের সমান হতে হবে; Grace ০–৩০ মিনিট রাখো।");
     const counts = questionCountsQuery.data;
     if (!counts) return toast.error("Question count যাচাই হচ্ছে; একটু পরে আবার চেষ্টা করো।");
     if (counts.mcq !== selectedEvent.mcq_required || counts.cq !== selectedEvent.cq_total || counts.short !== selectedEvent.short_total) {
@@ -117,6 +121,9 @@ function AdminLiveExams() {
         title: `${selectedEvent.subject_bn} · Step ${selectedEvent.stage} · Test ${selectedEvent.sequence_no} (${batch === "boys" ? "Boys" : "Girls"})`,
         subject: selectedEvent.subject,
         duration_minutes: duration,
+        mcq_duration_minutes: mcqMinutes,
+        written_duration_minutes: writtenMinutes,
+        submission_grace_minutes: graceMinutes,
         starts_at: startsAt.toISOString(),
         ends_at: endsAt.toISOString(),
         negative_mark: 0,
@@ -179,9 +186,20 @@ function AdminLiveExams() {
               <input type="time" className={input + " mt-2"} value={startTime} onChange={event => setStartTime(event.target.value)}/>
             </label>
           </div>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <label className="block text-sm font-bold">MCQ সময় (মিনিট)
+              <input type="number" min={1} max={180} className={input + " mt-2"} value={mcqMinutes} onChange={event => setMcqMinutes(Number(event.target.value))}/>
+            </label>
+            <label className="block text-sm font-bold">Written সময় (মিনিট)
+              <input type="number" min={1} max={240} className={input + " mt-2"} value={writtenMinutes} onChange={event => setWrittenMinutes(Number(event.target.value))}/>
+            </label>
+            <label className="block text-sm font-bold">Upload Grace (মিনিট)
+              <input type="number" min={0} max={30} className={input + " mt-2"} value={graceMinutes} onChange={event => setGraceMinutes(Number(event.target.value))}/>
+            </label>
+          </div>
           {selectedEvent && <div className="rounded-xl border border-border bg-muted/40 p-3 text-sm">
             <p><strong>Routine Date:</strong> {scheduledDate || "তারিখ নির্ধারিত নেই"}</p>
-            <p><strong>সময়:</strong> {selectedEvent.duration_minutes} মিনিট · <strong>পূর্ণমান:</strong> {selectedEvent.total_marks ?? "—"}</p>
+            <p><strong>মোট পরীক্ষা:</strong> {mcqMinutes + writtenMinutes} মিনিট · MCQ {mcqMinutes} + Written {writtenMinutes} · Upload Grace {graceMinutes} মিনিট · <strong>পূর্ণমান:</strong> {selectedEvent.total_marks ?? "—"}</p>
             <p><strong>Question status:</strong> {questionCountsQuery.isLoading ? "যাচাই হচ্ছে…" : questionCountsQuery.data ? `MCQ ${questionCountsQuery.data.mcq}/${selectedEvent.mcq_required} · CQ ${questionCountsQuery.data.cq}/${selectedEvent.cq_total} · Short ${questionCountsQuery.data.short}/${selectedEvent.short_total}` : "Question count পাওয়া যায়নি"}</p>
           </div>}
           <div className="flex flex-wrap gap-2">
