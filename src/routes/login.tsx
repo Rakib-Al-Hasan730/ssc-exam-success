@@ -29,8 +29,8 @@ function Login() {
         <div className="relative flex items-center gap-3 border-t border-white/15 pt-5 text-xs text-blue-100"><ShieldCheck className="h-5 w-5"/> Your learning progress, all in one place</div>
       </aside>
       <div className="p-5 sm:p-9 lg:p-12">
-      <div className="mb-7 flex items-center gap-2 text-sm font-extrabold text-primary md:hidden"><GraduationCap className="h-6 w-6"/> SSC Exam Success</div>
-      <form className="mx-auto grid max-w-md gap-5" onSubmit={async (e) => {
+      <div className="mb-7 flex items-center gap-2 text-sm font-extrabold text-foreground md:hidden"><GraduationCap className="h-6 w-6"/> SSC Exam Success</div>
+      <form aria-busy={busy} className="mx-auto grid max-w-md gap-5" onSubmit={async (e) => {
         e.preventDefault();
         const f = new FormData(e.currentTarget);
         const identifier = String(f.get("identifier") ?? "").trim();
@@ -62,7 +62,7 @@ function Login() {
         if (errorMessage) return void toast.error(t("Email/phone or password is incorrect", "ইমেইল/ফোন নম্বর অথবা পাসওয়ার্ড ভুল"));
         nav({ to: "/dashboard" });
       }}>
-        <div className="mb-1"><div className="mb-2 inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-primary/70"><ShieldCheck className="h-3.5 w-3.5"/> Secure student access</div><h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">{t("Student Login", "শিক্ষার্থী লগইন")}</h1></div>
+        <div className="mb-1"><div className="mb-2 inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-foreground"><ShieldCheck className="h-3.5 w-3.5"/> Secure student access</div><h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">{t("Student Login", "শিক্ষার্থী লগইন")}</h1></div>
         <div className="grid gap-1.5">
           <label htmlFor="login-identifier" className="text-sm font-semibold">{t("Email address or phone number", "ইমেইল অথবা ফোন নম্বর")}</label>
           <input id="login-identifier" required name="identifier" className={input+" h-12 rounded-xl"} type="text" autoComplete="username" placeholder="name@example.com" />

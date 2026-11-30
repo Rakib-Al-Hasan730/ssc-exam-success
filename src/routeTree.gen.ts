@@ -16,6 +16,11 @@ import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as ExamsRouteImport } from './routes/exams'
 import { Route as LeaderboardRouteImport } from './routes/leaderboard'
 import { Route as LiveExamsRouteImport } from './routes/live-exams'
+import { Route as ModelTest2027RouteImport } from './routes/model-test-2027'
+import { Route as AdminRoutineRouteImport } from './routes/admin-routine'
+import { Route as AdminQuestionBuilderRouteImport } from './routes/admin-question-builder'
+import { Route as ModelTestEventRouteImport } from './routes/model-test-event.$eventId'
+import { Route as ModelTestExamRouteImport } from './routes/model-test-exam.$eventId'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ResultRouteImport } from './routes/result'
@@ -55,6 +60,11 @@ const LeaderboardRoute = LeaderboardRouteImport.update({
   path: '/leaderboard',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ModelTest2027Route = ModelTest2027RouteImport.update({ id: '/model-test-2027', path: '/model-test-2027', getParentRoute: () => rootRouteImport } as any)
+const AdminRoutineRoute = AdminRoutineRouteImport.update({ id: '/admin-routine', path: '/admin-routine', getParentRoute: () => rootRouteImport } as any)
+const AdminQuestionBuilderRoute = AdminQuestionBuilderRouteImport.update({ id: '/admin-question-builder', path: '/admin-question-builder', getParentRoute: () => rootRouteImport } as any)
+const ModelTestEventRoute = ModelTestEventRouteImport.update({ id: '/model-test-event/$eventId', path: '/model-test-event/$eventId', getParentRoute: () => rootRouteImport } as any)
+const ModelTestExamRoute = ModelTestExamRouteImport.update({ id: '/model-test-exam/$eventId', path: '/model-test-exam/$eventId', getParentRoute: () => rootRouteImport } as any)
 const LiveExamsRoute = LiveExamsRouteImport.update({
   id: '/live-exams',
   path: '/live-exams',
@@ -118,6 +128,13 @@ export interface FileRoutesByFullPath {
   '/exam/mcq': typeof ExamMcqRoute
   '/subjects/chapters': typeof SubjectsChaptersRouteWithChildren
   '/subjects/chapters/$chapterId': typeof SubjectsChaptersChapterIdRoute
+  '/admin-routine': typeof AdminRoutineRoute
+  '/admin-question-builder': typeof AdminQuestionBuilderRoute
+  '/admin-question-builder': typeof AdminQuestionBuilderRoute
+  '/model-test-2027': typeof ModelTest2027Route
+  '/model-test-event/$eventId': typeof ModelTestEventRoute
+  '/model-test-exam/$eventId': typeof ModelTestExamRoute
+  '/model-test-exam/$eventId': typeof ModelTestExamRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -135,6 +152,11 @@ export interface FileRoutesByTo {
   '/exam/mcq': typeof ExamMcqRoute
   '/subjects/chapters': typeof SubjectsChaptersRouteWithChildren
   '/subjects/chapters/$chapterId': typeof SubjectsChaptersChapterIdRoute
+  '/admin-routine': typeof AdminRoutineRoute
+  '/admin-question-builder': typeof AdminQuestionBuilderRoute
+  '/model-test-2027': typeof ModelTest2027Route
+  '/model-test-event/$eventId': typeof ModelTestEventRoute
+  '/model-test-exam/$eventId': typeof ModelTestExamRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -153,12 +175,22 @@ export interface FileRoutesById {
   '/exam/mcq': typeof ExamMcqRoute
   '/subjects/chapters': typeof SubjectsChaptersRouteWithChildren
   '/subjects/chapters/$chapterId': typeof SubjectsChaptersChapterIdRoute
+  '/admin-routine': typeof AdminRoutineRoute
+  '/admin-question-builder': typeof AdminQuestionBuilderRoute
+  '/model-test-2027': typeof ModelTest2027Route
+  '/model-test-event/$eventId': typeof ModelTestEventRoute
+  '/model-test-exam/$eventId': typeof ModelTestExamRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/admin'
+    | '/admin-routine'
+    | '/model-test-2027'
+    | '/model-test-event/$eventId'
+    | '/admin-question-builder'
+    | '/model-test-exam/$eventId'
     | '/cq-upload'
     | '/dashboard'
     | '/exams'
@@ -176,6 +208,11 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/admin'
+    | '/admin-routine'
+    | '/model-test-2027'
+    | '/model-test-event/$eventId'
+    | '/admin-question-builder'
+    | '/model-test-exam/$eventId'
     | '/cq-upload'
     | '/dashboard'
     | '/exams'
@@ -193,6 +230,11 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/admin'
+    | '/admin-routine'
+    | '/model-test-2027'
+    | '/model-test-event/$eventId'
+    | '/admin-question-builder'
+    | '/model-test-exam/$eventId'
     | '/cq-upload'
     | '/dashboard'
     | '/exams'
@@ -211,6 +253,11 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
+  AdminRoutineRoute: typeof AdminRoutineRoute
+  AdminQuestionBuilderRoute: typeof AdminQuestionBuilderRoute
+  ModelTest2027Route: typeof ModelTest2027Route
+  ModelTestEventRoute: typeof ModelTestEventRoute
+  ModelTestExamRoute: typeof ModelTestExamRoute
   CqUploadRoute: typeof CqUploadRoute
   DashboardRoute: typeof DashboardRoute
   ExamsRoute: typeof ExamsRoute
@@ -233,6 +280,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin-routine': { id: '/admin-routine'; path: '/admin-routine'; fullPath: '/admin-routine'; preLoaderRoute: typeof AdminRoutineRouteImport; parentRoute: typeof rootRouteImport }
+    '/model-test-2027': { id: '/model-test-2027'; path: '/model-test-2027'; fullPath: '/model-test-2027'; preLoaderRoute: typeof ModelTest2027RouteImport; parentRoute: typeof rootRouteImport }
+    '/model-test-event/$eventId': { id: '/model-test-event/$eventId'; path: '/model-test-event/$eventId'; fullPath: '/model-test-event/$eventId'; preLoaderRoute: typeof ModelTestEventRouteImport; parentRoute: typeof rootRouteImport }
+    '/admin-question-builder': { id: '/admin-question-builder'; path: '/admin-question-builder'; fullPath: '/admin-question-builder'; preLoaderRoute: typeof AdminQuestionBuilderRouteImport; parentRoute: typeof rootRouteImport }
+    '/model-test-exam/$eventId': { id: '/model-test-exam/$eventId'; path: '/model-test-exam/$eventId'; fullPath: '/model-test-exam/$eventId'; preLoaderRoute: typeof ModelTestExamRouteImport; parentRoute: typeof rootRouteImport }
     '/admin': {
       id: '/admin'
       path: '/admin'
@@ -360,6 +412,11 @@ const SubjectsRouteWithChildren = SubjectsRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
+  AdminRoutineRoute: AdminRoutineRoute,
+  AdminQuestionBuilderRoute: AdminQuestionBuilderRoute,
+  ModelTest2027Route: ModelTest2027Route,
+  ModelTestEventRoute: ModelTestEventRoute,
+  ModelTestExamRoute: ModelTestExamRoute,
   CqUploadRoute: CqUploadRoute,
   DashboardRoute: DashboardRoute,
   ExamsRoute: ExamsRoute,

@@ -1,3 +1,4 @@
+import { MathText } from "@/components/math-text";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -8,10 +9,13 @@ import { useLang } from "@/lib/i18n";
 import { subjectName } from "@/lib/data";
 import { RequireAuth } from "@/hooks/use-auth";
 import { btn, btnLight, card, meta } from "@/components/site-shell";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { buildRoutineMcqPaper } from "@/lib/routine-mcq";
+const routineDb = supabase as unknown as SupabaseClient;
 
 type Question = { id: string; question: string; options: string[]; position?: number; points?: number };
 type LivePayload = { attempt_id: string; exam_id: string; title: string; duration_minutes: number; negative_mark: number; started_at: string; server_time: string; deadline_at: string; saved_answers: Record<string, number>; questions: Question[] };
-type Paper = { mode: "practice"; questions: Question[]; chapterTitle: string } | ({ mode: "live" } & LivePayload);
+type Paper = { mode: "practice"; questions: Question[]; chapterTitle: string; durationSeconds?: number | undefined } | ({ mode: "live" } & LivePayload);
 type Feedback = { correct: number; is_correct: boolean; explanation: string };
 
 export const Route = createFileRoute("/exam/mcq")({
@@ -21,6 +25,8 @@ export const Route = createFileRoute("/exam/mcq")({
     set: typeof q["set"] === "string" ? q["set"] : undefined,
     exam: typeof q["exam"] === "string" ? q["exam"] : undefined,
     mode: q["mode"] === "timed" ? "timed" : "practice",
+    routine: typeof q["routine"] === "string" ? q["routine"] : undefined,
+    religionTrack: typeof q["religionTrack"] === "string" ? q["religionTrack"] : undefined,
   }),
   head: () => meta("MCQ Examination", "Chapter-wise practice and scheduled live MCQ exams."),
   component: () => <RequireAuth><Mcq /></RequireAuth>,
@@ -28,15 +34,33 @@ export const Route = createFileRoute("/exam/mcq")({
 
 function Mcq() {
   const { t, lang } = useLang();
-  const { s, chapter, set, exam, mode } = Route.useSearch();
+  const { s, chapter, set, exam, mode, routine, religionTrack } = Route.useSearch();
   const nav = useNavigate();
   const { data: paper, isLoading, error } = useQuery({
-    queryKey: ["mcq-paper", s, chapter, set, exam],
+    queryKey: ["mcq-paper", s, chapter, set, exam, routine, religionTrack],
     queryFn: async (): Promise<Paper> => {
       if (exam) {
         const { data, error } = await supabase.rpc("start_live_exam", { _exam_id: exam });
         if (error) throw error;
         return { mode: "live", ...(data as unknown as LivePayload) };
+      }
+      if (routine) {
+        const { data: event, error: eventError } = await routineDb.from("routine_events").select("subject, subject_bn, stage, duration_minutes, total_marks").eq("id", routine).single() ;
+        if (eventError) throw eventError;
+        if (!event || ![1,2,3].includes(event.stage)) throw new Error("এই Routine Event-এর MCQ পরীক্ষা এখনো চালু নয়।");
+        let linkQuery = routineDb.from("routine_event_mcqs").select("question_id,position").eq("routine_event_id", routine);
+        if (event.subject === "religion") {
+          if (!religionTrack) throw new Error("ধর্মের পরীক্ষা দিতে নিজের ধর্মীয় Track নির্বাচন করো।");
+          linkQuery = linkQuery.eq("religion_track", religionTrack);
+        }
+        const { data: links, error: linkError } = await linkQuery.order("position") ;
+        if (linkError) throw linkError;
+        const ids = (links ?? []).map(row => row.question_id);
+        if (!ids.length) throw new Error("এই MCQ Booster Test-এর সঙ্গে Admin এখনো প্রশ্ন যুক্ত করেনি।");
+        const { data: rows, error: rowsError } = await supabase.from("mcq_questions").select("id, question, options").eq("subject", event.subject).in("id", ids);
+        if (rowsError) throw rowsError;
+        const paper = buildRoutineMcqPaper(event, links ?? [], rows ?? []);
+        return { mode: "practice", ...paper };
       }
       let query = supabase.from("mcq_questions").select("id, question, options, chapter_id, set_name").eq("subject", s);
       if (chapter) query = query.eq("chapter_id", chapter);
@@ -55,9 +79,9 @@ function Mcq() {
     retry: false,
   });
 
-  if (isLoading) return <div className="mx-auto max-w-3xl px-4 py-24 text-center"><div className="mx-auto mb-3 h-10 w-10 animate-spin rounded-full border-4 border-primary/20 border-t-primary"/><p className="text-sm text-muted-foreground">পরীক্ষার প্রশ্ন প্রস্তুত হচ্ছে…</p></div>;
-  if (error || !paper) return <div className="mx-auto max-w-xl px-4 py-16"><div className={card+" text-center"}><p className="font-semibold text-primary">{error?.message || "পরীক্ষা লোড করা যায়নি।"}</p><Link to="/subjects" search={{s}} className={btn+" mt-5"}>ফিরে যাও</Link></div></div>;
-  if (mode === "timed" && paper.mode === "practice") return <TimedChapterExam key={`${chapter || s}-${set || "all"}`} subject={s} chapterId={chapter ?? null} paper={paper} onDone={id => nav({ to: "/result", search: { id, live: false, timed: true } })} />;
+  if (isLoading) return <div role="status" aria-live="polite" aria-label={t("Loading exam questions", "পরীক্ষার প্রশ্ন লোড হচ্ছে")} className="mx-auto max-w-3xl px-4 py-24 text-center"><div className="mx-auto mb-3 h-10 w-10 animate-spin rounded-full border-4 border-primary/20 border-t-primary"/><p className="text-sm text-muted-foreground">পরীক্ষার প্রশ্ন প্রস্তুত হচ্ছে…</p></div>;
+  if (error || !paper) return <div role="alert" className="mx-auto max-w-xl px-4 py-16"><div className={card+" text-center"}><p className="font-semibold text-primary">{error?.message || "পরীক্ষা লোড করা যায়নি।"}</p><Link to="/subjects" search={{s}} className={btn+" mt-5"}>ফিরে যাও</Link></div></div>;
+  if (mode === "timed" && paper.mode === "practice") return <TimedChapterExam key={`${routine || chapter || s}-${set || "all"}`} subject={s} chapterId={chapter ?? null} paper={paper} onDone={id => nav({ to: "/result", search: { id, live: false, timed: true } })} />;
   return <McqPaper key={exam || `${chapter || s}-${set || "all"}`} subject={s} chapterId={chapter ?? null} paper={paper} onDone={(id, live) => nav({ to: "/result", search: { id, live, timed: false } })} />;
 }
 
@@ -65,7 +89,7 @@ function Mcq() {
 function TimedChapterExam({ subject, chapterId, paper, onDone }: { subject: string; chapterId: string | null; paper: Extract<Paper, { mode: "practice" }>; onDone: (id: string) => void }) {
   const { t, lang } = useLang();
   const questions = paper.questions;
-  const duration = Math.max(10, questions.length) * 60;
+  const duration = paper.durationSeconds ?? Math.max(10, questions.length) * 60;
   const [remaining, setRemaining] = useState(duration);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [busy, setBusy] = useState(false);
@@ -104,29 +128,29 @@ function TimedChapterExam({ subject, chapterId, paper, onDone }: { subject: stri
   const answered = Object.keys(answers).length;
   return (
     <main className="min-h-screen bg-[radial-gradient(ellipse_at_top,_rgba(29,78,216,0.10),_transparent_42%),var(--surface-muted)] px-4 pb-12">
-      <header className="sticky top-0 z-30 -mx-4 border-b border-border/70 bg-background/95 px-4 py-4 shadow-sm backdrop-blur-xl">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">
-          <div><p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-blue-600">CHAPTER LIVE EXAM</p><h1 className="font-display text-lg font-extrabold text-primary">{paper.chapterTitle}</h1><p className="text-xs text-muted-foreground">{subjectName(subject, lang)} · {questions.length} questions · {answered} answered</p></div>
-          <div className={`rounded-xl border px-4 py-2 text-right shadow-sm ${remaining < 60 ? "border-rose-300 bg-rose-50 text-rose-700" : "border-blue-200 bg-blue-50 text-blue-800"}`}><p className="text-[10px] font-bold uppercase tracking-wider">{t("Time remaining", "সময় বাকি")}</p><p className="font-mono text-2xl font-extrabold">{formatTime(remaining)}</p></div>
-          <button type="button" disabled={busy} onClick={() => void submit(false)} className={btn}><Send className="h-4 w-4"/> {t("Submit Exam", "পরীক্ষা জমা দাও")}</button>
+      <header className="exam-sticky-header sticky top-0 z-30 -mx-4 border-b border-border/70 bg-background/95 px-4 py-4 shadow-sm backdrop-blur-xl">
+        <div className="exam-header-row mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">
+          <div className="exam-header-copy"><p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-blue-600">{paper.durationSeconds ? "MCQ BOOSTER TEST" : "CHAPTER LIVE EXAM"}</p><h1 className="break-words font-display text-lg font-extrabold text-primary">{paper.chapterTitle}</h1><p className="text-xs text-muted-foreground">{subjectName(subject, lang)} · {questions.length} questions · {answered} answered</p></div>
+          <div className={`rounded-xl border px-4 py-2 text-right shadow-sm ${remaining < 60 ? "border-rose-300 bg-rose-50 text-rose-700" : "border-blue-200 bg-blue-50 text-blue-800"}`}><p className="text-[10px] font-bold uppercase tracking-wider">{t("Time remaining", "সময় বাকি")}</p><p role="timer" aria-label={`${t("Time remaining", "সময় বাকি")}: ${formatTime(remaining)}`} className="font-mono text-2xl font-extrabold">{formatTime(remaining)}</p></div>
+          <button type="button" disabled={busy} onClick={() => void submit(false)} className={btn+" min-h-11 w-full justify-center sm:w-auto"}><Send className="h-4 w-4"/> {t("Submit Exam", "পরীক্ষা জমা দাও")}</button>
         </div>
-        <div className="mx-auto mt-3 h-1.5 max-w-5xl overflow-hidden rounded-full bg-muted"><div className="h-full bg-blue-600 transition-all" style={{ width: `${(answered / questions.length) * 100}%` }}/></div>
+        <div role="progressbar" aria-label={t("Answered questions", "উত্তর দেওয়া প্রশ্ন")} aria-valuemin={0} aria-valuemax={questions.length} aria-valuenow={answered} className="mx-auto mt-3 h-1.5 max-w-5xl overflow-hidden rounded-full bg-muted"><div className="h-full bg-blue-600 transition-all" style={{ width: `${(answered / questions.length) * 100}%` }}/></div>
       </header>
       <section className="mx-auto mt-6 max-w-5xl space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-bold text-primary">{t("All Questions", "সব প্রশ্ন")}</h2><span className="text-xs text-muted-foreground">{answered}/{questions.length} {t("answered", "উত্তর দেওয়া হয়েছে")}</span></div>
         {questions.map((question, index) => <article key={question.id} className="mcq-question-card rounded-2xl border border-border/70 bg-card p-5 shadow-sm sm:p-6">
           <div className="mb-4 flex items-center justify-between gap-3"><span className="rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-extrabold text-blue-700">QUESTION {String(index + 1).padStart(2, "0")}</span><span className="text-xs text-muted-foreground">{answers[question.id] === undefined ? t("Not answered", "উত্তর দেওয়া হয়নি") : t("Answered", "উত্তর দেওয়া হয়েছে")}</span></div>
-          <h3 className="font-semibold leading-relaxed text-foreground">{question.question}</h3>
+          <h3 className="break-words [overflow-wrap:anywhere] font-semibold leading-relaxed text-foreground"><MathText>{question.question}</MathText></h3>
           <div className="mt-4 grid gap-2 sm:grid-cols-2">{question.options.map((option, optionIndex) => {
             const selected = answers[question.id] === optionIndex;
             return <button key={optionIndex} type="button" disabled={busy} onClick={() => {
               const next = { ...answerRef.current, [question.id]: optionIndex };
               answerRef.current = next;
               setAnswers(next);
-            }} aria-pressed={selected} className={`mcq-option flex items-center gap-3 rounded-xl border p-3 text-left text-sm transition ${selected ? "live-selected border-blue-600 bg-blue-600 text-white shadow-md ring-2 ring-blue-200" : "border-border bg-background hover:border-blue-300"}`}><span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg border text-xs font-bold ${selected ? "border-white/70 bg-white text-blue-700" : "border-border bg-background text-muted-foreground"}`}>{"ABCD"[optionIndex]}</span><span className="flex-1">{option}</span></button>;
+            }} aria-pressed={selected} className={`mcq-option flex min-h-11 items-center gap-3 rounded-xl border p-3 text-left text-sm transition ${selected ? "live-selected border-blue-600 bg-blue-600 text-white shadow-md ring-2 ring-blue-200" : "border-border bg-background hover:border-blue-300"}`}><span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg border text-xs font-bold ${selected ? "border-white/70 bg-white text-blue-700" : "border-border bg-background text-muted-foreground"}`}>{"ABCD"[optionIndex]}</span><span className="min-w-0 flex-1 break-words [overflow-wrap:anywhere]"><MathText>{option}</MathText></span></button>;
           })}</div>
         </article>)}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-5"><p className="text-sm text-muted-foreground">{t("Review your answers, then submit the exam.", "উত্তরগুলো দেখে নিয়ে পরীক্ষা Submit করো।")}</p><button type="button" disabled={busy} onClick={() => void submit(false)} className={btn}><Send className="h-4 w-4"/> {t("Submit Exam", "পরীক্ষা জমা দাও")}</button></div>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-5"><p className="text-sm text-muted-foreground">{t("Review your answers, then submit the exam.", "উত্তরগুলো দেখে নিয়ে পরীক্ষা Submit করো।")}</p><button type="button" disabled={busy} onClick={() => void submit(false)} className={btn+" min-h-11 w-full justify-center sm:w-auto"}><Send className="h-4 w-4"/> {t("Submit Exam", "পরীক্ষা জমা দাও")}</button></div>
         {busy && <p className="text-center text-sm text-muted-foreground">{t("Preparing your result…", "ফলাফল তৈরি হচ্ছে…")}</p>}
       </section>
     </main>
@@ -225,7 +249,7 @@ function McqPaper({ subject, chapterId, paper, onDone }: { subject: string; chap
       setBusy(false);
       toast.error(err instanceof Error ? err.message : "Submit করা যায়নি।");
     }
-  }, [live, paper, questions, subject, elapsed, onDone]);
+  }, [live, paper, questions, subject, chapterId, elapsed, onDone]);
 
   useEffect(() => {
     if (!live || paper.mode !== "live" || !answersHydrated) return;
@@ -286,25 +310,25 @@ function McqPaper({ subject, chapterId, paper, onDone }: { subject: string; chap
     }
   };
   const formatTime = (seconds: number) => `${String(Math.floor(seconds / 60)).padStart(2,"0")}:${String(seconds % 60).padStart(2,"0")}`;
-  if (!q) return <div className="mx-auto max-w-xl px-4 py-16"><div className={card+" text-center"}>No questions are available for this exam.</div></div>;
+  if (!q) return <div role="status" className="mx-auto max-w-xl px-4 py-16"><div className={card+" text-center"}>No questions are available for this exam.</div></div>;
   const activeFeedback = feedback[q.id];
 
   if (live && paper.mode === "live") {
     return (
       <main className="min-h-screen bg-[radial-gradient(ellipse_at_top,_rgba(29,78,216,0.08),_transparent_42%),var(--surface-muted)] pb-12">
-        <header className="sticky top-0 z-30 border-b border-border/70 bg-background/95 px-4 py-4 shadow-sm backdrop-blur-xl">
-          <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3">
-            <div><p className="text-[10px] font-extrabold uppercase tracking-wider text-blue-600">LIVE EXAM</p><h1 className="font-display text-lg font-extrabold text-primary">{paper.title}</h1><p className="text-xs text-muted-foreground">{questions.length}টি প্রশ্ন · {answered}টি উত্তর দেওয়া হয়েছে</p></div>
-            <div className="rounded-xl border bg-card px-4 py-2 text-right"><p className="text-[10px] font-bold uppercase text-muted-foreground">Time remaining</p><p className={"font-mono text-2xl font-extrabold " + (left < 60 ? "text-destructive" : "text-primary")}>{formatTime(left)}</p><p className="text-[10px] font-semibold">{saveState === "saved" ? "Answers saved" : saveState === "offline" ? "Save pending — check connection" : "Saving answers…"}</p></div>
-            <button disabled={busy || !answersHydrated} onClick={() => void submit(false)} className={btn}><Send className="h-4 w-4"/>Submit Exam</button>
+        <header className="exam-sticky-header sticky top-0 z-30 border-b border-border/70 bg-background/95 px-4 py-4 shadow-sm backdrop-blur-xl">
+          <div className="exam-header-row mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3">
+            <div className="exam-header-copy"><p className="text-[10px] font-extrabold uppercase tracking-wider text-blue-600">LIVE EXAM</p><h1 className="break-words font-display text-lg font-extrabold text-primary">{paper.title}</h1><p className="text-xs text-muted-foreground">{questions.length}টি প্রশ্ন · {answered}টি উত্তর দেওয়া হয়েছে</p></div>
+            <div className="rounded-xl border bg-card px-4 py-2 text-right"><p className="text-[10px] font-bold uppercase text-muted-foreground">Time remaining</p><p role="timer" aria-label={`Time remaining: ${formatTime(left)}`} className={"font-mono text-2xl font-extrabold " + (left < 60 ? "text-destructive" : "text-primary")}>{formatTime(left)}</p><p className="text-[10px] font-semibold">{saveState === "saved" ? "Answers saved" : saveState === "offline" ? "Save pending — check connection" : "Saving answers…"}</p></div>
+            <button type="button" disabled={busy || !answersHydrated} onClick={() => void submit(false)} className={btn}><Send className="h-4 w-4"/>Submit Exam</button>
           </div>
-          <div className="mx-auto mt-3 h-1.5 max-w-4xl overflow-hidden rounded-full bg-muted"><div className="h-full bg-blue-600 transition-all" style={{width: percent + "%"}}/></div>
+          <div role="progressbar" aria-label="Answered questions" aria-valuemin={0} aria-valuemax={questions.length} aria-valuenow={answered} className="mx-auto mt-3 h-1.5 max-w-4xl overflow-hidden rounded-full bg-muted"><div className="h-full bg-blue-600 transition-all" style={{width: percent + "%"}}/></div>
         </header>
         <section className="mx-auto max-w-4xl space-y-4 px-4 py-6">
           {questions.map((question,index)=><article key={question.id} className="mcq-question-card rounded-2xl border border-border/70 bg-card p-5 shadow-sm sm:p-6">
             <div className="mb-4 flex items-center justify-between gap-3"><span className="rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-extrabold text-blue-700">QUESTION {String(index+1).padStart(2,"0")}</span><span className="text-xs text-muted-foreground">{answers[question.id] === undefined ? "Not answered" : "Answered"}</span></div>
-            <h2 className="font-semibold leading-relaxed text-foreground">{question.question}</h2>
-            <div className="mt-4 grid gap-2 sm:grid-cols-2">{question.options.map((option,optionIndex)=><button key={optionIndex} type="button" disabled={busy || !answersHydrated} onClick={()=>{const next={...answerRef.current,[question.id]:optionIndex};answerRef.current=next;setAnswers(next);}} aria-pressed={answers[question.id]===optionIndex} className={"mcq-option flex items-center gap-3 rounded-xl border p-3 text-left text-sm transition " + (answers[question.id]===optionIndex ? "live-selected border-blue-600 bg-blue-600 text-white shadow-md ring-2 ring-blue-200" : "border-border bg-background text-foreground hover:border-blue-300 hover:bg-blue-50")}><span className={"grid h-8 w-8 shrink-0 place-items-center rounded-lg border text-xs font-bold " + (answers[question.id]===optionIndex ? "border-white/70 bg-white text-blue-700" : "border-border bg-background text-muted-foreground")}>{"ABCD"[optionIndex]}</span><span>{option}</span></button>)}</div>
+            <h2 className="break-words font-semibold leading-relaxed text-foreground [overflow-wrap:anywhere]"><MathText>{question.question}</MathText></h2>
+            <div className="mt-4 grid gap-2 sm:grid-cols-2">{question.options.map((option,optionIndex)=><button key={optionIndex} type="button" disabled={busy || !answersHydrated} onClick={()=>{const next={...answerRef.current,[question.id]:optionIndex};answerRef.current=next;setAnswers(next);}} aria-pressed={answers[question.id]===optionIndex} className={"mcq-option flex items-center gap-3 rounded-xl border p-3 text-left text-sm transition " + (answers[question.id]===optionIndex ? "live-selected border-blue-600 bg-blue-600 text-white shadow-md ring-2 ring-blue-200" : "border-border bg-background text-foreground hover:border-blue-300 hover:bg-blue-50")}><span className={"grid h-8 w-8 shrink-0 place-items-center rounded-lg border text-xs font-bold " + (answers[question.id]===optionIndex ? "border-white/70 bg-white text-blue-700" : "border-border bg-background text-muted-foreground")}>{"ABCD"[optionIndex]}</span><span className="min-w-0 flex-1 break-words [overflow-wrap:anywhere]"><MathText>{option}</MathText></span></button>)}</div>
           </article>)}
           <div className="rounded-2xl border bg-card p-5"><div className="mb-3 flex items-center justify-between text-sm"><span className="font-semibold">Answered: {answered}/{questions.length}</span><span className="text-muted-foreground">{questions.length-answered} বাকি</span></div><button disabled={busy || !answersHydrated} onClick={()=>void submit(false)} className={btn+" w-full justify-center"}><Send className="h-4 w-4"/>Submit Exam</button>{busy&&<p className="mt-3 text-center text-xs text-muted-foreground">ফলাফল তৈরি হচ্ছে…</p>}</div>
         </section>
@@ -321,11 +345,11 @@ function McqPaper({ subject, chapterId, paper, onDone }: { subject: string; chap
             <div><div className="font-display text-base font-extrabold tracking-tight text-foreground sm:text-lg">{paper.mode === "practice" ? paper.chapterTitle : ""}</div><div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground"><span>{subjectName(subject,lang)}</span><span className="h-1 w-1 rounded-full bg-muted-foreground/50"/><span className={live ? "text-blue-600" : "text-emerald-600"}>{live ? "LIVE EXAM" : "PRACTICE MODE"}</span></div></div>
           </div>
           <div className="flex items-center gap-3">
-            <div className="rounded-xl border border-border/70 bg-card px-3 py-2 text-right shadow-sm"><div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{live ? "Time remaining" : "Time spent"}</div><div className={`flex items-center gap-1 font-mono text-lg font-bold ${live && left < 60 ? "text-destructive" : live && left < 300 ? "text-amber-600" : "text-primary"}`}><Clock className="h-4 w-4"/>{formatTime(live ? left : elapsed)}</div>{live && <div className={`mt-1 text-[10px] font-semibold ${saveState === "saved" ? "text-emerald-600" : saveState === "offline" ? "text-destructive" : "text-amber-600"}`}>{saveState === "saved" ? t("Answers saved", "উত্তর সংরক্ষিত") : saveState === "offline" ? t("Save pending — check connection", "সংযোগ এলে উত্তর সংরক্ষিত হবে") : t("Saving answers…", "উত্তর সংরক্ষণ হচ্ছে…")}</div>}</div>
-            <button disabled={busy} onClick={() => void submit(false)} className={btn+" hidden sm:inline-flex"}><Send className="h-4 w-4"/>{live ? "Submit Exam" : "Finish Practice"}</button>
+            <div className="rounded-xl border border-border/70 bg-card px-3 py-2 text-right shadow-sm"><div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{live ? "Time remaining" : "Time spent"}</div><div role={live ? "timer" : undefined} aria-label={live ? `Time remaining: ${formatTime(left)}` : `Time spent: ${formatTime(elapsed)}`} className={`flex items-center gap-1 font-mono text-lg font-bold ${live && left < 60 ? "text-destructive" : live && left < 300 ? "text-amber-600" : "text-primary"}`}><Clock className="h-4 w-4"/>{formatTime(live ? left : elapsed)}</div>{live && <div className={`mt-1 text-[10px] font-semibold ${saveState === "saved" ? "text-emerald-600" : saveState === "offline" ? "text-destructive" : "text-amber-600"}`}>{saveState === "saved" ? t("Answers saved", "উত্তর সংরক্ষিত") : saveState === "offline" ? t("Save pending — check connection", "সংযোগ এলে উত্তর সংরক্ষিত হবে") : t("Saving answers…", "উত্তর সংরক্ষণ হচ্ছে…")}</div>}</div>
+            <button type="button" disabled={busy} onClick={() => void submit(false)} className={btn+" hidden sm:inline-flex"}><Send className="h-4 w-4"/>{live ? "Submit Exam" : "Finish Practice"}</button>
           </div>
         </div>
-        <div className="h-1.5 bg-muted"><div className={`h-full transition-all ${live ? "bg-blue-600" : "bg-emerald-600"}`} style={{width: `${percent}%`}}/></div>
+        <div role="progressbar" aria-label="Answered questions" aria-valuemin={0} aria-valuemax={questions.length} aria-valuenow={answered} className="h-1.5 bg-muted"><div className={`h-full transition-all ${live ? "bg-blue-600" : "bg-emerald-600"}`} style={{width: `${percent}%`}}/></div>
       </div>
 
       <div className="mx-auto max-w-3xl px-4 py-7 sm:px-6">
@@ -334,25 +358,25 @@ function McqPaper({ subject, chapterId, paper, onDone }: { subject: string; chap
           <div className="exam-question mcq-question-card rounded-2xl border border-border/70 bg-card p-3.5 shadow-[0_10px_28px_-20px_rgba(8,27,63,0.28)] sm:p-5">
             
 
-            <h2 className="text-[15px] font-semibold leading-snug text-foreground sm:text-base">{q.question}</h2>
+            <h2 className="break-words text-[15px] font-semibold leading-snug text-foreground [overflow-wrap:anywhere] sm:text-base"><MathText>{q.question}</MathText></h2>
             <div className="mt-3 grid gap-2">
               {q.options.map((option,index) => {
                 const selected = answers[q.id] === index;
                 const isCorrect = activeFeedback?.correct === index;
                 const isWrongPick = !!activeFeedback && selected && !activeFeedback.is_correct;
-                return <button key={index} disabled={busy} onClick={() => void choose(index)} aria-pressed={selected} className={`exam-option mcq-option group flex items-center gap-2.5 rounded-lg border px-3 py-2.5 text-left transition-all ${selected ? (!live && activeFeedback ? (activeFeedback.is_correct ? "practice-correct" : "practice-wrong") : "live-selected") : (!live && activeFeedback && isCorrect ? "practice-answer-correct" : "")} ${selected ? (!live && activeFeedback ? (activeFeedback.is_correct ? "border-emerald-700 bg-emerald-600 text-white shadow-md ring-2 ring-emerald-300" : "border-rose-700 bg-rose-600 text-white shadow-md ring-2 ring-rose-300") : "border-blue-600 bg-blue-600 text-white shadow-md ring-2 ring-blue-200") : (!live && activeFeedback && isCorrect ? "border-emerald-600 bg-emerald-600 text-white shadow-md" : "border-border/70 bg-background/70 hover:-translate-y-0.5 hover:border-primary/40 hover:bg-primary/[0.025] hover:shadow-md")}`}>
+                return <button key={index} type="button" disabled={busy} onClick={() => void choose(index)} aria-pressed={selected} className={`exam-option mcq-option group flex items-center gap-2.5 rounded-lg border px-3 py-2.5 text-left transition-all ${selected ? (!live && activeFeedback ? (activeFeedback.is_correct ? "practice-correct" : "practice-wrong") : "live-selected") : (!live && activeFeedback && isCorrect ? "practice-answer-correct" : "")} ${selected ? (!live && activeFeedback ? (activeFeedback.is_correct ? "border-emerald-700 bg-emerald-600 text-white shadow-md ring-2 ring-emerald-300" : "border-rose-700 bg-rose-600 text-white shadow-md ring-2 ring-rose-300") : "border-blue-600 bg-blue-600 text-white shadow-md ring-2 ring-blue-200") : (!live && activeFeedback && isCorrect ? "border-emerald-600 bg-emerald-600 text-white shadow-md" : "border-border/70 bg-background/70 hover:-translate-y-0.5 hover:border-primary/40 hover:bg-primary/[0.025] hover:shadow-md")}`}>
                   <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-md border text-xs font-bold ${selected ? (!live && activeFeedback ? (activeFeedback.is_correct ? "border-white/80 bg-white text-emerald-700" : "border-white/80 bg-white text-rose-700") : "border-white/70 bg-white text-blue-700") : (!live && activeFeedback && isCorrect ? "border-white/80 bg-white text-emerald-700" : "bg-background text-muted-foreground group-hover:border-primary")}`}>{"ABCD"[index]}</span>
-                  <span className="flex-1 text-[13px] font-medium leading-snug">{option}</span>
+                  <span className="min-w-0 flex-1 break-words text-[13px] font-medium leading-snug [overflow-wrap:anywhere]"><MathText>{option}</MathText></span>
                   {selected && !live && activeFeedback && (activeFeedback.is_correct ? <CheckCircle2 className="h-5 w-5 shrink-0 text-white"/> : <XCircle className="h-5 w-5 shrink-0 text-white"/>)}
                   {isWrongPick && <span className="sr-only">Incorrect</span>}
                 </button>;
               })}
             </div>
-            {!live && activeFeedback && <div className={`mt-3 rounded-lg border p-3 text-[13px] ${activeFeedback.is_correct ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-amber-200 bg-amber-50 text-amber-900"}`}><div className="font-bold">{activeFeedback.is_correct ? "সঠিক উত্তর! দারুণ!" : `সঠিক উত্তর: ${"ABCD"[activeFeedback.correct]}`}</div>{activeFeedback.explanation && <p className="mt-1 leading-relaxed">{activeFeedback.explanation}</p>}</div>}
+            {!live && activeFeedback && <div className={`mt-3 rounded-lg border p-3 text-[13px] ${activeFeedback.is_correct ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-amber-200 bg-amber-50 text-amber-900"}`}><div className="font-bold">{activeFeedback.is_correct ? "সঠিক উত্তর! দারুণ!" : `সঠিক উত্তর: ${"ABCD"[activeFeedback.correct]}`}</div>{activeFeedback.explanation && <p className="mt-1 leading-relaxed"><MathText>{activeFeedback.explanation}</MathText></p>}</div>}
           </div>
           <div className="exam-action-bar mt-3 flex items-center justify-between gap-2">
-            <button disabled={current===0} onClick={()=>{setCurrent(value=>value-1); window.scrollTo({top:0,behavior:"auto"});}} className={btnLight+" disabled:opacity-40"}><ChevronLeft className="h-4 w-4"/>Previous</button>
-            {current < questions.length-1 ? <button onClick={()=>{setCurrent(value=>value+1); window.scrollTo({top:0,behavior:"auto"});}} className={btn}>Next Question<ChevronRight className="h-4 w-4"/></button> : <button disabled={busy} onClick={()=>void submit(false)} className={btn}><Send className="h-4 w-4"/>Finish & Submit</button>}
+            <button type="button" disabled={current===0} onClick={()=>{setCurrent(value=>value-1); window.scrollTo({top:0,behavior:"auto"});}} className={btnLight+" disabled:opacity-40"}><ChevronLeft className="h-4 w-4"/>Previous</button>
+            {current < questions.length-1 ? <button type="button" onClick={()=>{setCurrent(value=>value+1); window.scrollTo({top:0,behavior:"auto"});}} className={btn}>Next Question<ChevronRight className="h-4 w-4"/></button> : <button type="button" disabled={busy} onClick={()=>void submit(false)} className={btn}><Send className="h-4 w-4"/>Finish & Submit</button>}
           </div>
         </section>
 

@@ -36,7 +36,7 @@ export function RequireAuth({ children, admin }: { children: ReactNode; admin?: 
     return (
       <div className="mx-auto max-w-md px-4 py-16">
         <div className={`${card} text-center`}>
-          <p className="font-semibold text-primary">{!user ? t("Please log in to continue", "চালিয়ে যেতে লগইন করো") : t("Admins only", "শুধু অ্যাডমিনদের জন্য")}</p>
+          <h1 className="font-semibold text-foreground">{!user ? t("Please log in to continue", "চালিয়ে যেতে লগইন করো") : t("Admins only", "শুধু অ্যাডমিনদের জন্য")}</h1>
           {!user && <Link to="/login" className={`${btn} mt-4`}>{t("Login", "লগইন")}</Link>}
         </div>
       </div>

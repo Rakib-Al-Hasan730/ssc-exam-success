@@ -2,7 +2,7 @@ name: Verify application
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/mobile-nav-refinement, feature/udvash-routine-system]
   pull_request:
     branches: [main]
 
@@ -25,6 +25,11 @@ jobs:
         uses: oven-sh/setup-bun@v2
       - name: Install dependencies
         run: bun install --frozen-lockfile
+      - name: Check isolated E2E harness JavaScript syntax
+        run: |
+          node --check tests/e2e/setup-local-supabase.mjs
+          node --check tests/e2e/udvash-storage-api.mjs
+          node --check tests/e2e/udvash-routine.browser.mjs
       - name: Build application and generate route tree
         run: bun run build
       - name: Type check

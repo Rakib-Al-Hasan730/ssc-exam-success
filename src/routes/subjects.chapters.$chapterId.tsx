@@ -42,11 +42,11 @@ function ChapterExamMode() {
   });
 
   if (isLoading) {
-    return <div className="mx-auto max-w-4xl px-4 py-20 text-center"><div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-primary/20 border-t-primary" /><p className="mt-3 text-sm text-muted-foreground">{t("Loading chapter...", "অধ্যায় লোড হচ্ছে...")}</p></div>;
+    return <div role="status" aria-live="polite" aria-label={t("Loading chapter", "অধ্যায় লোড হচ্ছে")} className="mx-auto max-w-4xl px-4 py-20 text-center"><div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-primary/20 border-t-primary" /><p className="mt-3 text-sm text-muted-foreground">{t("Loading chapter...", "অধ্যায় লোড হচ্ছে...")}</p></div>;
   }
 
   if (error || !chapter) {
-    return <main className="mx-auto max-w-xl px-4 py-16"><div className={card + " text-center"}><p className="font-semibold text-primary">{error?.message ?? t("Chapter not found.", "অধ্যায়টি পাওয়া যায়নি।")}</p><Link to="/subjects" search={{ s: undefined }} className={btnLight + " mt-5"}>{t("Back to subjects", "বিষয় তালিকায় ফিরে যাও")}</Link></div></main>;
+    return <main role="alert" className="mx-auto max-w-xl px-4 py-16"><div className={card + " text-center"}><p className="font-semibold text-primary">{error?.message ?? t("Chapter not found.", "অধ্যায়টি পাওয়া যায়নি।")}</p><Link to="/subjects" search={{ s: undefined }} className={btnLight + " mt-5"}>{t("Back to subjects", "বিষয় তালিকায় ফিরে যাও")}</Link></div></main>;
   }
 
   const title = lang === "bn" ? (chapter.title_bn || chapter.title) : chapter.title;
@@ -58,18 +58,18 @@ function ChapterExamMode() {
       <main className="mx-auto max-w-5xl px-4 pb-12">
         <div className="chapter-summary-glass mb-6 rounded-2xl border p-4 sm:p-5">
           <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Chapter {number}</div>
-          <h1 className="mt-1 text-2xl font-extrabold text-primary">{title}</h1>
+          <h1 className="mt-1 break-words text-2xl font-extrabold text-primary [overflow-wrap:anywhere]">{title}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{chapter.questionCount}টি MCQ · {chapter.sets.length}টি Set</p>
         </div>
         {chapter.sets.length ? <div className="space-y-5">
           {chapter.sets.map(([setName, count]) => <section key={setName} className="chapter-set-card rounded-2xl border p-5">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2"><div><h2 className="text-xl font-bold text-primary">{setName}</h2><p className="text-sm text-muted-foreground">{count}টি প্রশ্ন</p></div><span className="chapter-set-badge rounded-full px-3 py-1 text-xs font-semibold">Question Set</span></div>
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2"><div><h2 className="break-words text-xl font-bold text-primary [overflow-wrap:anywhere]">{setName}</h2><p className="text-sm text-muted-foreground">{count}টি প্রশ্ন</p></div><span className="chapter-set-badge rounded-full px-3 py-1 text-xs font-semibold">Question Set</span></div>
             <div className="grid gap-3 sm:grid-cols-2">
-              <Link to="/exam/mcq" search={{ s: chapter.subject, chapter: chapter.id, set: setName, exam: undefined, mode: "timed" }} className="chapter-mode-link chapter-mode-live flex items-center justify-between rounded-xl border p-4 transition"><span><b className="block">Live Exam</b><span className="text-xs">সব প্রশ্ন এক পেজে · Timer</span></span><Radio className="h-5 w-5"/></Link>
-              <Link to="/exam/mcq" search={{ s: chapter.subject, chapter: chapter.id, set: setName, exam: undefined, mode: "practice" }} className="chapter-mode-link chapter-mode-practice flex items-center justify-between rounded-xl border p-4 transition"><span><b className="block">Practice</b><span className="text-xs">একটি করে প্রশ্ন · Next</span></span><BookOpen className="h-5 w-5"/></Link>
+              <Link to="/exam/mcq" search={{ s: chapter.subject, chapter: chapter.id, set: setName, exam: undefined, mode: "timed", routine: undefined, religionTrack: undefined }} className="chapter-mode-link chapter-mode-live flex items-center justify-between rounded-xl border p-4 transition"><span><b className="block">Live Exam</b><span className="text-xs">সব প্রশ্ন এক পেজে · Timer</span></span><Radio className="h-5 w-5"/></Link>
+              <Link to="/exam/mcq" search={{ s: chapter.subject, chapter: chapter.id, set: setName, exam: undefined, mode: "practice", routine: undefined, religionTrack: undefined }} className="chapter-mode-link chapter-mode-practice flex items-center justify-between rounded-xl border p-4 transition"><span><b className="block">Practice</b><span className="text-xs">একটি করে প্রশ্ন · Next</span></span><BookOpen className="h-5 w-5"/></Link>
             </div>
           </section>)}
-        </div> : <div className={card+" p-6 text-center text-sm text-muted-foreground"}>এই অধ্যায়ে এখনো কোনো MCQ নেই।</div>}
+        </div> : <div role="status" className={card+" p-6 text-center text-sm text-muted-foreground"}>এই অধ্যায়ে এখনো কোনো MCQ নেই।</div>}
       </main>
     </>
   );

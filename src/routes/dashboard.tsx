@@ -177,7 +177,7 @@ function Dashboard() {
           </div>
           <div className="p-5 sm:p-7">
             {isLoading ? (
-              <div className="space-y-4" aria-label={t("Loading exam results", "ফলাফল লোড হচ্ছে")}>
+              <div role="status" aria-live="polite" className="space-y-4" aria-label={t("Loading exam results", "ফলাফল লোড হচ্ছে")}>
                 <div className="dashboard-skeleton h-24 w-full" />
                 <div className="dashboard-skeleton h-12 w-full" />
                 {[1,2,3].map(i => <div key={i} className="dashboard-skeleton h-16 w-full" />)}
@@ -192,7 +192,7 @@ function Dashboard() {
                 <button type="button" onClick={() => refetch()} disabled={isFetching} className="dashboard-retry-button"><RefreshCw className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`} />{t("Try again", "আবার চেষ্টা করো")}</button>
               </div>
             ) : attempts.length === 0 ? (
-              <div className="dashboard-empty-state">
+              <div role="status" className="dashboard-empty-state">
                 <span className="dashboard-empty-icon"><GraduationCap className="h-8 w-8" /></span>
                 <h3 className="mt-5 text-xl font-bold text-slate-900">{t("No exams yet", "এখনো কোনো পরীক্ষা নেই")}</h3>
                 <p className="mx-auto mt-2 max-w-md text-sm leading-7 text-slate-600">{t("Start your first practice and your progress will appear here.", "প্রথম অনুশীলনটি শুরু করো—তোমার অগ্রগতি এখানে দেখা যাবে।")}</p>
@@ -223,18 +223,18 @@ function Dashboard() {
                     </div>
                   </div>
                 )}
-                <div className="overflow-hidden rounded-2xl border border-slate-200">
-                  <div className="overflow-x-auto">
-                    <table className="w-full min-w-[680px] border-collapse text-left">
-                      <thead className="sticky top-0 z-10 bg-slate-50">
-                        <tr>{[t("Date","তারিখ"),t("Exam / Chapter","পরীক্ষা / অধ্যায়"),t("Subject","বিষয়"),t("Score","নম্বর"),t("","")].map((heading,index)=><th key={index} className="px-4 py-3 text-xs font-bold uppercase tracking-wider text-slate-500">{heading}</th>)}</tr>
+                <div className="dashboard-history-table overflow-hidden rounded-2xl border border-slate-200">
+                  <div role="region" aria-label={t("Scrollable recent exam history", "সাম্প্রতিক পরীক্ষার তালিকা স্ক্রল করুন")} tabIndex={0} className="overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                    <table aria-label={t("Recent exam history","সাম্প্রতিক পরীক্ষার ইতিহাস")} className="w-full min-w-[680px] border-collapse text-left">
+                      <thead className="dashboard-history-head sticky top-0 z-10 bg-slate-50">
+                        <tr>{[t("Date","তারিখ"),t("Exam / Chapter","পরীক্ষা / অধ্যায়"),t("Subject","বিষয়"),t("Score","নম্বর"),t("","")].map((heading,index)=><th key={index} scope="col" className="px-4 py-3 text-xs font-bold uppercase tracking-wider text-slate-500">{heading || t("Action","কাজ")}</th>)}</tr>
                       </thead>
                       <tbody>
                         {attempts.map(a => {
                           const percent = a.total ? Math.round((Number(a.score) / Number(a.total)) * 100) : 0;
                           const scoreTone = percent >= 70 ? "good" : percent >= 40 ? "warn" : "bad";
                           const subjectKey = String(a.subject || "").toLowerCase();
-                          return <tr key={a.id} className="border-t border-slate-100 transition-colors hover:bg-[#F1F5FF]">
+                          return <tr key={a.id} className="dashboard-history-row border-t border-slate-100 transition-colors hover:bg-[#F1F5FF]">
                             <td className="whitespace-nowrap px-4 py-4 text-sm text-slate-600">{new Date(a.created_at).toLocaleDateString(lang === "bn" ? "bn-BD" : "en-US",{day:"numeric",month:"short",year:"numeric"})}</td>
                             <td className="max-w-[240px] px-4 py-4 text-sm font-semibold text-slate-800">{a.live ? a.title : t("Practice MCQ","অনুশীলন MCQ")}</td>
                             <td className="px-4 py-4"><span className="dashboard-subject-badge" style={{ color: subjectColors[subjectKey] || "#1D4ED8", backgroundColor: `${subjectColors[subjectKey] || "#1D4ED8"}14` }}>{subjectName(a.subject,lang)}</span></td>

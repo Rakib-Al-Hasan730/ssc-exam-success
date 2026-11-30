@@ -1,0 +1,108 @@
+name: UDVASH isolated Storage and browser verification
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_free_runner_minutes:
+        description: "Confirm included free GitHub Actions minutes remain and paid overage is disabled"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: udvash-isolated-verification
+  cancel-in-progress: true
+
+jobs:
+  isolated-integration:
+    if: \${{ inputs.confirm_free_runner_minutes }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/udvash-routine-system
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: oven-sh/setup-bun@v2
+      - name: Install application dependencies
+        run: bun install --frozen-lockfile
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@v3
+        with:
+          version: 3.4.0
+      - name: Assemble isolated Supabase project
+        run: |
+          mkdir -p .ci/supabase-routine/supabase/migrations .ci/supabase-routine/supabase/tests/database
+          cp .ci/supabase-routine/config.toml .ci/supabase-routine/supabase/config.toml
+          cp .ci/supabase-routine/migrations/*.sql .ci/supabase-routine/supabase/migrations/
+          cp .ci/supabase-routine/seed.sql .ci/supabase-routine/supabase/seed.sql
+          cp supabase/migrations/20261126085228_add_udvash_routine_system.sql .ci/supabase-routine/supabase/migrations/
+          cp supabase/migrations/20261126085529_add_udvash_routine_fk_indexes.sql .ci/supabase-routine/supabase/migrations/
+          cp supabase/migrations/20261126090032_optimize_udvash_rls_policy_overlaps.sql .ci/supabase-routine/supabase/migrations/
+          cp supabase/migrations/20261126130000_harden_routine_cq_file_deletion.sql .ci/supabase-routine/supabase/migrations/
+          cp supabase/tests/database/udvash_cq_file_delete_policy.test.sql .ci/supabase-routine/supabase/tests/database/
+      - name: Validate isolated local Supabase config
+        working-directory: .ci/supabase-routine
+        run: supabase config validate
+      - name: Start local Supabase Auth, Postgres and Storage
+        working-directory: .ci/supabase-routine
+        run: supabase start --exclude studio,imgproxy,mailpit
+      - name: Run pgTAP policy assertions against local database
+        working-directory: .ci/supabase-routine
+        run: supabase test db --local
+      - name: Export local public Supabase credentials
+        working-directory: .ci/supabase-routine
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -a
+          source <(supabase status -o env)
+          set +a
+          {
+            printf 'SUPABASE_URL=%s\n' "$API_URL"
+            printf 'SUPABASE_ANON_KEY=%s\n' "$ANON_KEY"
+            printf 'SUPABASE_PUBLISHABLE_KEY=%s\n' "$ANON_KEY"
+            printf 'VITE_SUPABASE_URL=%s\n' "$API_URL"
+            printf 'VITE_SUPABASE_PUBLISHABLE_KEY=%s\n' "$ANON_KEY"
+          } >> "$GITHUB_ENV"
+      - name: Create synthetic test identities
+        run: bun run tests/e2e/setup-local-supabase.mjs
+      - name: Install Playwright and axe in temporary runner storage
+        run: |
+          npm install --prefix /tmp/udvash-playwright --no-save --no-package-lock playwright@1.65.1 @axe-core/playwright@4.10.2
+          /tmp/udvash-playwright/node_modules/.bin/playwright install --with-deps chromium
+      - name: Start app against local Supabase
+        run: |
+          bun run dev -- --host 127.0.0.1 --port 4173 > /tmp/udvash-vite.log 2>&1 &
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:4173/login > /dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat /tmp/udvash-vite.log
+          exit 1
+      - name: Run authenticated Student/Admin, Booster and phone browser tests
+        env:
+          BASE_URL: http://127.0.0.1:4173
+          PLAYWRIGHT_ROOT: /tmp/udvash-playwright
+        run: bun run tests/e2e/udvash-routine.browser.mjs
+      - name: Run real Storage binary API and RLS tests
+        run: bun run tests/e2e/udvash-storage-api.mjs
+      - name: Upload browser diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: udvash-integration-diagnostics
+          path: |
+            /tmp/udvash-vite.log
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 5
+      - name: Stop isolated Supabase stack
+        if: always()
+        working-directory: .ci/supabase-routine
+        run: supabase stop --no-backup
