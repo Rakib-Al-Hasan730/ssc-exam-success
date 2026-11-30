@@ -23,7 +23,7 @@ function loadKatex(): Promise<KatexApi> {
       script.async = true;
       script.onload = () => window.katex ? resolve(window.katex) : reject(new Error("KaTeX unavailable"));
       script.onerror = () => {
-        window.__sscKatexPromise = undefined;
+        delete window.__sscKatexPromise;
         reject(new Error("KaTeX failed to load"));
       };
       document.head.appendChild(script);
@@ -55,7 +55,7 @@ function normalizePlainMath(value: string) {
     }
     if (token.includes("^")) {
       const match = token.match(/^\s*([A-Za-z][A-Za-z0-9]*)\s*\^\s*(?:\{([^}]+)\}|([A-Za-z0-9]+))\s*$/);
-      return match ? "\\(" + match[1] + "^{" + (match[2] ?? match[3]) + "}\\)" : token;
+      return match ? "\\(" + (match[1] ?? "") + "^{" + (match[2] ?? match[3] ?? "") + "}\\)" : token;
     }
     return "\\(" + token
       .replace(/∩/g, "\\cap ").replace(/∪/g, "\\cup ")
