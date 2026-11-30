@@ -12,11 +12,11 @@ function loadKatex(): Promise<KatexApi> {
       if (!document.getElementById("ssc-katex-css")) {
         const link = document.createElement("link");
         link.id = "ssc-katex-css"; link.rel = "stylesheet";
-        link.href = \`https://cdn.jsdelivr.net/npm/katex@\${KATEX_VERSION}/dist/katex.min.css\`;
+        link.href = `https://cdn.jsdelivr.net/npm/katex@${KATEX_VERSION}/dist/katex.min.css`;
         document.head.appendChild(link);
       }
       const script = document.createElement("script");
-      script.src = \`https://cdn.jsdelivr.net/npm/katex@\${KATEX_VERSION}/dist/katex.min.js\`;
+      script.src = `https://cdn.jsdelivr.net/npm/katex@${KATEX_VERSION}/dist/katex.min.js`;
       script.async = true;
       script.onload = () => window.katex ? resolve(window.katex) : reject(new Error("KaTeX unavailable"));
       script.onerror = () => reject(new Error("KaTeX failed to load"));
@@ -36,13 +36,13 @@ function normalizePlainMath(value: string) {
     if (token.startsWith("\\(") || token.startsWith("\\[") || token.startsWith("$")) return token;
     if (token.includes("/")) {
       const match = token.match(/^\s*(.+?)\s*\/\s*(.+?)\s*$/);
-      return match ? \`\\(\\frac{\${match[1].trim()}}{\${match[2].trim()}}\\)\` : token;
+      return match ? `\\(\\frac{${match[1].trim()}}{${match[2].trim()}}\\)` : token;
     }
     if (token.includes("^")) {
       const match = token.match(/^\s*([a-zA-Z]\w*)\s*\^\s*(?:\{([^}]+)\}|([\w]+))\s*$/);
-      return match ? \`\\(\${match[1]}^{\${match[2] ?? match[3]}}\\)\` : token;
+      return match ? `\\(${match[1]}^{${match[2] ?? match[3]}}\\)` : token;
     }
-    return \`\\(\${token.replace(/∩/g, "\\cap ").replace(/∪/g, "\\cup ").replace(/⊂/g, "\\subset ").replace(/⊆/g, "\\subseteq ").replace(/∈/g, "\\in ").replace(/×/g, "\\times ")}\\)\`;
+    return `\\(${token.replace(/∩/g, "\\cap ").replace(/∪/g, "\\cup ").replace(/⊂/g, "\\subset ").replace(/⊆/g, "\\subseteq ").replace(/∈/g, "\\in ").replace(/×/g, "\\times ")}\\)`;
   });
 }
 function renderMathHtml(source: string, katex: KatexApi) {
@@ -71,6 +71,6 @@ export function MathText({ children, className = "", as = "span" }: { children: 
     return () => { active = false; };
   }, [value, hasMath]);
   const Tag = as;
-  if (html !== null) return <Tag className={\`math-text \${className}\`} dangerouslySetInnerHTML={{ __html: html }} />;
-  return <Tag className={\`math-text \${className}\`}>{value}</Tag>;
+  if (html !== null) return <Tag className={`math-text ${className}`} dangerouslySetInnerHTML={{ __html: html }} />;
+  return <Tag className={`math-text ${className}`}>{value}</Tag>;
 }
