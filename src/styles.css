@@ -8416,3 +8416,15 @@ textarea,select,[contenteditable="true"]) {
   .mobile-overflow-menu,
   .mobile-overflow-backdrop { display: none !important; }
 }
+
+
+/* Textbook-style mathematical typography for all rendered question and answer content. */
+.math-text { overflow-wrap: anywhere; }
+.math-text .katex { font-size: 1.08em; line-height: 1.65; white-space: normal; }
+.math-text .katex-display { margin: .65em 0; overflow-x: auto; overflow-y: hidden; padding: .1em 0 .25em; }
+.math-text .katex-display > .katex { white-space: nowrap; }
+.math-text br + .katex-display { margin-top: .35em; }
+@media print {
+  .math-text .katex { font-size: 1em; color: #000 !important; }
+  .math-text .katex-display { overflow: visible; }
+}

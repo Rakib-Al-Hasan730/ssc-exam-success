@@ -54,7 +54,8 @@ export function SiteHeader() {
   }, [mobileMenuOpen]);
   const hideMobileTabs = /^\/exam\//.test(pathname) || ["/login", "/register"].includes(pathname);
   const isSubjectsActive = pathname.startsWith("/subjects");
-  const isExamsActive = pathname === "/exams" || pathname === "/live-exams" || pathname === "/model-test-2027";
+  const isExamsActive = pathname === "/exams";
+  const isLiveActive = pathname === "/live-exams" || pathname === "/model-test-2027" || pathname.startsWith("/model-test-event/") || pathname.startsWith("/model-test-exam/");
   const isProgressActive = pathname === "/dashboard" || pathname === "/result";
   const nav = useNavigate();
   const qc = useQueryClient();
@@ -72,7 +73,7 @@ export function SiteHeader() {
     { to: "/live-exams", l: t("Live Exam", "লাইভ পরীক্ষা"), icon: Radio },
     { to: "/leaderboard", l: t("Leaderboard", "লিডারবোর্ড"), icon: Trophy },
     { to: "/#help", l: t("Help", "সহায়তা"), icon: BookOpen },
-    ...(isAdmin ? [{ to: "/admin", l: t("Admin", "অ্যাডমিন"), icon: ShieldCheck }] : []),
+    ...(isAdmin ? [{ to: "/admin", l: t("Admin", "অ্যাডমিন"), icon: ShieldCheck }, { to: "/admin-live-exams", l: t("Live Exam Manager", "লাইভ পরীক্ষা ম্যানেজার"), icon: Radio }] : []),
   ];
   const activeDesktopLink = desktopLinks.find(item => {
     if (item.to === "/subjects") return pathname.startsWith("/subjects");
@@ -135,8 +136,8 @@ export function SiteHeader() {
       <Link to="/" aria-current={pathname === "/" ? "page" : undefined} className={`mobile-bottom-nav-item ${pathname === "/" ? "is-active" : ""}`}><span className="mobile-bottom-nav-icon"><Home size={21}/></span><span>{t("Home", "হোম")}</span></Link>
       <Link to="/subjects" search={{ s: undefined }} aria-current={isSubjectsActive ? "page" : undefined} className={`mobile-bottom-nav-item ${isSubjectsActive ? "is-active" : ""}`}><span className="mobile-bottom-nav-icon"><Library size={21}/></span><span>{t("Subjects", "বিষয়")}</span></Link>
       <Link to="/exams" aria-current={isExamsActive ? "page" : undefined} className={`mobile-bottom-nav-item ${isExamsActive ? "is-active" : ""}`}><span className="mobile-bottom-nav-icon"><ClipboardList size={21}/></span><span>{t("Exams", "পরীক্ষা")}</span></Link>
-      <Link to="/dashboard" aria-current={isProgressActive ? "page" : undefined} className={`mobile-bottom-nav-item ${isProgressActive ? "is-active" : ""}`}><span className="mobile-bottom-nav-icon"><BarChart3 size={21}/></span><span>{t("Progress", "অগ্রগতি")}</span></Link>
-      <button type="button" onClick={(event) => { accountOpenerRef.current = event.currentTarget; setAccountOpen(true); }} aria-expanded={accountOpen} className={`mobile-bottom-nav-item ${accountOpen ? "is-active" : ""}`} aria-label={t("Open profile menu", "প্রোফাইল মেনু খুলুন")}><span className="mobile-bottom-nav-icon"><UserRound size={21}/></span><span>{t("Profile", "প্রোফাইল")}</span></button>
+      <Link to="/live-exams" aria-current={isLiveActive ? "page" : undefined} className={`mobile-bottom-nav-item ${isLiveActive ? "is-active" : ""}`}><span className="mobile-bottom-nav-icon"><Radio size={21}/></span><span>{t("Live", "লাইভ")}</span></Link>
+      <Link to="/dashboard" aria-current={isProgressActive ? "page" : undefined} className={`mobile-bottom-nav-item ${isProgressActive ? "is-active" : ""}`}><span className="mobile-bottom-nav-icon"><BarChart3 size={21}/></span><span>{t("Results", "ফলাফল")}</span></Link>
     </nav>}
     {showBackToTop && <button type="button" className="site-back-to-top" onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })} aria-label={t("Back to top", "উপরে ফিরে যাও")}><ArrowUp className="h-4 w-4" /><span>{t("Top", "উপরে")}</span></button>}
   </>);
