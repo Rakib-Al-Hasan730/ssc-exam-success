@@ -38,7 +38,7 @@ function normalizePlainMath(value: string) {
   const withSuperscripts = value.replace(/([A-Za-z0-9])([⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ]+)/g, (_match, base: string, power: string) =>
     "\\(" + base + "^{" + Array.from(power).map(char => superscriptMap[char] ?? char).join("") + "}\\)"
   );
-  return withSuperscripts.replace(/\\\([^)]*\\\)|\\\[[^\]]*\\\]|\$\$[\s\S]*?\$\$|\$[^$\n]+\$|\\(?:d?frac|tfrac)\{[^{}]+\}\{[^{}]+\}|\\sqrt\{[^{}]+\}|(?:\b(?:\d+|[a-zA-Z])\s*\/\s*(?:[a-zA-Z][\w]*|\([^()\n]+\))|\b[a-zA-Z]\w*\s*\^\s*(?:\{[^}]+\}|[\w]+)|\b[A-Za-z]\s*(?:∩|∪|⊂|⊆|∈|×)\s*[A-Za-z])/g, (token) => {
+  return withSuperscripts.replace(/\\\([^)]*\\\)|\\\[[^\]]*\\\]|\$\$[\s\S]*?\$\$|\$[^$\n]+\$|\\(?:d?frac|tfrac)\{[^{}]+\}\{[^{}]+\}|\\sqrt\{[^{}]+\}|(?:\b(?:\d+|[a-zA-Z])\s*\/\s*(?:[a-zA-Z][\w]*|\([^()\n]+\))|\b[a-zA-Z]\w*\s*\^\s*(?:\{[^}]+\}|[\w]+)|\b[A-Za-z]\s*(?:∩|∪|⊂|⊆|∈|×)\s*[A-Za-z]|\b[A-Za-z]\s*\\(?:cap|cup|times|div|cdot|subseteq|subset|in)\s*[A-Za-z])/g, (token) => {
     if (token.startsWith("\\(") || token.startsWith("\\[") || token.startsWith("$")) return token;
     if (token.startsWith("\\")) return "\\(" + token + "\\)";
     if (token.includes("/")) {
@@ -78,7 +78,7 @@ function renderMathHtml(source: string, katex: KatexApi) {
 export function MathText({ children, className = "", as = "span" }: { children: string | number | null | undefined; className?: string; as?: "span" | "div" | "p" }) {
   const value = String(children ?? "");
   const [html, setHtml] = useState<string | null>(null);
-  const hasMath = useMemo(() => /\\\(|\\\[|\$|\\(?:d?frac|tfrac|sqrt|cap|cup)|(?:\b(?:\d+|[a-zA-Z])\s*\/\s*[a-zA-Z]|\b[a-zA-Z]\w*\s*\^|[⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ]|[∩∪⊂⊆∈×])/.test(value), [value]);
+  const hasMath = useMemo(() => /\\\(|\\\[|\$|\\(?:d?frac|tfrac|sqrt|cap|cup|times|div|cdot)|(?:\b(?:\d+|[a-zA-Z])\s*\/\s*[a-zA-Z]|\b[a-zA-Z]\w*\s*\^|[⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ]|[∩∪⊂⊆∈×])/.test(value), [value]);
   useEffect(() => {
     let active = true;
     if (!hasMath) { setHtml(null); return; }
