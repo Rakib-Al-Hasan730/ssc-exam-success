@@ -93,7 +93,7 @@ function renderMathHtml(source: string, katex: KatexApi) {
 export function MathText({ children, className = "", as = "span" }: { children: string | number | null | undefined; className?: string; as?: "span" | "div" | "p" }) {
   const value = String(children ?? "");
   const [html, setHtml] = useState<string | null>(null);
-  const hasMath = useMemo(() => /\\\(|\\\[|\$|\\(?:d?frac|tfrac|sqrt|cap|cup|times|div|cdot|subseteq|subset|in|leq|geq|neq|approx|pm|mp|pi|theta|alpha|beta|gamma|Delta|sum|prod|int|infty|therefore|because|forall|exists|angle|perp|parallel|rightarrow|Rightarrow|Leftrightarrow|begin)\b|(?:\b(?:\d+|[A-Za-z])\s*\/\s*(?:[A-Za-z0-9]+|\([^()\n]+\))|\b[A-Za-z][A-Za-z0-9]*\s*\^|[⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ]|[∩∪⊂⊆∈×÷≤≥≠≈±∓])/.test(value), [value]);
+  const hasMath = useMemo(() => /\\\(|\\\[|\$|\\(?:d?frac|tfrac|sqrt|cap|cup|times|div|cdot|subseteq|subset|in|leq|geq|neq|approx|pm|mp|pi|theta|alpha|beta|gamma|Delta|sum|prod|int|infty|therefore|because|forall|exists|angle|perp|parallel|rightarrow|Rightarrow|Leftrightarrow|begin)(?![A-Za-z])|(?:(?:\([^()\n]+\)|\b(?:\d+|[A-Za-z][A-Za-z0-9]*))\s*\/\s*(?:[A-Za-z0-9]+|\([^()\n]+\))|\b[A-Za-z][A-Za-z0-9]*\s*\^|[⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ]|[∩∪⊂⊆∈×÷≤≥≠≈±∓])/.test(value), [value]);
   useEffect(() => {
     let active = true;
     if (!hasMath) { setHtml(null); return; }
