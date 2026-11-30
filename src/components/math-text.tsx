@@ -22,7 +22,10 @@ function loadKatex(): Promise<KatexApi> {
       script.src = "https://cdn.jsdelivr.net/npm/katex@" + KATEX_VERSION + "/dist/katex.min.js";
       script.async = true;
       script.onload = () => window.katex ? resolve(window.katex) : reject(new Error("KaTeX unavailable"));
-      script.onerror = () => reject(new Error("KaTeX failed to load"));
+      script.onerror = () => {
+        window.__sscKatexPromise = undefined;
+        reject(new Error("KaTeX failed to load"));
+      };
       document.head.appendChild(script);
     });
   }
@@ -38,18 +41,30 @@ function normalizePlainMath(value: string) {
   const withSuperscripts = value.replace(/([A-Za-z0-9])([⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ]+)/g, (_match, base: string, power: string) =>
     "\\(" + base + "^{" + Array.from(power).map(char => superscriptMap[char] ?? char).join("") + "}\\)"
   );
-  return withSuperscripts.replace(/\\\([^)]*\\\)|\\\[[^\]]*\\\]|\$\$[\s\S]*?\$\$|\$[^$\n]+\$|\\(?:d?frac|tfrac)\{[^{}]+\}\{[^{}]+\}|\\sqrt\{[^{}]+\}|(?:\b(?:\d+|[a-zA-Z])\s*\/\s*(?:[a-zA-Z][\w]*|\([^()\n]+\))|\b[a-zA-Z]\w*\s*\^\s*(?:\{[^}]+\}|[\w]+)|\b[A-Za-z]\s*(?:∩|∪|⊂|⊆|∈|×)\s*[A-Za-z]|\b[A-Za-z]\s*\\(?:cap|cup|times|div|cdot|subseteq|subset|in)\s*[A-Za-z])/g, (token) => {
+
+  // Preserve explicit LaTeX and only auto-format unambiguous textbook-style tokens.
+  const mathToken = /\\\([^)]*\\\)|\\\[[^\]]*\\\]|\$\$[\s\S]*?\$\$|\$[^$\n]+\$|\\(?:d?frac|tfrac)\{(?:[^{}]|\{[^{}]*\})+\}\{(?:[^{}]|\{[^{}]*\})+\}|\\sqrt(?:\[[^\]]+\])?\{(?:[^{}]|\{[^{}]*\})+\}|(?:\([^()\n]+\)|[A-Za-z0-9]+)\s*\/\s*(?:\([^()\n]+\)|[A-Za-z0-9]+)|\b[A-Za-z][A-Za-z0-9]*\s*\^\s*(?:\{[^}\n]+\}|[A-Za-z0-9]+)|\b[A-Za-z]\s*(?:∩|∪|⊂|⊆|∈|×|÷|≤|≥|≠|≈|±|∓)\s*[A-Za-z0-9]|\\(?:cap|cup|times|div|cdot|subseteq|subset|in|leq|geq|neq|approx|pm|mp|pi|theta|alpha|beta|gamma|Delta|sum|prod|int|infty|therefore|because|forall|exists|angle|perp|parallel|rightarrow|Rightarrow|Leftrightarrow)\b|\\begin\{(?:matrix|pmatrix|bmatrix|vmatrix|cases|aligned|array)\}[\s\S]*?\\end\{(?:matrix|pmatrix|bmatrix|vmatrix|cases|aligned|array)\}/g;
+
+  return withSuperscripts.replace(mathToken, token => {
     if (token.startsWith("\\(") || token.startsWith("\\[") || token.startsWith("$")) return token;
+    if (token.startsWith("\\begin{")) return "\\[" + token + "\\]";
     if (token.startsWith("\\")) return "\\(" + token + "\\)";
     if (token.includes("/")) {
       const match = token.match(/^\s*(.+?)\s*\/\s*(.+?)\s*$/);
       return match ? "\\(\\frac{" + match[1].trim() + "}{" + match[2].trim() + "}\\)" : token;
     }
     if (token.includes("^")) {
-      const match = token.match(/^\s*([a-zA-Z]\w*)\s*\^\s*(?:\{([^}]+)\}|([\w]+))\s*$/);
+      const match = token.match(/^\s*([A-Za-z][A-Za-z0-9]*)\s*\^\s*(?:\{([^}]+)\}|([A-Za-z0-9]+))\s*$/);
       return match ? "\\(" + match[1] + "^{" + (match[2] ?? match[3]) + "}\\)" : token;
     }
-    return "\\(" + token.replace(/∩/g, "\\cap ").replace(/∪/g, "\\cup ").replace(/⊂/g, "\\subset ").replace(/⊆/g, "\\subseteq ").replace(/∈/g, "\\in ").replace(/×/g, "\\times ") + "\\)";
+    return "\\(" + token
+      .replace(/∩/g, "\\cap ").replace(/∪/g, "\\cup ")
+      .replace(/⊂/g, "\\subset ").replace(/⊆/g, "\\subseteq ")
+      .replace(/∈/g, "\\in ").replace(/×/g, "\\times ")
+      .replace(/÷/g, "\\div ").replace(/≤/g, "\\leq ")
+      .replace(/≥/g, "\\geq ").replace(/≠/g, "\\neq ")
+      .replace(/≈/g, "\\approx ").replace(/±/g, "\\pm ")
+      .replace(/∓/g, "\\mp ") + "\\)";
   });
 }
 
@@ -78,7 +93,7 @@ function renderMathHtml(source: string, katex: KatexApi) {
 export function MathText({ children, className = "", as = "span" }: { children: string | number | null | undefined; className?: string; as?: "span" | "div" | "p" }) {
   const value = String(children ?? "");
   const [html, setHtml] = useState<string | null>(null);
-  const hasMath = useMemo(() => /\\\(|\\\[|\$|\\(?:d?frac|tfrac|sqrt|cap|cup|times|div|cdot)|(?:\b(?:\d+|[a-zA-Z])\s*\/\s*[a-zA-Z]|\b[a-zA-Z]\w*\s*\^|[⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ]|[∩∪⊂⊆∈×])/.test(value), [value]);
+  const hasMath = useMemo(() => /\\\(|\\\[|\$|\\(?:d?frac|tfrac|sqrt|cap|cup|times|div|cdot|subseteq|subset|in|leq|geq|neq|approx|pm|mp|pi|theta|alpha|beta|gamma|Delta|sum|prod|int|infty|therefore|because|forall|exists|angle|perp|parallel|rightarrow|Rightarrow|Leftrightarrow|begin)\b|(?:\b(?:\d+|[A-Za-z])\s*\/\s*(?:[A-Za-z0-9]+|\([^()\n]+\))|\b[A-Za-z][A-Za-z0-9]*\s*\^|[⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ]|[∩∪⊂⊆∈×÷≤≥≠≈±∓])/.test(value), [value]);
   useEffect(() => {
     let active = true;
     if (!hasMath) { setHtml(null); return; }
