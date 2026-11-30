@@ -1,3 +1,4 @@
+import { MathText } from "@/components/math-text";
 import { maskPhone } from "@/lib/student-auth";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -349,8 +350,8 @@ function Admin() {
           <button type="button" className={btnLight} onClick={()=>{if(!bulkText.trim())return void toast.error("আগে প্রশ্ন Paste করো।");setBulkChecked(true);toast.success("Preview তৈরি হয়েছে। নিচে যাচাই করো।");}}>Preview & Validate</button>
           {bulkChecked && <div className="max-h-96 space-y-3 overflow-auto rounded-md border p-3">
             {parsedBulk.map((q,i)=><div key={i} className="border-b pb-3 text-sm last:border-0">
-              <div className="flex items-start justify-between gap-2"><b>{q.number}. {q.question || "(প্রশ্ন পাওয়া যায়নি)"}</b>{q.error?<span className="text-xs text-destructive">{q.error}</span>:<span className="text-xs text-emerald-600">Answer: {["A","B","C","D"][q.correct]}</span>}</div>
-              <ol className="mt-1 list-inside list-[upper-alpha]">{q.options.map((o,j)=><li key={j}>{o || "—"}</li>)}</ol>
+              <div className="flex items-start justify-between gap-2"><b>{q.number}. <MathText>{q.question || "(প্রশ্ন পাওয়া যায়নি)"}</MathText></b>{q.error?<span className="text-xs text-destructive">{q.error}</span>:<span className="text-xs text-emerald-600">Answer: {["A","B","C","D"][q.correct]}</span>}</div>
+              <ol className="mt-1 list-inside list-[upper-alpha]">{q.options.map((o,j)=><li key={j}><MathText>{o || "—"}</MathText></li>)}</ol>
             </div>)}
           </div>}
           <div className="admin-bulk-actions"><button type="button" disabled={busy||!bulkChecked||!parsedBulk.length||!!bulkErrors.length} className={btn+" admin-import-button"} onClick={()=>void importBulkMcq()}>{busy?<><span className="admin-spinner"/>Import হচ্ছে…</>:<><Upload className="h-4 w-4"/>Import {parsedBulk.length}টি MCQ</>}</button><button type="button" disabled={busy||!bulkText} className="admin-secondary-button" onClick={()=>{setBulkText("");setBulkChecked(false);}}>{t("Clear","মুছে ফেলো")}</button></div>
@@ -364,7 +365,7 @@ function Admin() {
           <select id="admin-mcq-correct" className={input} value={correct} onChange={e=>setCorrect(e.target.value)}>{[0,1,2,3].map((n)=><option key={n} value={n}>{t("Option ","অপশন ")+(n+1)}</option>)}</select>
           <button disabled={busy} className={btn}>{busy?t("Saving…","সংরক্ষণ হচ্ছে…"):t("Save MCQ","MCQ সংরক্ষণ")}</button>
         </form>
-        <div className={card+" admin-question-bank p-5 sm:p-6"}><h2 className="font-semibold text-primary">{t("MCQ Question Bank","MCQ প্রশ্নভান্ডার")}</h2>{data?.questions.filter(q=>q.subject===subject).map((q,i)=><div key={q.id} className="admin-question-row flex min-w-0 items-start justify-between gap-3 border-b py-3 text-sm"><div className="min-w-0 break-words [overflow-wrap:anywhere]"><b>{i+1}. [{q.set_name || "Set 1"}] {q.question}</b><ol className="mt-1 list-inside list-[upper-alpha]">{q.options.map((o,j)=><li key={j}>{o}</li>)}</ol></div><button type="button" className="text-destructive underline" onClick={()=>void removeMcq(q.id)}>{t("Delete","মুছুন")}</button></div>)}{!isLoading && data && !data.questions.some(q=>q.subject===subject) && <p role="status" className="mt-3 text-sm text-muted-foreground">{t("No questions for this subject.","এই বিষয়ে প্রশ্ন নেই।")}</p>}</div>
+        <div className={card+" admin-question-bank p-5 sm:p-6"}><h2 className="font-semibold text-primary">{t("MCQ Question Bank","MCQ প্রশ্নভান্ডার")}</h2>{data?.questions.filter(q=>q.subject===subject).map((q,i)=><div key={q.id} className="admin-question-row flex min-w-0 items-start justify-between gap-3 border-b py-3 text-sm"><div className="min-w-0 break-words [overflow-wrap:anywhere]"><b>{i+1}. [{q.set_name || "Set 1"} ] <MathText>{q.question}</MathText></b><ol className="mt-1 list-inside list-[upper-alpha]">{q.options.map((o,j)=><li key={j}><MathText>{o}</MathText></li>)}</ol></div><button type="button" className="text-destructive underline" onClick={()=>void removeMcq(q.id)}>{t("Delete","মুছুন")}</button></div>)}{!isLoading && data && !data.questions.some(q=>q.subject===subject) && <p role="status" className="mt-3 text-sm text-muted-foreground">{t("No questions for this subject.","এই বিষয়ে প্রশ্ন নেই।")}</p>}</div>
       </>}
       {tab==="chapters" && <>
         <form onSubmit={addChapter} className={card+" grid gap-3"}>
