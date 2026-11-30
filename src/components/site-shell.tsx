@@ -73,7 +73,7 @@ export function SiteHeader() {
     { to: "/live-exams", l: t("Live Exam", "লাইভ পরীক্ষা"), icon: Radio },
     { to: "/leaderboard", l: t("Leaderboard", "লিডারবোর্ড"), icon: Trophy },
     { to: "/#help", l: t("Help", "সহায়তা"), icon: BookOpen },
-    ...(isAdmin ? [{ to: "/admin", l: t("Admin", "অ্যাডমিন"), icon: ShieldCheck }, { to: "/admin-live-exams", l: t("Live Exam Manager", "লাইভ পরীক্ষা ম্যানেজার"), icon: Radio }] : []),
+    ...(isAdmin ? [{ to: "/admin", l: t("Admin", "অ্যাডমিন"), icon: ShieldCheck }, { to: "/admin-live-exams", l: t("Live Exam Manager", "লাইভ পরীক্ষা ম্যানেজার"), icon: Radio }, { to: "/admin-live-exams", hash: "answer-review", l: t("Answer Sheet Evaluation", "খাতা মূল্যায়ন"), icon: ClipboardList }] : []),
   ];
   const activeDesktopLink = desktopLinks.find(item => {
     if (item.to === "/subjects") return pathname.startsWith("/subjects");
@@ -101,7 +101,7 @@ export function SiteHeader() {
           <img src="/rakibs-education-logo.svg" alt="RAKIB’S EDUCATION" className="h-10 w-auto max-w-[205px] object-contain transition duration-300 group-hover:scale-[1.02] sm:h-11 sm:max-w-[245px]" />
         </Link>
         <nav aria-label="Main navigation" className="site-primary-nav hidden items-center gap-1 rounded-2xl border border-border/60 bg-muted/45 p-1 md:flex">
-          {desktopLinks.map(x => <Link key={`${x.to}-${x.l}`} to={x.to} search={"search" in x ? x.search : {}} aria-current={activeDesktopLink === x ? "page" : undefined} className={`site-primary-nav-link ${activeDesktopLink === x ? "is-active" : ""} ${(x.to === "/live-exams" || x.to === "/leaderboard") ? "is-exam-shortcut" : ""}`}>{x.l}</Link>)}
+          {desktopLinks.map(x => <Link key={`${x.to}-${x.l}`} to={x.to} {...("hash" in x ? { hash: x.hash } : {})} search={"search" in x ? x.search : {}} aria-current={activeDesktopLink === x ? "page" : undefined} className={`site-primary-nav-link ${activeDesktopLink === x ? "is-active" : ""} ${(x.to === "/live-exams" || x.to === "/leaderboard") ? "is-exam-shortcut" : ""}`}>{x.l}</Link>)}
         </nav>
         <div className="site-header-actions flex shrink-0 items-center gap-2">
           <button type="button" onClick={() => setLang(lang === "en" ? "bn" : "en")} className="site-language-toggle rounded-xl border border-border/70 bg-card/80 px-3 py-2 text-xs font-extrabold text-foreground shadow-sm" aria-label={lang === "en" ? "বাং — Change language" : "EN — ভাষা পরিবর্তন"}>{lang === "en" ? "বাং" : "EN"}</button>
@@ -112,7 +112,7 @@ export function SiteHeader() {
             {accountOpen && <div className="site-account-dropdown absolute right-0 top-[calc(100%+10px)] z-50 w-60 rounded-2xl border border-border/80 bg-card p-2 shadow-[0_20px_60px_-20px_rgba(8,27,63,.3)]">
               <div className="border-b border-border/70 px-3 py-2.5"><p className="text-xs font-bold text-muted-foreground">{t("Signed in as", "লগইন করেছেন")}</p><p className="mt-1 truncate text-xs font-semibold text-foreground">{accountLabel(user.email)}</p></div>
               <Link to="/dashboard" onClick={() => setAccountOpen(false)} className="site-account-action"><UserRound />{t("My account", "আমার অ্যাকাউন্ট")}</Link>
-              {isAdmin && <Link to="/admin" onClick={() => setAccountOpen(false)} className="site-account-action"><ShieldCheck />{t("Admin panel", "অ্যাডমিন প্যানেল")}</Link>}
+              {isAdmin && <><Link to="/admin" onClick={() => setAccountOpen(false)} className="site-account-action"><ShieldCheck />{t("Admin panel", "অ্যাডমিন প্যানেল")}</Link><Link to="/admin-live-exams" hash="answer-review" onClick={() => setAccountOpen(false)} className="site-account-action"><ClipboardList />{t("Answer Sheet Evaluation", "খাতা মূল্যায়ন")}</Link></>}
               <button type="button" onClick={() => setLang(lang === "en" ? "bn" : "en")} className="site-account-action"><Languages />{t("Language", "ভাষা")}<span>{lang === "en" ? "EN | বাং" : "বাং | EN"}</span></button>
               <button type="button" onClick={logout} className="site-account-action is-danger"><LogOut />{t("Logout", "লগআউট")}</button>
             </div>}
