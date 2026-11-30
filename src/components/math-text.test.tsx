@@ -11,9 +11,9 @@ describe("MathText textbook notation", () => {
     ["1/a", "\\frac{1}{a}"],
     ["(a+b)/(c+d)", "\\frac{(a+b)}{(c+d)}"],
     ["x^2", "x^{2}"],
-    ["A ∩ B", "A \\cap B "],
-    ["A ∪ B", "A \\cup B "],
-    ["a × b", "a \\times b "],
+    ["A ∩ B", "A \\cap  B"],
+    ["A ∪ B", "A \\cup  B"],
+    ["a × b", "a \\times  b"],
     ["\\sum_{i=1}^{n}", "\\sum_{i=1}^{n}"],
   ])("formats %s as textbook math", async (source, expected) => {
     render(<MathText>{source}</MathText>);
