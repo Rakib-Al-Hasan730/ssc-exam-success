@@ -23,6 +23,8 @@ const COLORS = ["#dc2626", "#2563eb", "#16a34a", "#7c3aed", "#111827", "#f59e0b"
 export function AnswerSheetAnnotator({ src, fileName, initialStrokes, onDraftChange, onSave, saving = false }: Props) {
   const imageRef = useRef<HTMLImageElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const onDraftChangeRef = useRef(onDraftChange);
+  onDraftChangeRef.current = onDraftChange;
   const [size, setSize] = useState({ width: 1200, height: 1600 });
   const [strokes, setStrokes] = useState<AnswerStroke[]>(() => Array.isArray(initialStrokes) ? initialStrokes : []);
   const [redoStack, setRedoStack] = useState<AnswerStroke[]>([]);
@@ -41,10 +43,10 @@ export function AnswerSheetAnnotator({ src, fileName, initialStrokes, onDraftCha
   useEffect(() => {
     setDraftStatus("saving");
     const timer = window.setTimeout(() => {
-      void Promise.resolve(onDraftChange(strokes)).then(() => setDraftStatus("saved")).catch(() => setDraftStatus("error"));
+      void Promise.resolve(onDraftChangeRef.current(strokes)).then(() => setDraftStatus("saved")).catch(() => setDraftStatus("error"));
     }, 700);
     return () => window.clearTimeout(timer);
-  }, [strokes, onDraftChange]);
+  }, [strokes]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
