@@ -155,7 +155,7 @@ export function AnswerSheetAnnotator({ src, fileName, initialStrokes, onDraftCha
       </div>
       <div className="relative mx-auto max-h-[72vh] w-full overflow-auto rounded-lg bg-white shadow-inner">
         <div className="relative mx-auto" style={{ aspectRatio: size.width + " / " + size.height, width: zoom + "%" }}>
-          <img ref={imageRef} src={src} alt="Student answer sheet" className="absolute inset-0 h-full w-full select-none object-contain" draggable={false} onLoad={event => setSize({ width: event.currentTarget.naturalWidth || 1200, height: event.currentTarget.naturalHeight || 1600 })}/>
+          <img ref={imageRef} crossOrigin="anonymous" src={src} alt="Student answer sheet" className="absolute inset-0 h-full w-full select-none object-contain" draggable={false} onLoad={event => setSize({ width: event.currentTarget.naturalWidth || 1200, height: event.currentTarget.naturalHeight || 1600 })}/>
           <canvas ref={canvasRef} width={size.width} height={size.height} className="absolute inset-0 h-full w-full touch-none" onPointerDown={beginStroke} onPointerMove={moveStroke} onPointerUp={finishStroke} onPointerCancel={finishStroke} onPointerLeave={finishStroke}/>
         </div>
       </div>
