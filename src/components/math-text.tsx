@@ -51,7 +51,7 @@ function normalizePlainMath(value: string) {
     if (token.startsWith("\\")) return "\\(" + token + "\\)";
     if (token.includes("/")) {
       const match = token.match(/^\s*(.+?)\s*\/\s*(.+?)\s*$/);
-      return match ? "\\(\\frac{" + match[1].trim() + "}{" + match[2].trim() + "}\\)" : token;
+      return match ? "\\(\\frac{" + (match[1] ?? "").trim() + "}{" + (match[2] ?? "").trim() + "}\\)" : token;
     }
     if (token.includes("^")) {
       const match = token.match(/^\s*([A-Za-z][A-Za-z0-9]*)\s*\^\s*(?:\{([^}]+)\}|([A-Za-z0-9]+))\s*$/);
