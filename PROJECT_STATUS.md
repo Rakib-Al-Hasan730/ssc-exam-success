@@ -773,3 +773,14 @@ Continue from `feature/mobile-nav-refinement`; confirm the latest practice navig
 - Added a separate, teacher-authorized returned-CQ revision path so students can revise and resubmit work explicitly returned by Admin without being blocked by the original attempt deadline. Applied migration `20261127044129` and committed the matching migration file.
 
 - Added a database trigger that resets the CQ deadline when an Admin-returned answer is reopened as a Draft. This preserves the existing returned-answer workflow while giving the student a fresh revision window. Applied migration `20261127044346` and committed the matching migration file.
+
+
+## Answer review and student submission refinement (2026-12-01)
+- Active branch: `feature/student-teacher-friendly-review`; PR #7 targets `main`: https://github.com/Rakib-Al-Hasan730/ssc-exam-success/pull/7.
+- Added keyboard-entered text annotations and rectangle/box drawing to `src/components/answer-sheet-annotator.tsx`; existing pen/marker/highlighter/eraser, zoom, undo/redo and autosaved annotation drafts remain. The student's original file remains unchanged; Save & Publish creates the marked review copy.
+- Added a dedicated “খাতা মূল্যায়ন” navigation shortcut to the admin Live Exam Manager review section, plus a sticky return-to-submitted-students-list control.
+- Improved Short Question selection cards and the written-phase Final Submit flow: missing selections/uploads are shown inline, with a separate explicit action to submit despite warnings.
+- Added an explicit “উত্তর দাওনি · আদর্শ সমাধান দেখো” label to unanswered CQ items; answer-review panels continue to render the event's full MCQ/CQ/SQ question lists and available answer keys after submission.
+- GitHub Actions run 46500315158 (commit `f2e783fd5de665407b82da9cd47f4e5867f4abcc`) passed application build/route generation, TypeScript, ESLint and unit tests.
+- Vercel Preview and Production deployment are blocked by Vercel API error `402 payment_required`, resource `api-deployments-free-per-day`, retry after 86400 seconds (daily deployment quota exceeded). No Production deployment was created and no Production database/schema mutation was made. The deployed Production baseline remains commit `3c1e13648c000d71027674a7ba7bfdf8b1688d27`.
+- Next step: after the Vercel quota resets (or the owner resolves the plan limit), re-check the PR, merge only after checks remain green, then deploy the merged `main` commit to Production and verify the production alias and deployment status.
