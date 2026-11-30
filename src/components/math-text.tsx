@@ -38,7 +38,7 @@ function normalizePlainMath(value: string) {
   const withSuperscripts = value.replace(/([A-Za-z0-9])([⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ]+)/g, (_match, base: string, power: string) =>
     "\\(" + base + "^{" + Array.from(power).map(char => superscriptMap[char] ?? char).join("") + "}\\)"
   );
-  return withSuperscripts.replace(/\\\([^)]*\\\)|\\\[[^\]]*\\\]|\$\$[\s\S]*?\$\$|\$[^$\n]+\$|\\(?:d?frac|tfrac)\{[^{}]+\}\{[^{}]+\}|(?:\b(?:\d+|[a-zA-Z])\s*\/\s*(?:[a-zA-Z][\w]*|\([^()\n]+\))|\b[a-zA-Z]\w*\s*\^\s*(?:\{[^}]+\}|[\w]+)|\b[A-Za-z]\s*(?:∩|∪|⊂|⊆|∈|×)\s*[A-Za-z])/g, (token) => {
+  return withSuperscripts.replace(/\\\([^)]*\\\)|\\\[[^\]]*\\\]|\$\$[\s\S]*?\$\$|\$[^$\n]+\$|\\(?:d?frac|tfrac)\{[^{}]+\}\{[^{}]+\}|\\sqrt\{[^{}]+\}|(?:\b(?:\d+|[a-zA-Z])\s*\/\s*(?:[a-zA-Z][\w]*|\([^()\n]+\))|\b[a-zA-Z]\w*\s*\^\s*(?:\{[^}]+\}|[\w]+)|\b[A-Za-z]\s*(?:∩|∪|⊂|⊆|∈|×)\s*[A-Za-z])/g, (token) => {
     if (token.startsWith("\\(") || token.startsWith("\\[") || token.startsWith("$")) return token;
     if (token.startsWith("\\")) return "\\(" + token + "\\)";
     if (token.includes("/")) {
