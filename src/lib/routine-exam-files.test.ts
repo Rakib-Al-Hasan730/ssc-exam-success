@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { removeUploadedFiles, rollbackRoutineExamUpload } from "./routine-exam-files";
+import { getRoutineExamFileLabel, removeUploadedFiles, rollbackRoutineExamUpload } from "./routine-exam-files";
 
 describe("routine exam upload queue integrity", () => {
   it("removes the exact uploaded File references and preserves older pending files", () => {
@@ -33,5 +33,18 @@ describe("routine exam upload queue integrity", () => {
       async () => ({ error: new Error("Storage DELETE denied") }),
       new Error("Metadata insert failed"),
     )).rejects.toThrow(/Storage থেকে পরিষ্কার করা যায়নি.*Storage DELETE denied/);
+  });
+});
+
+describe("routine exam answer-file labels", () => {
+  it("labels selected questions with their displayed index", () => {
+    expect(getRoutineExamFileLabel("cq", 1, "cq-2")).toBe("CQ 2");
+    expect(getRoutineExamFileLabel("short", 0, "short-1")).toBe("SQ 1");
+  });
+
+  it("clearly labels preserved uploads for questions no longer selected", () => {
+    expect(getRoutineExamFileLabel("cq", -1, "cq-old")).toBe("CQ · not selected");
+    expect(getRoutineExamFileLabel("short", -1, "short-old")).toBe("SQ · not selected");
+    expect(getRoutineExamFileLabel("short", -1, null)).toBe("Short answer sheet (legacy)");
   });
 });

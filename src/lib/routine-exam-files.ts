@@ -17,3 +17,13 @@ export async function rollbackRoutineExamUpload(
   }
   throw metadataError;
 }
+
+export function getRoutineExamFileLabel(
+  section: "cq" | "short",
+  questionIndex: number,
+  questionId: string | null,
+): string {
+  if (section === "cq") return questionIndex >= 0 ? "CQ " + (questionIndex + 1) : "CQ · not selected";
+  if (questionIndex >= 0) return "SQ " + (questionIndex + 1);
+  return questionId ? "SQ · not selected" : "Short answer sheet (legacy)";
+}

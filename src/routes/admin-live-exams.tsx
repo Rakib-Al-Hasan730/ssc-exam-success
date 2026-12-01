@@ -4,6 +4,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { AnswerSheetAnnotator, type AnswerStroke } from "@/components/answer-sheet-annotator";
+import { getRoutineExamFileLabel } from "@/lib/routine-exam-files";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { CalendarClock, CheckCircle2, Clock3, FileUp, Radio, ShieldCheck, XCircle } from "lucide-react";
 import { toast } from "sonner";
@@ -469,7 +470,7 @@ function AdminLiveExams() {
             <div className="mt-3 grid gap-3 sm:grid-cols-2">{row.files.map((file: any) => {
               const cqIndex = row.cqs.findIndex((q: any) => q.id === file.question_id);
               const shortIndex = row.shorts.findIndex((q: any) => q.id === file.question_id);
-              const label = file.section === "cq" ? "CQ " + (cqIndex + 1) : shortIndex >= 0 ? "SQ " + (shortIndex + 1) : "Short answer sheet";
+              const label = getRoutineExamFileLabel(file.section, file.section === "cq" ? cqIndex : shortIndex, file.question_id);
               return <div key={file.id} className="overflow-hidden rounded-xl border border-border p-3">
                 <a href={file.url} target="_blank" rel="noreferrer" className="block">
                   {file.content_type?.startsWith("image/") ? <img src={file.url} alt={label + " answer sheet"} className="max-h-72 w-full rounded-lg object-contain"/> : <div className="flex min-h-24 items-center gap-2 text-xs font-bold text-primary"><FileUp className="h-5 w-5"/>{label} · PDF খুলুন</div>}
