@@ -2,6 +2,14 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AnswerSheetAnnotator } from "./answer-sheet-annotator";
 
+class TestPointerEvent extends MouseEvent {
+  readonly pointerId: number;
+  constructor(type: string, init: PointerEventInit = {}) {
+    super(type, init);
+    this.pointerId = init.pointerId ?? 1;
+  }
+}
+
 const context = {
   clearRect: vi.fn(),
   save: vi.fn(),
@@ -37,6 +45,7 @@ async function flushDraftSave() {
 describe("answer sheet annotation tools", () => {
   beforeEach(() => {
     vi.useFakeTimers();
+    vi.stubGlobal("PointerEvent", TestPointerEvent);
     vi.clearAllMocks();
     vi.spyOn(HTMLCanvasElement.prototype, "getContext")
       .mockReturnValue(context as unknown as CanvasRenderingContext2D);
@@ -44,6 +53,7 @@ describe("answer sheet annotation tools", () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
     vi.useRealTimers();
   });
 
