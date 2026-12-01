@@ -4,6 +4,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { AnswerSheetAnnotator, type AnswerStroke } from "@/components/answer-sheet-annotator";
+import { getRoutineExamFileLabel } from "@/lib/routine-exam-files";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { CalendarClock, CheckCircle2, Clock3, FileUp, Radio, ShieldCheck, XCircle } from "lucide-react";
 import { toast } from "sonner";
@@ -195,9 +196,15 @@ function AdminLiveExams() {
     }
   };
 
-  const saveReviewAnnotations = async (fileId: string, strokes: AnswerStroke[]) => {
-    const { error } = await db.from("routine_exam_written_files").update({ review_annotations: strokes }).eq("id", fileId);
+  const saveReviewAnnotations = async (attemptId: string, fileId: string, strokes: AnswerStroke[]) => {
+    const { data, error } = await db.from("routine_exam_written_files")
+      .update({ review_annotations: strokes })
+      .eq("id", fileId)
+      .eq("attempt_id", attemptId)
+      .select("id")
+      .maybeSingle();
     if (error) { toast.error("Marking Draft auto-save হয়নি: " + error.message); throw error; }
+    if (!data) throw new Error("এই খাতার Marking Draft সংরক্ষণ করা যায়নি; ফাইলের রেকর্ড পাওয়া যায়নি।");
   };
 
   const gradeDraftFor = (row: any) => gradeDrafts[row.id] ?? {
@@ -463,7 +470,7 @@ function AdminLiveExams() {
             <div className="mt-3 grid gap-3 sm:grid-cols-2">{row.files.map((file: any) => {
               const cqIndex = row.cqs.findIndex((q: any) => q.id === file.question_id);
               const shortIndex = row.shorts.findIndex((q: any) => q.id === file.question_id);
-              const label = file.section === "cq" ? "CQ " + (cqIndex + 1) : shortIndex >= 0 ? "SQ " + (shortIndex + 1) : "Short answer sheet";
+              const label = getRoutineExamFileLabel(file.section, file.section === "cq" ? cqIndex : shortIndex, file.question_id);
               return <div key={file.id} className="overflow-hidden rounded-xl border border-border p-3">
                 <a href={file.url} target="_blank" rel="noreferrer" className="block">
                   {file.content_type?.startsWith("image/") ? <img src={file.url} alt={label + " answer sheet"} className="max-h-72 w-full rounded-lg object-contain"/> : <div className="flex min-h-24 items-center gap-2 text-xs font-bold text-primary"><FileUp className="h-5 w-5"/>{label} · PDF খুলুন</div>}
@@ -471,8 +478,8 @@ function AdminLiveExams() {
                 </a>
                 {file.reviewUrl && <a href={file.reviewUrl} target="_blank" rel="noreferrer" className="mt-2 block text-xs font-bold text-emerald-700 underline">চিহ্নিত খাতা: {file.review_file_name}</a>}
                 {file.content_type?.startsWith("image/") ? <button type="button" disabled={busy} onClick={() => setEditingFileId(editingFileId === file.id ? null : file.id)} className="mt-3 w-full rounded-lg border border-primary/40 bg-primary/5 p-2.5 text-xs font-extrabold text-primary">{editingFileId === file.id ? "Editor বন্ধ করো" : "✍️ ছবির ওপর Marking / Edit করো"}</button> : <label className="mt-3 flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-primary/40 p-2 text-xs font-bold text-primary"><FileUp className="h-4 w-4"/> Annotated PDF Upload<input type="file" accept=".pdf,application/pdf" className="sr-only" disabled={busy} onChange={e=>{const selected=e.target.files?.[0];if(selected)void uploadReviewCopy(row,file,selected);e.target.value="";}}/></label>}
-                {editingFileId === file.id && file.content_type?.startsWith("image/") && <AnswerSheetAnnotator src={file.url} fileName={file.file_name} initialStrokes={Array.isArray(file.review_annotations) ? file.review_annotations as AnswerStroke[] : []} onDraftChange={strokes => { void saveReviewAnnotations(file.id, strokes); }} onSave={marked => { void uploadReviewCopy(row, file, marked); }} saving={savingReviewFileId === file.id}/ >}
-                <p className="mt-1 text-[11px] text-muted-foreground">Pen, Highlighter, Eraser, Undo/Redo ব্যবহার করো। Marking Draft auto-save হবে; Save & Publish চাপলে চিহ্নিত কপি শিক্ষার্থীর কাছে যাবে।</p>
+                {editingFileId === file.id && file.content_type?.startsWith("image/") && <AnswerSheetAnnotator src={file.url} fileName={file.file_name} initialStrokes={Array.isArray(file.review_annotations) ? file.review_annotations as AnswerStroke[] : []} onDraftChange={strokes => saveReviewAnnotations(row.id, file.id, strokes)} onSave={marked => { void uploadReviewCopy(row, file, marked); }} saving={savingReviewFileId === file.id}/ >}
+                <p className="mt-1 text-[11px] text-muted-foreground">Pen, Marker, Highlighter, Box, Text, Eraser, Undo/Redo ব্যবহার করো। Marking Draft auto-save হবে; Save & Publish চাপলে চিহ্নিত কপি শিক্ষার্থীর কাছে যাবে।</p>
               </div>;
             })}</div>
             <div className="mt-4 space-y-3">
