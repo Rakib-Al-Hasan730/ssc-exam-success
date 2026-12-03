@@ -127,13 +127,15 @@ function AdminLiveExams() {
       const profileMap = new Map<string, string>((profileRows.data ?? []).map((row: any) => [row.id, row.full_name]));
       const cqPositionMap = new Map<string, number>((cqOrderRows.data ?? []).map((row: any) => [row.routine_event_id + ":" + row.cq_question_id, row.position]));
       const shortPositionMap = new Map<string, number>((shortOrderRows.data ?? []).map((row: any) => [row.routine_event_id + ":" + row.short_question_id, row.position]));
-      const signedFiles = await Promise.all((fileRows.data ?? []).map(async (file: any) => {
-        const { data, error } = await supabase.storage.from(file.bucket_id).createSignedUrl(file.object_path, 3600);
-        if (error) throw error;
-        let reviewUrl: string | null = null;
-        if (file.review_object_path) { const review = await supabase.storage.from(file.bucket_id).createSignedUrl(file.review_object_path, 3600); if (!review.error) reviewUrl = review.data.signedUrl; }
-        return { ...file, url: data.signedUrl, reviewUrl };
-      }));
+      const fileRowsList = fileRows.data ?? [];
+      const signedPaths = fileRowsList.flatMap((file: any) => [file.object_path, ...(file.review_object_path ? [file.review_object_path] : [])]);
+      const signedFilesMap = new Map<string, string>();
+      if (signedPaths.length) {
+        const { data: signedRows, error: signedError } = await supabase.storage.from("routine-exam-answers").createSignedUrls(signedPaths, 3600);
+        if (signedError) throw signedError;
+        for (const item of signedRows ?? []) if (item.signedUrl) signedFilesMap.set(item.path, item.signedUrl);
+      }
+      const signedFiles = fileRowsList.map((file: any) => ({ ...file, url: signedFilesMap.get(file.object_path) ?? "", reviewUrl: file.review_object_path ? signedFilesMap.get(file.review_object_path) ?? null : null })).filter((file: any) => file.url);
       return rows.map((row: any) => {
         const correct = Object.entries(row.mcq_answers ?? {}).filter(([id, value]) => keyMap.get(id) === Number(value)).length;
         const answered = Object.keys(row.mcq_answers ?? {}).length;
@@ -514,7 +516,7 @@ function AdminLiveExams() {
                       <div className="flex items-center justify-between gap-2"><p className="text-sm font-extrabold">শিক্ষার্থীর উত্তরপত্র</p><span className="rounded-full bg-muted px-2 py-1 text-[11px] font-bold">{answerFiles.length}টি ফাইল</span></div>
                       {answerFiles.length ? answerFiles.map((file: any, fileIndex: number) => <div key={file.id} className="rounded-xl border border-border bg-muted/20 p-2">
                         <div className="mb-2 flex flex-wrap items-center justify-between gap-2"><p className="break-all text-xs font-bold">{file.file_name}</p><span className="text-[11px] text-muted-foreground">ছবি {fileIndex + 1}/{answerFiles.length}</span></div>
-                        {file.content_type?.startsWith("image/") ? <a href={file.url} target="_blank" rel="noreferrer" className="block"><img src={file.url} alt={"CQ " + (index + 1) + " answer " + (fileIndex + 1)} className="max-h-[68vh] w-full rounded-lg bg-white object-contain"/></a> : <a href={file.url} target="_blank" rel="noreferrer" className="inline-flex rounded-lg bg-background px-3 py-2 text-xs font-bold text-primary underline">PDF খুলে দেখুন · {file.file_name}</a>}
+                        {file.content_type?.startsWith("image/") ? <a href={file.url} target="_blank" rel="noreferrer" className="block"><img src={file.url} alt={"CQ " + (index + 1) + " answer " + (fileIndex + 1)} loading="lazy" decoding="async" className="max-h-[68vh] w-full rounded-lg bg-white object-contain"/></a> : <a href={file.url} target="_blank" rel="noreferrer" className="inline-flex rounded-lg bg-background px-3 py-2 text-xs font-bold text-primary underline">PDF খুলে দেখুন · {file.file_name}</a>}
                         {file.content_type?.startsWith("image/") && <button type="button" disabled={busy} onClick={() => setEditingFileId(editingFileId === file.id ? null : file.id)} className="mt-2 w-full rounded-lg border border-primary/40 bg-primary/5 p-2.5 text-xs font-extrabold text-primary">{editingFileId === file.id ? "Marking Editor বন্ধ করুন" : "✍️ এই খাতার ছবিতে সরাসরি Marking করুন"}</button>}
                         {!file.content_type?.startsWith("image/") && <label className="mt-2 flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-primary/40 p-2 text-xs font-bold text-primary"><FileUp className="h-4 w-4"/> Marked PDF Upload<input type="file" accept=".pdf,application/pdf" className="sr-only" disabled={busy} onChange={e => { const selected = e.target.files?.[0]; if (selected) void uploadReviewCopy(row, file, selected); e.target.value = ""; }}/></label>}
                         {editingFileId === file.id && file.content_type?.startsWith("image/") && <AnswerSheetAnnotator src={file.url} fileName={file.file_name} initialStrokes={Array.isArray(file.review_annotations) ? file.review_annotations as AnswerStroke[] : []} onDraftChange={strokes => saveReviewAnnotations(row.id, file.id, strokes)} onSave={marked => { void uploadReviewCopy(row, file, marked); }} saving={savingReviewFileId === file.id}/>}
