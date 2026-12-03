@@ -540,7 +540,7 @@ function AdminLiveExams() {
                 </div>
               </section>
 
-              {row.cqs.map((q: any, index: number) => {}
+              {row.cqs.map((q: any, index: number) => {
                 const answerFiles = row.files.filter((file: any) => file.section === "cq" && file.question_id === q.id);
                 const rawMark = draft.marks[q.id] ?? "";
                 return <section id={"review-cq-" + q.id} key={q.id} className="scroll-mt-36 overflow-hidden rounded-2xl border border-primary/20 bg-card shadow-sm">
