@@ -105,19 +105,24 @@ function AdminLiveExams() {
       const shortIds = [...new Set(rows.flatMap(row => row.selected_short_ids ?? []))];
       const mcqIds = [...new Set(rows.flatMap(row => Object.keys(row.mcq_answers ?? {})))];
       const userIds = [...new Set(rows.map(row => row.user_id))];
-      const [eventRows, fileRows, cqRows, cqAnswerRows, shortRows, answerRows, profileRows, cqOrderRows, shortOrderRows, shortAnswerRows] = await Promise.all([
+      const [eventRows, fileRows, cqRows, cqAnswerRows, shortRows, eventMcqRows, profileRows, cqOrderRows, shortOrderRows, shortAnswerRows] = await Promise.all([
         db.from("routine_events").select("id,subject_bn,stage,sequence_no,total_marks,mcq_required,cq_attempt,short_attempt,mcq_marks,cq_marks,short_marks,short_attempt").in("id", eventIds),
         db.from("routine_exam_written_files").select("id,attempt_id,section,question_id,bucket_id,object_path,file_name,content_type,review_object_path,review_file_name,review_content_type,reviewed_at,review_annotations").in("attempt_id", rows.map(row => row.id)),
         cqIds.length ? db.from("cq_questions").select("id,stem,parts").in("id", cqIds) : Promise.resolve({ data: [], error: null }),
         cqIds.length ? db.from("cq_question_answers").select("question_id,answer").in("question_id", cqIds) : Promise.resolve({ data: [], error: null }),
         shortIds.length ? db.from("short_questions").select("id,question,marks").in("id", shortIds) : Promise.resolve({ data: [], error: null }),
-        mcqIds.length ? db.from("mcq_answers").select("question_id,correct").in("question_id", mcqIds) : Promise.resolve({ data: [], error: null }),
+        db.from("routine_event_mcqs").select("routine_event_id,question_id,position").in("routine_event_id", eventIds),
         userIds.length ? db.from("profiles").select("id,full_name").in("id", userIds) : Promise.resolve({ data: [], error: null }),
         db.from("routine_event_cqs").select("routine_event_id,cq_question_id,position").in("routine_event_id", eventIds),
         db.from("routine_event_short_questions").select("routine_event_id,short_question_id,position").in("routine_event_id", eventIds),
         shortIds.length ? db.from("short_question_answers").select("question_id,answer").in("question_id", shortIds) : Promise.resolve({ data: [], error: null }),
       ]);
-      const failure = eventRows.error ?? fileRows.error ?? cqRows.error ?? cqAnswerRows.error ?? shortRows.error ?? answerRows.error ?? profileRows.error ?? cqOrderRows.error ?? shortOrderRows.error ?? shortAnswerRows.error;
+      const allMcqIds = [...new Set([...mcqIds, ...(eventMcqRows.data ?? []).map((item: any) => item.question_id)])];
+      const [mcqQuestionRows, answerRows] = await Promise.all([
+        allMcqIds.length ? db.from("mcq_questions").select("id,question,options,explanation").in("id", allMcqIds) : Promise.resolve({ data: [], error: null }),
+        allMcqIds.length ? db.from("mcq_answers").select("question_id,correct").in("question_id", allMcqIds) : Promise.resolve({ data: [], error: null }),
+      ]);
+      const failure = eventRows.error ?? fileRows.error ?? cqRows.error ?? cqAnswerRows.error ?? shortRows.error ?? eventMcqRows.error ?? mcqQuestionRows.error ?? answerRows.error ?? profileRows.error ?? cqOrderRows.error ?? shortOrderRows.error ?? shortAnswerRows.error;
       if (failure) throw failure;
       const eventMap = new Map<string, any>((eventRows.data ?? []).map((row: any) => [row.id, row]));
       const cqAnswerMap = new Map<string, string>((cqAnswerRows.data ?? []).map((row: any) => [row.question_id, row.answer]));
@@ -125,6 +130,13 @@ function AdminLiveExams() {
       const shortAnswerMap = new Map<string, string>((shortAnswerRows.data ?? []).map((row: any) => [row.question_id, row.answer]));
       const shortMap = new Map<string, any>((shortRows.data ?? []).map((row: any) => [row.id, { ...row, answer: shortAnswerMap.get(row.id) ?? "" }]));
       const keyMap = new Map<string, number>((answerRows.data ?? []).map((row: any) => [row.question_id, row.correct]));
+      const mcqQuestionMap = new Map<string, any>((mcqQuestionRows.data ?? []).map((row: any) => [row.id, row]));
+      const mcqOrderMap = new Map<string, any[]>();
+      for (const item of eventMcqRows.data ?? []) {
+        const list = mcqOrderMap.get(item.routine_event_id) ?? [];
+        list.push(item);
+        mcqOrderMap.set(item.routine_event_id, list);
+      }
       const profileMap = new Map<string, string>((profileRows.data ?? []).map((row: any) => [row.id, row.full_name]));
       const cqPositionMap = new Map<string, number>((cqOrderRows.data ?? []).map((row: any) => [row.routine_event_id + ":" + row.cq_question_id, row.position]));
       const shortPositionMap = new Map<string, number>((shortOrderRows.data ?? []).map((row: any) => [row.routine_event_id + ":" + row.short_question_id, row.position]));
@@ -145,6 +157,11 @@ function AdminLiveExams() {
           ? Math.round((correct * event.mcq_marks / event.mcq_required) * 100) / 100 : 0;
         return {
           ...row, event, correct, answered, mcqScore, studentName: profileMap.get(row.user_id) ?? "",
+          mcqs: (mcqOrderMap.get(row.routine_event_id) ?? []).slice().sort((a: any, b: any) => a.position - b.position).map((item: any) => {
+            const question = mcqQuestionMap.get(item.question_id);
+            const pickedRaw = row.mcq_answers?.[item.question_id];
+            return question ? { ...question, position: item.position, picked: pickedRaw === undefined ? null : Number(pickedRaw), correct: keyMap.get(item.question_id) ?? null } : null;
+          }).filter(Boolean),
           cqs: (row.selected_cq_ids ?? []).map((id: string) => ({ question: cqMap.get(id), position: cqPositionMap.get(row.routine_event_id + ":" + id) ?? Number.MAX_SAFE_INTEGER })).filter((x: any) => x.question).sort((x: any, y: any) => x.position - y.position).map((x: any) => x.question),
           shorts: (row.selected_short_ids ?? []).map((id: string) => ({ question: shortMap.get(id), position: shortPositionMap.get(row.routine_event_id + ":" + id) ?? Number.MAX_SAFE_INTEGER })).filter((x: any) => x.question).sort((x: any, y: any) => x.position - y.position).map((x: any) => x.question),
           files: signedFiles.filter((file: any) => file.attempt_id === row.id),
@@ -479,19 +496,51 @@ function AdminLiveExams() {
                   </div>
                 </div>
                 <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+                  {row.mcqs.map((q: any, index: number) => <button key={q.id} type="button" onClick={() => jumpTo("review-mcq-" + q.id)} className="shrink-0 rounded-full border border-indigo-300 bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-800">MCQ {index + 1}</button>)}
                   {row.cqs.map((q: any, index: number) => <button key={q.id} type="button" onClick={() => jumpTo("review-cq-" + q.id)} className="shrink-0 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-bold">CQ {index + 1}</button>)}
                   {row.shorts.map((q: any, index: number) => <button key={q.id} type="button" onClick={() => jumpTo("review-sq-" + q.id)} className="shrink-0 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-bold">SQ {index + 1}</button>)}
                 </div>
                 <p className="mt-1 text-[11px] text-muted-foreground">প্রশ্নে চাপ দিলে সরাসরি সেই প্রশ্ন ও উত্তরপত্রে যাবে। প্রতিটি প্রশ্নের উত্তর, মার্কিং ও নম্বর একই কার্ডে রাখা হয়েছে।</p>
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-3">
-                <div className="rounded-xl border border-border bg-muted/30 p-3"><p className="text-xs text-muted-foreground">MCQ Score · Auto</p><p className="text-xl font-black">{row.mcqScore}</p></div>
+              <div className="grid gap-3 sm:grid-cols-4">
+                <div className="rounded-xl border border-indigo-200 bg-indigo-50/70 p-3"><p className="text-xs text-indigo-700">MCQ · Auto Mark</p><p className="text-xl font-black text-indigo-950">{row.mcqScore} / {row.event?.mcq_marks ?? "—"}</p><p className="mt-1 text-[11px] text-indigo-700">{row.correct}/{row.event?.mcq_required ?? row.mcqs.length} সঠিক · {row.answered}টি উত্তর</p></div>
                 <div className="rounded-xl border border-border bg-muted/30 p-3"><p className="text-xs text-muted-foreground">Written Questions</p><p className="text-xl font-black">{row.cqs.length} CQ · {row.shorts.length} SQ</p></div>
-                <div className="rounded-xl border border-border bg-muted/30 p-3"><p className="text-xs text-muted-foreground">Total Marks</p><p className="text-xl font-black">{row.event?.total_marks ?? "—"}</p></div>
+                <div className="rounded-xl border border-border bg-muted/30 p-3"><p className="text-xs text-muted-foreground">মোট প্রশ্ন</p><p className="text-xl font-black">{row.mcqs.length + row.cqs.length + row.shorts.length}</p></div>
+                <div className="rounded-xl border border-border bg-muted/30 p-3"><p className="text-xs text-muted-foreground">পূর্ণমান</p><p className="text-xl font-black">{row.event?.total_marks ?? "—"}</p></div>
               </div>
 
-              {row.cqs.map((q: any, index: number) => {
+              <section className="overflow-hidden rounded-2xl border border-indigo-200 bg-card shadow-sm">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-indigo-200 bg-indigo-50/70 p-3">
+                  <div><h4 className="font-extrabold text-indigo-950">MCQ মূল্যায়ন · শিক্ষার্থীর নির্বাচিত উত্তর</h4><p className="mt-1 text-xs text-indigo-800">সব MCQ-এর প্রশ্ন, চারটি অপশন, শিক্ষার্থীর উত্তর ও Answer Key দেখানো হচ্ছে</p></div>
+                  <span className="rounded-full bg-white px-3 py-1 text-xs font-extrabold text-indigo-900">{row.correct}/{row.mcqs.length} সঠিক</span>
+                </div>
+                <div className="space-y-3 p-3">
+                  {row.mcqs.map((q: any, index: number) => {
+                    const picked = q.picked;
+                    const correct = q.correct;
+                    const isCorrect = picked !== null && correct !== null && picked === correct;
+                    return <article id={"review-mcq-" + q.id} key={q.id} className="scroll-mt-36 rounded-xl border border-border bg-background p-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-sm font-extrabold">MCQ {index + 1}</p>
+                        <span className={"rounded-full px-2.5 py-1 text-[11px] font-extrabold " + (correct === null ? "bg-amber-100 text-amber-900" : picked === null ? "bg-muted text-muted-foreground" : isCorrect ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800")}>{correct === null ? "Answer Key নেই" : picked === null ? "উত্তর দেয়নি" : isCorrect ? "সঠিক" : "ভুল"}</span>
+                      </div>
+                      <div className="mt-2 text-sm font-semibold leading-7"><MathText>{q.question}</MathText></div>
+                      <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                        {(q.options ?? []).map((option: string, optionIndex: number) => <div key={optionIndex} className={"rounded-lg border p-2.5 text-sm " + (optionIndex === correct ? "border-emerald-400 bg-emerald-50 text-emerald-950" : optionIndex === picked ? "border-rose-400 bg-rose-50 text-rose-950" : "border-border bg-muted/20")}>
+                          <span className="font-extrabold">{["ক","খ","গ","ঘ"][optionIndex]}.</span> <MathText>{option}</MathText>
+                          {optionIndex === picked && <span className="ml-2 text-[11px] font-extrabold text-rose-700">শিক্ষার্থীর উত্তর</span>}
+                          {optionIndex === correct && <span className="ml-2 text-[11px] font-extrabold text-emerald-700">সঠিক উত্তর</span>}
+                        </div>)}
+                      </div>
+                      {q.explanation?.trim() && <div className="mt-2 rounded-lg bg-muted/40 p-3 text-sm"><p className="font-extrabold">ব্যাখ্যা</p><div className="mt-1 whitespace-pre-wrap leading-6"><MathText as="div">{q.explanation}</MathText></div></div>}
+                    </article>;
+                  })}
+                  {!row.mcqs.length && <p className="py-5 text-center text-sm text-muted-foreground">এই পরীক্ষায় MCQ পাওয়া যায়নি।</p>}
+                </div>
+              </section>
+
+              {row.cqs.map((q: any, index: number) => {}
                 const answerFiles = row.files.filter((file: any) => file.section === "cq" && file.question_id === q.id);
                 const rawMark = draft.marks[q.id] ?? "";
                 return <section id={"review-cq-" + q.id} key={q.id} className="scroll-mt-36 overflow-hidden rounded-2xl border border-primary/20 bg-card shadow-sm">
