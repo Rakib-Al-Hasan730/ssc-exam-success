@@ -95,7 +95,7 @@ function AdminLiveExams() {
     staleTime: 10_000,
     queryFn: async () => {
       const { data: attempts, error: attemptError } = await db.from("routine_exam_attempts")
-        .select("id,routine_event_id,user_id,status,started_at,submitted_at,mcq_answers,selected_cq_ids,selected_short_ids,mcq_score,written_score,total_score,feedback,written_question_marks")
+        .select("id,routine_event_id,user_id,status,started_at,submitted_at,mcq_answers,selected_cq_ids,selected_short_ids,mcq_score,written_score,total_score,feedback,written_question_marks,religion_track")
         .in("status", ["submitted", "graded"]).order("submitted_at", { ascending: false }).limit(500);
       if (attemptError) throw attemptError;
       const rows: any[] = attempts ?? [];
@@ -157,7 +157,7 @@ function AdminLiveExams() {
           ? Math.round((correct * event.mcq_marks / event.mcq_required) * 100) / 100 : 0;
         return {
           ...row, event, correct, answered, mcqScore, studentName: profileMap.get(row.user_id) ?? "",
-          mcqs: (mcqOrderMap.get(row.routine_event_id) ?? []).slice().sort((a: any, b: any) => a.position - b.position).map((item: any) => {
+          mcqs: (mcqOrderMap.get(row.routine_event_id) ?? []).filter((item: any) => !item.religion_track || item.religion_track === row.religion_track).slice().sort((a: any, b: any) => a.position - b.position).map((item: any) => {
             const question = mcqQuestionMap.get(item.question_id);
             const pickedRaw = row.mcq_answers?.[item.question_id];
             return question ? { ...question, position: item.position, picked: pickedRaw === undefined ? null : Number(pickedRaw), correct: keyMap.get(item.question_id) ?? null } : null;
