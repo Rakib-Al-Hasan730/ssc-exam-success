@@ -76,7 +76,7 @@ function RoutineEventPage(){
       const {error:uploadError}=await supabase.storage.from("routine-cq-answers").upload(path,file,{contentType:file.type,upsert:false});if(uploadError)throw uploadError;
       const {error:fileError}=await db.from("routine_cq_submission_files").insert({submission_id:submissionId,bucket_id:"routine-cq-answers",object_path:path,file_name:file.name,content_type:file.type,file_size:file.size});
       if(fileError){await rollbackRoutineCqUpload(async()=>await supabase.storage.from("routine-cq-answers").remove([path]),fileError);}
-      setFiles(prev=>({...prev,[q.id]:(prev[q.id]??[]).filter(pending=>pending!==file)}));
+      setFiles(prev=>({...prev,[q.id]:(prev[q.id]??[]).filter(pending=>pending!==originalFile)}));
     }
     // Keep the insert/upsert as a draft for student RLS; finalize only after all attachments are saved.
     if(submit){
