@@ -4,6 +4,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { AnswerSheetAnnotator, type AnswerStroke } from "@/components/answer-sheet-annotator";
+import { getRoutineExamFileLabel } from "@/lib/routine-exam-files";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { CalendarClock, CheckCircle2, Clock3, FileUp, Radio, ShieldCheck, XCircle } from "lucide-react";
 import { toast } from "sonner";
@@ -91,10 +92,11 @@ function AdminLiveExams() {
 
   const submissionsQuery = useQuery({
     queryKey: ["admin-routine-live-submissions"],
+    staleTime: 10_000,
     queryFn: async () => {
       const { data: attempts, error: attemptError } = await db.from("routine_exam_attempts")
         .select("id,routine_event_id,user_id,status,started_at,submitted_at,mcq_answers,selected_cq_ids,selected_short_ids,mcq_score,written_score,total_score,feedback,written_question_marks")
-        .in("status", ["submitted", "graded"]).order("submitted_at", { ascending: false });
+        .in("status", ["submitted", "graded"]).order("submitted_at", { ascending: false }).limit(500);
       if (attemptError) throw attemptError;
       const rows: any[] = attempts ?? [];
       if (!rows.length) return [];
@@ -126,13 +128,15 @@ function AdminLiveExams() {
       const profileMap = new Map<string, string>((profileRows.data ?? []).map((row: any) => [row.id, row.full_name]));
       const cqPositionMap = new Map<string, number>((cqOrderRows.data ?? []).map((row: any) => [row.routine_event_id + ":" + row.cq_question_id, row.position]));
       const shortPositionMap = new Map<string, number>((shortOrderRows.data ?? []).map((row: any) => [row.routine_event_id + ":" + row.short_question_id, row.position]));
-      const signedFiles = await Promise.all((fileRows.data ?? []).map(async (file: any) => {
-        const { data, error } = await supabase.storage.from(file.bucket_id).createSignedUrl(file.object_path, 3600);
-        if (error) throw error;
-        let reviewUrl: string | null = null;
-        if (file.review_object_path) { const review = await supabase.storage.from(file.bucket_id).createSignedUrl(file.review_object_path, 3600); if (!review.error) reviewUrl = review.data.signedUrl; }
-        return { ...file, url: data.signedUrl, reviewUrl };
-      }));
+      const fileRowsList = fileRows.data ?? [];
+      const signedPaths = fileRowsList.flatMap((file: any) => [file.object_path, ...(file.review_object_path ? [file.review_object_path] : [])]);
+      const signedFilesMap = new Map<string, string>();
+      if (signedPaths.length) {
+        const { data: signedRows, error: signedError } = await supabase.storage.from("routine-exam-answers").createSignedUrls(signedPaths, 3600);
+        if (signedError) throw signedError;
+        for (const item of signedRows ?? []) if (item.path && item.signedUrl) signedFilesMap.set(item.path, item.signedUrl);
+      }
+      const signedFiles = fileRowsList.map((file: any) => ({ ...file, url: signedFilesMap.get(file.object_path) ?? "", reviewUrl: file.review_object_path ? signedFilesMap.get(file.review_object_path) ?? null : null })).filter((file: any) => file.url);
       return rows.map((row: any) => {
         const correct = Object.entries(row.mcq_answers ?? {}).filter(([id, value]) => keyMap.get(id) === Number(value)).length;
         const answered = Object.keys(row.mcq_answers ?? {}).length;
@@ -195,9 +199,15 @@ function AdminLiveExams() {
     }
   };
 
-  const saveReviewAnnotations = async (fileId: string, strokes: AnswerStroke[]) => {
-    const { error } = await db.from("routine_exam_written_files").update({ review_annotations: strokes }).eq("id", fileId);
+  const saveReviewAnnotations = async (attemptId: string, fileId: string, strokes: AnswerStroke[]) => {
+    const { data, error } = await db.from("routine_exam_written_files")
+      .update({ review_annotations: strokes })
+      .eq("id", fileId)
+      .eq("attempt_id", attemptId)
+      .select("id")
+      .maybeSingle();
     if (error) { toast.error("Marking Draft auto-save হয়নি: " + error.message); throw error; }
+    if (!data) throw new Error("এই খাতার Marking Draft সংরক্ষণ করা যায়নি; ফাইলের রেকর্ড পাওয়া যায়নি।");
   };
 
   const gradeDraftFor = (row: any) => gradeDrafts[row.id] ?? {
@@ -446,49 +456,130 @@ function AdminLiveExams() {
         {submissionsQuery.isLoading ? <p className="py-5 text-sm text-muted-foreground">Submission লোড হচ্ছে…</p>
         : submissionsQuery.error ? <p role="alert" className="py-5 text-sm text-destructive">{submissionsQuery.error.message}</p>
         : !submissionsQuery.data?.length ? <p className="py-5 text-sm text-muted-foreground">এখনো কোনো Live Exam উত্তর জমা হয়নি।</p>
-        : selectedReviewId ? <div className="mt-4 space-y-4"><button type="button" onClick={() => setSelectedReviewId(null)} className={btnLight}>← শিক্ষার্থীদের তালিকায় ফিরে যাও</button>{submissionsQuery.data.filter(row => row.id === selectedReviewId).map(row => {
-          const draft = gradeDraftFor(row);
-          return <article key={row.id} className="rounded-xl border border-border/70 p-4">
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <div><h3 className="font-bold">{row.event?.subject_bn ?? "Routine Exam"} · Step {row.event?.stage ?? "—"} · Test {row.event?.sequence_no ?? "—"}</h3><p className="mt-1 break-all text-xs text-muted-foreground">Student: {row.studentName || row.user_id} · {row.status} · জমা: {row.submitted_at ? dateLabel(row.submitted_at) : "—"}</p></div>
-              <span className="rounded-full bg-secondary px-3 py-1 text-xs font-bold">MCQ {row.correct}/{row.answered} correct</span>
-            </div>
-            <div className="mt-3 grid gap-2 sm:grid-cols-3">
-              <div className="rounded-lg bg-muted/40 p-3"><p className="text-xs text-muted-foreground">MCQ Score (Auto)</p><p className="text-lg font-extrabold">{row.mcqScore}</p></div>
-              <div className="rounded-lg bg-muted/40 p-3"><p className="text-xs text-muted-foreground">Total Marks</p><p className="text-lg font-extrabold">{row.event?.total_marks ?? "—"}</p></div>
-              <div className="rounded-lg bg-muted/40 p-3"><p className="text-xs text-muted-foreground">Written Questions</p><p className="text-lg font-extrabold">{row.cqs.length} CQ · {row.shorts.length} Short</p></div>
-            </div>
-            <div className="mt-3 space-y-3">{row.cqs.map((q: any, index: number) => <div key={q.id} className="rounded-lg border border-border/60 p-3"><p className="text-xs font-extrabold text-primary">CQ {index + 1}</p><div className="mt-1 whitespace-pre-wrap text-sm font-semibold"><MathText as="div">{q.stem}</MathText></div><div className="mt-2 grid gap-1 text-sm">{q.parts?.map((part: string, i: number) => <p key={i} className="flex gap-2"><strong className="w-5 shrink-0">{["ক","খ","গ","ঘ"][i]}.</strong><span><MathText>{part}</MathText></span></p>)}</div><div className="mt-3 rounded-lg bg-muted/40 p-2"><p className="text-xs font-bold">এই CQ-এর শিক্ষার্থীর উত্তরপত্র</p>{row.files.filter((file: any) => file.section === "cq" && file.question_id === q.id).map((file: any) => <div key={file.id} className="mt-2">{file.content_type?.startsWith("image/") ? <a href={file.url} target="_blank" rel="noreferrer"><img src={file.url} alt={"CQ "+(index+1)+" answer"} className="max-h-[32rem] w-full rounded-lg object-contain"/></a> : <a href={file.url} target="_blank" rel="noreferrer" className="text-xs font-bold text-primary underline">PDF খুলুন · {file.file_name}</a>}</div>)}</div>{q.solution && <div className="mt-3 rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3 text-sm"><b>আদর্শ সমাধান</b><div className="mt-1 whitespace-pre-wrap leading-6"><MathText as="div">{q.solution}</MathText></div></div>}</div>)}
-              {row.shorts.map((q: any, index: number) => {const answerFiles=row.files.filter((file: any) => file.section === "short" && file.question_id === q.id);return <div key={q.id} className="rounded-lg border border-border/60 p-3"><p className="text-xs font-extrabold text-primary">Short {index + 1}</p><div className="mt-1 text-sm font-semibold"><MathText>{q.question}</MathText></div>{answerFiles.map((file: any) => <div key={file.id} className="mt-2 rounded-lg bg-muted/40 p-2"><b className="text-xs">এই SQ-এর শিক্ষার্থীর উত্তরপত্র</b>{file.content_type?.startsWith("image/") ? <a href={file.url} target="_blank" rel="noreferrer"><img src={file.url} alt={"SQ "+(index+1)+" answer sheet"} className="mt-1 max-h-[32rem] w-full rounded-lg object-contain"/></a> : <a href={file.url} target="_blank" rel="noreferrer" className="mt-1 block text-xs font-bold text-primary underline">PDF খুলুন · {file.file_name}</a>}</div>)}{q.answer && <div className="mt-2 rounded-lg bg-emerald-500/5 p-2 text-sm"><b>আদর্শ উত্তর</b><div className="mt-1 whitespace-pre-wrap"><MathText as="div">{q.answer}</MathText></div></div>}</div>;})}{row.files.some((file: any) => file.section === "short" && !file.question_id) && <div className="rounded-lg border border-border/60 p-3"><b className="text-sm">পুরোনো SQ গ্রুপ উত্তরপত্র</b>{row.files.filter((file: any) => file.section === "short" && !file.question_id).map((file: any) => <div key={file.id} className="mt-2">{file.content_type?.startsWith("image/") ? <a href={file.url} target="_blank" rel="noreferrer"><img src={file.url} alt="Short answer sheet" className="max-h-[32rem] w-full rounded-lg object-contain"/></a> : <a href={file.url} target="_blank" rel="noreferrer" className="text-xs font-bold text-primary underline">PDF খুলুন · {file.file_name}</a>}</div>)}</div>}</div>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">{row.files.map((file: any) => {
-              const cqIndex = row.cqs.findIndex((q: any) => q.id === file.question_id);
-              const shortIndex = row.shorts.findIndex((q: any) => q.id === file.question_id);
-              const label = file.section === "cq" ? "CQ " + (cqIndex + 1) : shortIndex >= 0 ? "SQ " + (shortIndex + 1) : "Short answer sheet";
-              return <div key={file.id} className="overflow-hidden rounded-xl border border-border p-3">
-                <a href={file.url} target="_blank" rel="noreferrer" className="block">
-                  {file.content_type?.startsWith("image/") ? <img src={file.url} alt={label + " answer sheet"} className="max-h-72 w-full rounded-lg object-contain"/> : <div className="flex min-h-24 items-center gap-2 text-xs font-bold text-primary"><FileUp className="h-5 w-5"/>{label} · PDF খুলুন</div>}
-                  <p className="mt-2 break-all text-xs font-semibold text-primary">{label} · {file.file_name}</p>
-                </a>
-                {file.reviewUrl && <a href={file.reviewUrl} target="_blank" rel="noreferrer" className="mt-2 block text-xs font-bold text-emerald-700 underline">চিহ্নিত খাতা: {file.review_file_name}</a>}
-                {file.content_type?.startsWith("image/") ? <button type="button" disabled={busy} onClick={() => setEditingFileId(editingFileId === file.id ? null : file.id)} className="mt-3 w-full rounded-lg border border-primary/40 bg-primary/5 p-2.5 text-xs font-extrabold text-primary">{editingFileId === file.id ? "Editor বন্ধ করো" : "✍️ ছবির ওপর Marking / Edit করো"}</button> : <label className="mt-3 flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-primary/40 p-2 text-xs font-bold text-primary"><FileUp className="h-4 w-4"/> Annotated PDF Upload<input type="file" accept=".pdf,application/pdf" className="sr-only" disabled={busy} onChange={e=>{const selected=e.target.files?.[0];if(selected)void uploadReviewCopy(row,file,selected);e.target.value="";}}/></label>}
-                {editingFileId === file.id && file.content_type?.startsWith("image/") && <AnswerSheetAnnotator src={file.url} fileName={file.file_name} initialStrokes={Array.isArray(file.review_annotations) ? file.review_annotations as AnswerStroke[] : []} onDraftChange={strokes => { void saveReviewAnnotations(file.id, strokes); }} onSave={marked => { void uploadReviewCopy(row, file, marked); }} saving={savingReviewFileId === file.id}/ >}
-                <p className="mt-1 text-[11px] text-muted-foreground">Pen, Highlighter, Eraser, Undo/Redo ব্যবহার করো। Marking Draft auto-save হবে; Save & Publish চাপলে চিহ্নিত কপি শিক্ষার্থীর কাছে যাবে।</p>
-              </div>;
-            })}</div>
-            <div className="mt-4 space-y-3">
-              <h4 className="font-bold">প্রশ্নভিত্তিক নম্বর দাও</h4>
-              {row.cqs.map((q: any,index: number) => {const max=Number(row.event?.cq_marks??0)>0?Number(row.event.cq_marks)/Math.max(1,Number(row.event?.cq_attempt??row.cqs.length)):10;return <label key={q.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border p-3 text-sm"><span className="min-w-0 flex-1"><strong>CQ {index+1}</strong><span className="mt-1 block text-xs text-muted-foreground"><MathText>{q.stem}</MathText></span></span><span className="flex items-center gap-2"><input type="number" min={0} max={max} step="0.5" value={draft.marks[q.id]??""} onChange={e=>setGradeDrafts(p=>({...p,[row.id]:{...draft,marks:{...draft.marks,[q.id]:e.target.value}}}))} className={input+" w-24"}/><span className="text-xs text-muted-foreground">/ {max}</span></span></label>;})}
-              {row.shorts.map((q: any,index: number) => {const max=Number(q.marks??0)>0?Number(q.marks):Number(row.event?.short_marks??0)>0?Number(row.event.short_marks)/Math.max(1,Number(row.event?.short_attempt??row.shorts.length)):2;return <label key={q.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border p-3 text-sm"><span className="min-w-0 flex-1"><strong>Short {index+1}</strong><span className="mt-1 block text-xs text-muted-foreground"><MathText>{q.question}</MathText></span></span><span className="flex items-center gap-2"><input type="number" min={0} max={max} step="0.5" value={draft.marks[q.id]??""} onChange={e=>setGradeDrafts(p=>({...p,[row.id]:{...draft,marks:{...draft.marks,[q.id]:e.target.value}}}))} className={input+" w-24"}/><span className="text-xs text-muted-foreground">/ {max}</span></span></label>;})}
-              <label className="block text-xs font-bold">শিক্ষকের মন্তব্য
-                <textarea rows={2} value={draft.feedback} onChange={e => setGradeDrafts(p => ({ ...p, [row.id]: { ...draft, feedback: e.target.value } }))} className={input + " mt-1"}/>
-              </label>
-            </div>
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2"><p className="text-xs text-muted-foreground">MCQ {row.mcqScore} + প্রতিটি CQ ও Short-এর নম্বর যোগ করে মোট তৈরি হবে। Blank mark Draft-এ ফাঁকা থাকবে; Publish করতে সব উত্তর মূল্যায়ন করো।</p><div className="flex flex-wrap gap-2"><button type="button" disabled={busy} onClick={() => void saveWrittenGradeDraft(row)} className={btnLight}>Save Draft</button><button type="button" disabled={busy} onClick={() => void saveWrittenGrade(row)} className={btn}>Save & Publish Result</button></div></div>
-            <div className="sticky bottom-2 z-30 rounded-xl border border-primary/30 bg-card/95 p-2 shadow-xl backdrop-blur">
-              <button type="button" onClick={() => { setSelectedReviewId(null); document.getElementById("answer-review")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className={btnLight + " w-full"}>↑ শিক্ষার্থীদের তালিকায় ফিরে যান</button>
-            </div>
-          </article>;
-        })}</div> : <div className="mt-4 space-y-5">{Array.from(new Map(submissionsQuery.data.map(row => [row.routine_event_id, submissionsQuery.data.filter(item => item.routine_event_id === row.routine_event_id)])).entries()).map(([groupId, rows]: [string, any[]]) => { const ranked = [...rows].filter(row => row.status === "graded").sort((a,b) => Number(b.total_score ?? 0) - Number(a.total_score ?? 0)); return <section key={groupId} className="rounded-xl border border-border/70 p-3"><h3 className="mb-3 font-bold">{rows[0]?.event?.subject_bn ?? "Routine Exam"} · Step {rows[0]?.event?.stage ?? "—"} · Test {rows[0]?.event?.sequence_no ?? "—"}</h3><div className="space-y-2">{rows.map((row,index) => { const rank = row.status === "graded" ? [...new Set(ranked.map(item => Number(item.total_score ?? 0)))].sort((a,b) => b-a).indexOf(Number(row.total_score ?? 0)) + 1 : null; return <button key={row.id} type="button" onClick={() => setSelectedReviewId(row.id)} className="flex w-full flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-3 text-left transition hover:border-primary/50 hover:bg-primary/5"><span className="flex min-w-0 items-center gap-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-muted text-sm font-black">{index + 1}</span><span className="min-w-0"><strong className="block truncate">{row.studentName || row.user_id}</strong><span className="text-xs text-muted-foreground">{row.status === "graded" ? "মূল্যায়ন সম্পন্ন" : "মূল্যায়ন বাকি"} · {row.submitted_at ? dateLabel(row.submitted_at) : "—"}</span></span></span><span className="text-right text-xs font-bold">{rank ? "মেধাস্থান #" + rank + " · " + row.total_score + "/" + (row.event?.total_marks ?? "—") : "খাতা দেখুন →"}</span></button>; })}</div></section>; })}</div>}
+        : selectedReviewId ? <div className="mt-4 space-y-4">
+          {submissionsQuery.data.filter(row => row.id === selectedReviewId).map(row => {
+            const draft = gradeDraftFor(row);
+            const maxCqEach = Number(row.event?.cq_marks ?? 0) > 0
+              ? Number(row.event.cq_marks) / Math.max(1, Number(row.event?.cq_attempt ?? row.cqs.length)) : 10;
+            const maxShortEach = (question: any) => Number(question.marks ?? 0) > 0
+              ? Number(question.marks) : (Number(row.event?.short_marks ?? 0) > 0
+                ? Number(row.event.short_marks) / Math.max(1, Number(row.event?.short_attempt ?? row.shorts.length)) : 2);
+            const jumpTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+            return <article key={row.id} className="space-y-4">
+              <div className="sticky top-2 z-30 rounded-2xl border border-primary/25 bg-card/95 p-3 shadow-lg backdrop-blur">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-bold uppercase tracking-wide text-primary">Smart Examiner Workspace</p>
+                    <h3 className="truncate font-extrabold">{row.studentName || row.user_id}</h3>
+                    <p className="text-xs text-muted-foreground">{row.event?.subject_bn ?? "Routine Exam"} · Step {row.event?.stage ?? "—"} · Test {row.event?.sequence_no ?? "—"} · {row.status}</p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="rounded-lg bg-primary/10 px-3 py-2 text-xs font-extrabold text-primary">MCQ {row.mcqScore}</span>
+                    <button type="button" onClick={() => setSelectedReviewId(null)} className={btnLight}>← তালিকায় ফিরুন</button>
+                  </div>
+                </div>
+                <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+                  {row.cqs.map((q: any, index: number) => <button key={q.id} type="button" onClick={() => jumpTo("review-cq-" + q.id)} className="shrink-0 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-bold">CQ {index + 1}</button>)}
+                  {row.shorts.map((q: any, index: number) => <button key={q.id} type="button" onClick={() => jumpTo("review-sq-" + q.id)} className="shrink-0 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-bold">SQ {index + 1}</button>)}
+                </div>
+                <p className="mt-1 text-[11px] text-muted-foreground">প্রশ্নে চাপ দিলে সরাসরি সেই প্রশ্ন ও উত্তরপত্রে যাবে। প্রতিটি প্রশ্নের উত্তর, মার্কিং ও নম্বর একই কার্ডে রাখা হয়েছে।</p>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div className="rounded-xl border border-border bg-muted/30 p-3"><p className="text-xs text-muted-foreground">MCQ Score · Auto</p><p className="text-xl font-black">{row.mcqScore}</p></div>
+                <div className="rounded-xl border border-border bg-muted/30 p-3"><p className="text-xs text-muted-foreground">Written Questions</p><p className="text-xl font-black">{row.cqs.length} CQ · {row.shorts.length} SQ</p></div>
+                <div className="rounded-xl border border-border bg-muted/30 p-3"><p className="text-xs text-muted-foreground">Total Marks</p><p className="text-xl font-black">{row.event?.total_marks ?? "—"}</p></div>
+              </div>
+
+              {row.cqs.map((q: any, index: number) => {
+                const answerFiles = row.files.filter((file: any) => file.section === "cq" && file.question_id === q.id);
+                const rawMark = draft.marks[q.id] ?? "";
+                return <section id={"review-cq-" + q.id} key={q.id} className="scroll-mt-36 overflow-hidden rounded-2xl border border-primary/20 bg-card shadow-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-primary/5 p-3">
+                    <div><p className="text-xs font-extrabold text-primary">CREATIVE QUESTION · CQ {index + 1}</p><p className="text-[11px] text-muted-foreground">পূর্ণমান {maxCqEach}</p></div>
+                    <label className="flex items-center gap-2 text-sm font-bold">প্রাপ্ত নম্বর
+                      <input type="number" min={0} max={maxCqEach} step="0.5" value={rawMark} onChange={e => setGradeDrafts(p => ({ ...p, [row.id]: { ...draft, marks: { ...draft.marks, [q.id]: e.target.value } } }))} className={input + " w-24 text-center text-lg font-extrabold"}/>
+                      <span className="text-xs text-muted-foreground">/ {maxCqEach}</span>
+                    </label>
+                  </div>
+                  <div className="grid gap-3 p-3 lg:grid-cols-[minmax(260px,0.85fr)_minmax(0,1.4fr)]">
+                    <div className="space-y-3">
+                      <div className="rounded-xl border border-border bg-muted/20 p-3">
+                        <p className="mb-2 text-xs font-extrabold text-foreground">প্রশ্ন ও উদ্দীপক</p>
+                        <div className="whitespace-pre-wrap text-sm font-semibold leading-7"><MathText as="div">{q.stem}</MathText></div>
+                        <div className="mt-3 space-y-2 border-t border-border pt-3 text-sm">
+                          {q.parts?.map((part: string, partIndex: number) => <p key={partIndex} className="flex gap-2"><strong className="w-5 shrink-0">{["ক","খ","গ","ঘ"][partIndex]}.</strong><span><MathText>{part}</MathText></span></p>)}
+                        </div>
+                      </div>
+                      {q.solution && <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3 text-sm"><p className="font-extrabold text-emerald-800">আদর্শ সমাধান</p><div className="mt-1 whitespace-pre-wrap leading-7"><MathText as="div">{q.solution}</MathText></div></div>}
+                    </div>
+                    <div className="min-w-0 space-y-3">
+                      <div className="flex items-center justify-between gap-2"><p className="text-sm font-extrabold">শিক্ষার্থীর উত্তরপত্র</p><span className="rounded-full bg-muted px-2 py-1 text-[11px] font-bold">{answerFiles.length}টি ফাইল</span></div>
+                      {answerFiles.length ? answerFiles.map((file: any, fileIndex: number) => <div key={file.id} className="rounded-xl border border-border bg-muted/20 p-2">
+                        <div className="mb-2 flex flex-wrap items-center justify-between gap-2"><p className="break-all text-xs font-bold">{file.file_name}</p><span className="text-[11px] text-muted-foreground">ছবি {fileIndex + 1}/{answerFiles.length}</span></div>
+                        {file.content_type?.startsWith("image/") ? <a href={file.url} target="_blank" rel="noreferrer" className="block"><img src={file.url} loading="lazy" decoding="async" alt={"CQ " + (index + 1) + " answer " + (fileIndex + 1)} className="max-h-[68vh] w-full rounded-lg bg-white object-contain"/></a> : <a href={file.url} target="_blank" rel="noreferrer" className="inline-flex rounded-lg bg-background px-3 py-2 text-xs font-bold text-primary underline">PDF খুলে দেখুন · {file.file_name}</a>}
+                        {file.content_type?.startsWith("image/") && <button type="button" disabled={busy} onClick={() => setEditingFileId(editingFileId === file.id ? null : file.id)} className="mt-2 w-full rounded-lg border border-primary/40 bg-primary/5 p-2.5 text-xs font-extrabold text-primary">{editingFileId === file.id ? "Marking Editor বন্ধ করুন" : "✍️ এই খাতার ছবিতে সরাসরি Marking করুন"}</button>}
+                        {!file.content_type?.startsWith("image/") && <label className="mt-2 flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-primary/40 p-2 text-xs font-bold text-primary"><FileUp className="h-4 w-4"/> Marked PDF Upload<input type="file" accept=".pdf,application/pdf" className="sr-only" disabled={busy} onChange={e => { const selected = e.target.files?.[0]; if (selected) void uploadReviewCopy(row, file, selected); e.target.value = ""; }}/></label>}
+                        {editingFileId === file.id && file.content_type?.startsWith("image/") && <AnswerSheetAnnotator src={file.url} fileName={file.file_name} initialStrokes={Array.isArray(file.review_annotations) ? file.review_annotations as AnswerStroke[] : []} onDraftChange={strokes => saveReviewAnnotations(row.id, file.id, strokes)} onSave={marked => { void uploadReviewCopy(row, file, marked); }} saving={savingReviewFileId === file.id}/>}
+                        {file.reviewUrl && <a href={file.reviewUrl} target="_blank" rel="noreferrer" className="mt-2 block rounded-lg bg-emerald-500/10 p-2 text-xs font-bold text-emerald-800 underline">শিক্ষকের চিহ্নিত কপি দেখুন</a>}
+                      </div>) : <p className="rounded-xl border border-dashed border-border p-5 text-center text-xs text-muted-foreground">এই CQ-এর কোনো উত্তরপত্র পাওয়া যায়নি।</p>}
+                    </div>
+                  </div>
+                </section>;
+              })}
+
+              {row.shorts.map((q: any, index: number) => {
+                const answerFiles = row.files.filter((file: any) => file.section === "short" && file.question_id === q.id);
+                const max = maxShortEach(q);
+                const rawMark = draft.marks[q.id] ?? "";
+                return <section id={"review-sq-" + q.id} key={q.id} className="scroll-mt-36 overflow-hidden rounded-2xl border border-sky-500/20 bg-card shadow-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-sky-500/5 p-3">
+                    <div><p className="text-xs font-extrabold text-sky-700">SHORT QUESTION · SQ {index + 1}</p><p className="text-[11px] text-muted-foreground">পূর্ণমান {max}</p></div>
+                    <label className="flex items-center gap-2 text-sm font-bold">প্রাপ্ত নম্বর
+                      <input type="number" min={0} max={max} step="0.5" value={rawMark} onChange={e => setGradeDrafts(p => ({ ...p, [row.id]: { ...draft, marks: { ...draft.marks, [q.id]: e.target.value } } }))} className={input + " w-24 text-center text-lg font-extrabold"}/>
+                      <span className="text-xs text-muted-foreground">/ {max}</span>
+                    </label>
+                  </div>
+                  <div className="grid gap-3 p-3 lg:grid-cols-[minmax(260px,0.85fr)_minmax(0,1.4fr)]">
+                    <div className="space-y-3">
+                      <div className="rounded-xl border border-border bg-muted/20 p-3"><p className="mb-2 text-xs font-extrabold">প্রশ্ন</p><div className="text-sm font-semibold leading-7"><MathText>{q.question}</MathText></div></div>
+                      {q.answer && <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3 text-sm"><p className="font-extrabold text-emerald-800">আদর্শ উত্তর</p><div className="mt-1 whitespace-pre-wrap leading-7"><MathText as="div">{q.answer}</MathText></div></div>}
+                    </div>
+                    <div className="min-w-0 space-y-3">
+                      <div className="flex items-center justify-between gap-2"><p className="text-sm font-extrabold">শিক্ষার্থীর উত্তরপত্র</p><span className="rounded-full bg-muted px-2 py-1 text-[11px] font-bold">{answerFiles.length}টি ফাইল</span></div>
+                      {answerFiles.length ? answerFiles.map((file: any, fileIndex: number) => <div key={file.id} className="rounded-xl border border-border bg-muted/20 p-2">
+                        <div className="mb-2 flex flex-wrap items-center justify-between gap-2"><p className="break-all text-xs font-bold">{file.file_name}</p><span className="text-[11px] text-muted-foreground">ছবি {fileIndex + 1}/{answerFiles.length}</span></div>
+                        {file.content_type?.startsWith("image/") ? <a href={file.url} target="_blank" rel="noreferrer" className="block"><img src={file.url} alt={"SQ " + (index + 1) + " answer " + (fileIndex + 1)} className="max-h-[68vh] w-full rounded-lg bg-white object-contain"/></a> : <a href={file.url} target="_blank" rel="noreferrer" className="inline-flex rounded-lg bg-background px-3 py-2 text-xs font-bold text-primary underline">PDF খুলে দেখুন · {file.file_name}</a>}
+                        {file.content_type?.startsWith("image/") && <button type="button" disabled={busy} onClick={() => setEditingFileId(editingFileId === file.id ? null : file.id)} className="mt-2 w-full rounded-lg border border-primary/40 bg-primary/5 p-2.5 text-xs font-extrabold text-primary">{editingFileId === file.id ? "Marking Editor বন্ধ করুন" : "✍️ এই খাতার ছবিতে সরাসরি Marking করুন"}</button>}
+                        {!file.content_type?.startsWith("image/") && <label className="mt-2 flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-primary/40 p-2 text-xs font-bold text-primary"><FileUp className="h-4 w-4"/> Marked PDF Upload<input type="file" accept=".pdf,application/pdf" className="sr-only" disabled={busy} onChange={e => { const selected = e.target.files?.[0]; if (selected) void uploadReviewCopy(row, file, selected); e.target.value = ""; }}/></label>}
+                        {editingFileId === file.id && file.content_type?.startsWith("image/") && <AnswerSheetAnnotator src={file.url} fileName={file.file_name} initialStrokes={Array.isArray(file.review_annotations) ? file.review_annotations as AnswerStroke[] : []} onDraftChange={strokes => saveReviewAnnotations(row.id, file.id, strokes)} onSave={marked => { void uploadReviewCopy(row, file, marked); }} saving={savingReviewFileId === file.id}/>}
+                        {file.reviewUrl && <a href={file.reviewUrl} target="_blank" rel="noreferrer" className="mt-2 block rounded-lg bg-emerald-500/10 p-2 text-xs font-bold text-emerald-800 underline">শিক্ষকের চিহ্নিত কপি দেখুন</a>}
+                      </div>) : <p className="rounded-xl border border-dashed border-border p-5 text-center text-xs text-muted-foreground">এই SQ-এর কোনো উত্তরপত্র পাওয়া যায়নি।</p>}
+                    </div>
+                  </div>
+                </section>;
+              })}
+
+              {row.files.some((file: any) => (file.section === "short" && !file.question_id) || (file.section === "cq" && !row.cqs.some((q: any) => q.id === file.question_id)) || (file.section === "short" && !row.shorts.some((q: any) => q.id === file.question_id))) && <section className="rounded-xl border border-amber-300 bg-amber-50/60 p-3"><p className="font-extrabold text-amber-900">অন্যান্য / পুরোনো উত্তরপত্র</p><p className="mt-1 text-xs text-amber-800">এগুলো বর্তমানে নির্বাচিত প্রশ্নের সঙ্গে যুক্ত নয়; কোনো ফাইল মুছে ফেলা হয়নি।</p>{row.files.filter((file: any) => (file.section === "short" && !file.question_id) || (file.section === "cq" && !row.cqs.some((q: any) => q.id === file.question_id)) || (file.section === "short" && !row.shorts.some((q: any) => q.id === file.question_id))).map((file: any) => <div key={file.id} className="mt-2 rounded-lg border border-amber-200 bg-white p-2"><p className="text-xs font-bold">{getRoutineExamFileLabel(file.section, -1, file.question_id)} · {file.file_name}</p>{file.content_type?.startsWith("image/") ? <img src={file.url} alt="Preserved answer sheet" className="mt-2 max-h-72 w-full rounded-lg object-contain"/> : <a href={file.url} target="_blank" rel="noreferrer" className="mt-2 inline-block text-xs font-bold text-primary underline">PDF খুলুন</a>}</div>)}</section>}
+
+              <section className="rounded-2xl border border-border bg-card p-3 sm:p-4">
+                <h4 className="font-extrabold">সামগ্রিক Feedback</h4>
+                <label className="mt-2 block text-xs font-bold">শিক্ষকের মন্তব্য
+                  <textarea rows={3} value={draft.feedback} onChange={e => setGradeDrafts(p => ({ ...p, [row.id]: { ...draft, feedback: e.target.value } }))} className={input + " mt-1"}/>
+                </label>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs text-muted-foreground">প্রতিটি CQ ও SQ-এর নম্বর প্রশ্নের কার্ড থেকেই দেওয়া যাবে। Draft Save করলে ফলাফল প্রকাশ হবে না।</p>
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" disabled={busy} onClick={() => void saveWrittenGradeDraft(row)} className={btnLight}>Save Draft</button>
+                    <button type="button" disabled={busy} onClick={() => void saveWrittenGrade(row)} className={btn}>Save & Publish Result</button>
+                  </div>
+                </div>
+              </section>
+              <div className="sticky bottom-2 z-30 rounded-xl border border-primary/30 bg-card/95 p-2 shadow-xl backdrop-blur">
+                <div className="flex flex-wrap gap-2"><button type="button" onClick={() => setSelectedReviewId(null)} className={btnLight + " flex-1"}>← শিক্ষার্থীদের তালিকায় ফিরে যান</button><button type="button" disabled={busy} onClick={() => void saveWrittenGradeDraft(row)} className={btnLight}>Draft Save</button><button type="button" disabled={busy} onClick={() => void saveWrittenGrade(row)} className={btn}>Publish</button></div>
+              </div>
+            </article>;
+          })}</div> : <div className="mt-4 space-y-5">{Array.from(new Map(submissionsQuery.data.map(row => [row.routine_event_id, submissionsQuery.data.filter(item => item.routine_event_id === row.routine_event_id)])).entries()).map(([groupId, rows]: [string, any[]]) => { const ranked = [...rows].filter(row => row.status === "graded").sort((a,b) => Number(b.total_score ?? 0) - Number(a.total_score ?? 0)); return <section key={groupId} className="rounded-xl border border-border/70 p-3"><h3 className="mb-3 font-bold">{rows[0]?.event?.subject_bn ?? "Routine Exam"} · Step {rows[0]?.event?.stage ?? "—"} · Test {rows[0]?.event?.sequence_no ?? "—"}</h3><div className="space-y-2">{rows.map((row,index) => { const rank = row.status === "graded" ? [...new Set(ranked.map(item => Number(item.total_score ?? 0)))].sort((a,b) => b-a).indexOf(Number(row.total_score ?? 0)) + 1 : null; return <button key={row.id} type="button" onClick={() => setSelectedReviewId(row.id)} className="flex w-full flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-3 text-left transition hover:border-primary/50 hover:bg-primary/5"><span className="flex min-w-0 items-center gap-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-muted text-sm font-black">{index + 1}</span><span className="min-w-0"><strong className="block truncate">{row.studentName || row.user_id}</strong><span className="text-xs text-muted-foreground">{row.status === "graded" ? "মূল্যায়ন সম্পন্ন" : "মূল্যায়ন বাকি"} · {row.submitted_at ? dateLabel(row.submitted_at) : "—"}</span></span></span><span className="text-right text-xs font-bold">{rank ? "মেধাস্থান #" + rank + " · " + row.total_score + "/" + (row.event?.total_marks ?? "—") : "খাতা দেখুন →"}</span></button>; })}</div></section>; })}</div>}
       </section>
       <div className="flex items-start gap-2 rounded-xl border border-primary/20 bg-primary/5 p-3 text-xs leading-5 text-muted-foreground"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary"/> Students only see published schedules. The database also checks the published schedule before allowing a new attempt. Existing Routine Question Bank and question links are not copied or deleted.</div>
       <Link to="/admin" className="inline-flex items-center gap-2 text-sm font-bold text-primary"><CheckCircle2 className="h-4 w-4"/> Admin Dashboard</Link>

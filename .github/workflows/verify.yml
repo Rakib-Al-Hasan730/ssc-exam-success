@@ -2,7 +2,7 @@ name: Verify application
 
 on:
   push:
-    branches: [main, feature/mobile-nav-refinement, feature/udvash-routine-system, feature/student-teacher-friendly-review]
+    branches: [main, feature/mobile-nav-refinement, feature/udvash-routine-system, feature/student-teacher-friendly-review, feature/review-audit-2026-12-02]
   pull_request:
     branches: [main]
 
