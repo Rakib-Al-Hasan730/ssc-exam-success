@@ -18,9 +18,9 @@ export const Route = createFileRoute("/api/ai-evaluate")({
     handlers: {
       POST: async ({ request }) => {
         try {
-          const apiKey = process.env.GEMINI_API_KEY;
-          const supabaseUrl = process.env.SUPABASE_URL;
-          const supabaseKey = process.env.SUPABASE_PUBLISHABLE_KEY;
+          const apiKey = process.env['GEMINI_API_KEY'];
+          const supabaseUrl = process.env['SUPABASE_URL'];
+          const supabaseKey = process.env['SUPABASE_PUBLISHABLE_KEY'];
           if (!apiKey) return json({ error: "Gemini API Key server-এ পাওয়া যায়নি। Vercel Production Environment যাচাই করো।" }, 503);
           if (!supabaseUrl || !supabaseKey) return json({ error: "Supabase server configuration পাওয়া যায়নি।" }, 503);
 
