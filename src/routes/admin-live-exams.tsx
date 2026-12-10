@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AnswerSheetAnnotator, type AnswerStroke } from "@/components/answer-sheet-annotator";
 import { getRoutineExamFileLabel } from "@/lib/routine-exam-files";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { CalendarClock, CheckCircle2, Clock3, FileUp, Radio, ShieldCheck, XCircle } from "lucide-react";
+import { CalendarClock, CheckCircle2, Clock3, FileUp, Radio, ShieldCheck, Sparkles, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { RequireAuth, useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
@@ -48,6 +48,7 @@ function AdminLiveExams() {
   const [editingFileId, setEditingFileId] = useState<string | null>(null);
   const [savingReviewFileId, setSavingReviewFileId] = useState<string | null>(null);
   const [selectedReviewId, setSelectedReviewId] = useState<string | null>(null);
+  const [aiBusyQuestionId, setAiBusyQuestionId] = useState<string | null>(null);
 
   const eventsQuery = useQuery({
     queryKey: ["admin-live-routine-events"],
@@ -225,6 +226,64 @@ function AdminLiveExams() {
       .maybeSingle();
     if (error) { toast.error("Marking Draft auto-save হয়নি: " + error.message); throw error; }
     if (!data) throw new Error("এই খাতার Marking Draft সংরক্ষণ করা যায়নি; ফাইলের রেকর্ড পাওয়া যায়নি।");
+  };
+
+  const evaluateWrittenQuestion = async (
+    row: any, questionId: string, section: "cq" | "short", maxMarks: number,
+    questionText: string, modelAnswer: string, answerFiles: any[],
+  ) => {
+    if (!answerFiles.length) return void toast.error("এই প্রশ্নের শিক্ষার্থীর খাতা পাওয়া যায়নি।");
+    if (!modelAnswer.trim()) return void toast.error("আগে এই প্রশ্নের আদর্শ উত্তর যুক্ত করো; AI মূল্যায়নে সেটি প্রয়োজন।");
+    if (answerFiles.length > 8) return void toast.error("একবারে সর্বোচ্চ ৮টি ফাইল মূল্যায়ন করা যাবে।");
+    setAiBusyQuestionId(questionId);
+    try {
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError || !sessionData.session?.access_token) throw new Error("লগইন সেশন পাওয়া যায়নি। আবার লগইন করো।");
+      const files = await Promise.all(answerFiles.map(async (file: any) => {
+        const response = await fetch(file.url);
+        if (!response.ok) throw new Error("খাতার ফাইল ডাউনলোড করা যায়নি: " + file.file_name);
+        const blob = await response.blob();
+        if (blob.size > 7 * 1024 * 1024) throw new Error("একটি ফাইল ৭ MB-এর বেশি; ছোট ছবি/PDF আপলোড করো।");
+        const data = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result).split(",")[1] ?? "");
+          reader.onerror = () => reject(new Error("ফাইল পড়া যায়নি।"));
+          reader.readAsDataURL(blob);
+        });
+        return { mimeType: file.content_type || blob.type, data };
+      }));
+      const response = await fetch("/api/ai-evaluate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + sessionData.session.access_token },
+        body: JSON.stringify({ section, questionText, modelAnswer, maxMarks, files }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Gemini মূল্যায়ন ব্যর্থ হয়েছে।");
+      const note = [
+        "Gemini প্রস্তাব (শিক্ষক যাচাই বাকি): " + result.suggestedMarks + "/" + maxMarks,
+        "Confidence: " + result.confidence,
+        ...(result.strengths?.length ? ["ভালো দিক: " + result.strengths.join("; ")] : []),
+        ...(result.improvements?.length ? ["উন্নতি: " + result.improvements.join("; ")] : []),
+        result.examinerNote || "",
+        result.unreadable ? "সতর্কতা: খাতার কিছু অংশ অস্পষ্ট/অপাঠ্য।" : "",
+      ].filter(Boolean).join("\n");
+      setGradeDrafts((previous) => {
+        const current = previous[row.id] ?? {
+          marks: Object.fromEntries(Object.entries(row.written_question_marks ?? {}).map(([id, value]: [string, any]) => [id, String(value.marks ?? "")])),
+          feedback: row.feedback ?? "",
+        };
+        return { ...previous, [row.id]: {
+          ...current,
+          marks: { ...current.marks, [questionId]: String(result.suggestedMarks) },
+          feedback: current.feedback?.trim() ? current.feedback + "\n\n" + note : note,
+        } };
+      });
+      toast.success("Gemini " + result.suggestedMarks + "/" + maxMarks + " নম্বর প্রস্তাব করেছে। যাচাই করে Draft Save বা Publish করো।");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Gemini মূল্যায়ন করা যায়নি।");
+    } finally {
+      setAiBusyQuestionId(null);
+    }
   };
 
   const gradeDraftFor = (row: any) => gradeDrafts[row.id] ?? {
@@ -546,6 +605,7 @@ function AdminLiveExams() {
                 return <section id={"review-cq-" + q.id} key={q.id} className="scroll-mt-36 overflow-hidden rounded-2xl border border-primary/20 bg-card shadow-sm">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-primary/5 p-3">
                     <div><p className="text-xs font-extrabold text-primary">CREATIVE QUESTION · CQ {index + 1}</p><p className="text-[11px] text-muted-foreground">পূর্ণমান {maxCqEach}</p></div>
+                    <button type="button" disabled={!!aiBusyQuestionId || busy || !answerFiles.length || !q.solution?.trim()} onClick={() => void evaluateWrittenQuestion(row, q.id, "cq", maxCqEach, q.stem + "\n" + (q.parts ?? []).join("\n"), q.solution ?? "", answerFiles)} className={btnLight + " inline-flex items-center gap-1.5"}><Sparkles className="h-4 w-4"/>{aiBusyQuestionId === q.id ? "মূল্যায়ন হচ্ছে…" : "Gemini মূল্যায়ন"}</button>
                     <label className="flex items-center gap-2 text-sm font-bold">প্রাপ্ত নম্বর
                       <input type="number" min={0} max={maxCqEach} step="0.5" value={rawMark} onChange={e => setGradeDrafts(p => ({ ...p, [row.id]: { ...draft, marks: { ...draft.marks, [q.id]: e.target.value } } }))} className={input + " w-24 text-center text-lg font-extrabold"}/>
                       <span className="text-xs text-muted-foreground">/ {maxCqEach}</span>
@@ -584,6 +644,7 @@ function AdminLiveExams() {
                 return <section id={"review-sq-" + q.id} key={q.id} className="scroll-mt-36 overflow-hidden rounded-2xl border border-sky-500/20 bg-card shadow-sm">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-sky-500/5 p-3">
                     <div><p className="text-xs font-extrabold text-sky-700">SHORT QUESTION · SQ {index + 1}</p><p className="text-[11px] text-muted-foreground">পূর্ণমান {max}</p></div>
+                    <button type="button" disabled={!!aiBusyQuestionId || busy || !answerFiles.length || !q.answer?.trim()} onClick={() => void evaluateWrittenQuestion(row, q.id, "short", max, q.question, q.answer ?? "", answerFiles)} className={btnLight + " inline-flex items-center gap-1.5"}><Sparkles className="h-4 w-4"/>{aiBusyQuestionId === q.id ? "মূল্যায়ন হচ্ছে…" : "Gemini মূল্যায়ন"}</button>
                     <label className="flex items-center gap-2 text-sm font-bold">প্রাপ্ত নম্বর
                       <input type="number" min={0} max={max} step="0.5" value={rawMark} onChange={e => setGradeDrafts(p => ({ ...p, [row.id]: { ...draft, marks: { ...draft.marks, [q.id]: e.target.value } } }))} className={input + " w-24 text-center text-lg font-extrabold"}/>
                       <span className="text-xs text-muted-foreground">/ {max}</span>
