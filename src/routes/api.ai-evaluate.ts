@@ -45,10 +45,10 @@ export const Route = createFileRoute("/api/ai-evaluate")({
           }
           const files = body.files.filter((file) =>
             file && ["image/jpeg", "image/png", "image/webp", "application/pdf"].includes(file.mimeType) &&
-            typeof file.data === "string" && file.data.length > 0 && file.data.length <= 9_000_000
+            typeof file.data === "string" && file.data.length > 0 && file.data.length <= 3_600_000
           );
-          if (files.length !== body.files.length || files.reduce((sum, file) => sum + file.data.length, 0) > 12_000_000) {
-            return json({ error: "ফাইলের আকার বেশি। সর্বোচ্চ ৮টি ফাইল এবং মোট ৯ MB-এর মধ্যে রাখো।" }, 413);
+          if (files.length !== body.files.length || files.reduce((sum, file) => sum + file.data.length, 0) > 4_000_000) {
+            return json({ error: "ফাইলের আকার বেশি। সর্বোচ্চ ৮টি ফাইল এবং মোট ৩ MB-এর মধ্যে রাখো।" }, 413);
           }
 
           const prompt = [
