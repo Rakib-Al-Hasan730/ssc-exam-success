@@ -104,7 +104,7 @@ export const Route = createFileRoute("/api/ai-evaluate")({
           return json({
             suggestedMarks: Math.max(0, Math.min(body.maxMarks, marks)),
             maxMarks: body.maxMarks,
-            confidence: ["high", "medium", "low"].includes(parsed.confidence) ? parsed.confidence : "low",
+            confidence: typeof parsed.confidence === "string" && ["high", "medium", "low"].includes(parsed.confidence) ? parsed.confidence : "low",
             strengths: Array.isArray(parsed.strengths) ? parsed.strengths.slice(0, 5) : [],
             improvements: Array.isArray(parsed.improvements) ? parsed.improvements.slice(0, 5) : [],
             examinerNote: String(parsed.examinerNote ?? "").slice(0, 2000),
