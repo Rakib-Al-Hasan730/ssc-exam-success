@@ -96,9 +96,9 @@ export const Route = createFileRoute("/api/ai-evaluate")({
             const message = result?.error?.message || "Gemini API অনুরোধ ব্যর্থ হয়েছে।";
             return json({ error: message.slice(0, 500) }, geminiResponse.status === 429 ? 429 : 502);
           }
-          const text = result?.candidates?.[0]?.content?.parts?.map((part: any) => part.text ?? "").join("") ?? "";
-          let parsed: any;
-          try { parsed = JSON.parse(text); } catch { return json({ error: "Gemini-এর উত্তর সঠিক JSON হয়নি। আবার চেষ্টা করো।" }, 502); }
+          const text = result?.candidates?.[0]?.content?.parts?.map((part) => part.text ?? "").join("") ?? "";
+          let parsed: GeminiEvaluation;
+          try { parsed = JSON.parse(text) as GeminiEvaluation; } catch { return json({ error: "Gemini-এর উত্তর সঠিক JSON হয়নি। আবার চেষ্টা করো।" }, 502); }
           const marks = Number(parsed.suggestedMarks);
           if (!Number.isFinite(marks)) return json({ error: "Gemini বৈধ নম্বর দেয়নি।" }, 502);
           return json({
