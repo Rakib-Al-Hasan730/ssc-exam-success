@@ -2,6 +2,18 @@ import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 
 type ImageInput = { mimeType: string; data: string };
+type GeminiResponse = {
+  error?: { message?: string };
+  candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+};
+type GeminiEvaluation = {
+  suggestedMarks?: number;
+  confidence?: string;
+  strengths?: unknown;
+  improvements?: unknown;
+  examinerNote?: string;
+  unreadable?: boolean;
+};
 type EvaluationInput = {
   section: "cq" | "short";
   questionText: string;
@@ -79,7 +91,7 @@ export const Route = createFileRoute("/api/ai-evaluate")({
               }),
             },
           );
-          const result = await geminiResponse.json() as any;
+          const result = await geminiResponse.json() as GeminiResponse;
           if (!geminiResponse.ok) {
             const message = result?.error?.message || "Gemini API অনুরোধ ব্যর্থ হয়েছে।";
             return json({ error: message.slice(0, 500) }, geminiResponse.status === 429 ? 429 : 502);
