@@ -242,15 +242,34 @@ function AdminLiveExams() {
       const files = await Promise.all(answerFiles.map(async (file: any) => {
         const response = await fetch(file.url);
         if (!response.ok) throw new Error("খাতার ফাইল ডাউনলোড করা যায়নি: " + file.file_name);
-        const blob = await response.blob();
-        if (blob.size > 7 * 1024 * 1024) throw new Error("একটি ফাইল ৭ MB-এর বেশি; ছোট ছবি/PDF আপলোড করো।");
+        let uploadBlob = await response.blob();
+        let mimeType = file.content_type || uploadBlob.type;
+        if (mimeType.startsWith("image/")) {
+          const bitmap = await createImageBitmap(uploadBlob);
+          const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+          canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+          const context = canvas.getContext("2d");
+          if (!context) throw new Error("ছবি প্রস্তুত করা যায়নি।");
+          context.fillStyle = "#ffffff";
+          context.fillRect(0, 0, canvas.width, canvas.height);
+          context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+          bitmap.close();
+          uploadBlob = await new Promise<Blob>((resolve, reject) =>
+            canvas.toBlob((value) => value ? resolve(value) : reject(new Error("ছবি Compress করা যায়নি।")), "image/jpeg", 0.76)
+          );
+          mimeType = "image/jpeg";
+        } else if (uploadBlob.size > 2.5 * 1024 * 1024) {
+          throw new Error("PDF ফাইল ২.৫ MB-এর বেশি; ছোট PDF বা পৃষ্ঠা-ভাগ করা ফাইল ব্যবহার করো।");
+        }
         const data = await new Promise<string>((resolve, reject) => {
           const reader = new FileReader();
           reader.onload = () => resolve(String(reader.result).split(",")[1] ?? "");
           reader.onerror = () => reject(new Error("ফাইল পড়া যায়নি।"));
-          reader.readAsDataURL(blob);
+          reader.readAsDataURL(uploadBlob);
         });
-        return { mimeType: file.content_type || blob.type, data };
+        return { mimeType, data };
       }));
       const response = await fetch("/api/ai-evaluate", {
         method: "POST",
@@ -526,7 +545,7 @@ function AdminLiveExams() {
       </section>
       <section id="answer-review" className={card + " scroll-mt-24 rounded-2xl border border-border/70 p-4 sm:p-6"}>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div><h2 className="font-display text-lg font-extrabold">খাতা মূল্যায়ন · Student Answer Sheets</h2><p className="mt-1 text-xs text-muted-foreground">MCQ auto-marking + handwritten CQ/Short answer sheets · পরীক্ষাভিত্তিক সব শিক্ষার্থী</p></div>
+          <div><h2 className="font-display text-lg font-extrabold">খাতা মূল্যায়ন · Student Answer Sheets</h2><p className="mt-1 text-xs text-muted-foreground">MCQ auto-marking + handwritten CQ/Short answer sheets · পরীক্ষাভিত্তিক সব শিক্ষার্থী</p><p className="mt-1 text-xs text-amber-700">Gemini-তে পাঠানোর আগে ছবির পরিচয়-তথ্য ঢেকে দাও। AI নম্বর শুধু প্রস্তাব করবে—শিক্ষক যাচাই ছাড়া ফল প্রকাশ হবে না।</p></div>
           <div className="flex items-center gap-2"><span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">{submissionsQuery.data?.length ?? 0}</span><button type="button" disabled={busy} onClick={() => void finalizeExpiredAttempts()} className={btnLight}>Finalize expired attempts</button></div>
         </div>
         {submissionsQuery.isLoading ? <p className="py-5 text-sm text-muted-foreground">Submission লোড হচ্ছে…</p>
