@@ -41,7 +41,7 @@ function normalizePlainMath(value: string) {
   // Normalize those globally, but protect matrix row breaks.
   value = value.replace(/\\\\(?=(?:begin|end)\{)/g, "\\");
   const matrixBlocks: string[] = [];
-  value = value.replace(/\\\\begin\{(matrix|pmatrix|bmatrix|vmatrix|cases|aligned|array)\}[\s\S]*?\\\\end\{\1\}/g, block => {
+  value = value.replace(/\\begin\{(matrix|pmatrix|bmatrix|vmatrix|cases|aligned|array)\}[\s\S]*?\\end\{\1\}/g, block => {
     const index = matrixBlocks.push(block.replace(/\\\\(?=[A-Za-z])/g, "\u0000")) - 1;
     return "\u0001" + index + "\u0001";
   });
