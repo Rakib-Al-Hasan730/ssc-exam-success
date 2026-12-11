@@ -43,7 +43,7 @@ describe("MathText textbook notation", () => {
     expect(renderToString.mock.calls[0]?.[0]).toBe("P(x)=4x^{5}−7x^{3}+2x^{2}−9");
   });
   it("converts set symbols inside explicit formulas to LaTeX commands", async () => {
-    render(<MathText>{"A\\\\(\\times(B`∩` C)\\\\)"}</MathText>);
+    render(<MathText>{"A\\(\\times(B∩ C)\\)"}</MathText>);
     await waitFor(() => expect(renderToString).toHaveBeenCalled());
     expect(renderToString.mock.calls[0]?.[0]).toBe("\\times(B\\cap  C)");
   });
