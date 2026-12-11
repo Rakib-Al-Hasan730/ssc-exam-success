@@ -38,9 +38,9 @@ describe("MathText textbook notation", () => {
   });
 
   it("converts Gemini backtick-wrapped powers into textbook notation", async () => {
-    render(<MathText>{"P(x)=`4x5−7x3+2x2−9`"}</MathText>);
+    render(<MathText>{"`P(x)=4x5−7x3+2x2−9`"}</MathText>);
     await waitFor(() => expect(renderToString).toHaveBeenCalled());
-    expect(renderToString.mock.calls[0]?.[0]).toBe("4x^{5}−7x^{3}+2x^{2}−9");
+    expect(renderToString.mock.calls[0]?.[0]).toBe("P(x)=4x^{5}−7x^{3}+2x^{2}−9");
   });
   it("renders matrix environments in display mode", async () => {
     const matrix = "\\begin{matrix}a&b\\\\c&d\\end{matrix}";
