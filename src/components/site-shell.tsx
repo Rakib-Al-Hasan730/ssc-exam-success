@@ -52,7 +52,7 @@ export function SiteHeader() {
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [mobileMenuOpen]);
-  const hideMobileTabs = /^\/exam\//.test(pathname) || ["/login", "/register"].includes(pathname);
+  const hideMobileTabs = /^\/exam\//.test(pathname) || pathname.startsWith("/model-test-exam/") || ["/login", "/register"].includes(pathname);
   const isSubjectsActive = pathname.startsWith("/subjects");
   const isExamsActive = pathname === "/exams";
   const isModelTestActive = pathname === "/model-test-2027" || pathname.startsWith("/model-test-event/") || pathname.startsWith("/model-test-exam/");
