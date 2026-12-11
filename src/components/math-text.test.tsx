@@ -31,6 +31,17 @@ describe("MathText textbook notation", () => {
     await waitFor(() => expect(renderToString).toHaveBeenCalled());
     expect(renderToString.mock.calls[0]?.[0]).toBe("f:\\mathbb{R}\\setminus\\{2}\\to\\mathbb{R}, \\frac{3x-1}{x-2}\\equiv 0");
   });
+  it("renders mixed escaped delimiters with single-backslash commands", async () => {
+    render(<MathText>{String.raw`f(x)=\\(\\sqrt{9-x^2}\\)`}</MathText>);
+    await waitFor(() => expect(renderToString).toHaveBeenCalled());
+    expect(renderToString.mock.calls[0]?.[0]).toBe("\\sqrt{9-x^2}");
+  });
+
+  it("converts Gemini backtick-wrapped powers into textbook notation", async () => {
+    render(<MathText>{String.raw`P(x)=4x5−7x3+2x2−9`}</MathText>);
+    await waitFor(() => expect(renderToString).toHaveBeenCalled());
+    expect(renderToString.mock.calls[0]?.[0]).toBe("P(x)=4x^{5}−7x^{3}+2x^{2}−9");
+  });
   it("renders matrix environments in display mode", async () => {
     const matrix = "\\begin{matrix}a&b\\\\c&d\\end{matrix}";
     render(<MathText>{matrix}</MathText>);
