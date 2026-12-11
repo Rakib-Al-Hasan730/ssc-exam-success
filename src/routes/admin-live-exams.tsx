@@ -24,7 +24,7 @@ type RoutineEvent = {
   id: string; stage: number; sequence_no: number; girls_exam_date: string | null;
   boys_exam_date: string | null; subject: string; subject_bn: string;
   duration_minutes: number; total_marks: number | null; status: string;
-  mcq_required: number; cq_total: number; short_total: number;
+  mcq_required: number; cq_total: number; short_total: number; set_no?: number; set_label?: string;
 };
 type LiveSchedule = {
   id: string; routine_event_id: string; batch: "girls" | "boys";
@@ -58,7 +58,7 @@ function AdminLiveExams() {
       if (programError) throw programError;
       if (!program) throw new Error("SSC Model Test 2027 Program পাওয়া যায়নি।");
       const { data, error } = await db.from("routine_events")
-        .select("id,stage,sequence_no,girls_exam_date,boys_exam_date,subject,subject_bn,duration_minutes,total_marks,status,mcq_required,cq_total,short_total")
+        .select("id,stage,sequence_no,girls_exam_date,boys_exam_date,subject,subject_bn,duration_minutes,total_marks,status,mcq_required,cq_total,short_total,set_no,set_label")
         .eq("program_id", program.id).order("stage").order("sequence_no");
       if (error) throw error;
       return { events: (data ?? []) as RoutineEvent[], programPublished: program.is_published };
@@ -426,7 +426,7 @@ function AdminLiveExams() {
     setBusy(true);
     try {
       const payload = {
-        title: `${selectedEvent.subject_bn} · Step ${selectedEvent.stage} · Test ${selectedEvent.sequence_no} (${batch === "boys" ? "Boys" : "Girls"})`,
+        title: `${selectedEvent.subject_bn} · ${selectedEvent.set_label || "Set " + (selectedEvent.set_no ?? 1)} · Step ${selectedEvent.stage} · Test ${selectedEvent.sequence_no} (${batch === "boys" ? "Boys" : "Girls"})`,
         subject: selectedEvent.subject,
         duration_minutes: duration,
         mcq_duration_minutes: mcqMinutes,
@@ -496,7 +496,7 @@ function AdminLiveExams() {
           <label className="block text-sm font-bold">Routine Test নির্বাচন করো
             <select className={input + " mt-2"} value={eventId} onChange={event => setEventId(event.target.value)}>
               <option value="">বিষয় / Test নির্বাচন করো</option>
-              {(eventsQuery.data?.events ?? []).map(event => <option key={event.id} value={event.id}>Step {event.stage} · Test {event.sequence_no} · {event.subject_bn} ({event.status === "published" ? "Published" : "Draft"})</option>)}
+              {(eventsQuery.data?.events ?? []).map(event => <option key={event.id} value={event.id}>Step {event.stage} · Test {event.sequence_no} · {event.subject_bn} · {event.set_label || "Set " + (event.set_no ?? 1)} ({event.status === "published" ? "Published" : "Draft"})</option>)}
             </select>
           </label>
           <div className="grid gap-3 sm:grid-cols-2">
