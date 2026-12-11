@@ -41,7 +41,7 @@ function parseMcq(source:string):MCQ[] {
 function parseCq(source:string):CQ[] {
  const blocks=source.replace(/\r/g,"").split(/(?=^\s*(?:CQ\s*)?\d+\s*(?:\[[^\]\n]+\])?\s*[.)।:-]?\s*$)/gim).filter(x=>x.trim());
  return blocks.map(block=>{
-  const lines=block.split("\n").map(x=>x.trim()).filter(Boolean);
+  const lines=block.split("\n").map(x=>x.trim()).filter(x=>Boolean(x)&&x!=="\\");
   const solutionStart=lines.findIndex(x=>/^(?:সমাধান|solution|answer|উত্তর)\s*[:：-]/i.test(x));
   const questionLines=solutionStart>=0?lines.slice(0,solutionStart):lines;
   const stem=questionLines.filter(x=>!/^([কখগঘ]|[a-d])\s*[).:：-]/i.test(x)&&!/^উদ্দীপক\s*[:：-]?/i.test(x)&&!/^CQ\s*\d+/i.test(x)&&!/^\d+\s*[.)।:-]/.test(x)).join("\n").trim()||questionLines.find(x=>/^উদ্দীপক\s*[:：-]?/i.test(x))?.replace(/^উদ্দীপক\s*[:：-]?\s*/i,"")||"";
