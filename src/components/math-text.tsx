@@ -37,7 +37,7 @@ function escapeHtml(value: string) {
 }
 
 function normalizePlainMath(value: string) {
-  const superscriptMap: Record<string, string> = { "⁰":"0", "¹":"1", "²":"2", "³":"3", "⁴":"4", "⁵":"5", "⁶":"6", "⁷":"7", "⁸":"8", "⁹":"9", "ⁿ":"n" };
+  // Imports and bulk question builders sometimes store LaTeX with doubled escape slashes (\\\\sqrt, \\\\( ... \\\\)). Normalize command/delimiter escapes before parsing, while preserving aligned-row breaks.\n  value = value.replace(/\\\\{2,}(?=[A-Za-z()[\]{}])/g, "\\\\");\n  const superscriptMap: Record<string, string> = { "⁰":"0", "¹":"1", "²":"2", "³":"3", "⁴":"4", "⁵":"5", "⁶":"6", "⁷":"7", "⁸":"8", "⁹":"9", "ⁿ":"n" };
   const withSuperscripts = value.replace(/([A-Za-z0-9])([⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ]+)/g, (_match, base: string, power: string) =>
     "\\(" + base + "^{" + Array.from(power).map(char => superscriptMap[char] ?? char).join("") + "}\\)"
   );
