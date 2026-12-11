@@ -45,7 +45,7 @@ function normalizePlainMath(value: string) {
     const index = matrixBlocks.push(block.replace(/\\\\(?=[A-Za-z])/g, "__SSC_MATRIX_ROW_BREAK__")) - 1;
     return "__SSC_MATRIX_BLOCK_" + index + "__";
   });
-  value = value.replace(/\\\\(?=[A-Za-z()[\]])/g, "\\");
+  value = value.replace(/\\\\(?=[A-Za-z()[\]{}])/g, "\\");
   value = value.replace(/__SSC_MATRIX_BLOCK_(\d+)__/g, (_match, index: string) =>
     (matrixBlocks[Number(index)] ?? "").replace(/__SSC_MATRIX_ROW_BREAK__/g, "\\\\")
   );
