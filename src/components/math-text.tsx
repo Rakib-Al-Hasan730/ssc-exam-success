@@ -97,7 +97,13 @@ function renderMathHtml(source: string, katex: KatexApi) {
     output += escapeHtml(normalized.slice(last, match.index)).replace(/\n/g, "<br/>");
     const raw = match[0];
     const display = raw.startsWith("\\[") || raw.startsWith("$$");
-    const expression = raw.startsWith("\\[") ? raw.slice(2, -2) : raw.startsWith("\\(") ? raw.slice(2, -2) : raw.startsWith("$$") ? raw.slice(2, -2) : raw.slice(1, -1);
+    const rawExpression = raw.startsWith("\\\\[") ? raw.slice(2, -2) : raw.startsWith("\\\\(") ? raw.slice(2, -2) : raw.startsWith("$$") ? raw.slice(2, -2) : raw.slice(1, -1);
+    const expression = rawExpression
+      .replace(/∩/g, "\\\\cap ").replace(/∪/g, "\\\\cup ")
+      .replace(/∈/g, "\\\\in ").replace(/×/g, "\\\\times ")
+      .replace(/÷/g, "\\\\div ").replace(/≤/g, "\\\\leq ")
+      .replace(/≥/g, "\\\\geq ").replace(/≠/g, "\\\\neq ")
+      .replace(/⊂/g, "\\\\subset ").replace(/⊆/g, "\\\\subseteq ");
     try {
       output += katex.renderToString(expression, { displayMode: display, throwOnError: false, strict: "ignore", trust: false, output: "htmlAndMathml" });
     } catch {
