@@ -39,7 +39,7 @@ function parseMcq(source:string):MCQ[] {
  });
 }
 function parseCq(source:string):CQ[] {
- const blocks=source.replace(/\r/g,"").split(/(?=^\s*(?:CQ\s*)?\d+\s*[.)।:-]?\s*$)/gim).filter(x=>x.trim());
+ const blocks=source.replace(/\r/g,"").split(/(?=^\s*(?:CQ\s*)?\d+\s*(?:\[[^\]\n]+\])?\s*[.)।:-]?\s*$)/gim).filter(x=>x.trim());
  return blocks.map(block=>{
   const lines=block.split("\n").map(x=>x.trim()).filter(Boolean);
   const solutionStart=lines.findIndex(x=>/^(?:সমাধান|solution|answer|উত্তর)\s*[:：-]/i.test(x));
