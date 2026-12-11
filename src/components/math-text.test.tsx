@@ -21,7 +21,7 @@ describe("MathText textbook notation", () => {
     expect(renderToString.mock.calls[0]?.[0]).toBe(expected);
   });
 
-  it("renders matrix environments in display mode", async () => {
+  it("normalizes doubled LaTeX command and delimiter escapes", async () => {\n    render(<MathText>{String.raw`f(x)=\\(\\sqrt{9-x^2}\\)`}</MathText>);\n    await waitFor(() => expect(renderToString).toHaveBeenCalled());\n    expect(renderToString.mock.calls.some(([source]) => source === "\\\\sqrt{9-x^2}")).toBe(true);\n  });\n\n  it("renders matrix environments in display mode", async () => {
     const matrix = "\\begin{matrix}a&b\\\\c&d\\end{matrix}";
     render(<MathText>{matrix}</MathText>);
     await waitFor(() => expect(renderToString).toHaveBeenCalled());
