@@ -37,17 +37,21 @@ function escapeHtml(value: string) {
 }
 
 function normalizePlainMath(value: string) {
-  // Bulk imports may store LaTeX commands and delimiters with doubled backslashes.
-  // Normalize those globally, but protect matrix row breaks.
-  value = value.replace(/\\\\(?=(?:begin|end)\{)/g, "\\");
+  // Imported question banks can contain 2+ backslashes before LaTeX commands.
+  // Protect matrix row separators, then collapse every other repeated escape.
+  value = value.replace(/\\{2,}(?=(?:begin|end)\{)/g, "\\");
   const matrixBlocks: string[] = [];
   value = value.replace(/\\begin\{(matrix|pmatrix|bmatrix|vmatrix|cases|aligned|array)\}[\s\S]*?\\end\{\1\}/g, block => {
-    const index = matrixBlocks.push(block.replace(/\\\\(?=[A-Za-z])/g, "__SSC_MATRIX_ROW_BREAK__")) - 1;
+    const index = matrixBlocks.push(block.replace(/\\{2,}(?=[A-Za-z])/g, "__SSC_MATRIX_ROW_BREAK__")) - 1;
     return "__SSC_MATRIX_BLOCK_" + index + "__";
   });
-  value = value.replace(/\\\\(?=[A-Za-z()[\]{}])/g, "\\");
+  value = value.replace(/\\{2,}(?=[A-Za-z()[\]{}])/g, "\\");
   value = value.replace(/__SSC_MATRIX_BLOCK_(\d+)__/g, (_match, index: string) =>
     (matrixBlocks[Number(index)] ?? "").replace(/__SSC_MATRIX_ROW_BREAK__/g, "\\\\")
+  );
+  // Gemini sometimes wraps mathematical fragments in Markdown code ticks.
+  value = value.replace(/`([^`\n]+)`/g, (_match, expression: string) =>
+    "\\(" + expression.replace(/([A-Za-z])([0-9]+)/g, "$1^{$2}") + "\\)"
   );
   const superscriptMap: Record<string, string> = { "⁰":"0", "¹":"1", "²":"2", "³":"3", "⁴":"4", "⁵":"5", "⁶":"6", "⁷":"7", "⁸":"8", "⁹":"9", "ⁿ":"n" };
   const withSuperscripts = value.replace(/([A-Za-z0-9])([⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ]+)/g, (_match, base: string, power: string) =>
