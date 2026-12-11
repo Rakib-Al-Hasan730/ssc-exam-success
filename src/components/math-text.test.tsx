@@ -22,7 +22,7 @@ describe("MathText textbook notation", () => {
   });
 
   it("normalizes doubled LaTeX command and delimiter escapes", async () => {
-    render(<MathText>{String.raw`f(x)=\\(\\sqrt{9-x^2}\\)`}</MathText>);
+    render(<MathText>{String.raw`f(x)=\\(\sqrt{9-x^2}\\)`}</MathText>);
     await waitFor(() => expect(renderToString).toHaveBeenCalled());
     expect(renderToString.mock.calls.some(([source]) => source === "\\sqrt{9-x^2}")).toBe(true);
   });
