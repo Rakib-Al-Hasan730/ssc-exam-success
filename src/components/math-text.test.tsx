@@ -26,6 +26,12 @@ describe("MathText textbook notation", () => {
     await waitFor(() => expect(renderToString).toHaveBeenCalled());
     expect(renderToString.mock.calls.some(([source]) => source === "\\sqrt{9-x^2}")).toBe(true);
   });
+  it("renders doubled imported LaTeX commands and fractions", async () => {
+    render(<MathText>{String.raw`\\\\(f:\\mathbb{R}\\setminus\\{2\\}\\to\\mathbb{R},\\; f(x)=\\frac{3x-1}{x-2}\\equiv 0\\\\)`}</MathText>);
+    await waitFor(() => expect(renderToString).toHaveBeenCalled());
+    expect(renderToString.mock.calls[0]?.[0]).toBe(String.raw`f:\\mathbb{R}\\setminus\\{2\\}\\to\\mathbb{R},\\; f(x)=\\frac{3x-1}{x-2}\\equiv 0`);
+  });
+
   it("renders matrix environments in display mode", async () => {
     const matrix = "\\begin{matrix}a&b\\\\c&d\\end{matrix}";
     render(<MathText>{matrix}</MathText>);
