@@ -50,9 +50,12 @@ function normalizePlainMath(value: string) {
     (matrixBlocks[Number(index)] ?? "").replace(/__SSC_MATRIX_ROW_BREAK__/g, "\\\\")
   );
   // Gemini sometimes wraps mathematical fragments in Markdown code ticks.
-  value = value.replace(/`([^`\n]+)`/g, (_match, expression: string) =>
-    "\\(" + expression.replace(/([A-Za-z])([0-9]+)/g, "$1^{$2}") + "\\)"
-  );
+  value = value.replace(/`([^`\n]+)`/g, (_match, expression: string, offset: number) => {
+    const before = value.slice(0, offset);
+    const insideMath = before.lastIndexOf("\\(") > before.lastIndexOf("\\)");
+    const formatted = expression.replace(/([A-Za-z])([0-9]+)/g, "$1^{$2}");
+    return insideMath ? formatted : "\\(" + formatted + "\\)";
+  });
   const superscriptMap: Record<string, string> = { "⁰":"0", "¹":"1", "²":"2", "³":"3", "⁴":"4", "⁵":"5", "⁶":"6", "⁷":"7", "⁸":"8", "⁹":"9", "ⁿ":"n" };
   const withSuperscripts = value.replace(/([A-Za-z0-9])([⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ]+)/g, (_match, base: string, power: string) =>
     "\\(" + base + "^{" + Array.from(power).map(char => superscriptMap[char] ?? char).join("") + "}\\)"
