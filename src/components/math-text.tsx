@@ -42,12 +42,12 @@ function normalizePlainMath(value: string) {
   value = value.replace(/\\\\(?=(?:begin|end)\{)/g, "\\");
   const matrixBlocks: string[] = [];
   value = value.replace(/\\begin\{(matrix|pmatrix|bmatrix|vmatrix|cases|aligned|array)\}[\s\S]*?\\end\{\1\}/g, block => {
-    const index = matrixBlocks.push(block.replace(/\\\\(?=[A-Za-z])/g, "\u0000")) - 1;
-    return "\u0001" + index + "\u0001";
+    const index = matrixBlocks.push(block.replace(/\\\\(?=[A-Za-z])/g, "__SSC_MATRIX_ROW_BREAK__")) - 1;
+    return "__SSC_MATRIX_BLOCK_" + index + "__";
   });
   value = value.replace(/\\\\(?=[A-Za-z()[\]])/g, "\\");
-  value = value.replace(/\u0001(\d+)\u0001/g, (_match, index: string) =>
-    (matrixBlocks[Number(index)] ?? "").replace(/\u0000/g, "\\\\")
+  value = value.replace(/__SSC_MATRIX_BLOCK_(\d+)__/g, (_match, index: string) =>
+    (matrixBlocks[Number(index)] ?? "").replace(/__SSC_MATRIX_ROW_BREAK__/g, "\\\\")
   );
   const superscriptMap: Record<string, string> = { "⁰":"0", "¹":"1", "²":"2", "³":"3", "⁴":"4", "⁵":"5", "⁶":"6", "⁷":"7", "⁸":"8", "⁹":"9", "ⁿ":"n" };
   const withSuperscripts = value.replace(/([A-Za-z0-9])([⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ]+)/g, (_match, base: string, power: string) =>
