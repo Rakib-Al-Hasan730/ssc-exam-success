@@ -397,7 +397,16 @@ function AdminLiveExams() {
     setGraceMinutes(current?.submission_grace_minutes ?? 7);
     const parts = (value?: string) => value ? new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(value)).replace(",", "").split(" ") : [];
     if (current?.starts_at) { const p = parts(current.starts_at); if (p[0]) setStartDate(p[0]); if (p[1]) setStartTime(p[1]); } else setStartDate(todayInDhaka());
-    if (current?.ends_at) { const p = parts(current.ends_at); if (p[0]) setDeadlineDate(p[0]); if (p[1]) setDeadlineTime(p[1]); } else { setDeadlineDate(scheduledDate ?? todayInDhaka()); setDeadlineTime("22:00"); }
+    const today = todayInDhaka();
+    if (current?.ends_at) {
+      const p = parts(current.ends_at);
+      const end = new Date(current.ends_at);
+      if (end.getTime() > Date.now()) { if (p[0]) setDeadlineDate(p[0]); if (p[1]) setDeadlineTime(p[1]); }
+      else { setDeadlineDate(today); setDeadlineTime("23:59"); }
+    } else {
+      setDeadlineDate(scheduledDate && scheduledDate >= today ? scheduledDate : today);
+      setDeadlineTime("23:59");
+    }
   }, [selectedEvent, batch, schedulesQuery.data]);
 
   const refresh = async () => {
@@ -528,9 +537,9 @@ function AdminLiveExams() {
           </div>}
           <div className="flex flex-wrap gap-2">
             <button type="button" disabled={busy || !selectedEvent || !scheduledDate} onClick={() => void saveSchedule(false)} className={btn}><CalendarClock className="h-4 w-4"/> Schedule & Publish</button>
-            <button type="button" disabled={busy || !selectedEvent || scheduledDate !== todayInDhaka()} onClick={() => void saveSchedule(true)} className={btnLight}><Radio className="h-4 w-4"/> আজ এখনই Live করো</button>
+            <button type="button" disabled={busy || !selectedEvent} onClick={() => void saveSchedule(true)} className={btnLight}><Radio className="h-4 w-4"/> এখনই Live করো</button>
           </div>
-          <p className="text-xs leading-5 text-muted-foreground">Schedule Publish করলে নির্ধারিত তারিখ ও সময়ে শিক্ষার্থীরা Live Exam পেজে পরীক্ষা দেখতে পাবে। “এখনই Live” শুধু আজকের Routine Date-এ চালু হবে এবং Routine-এর নির্ধারিত সময় অনুযায়ী স্বয়ংক্রিয়ভাবে শেষ হবে।</p>
+          <p className="text-xs leading-5 text-muted-foreground">Schedule Publish করলে নির্ধারিত ভবিষ্যৎ সময়ে পরীক্ষা শুরু হবে। অতীতের Routine Date হলেও “এখনই Live করো” চাপলে পরীক্ষা সঙ্গে সঙ্গে চালু হবে; Last Join সময় ভবিষ্যতের হতে হবে।</p>
         </>}
       </section>
 
