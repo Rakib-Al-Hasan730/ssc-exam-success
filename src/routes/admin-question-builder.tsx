@@ -22,7 +22,7 @@ type ShortQ = {question:string;answer:string;error?:string};
 
 function parseMcq(source:string):MCQ[] {
  const lines=source.replace(/\r/g,"").split("\n").map(line=>line.replace(/^\s*\*\*|\*\*\s*$/g,"").trim());const starts:number[]=[];
- lines.forEach((line,i)=>{if(/^\s*(?:Q(?:uestion)?\s*)?\d+\s*(?:[.)।:-]|\[[^\]]+\])\s*\S/i.test(line))starts.push(i);});
+ lines.forEach((line,i)=>{if(/^\s*(?:Q(?:uestion)?\s*)?\d+\s*(?:[.)।:-]\s*\S|\[[^\]]+\]\s*)/i.test(line))starts.push(i);});
  return starts.map((start,i)=>{
   const block=lines.slice(start,starts[i+1]??lines.length);const first=block[0]?.match(/^\s*(?:Q(?:uestion)?\s*)?\d+\s*[.)।:-]\s*(.*)$/i);
   const q=[first?.[1]??""];const opts=new Map<string,string>();let answer="";let explanation="";let explaining=false;let reading=false;
@@ -41,7 +41,7 @@ function parseMcq(source:string):MCQ[] {
 function parseCq(source:string):CQ[] {
  const blocks=source.replace(/\r/g,"").split(/(?=^\s*(?:CQ\s*)?\d+\s*(?:\[[^\]\n]+\])?\s*[.)।:-]?\s*$)/gim).filter(x=>x.trim());
  return blocks.map(block=>{
-  const lines=block.split("\n").map(x=>x.trim()).filter(x=>Boolean(x)&&x!=="\\");
+  const lines=block.split("\n").map(x=>x.replace(/^\s*\*\*|\*\*\s*$/g,"").trim()).filter(x=>Boolean(x)&&x!=="\\");
   const solutionStart=lines.findIndex(x=>/^(?:(?:আদর্শ\s*)?সমাধান|solution|answer|আদর্শ\s*উত্তর|উত্তর)\s*[:：-]/i.test(x));
   const questionLines=solutionStart>=0?lines.slice(0,solutionStart):lines;
   const partLines=questionLines.map(line=>line.match(/^([কখগঘ]|[a-d])\s*[).:：-]\s*(.*)$/i)).filter(Boolean) as RegExpMatchArray[];
