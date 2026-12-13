@@ -40,6 +40,9 @@ function AdminLiveExams() {
   const [eventId, setEventId] = useState("");
   const [batch, setBatch] = useState<"girls" | "boys">("boys");
   const [startTime, setStartTime] = useState("09:00");
+  const [startDate, setStartDate] = useState(todayInDhaka());
+  const [deadlineDate, setDeadlineDate] = useState(todayInDhaka());
+  const [deadlineTime, setDeadlineTime] = useState("22:00");
   const [mcqMinutes, setMcqMinutes] = useState(30);
   const [writtenMinutes, setWrittenMinutes] = useState(60);
   const [graceMinutes, setGraceMinutes] = useState(7);
@@ -392,6 +395,9 @@ function AdminLiveExams() {
     setMcqMinutes(current?.mcq_duration_minutes ?? 30);
     setWrittenMinutes(current?.written_duration_minutes ?? 60);
     setGraceMinutes(current?.submission_grace_minutes ?? 7);
+    const parts = (value?: string) => value ? new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(value)).replace(",", "").split(" ") : [];
+    if (current?.starts_at) { const p = parts(current.starts_at); if (p[0]) setStartDate(p[0]); if (p[1]) setStartTime(p[1]); } else setStartDate(todayInDhaka());
+    if (current?.ends_at) { const p = parts(current.ends_at); if (p[0]) setDeadlineDate(p[0]); if (p[1]) setDeadlineTime(p[1]); } else { setDeadlineDate(scheduledDate ?? todayInDhaka()); setDeadlineTime("22:00"); }
   }, [selectedEvent, batch, schedulesQuery.data]);
 
   const refresh = async () => {
@@ -406,23 +412,20 @@ function AdminLiveExams() {
     if (!eventsQuery.data?.programPublished || selectedEvent.status !== "published") {
       return void toast.error("আগে Program এবং Routine Test Publish করো।");
     }
-    if (!scheduledDate) return void toast.error("নির্বাচিত ব্যাচের Routine Date নেই।");
-    if (mcqMinutes < 1 || writtenMinutes < 1 || mcqMinutes + writtenMinutes !== (selectedEvent.duration_minutes || 90) || graceMinutes < 0 || graceMinutes > 30) return void toast.error("MCQ + Written সময় Routine-এর মোট সময়ের সমান হতে হবে; Grace ০–৩০ মিনিট রাখো।");
+    if (!startDate) return void toast.error("পরীক্ষা শুরুর তারিখ নির্বাচন করো।");
+    if (mcqMinutes < 1 || writtenMinutes < 1 || mcqMinutes > 240 || writtenMinutes > 360 || graceMinutes < 0 || graceMinutes > 60) return void toast.error("MCQ ১–২৪০, Written ১–৩৬০ এবং Upload Grace ০–৬০ মিনিটের মধ্যে রাখো।");
     const counts = questionCountsQuery.data;
     if (!counts) return void toast.error("Question count যাচাই হচ্ছে; একটু পরে আবার চেষ্টা করো।");
     if (counts.mcq !== selectedEvent.mcq_required || counts.cq !== selectedEvent.cq_total || counts.short !== selectedEvent.short_total) {
       return void toast.error(`প্রশ্নসংখ্যা মিলছে না। প্রয়োজন: MCQ ${selectedEvent.mcq_required}, CQ ${selectedEvent.cq_total}, Short ${selectedEvent.short_total}; যুক্ত আছে: MCQ ${counts.mcq}, CQ ${counts.cq}, Short ${counts.short}।`);
     }
-    const today = todayInDhaka();
-    if (goLiveNow && scheduledDate !== today) {
-      return void toast.error("এখনই Live করতে হলে নির্বাচিত ব্যাচের Routine Date আজ হতে হবে।");
-    }
-    const startsAt = goLiveNow ? new Date() : new Date(`${scheduledDate}T${startTime}:00+06:00`);
-    if (!Number.isFinite(startsAt.getTime()) || (!goLiveNow && startsAt.getTime() <= Date.now())) {
-      return void toast.error("ভবিষ্যতের সঠিক সময় নির্বাচন করো; এখনই শুরু করতে 'এখনই Live' চাপো।");
-    }
-    const duration = Math.max(1, selectedEvent.duration_minutes || 90);
-    const endsAt = new Date(`${scheduledDate}T23:59:59+06:00`);
+    if (!startDate || !deadlineDate || !startTime || !deadlineTime) return void toast.error("Start ও Last Join-এর তারিখ-সময় পূরণ করো।");
+    const startsAt = goLiveNow ? new Date() : new Date(startDate + "T" + startTime + ":00+06:00");
+    const endsAt = new Date(deadlineDate + "T" + deadlineTime + ":00+06:00");
+    if (!Number.isFinite(startsAt.getTime()) || !Number.isFinite(endsAt.getTime()) || startsAt.getTime() >= endsAt.getTime()) return void toast.error("Last Join Deadline অবশ্যই Start Time-এর পরে হতে হবে।");
+    if (!goLiveNow && startsAt.getTime() <= Date.now()) return void toast.error("অতীতের Start Time দেওয়া যাবে না; এখনই Live করতে 'এখনই Live' চাপো।");
+    if (endsAt.getTime() <= Date.now()) return void toast.error("Last Join Deadline ভবিষ্যতের সময় হতে হবে।");
+    const duration = mcqMinutes + writtenMinutes;
     setBusy(true);
     try {
       const payload = {
@@ -500,15 +503,13 @@ function AdminLiveExams() {
             </select>
           </label>
           <div className="grid gap-3 sm:grid-cols-2">
-            <label className="block text-sm font-bold">Batch
-              <select className={input + " mt-2"} value={batch} onChange={event => setBatch(event.target.value as "girls" | "boys")}>
-                <option value="boys">Boys' Batch</option><option value="girls">Girls' Batch</option>
-              </select>
-            </label>
-            <label className="block text-sm font-bold">পরীক্ষা শুরুর সময় (Bangladesh)
-              <input type="time" className={input + " mt-2"} value={startTime} onChange={event => setStartTime(event.target.value)}/>
-            </label>
+            <label className="block text-sm font-bold">Batch<select className={input + " mt-2"} value={batch} onChange={event => setBatch(event.target.value as "girls" | "boys")}><option value="boys">Boys' Batch</option><option value="girls">Girls' Batch</option></select></label>
+            <label className="block text-sm font-bold">Start Date<input type="date" className={input + " mt-2"} value={startDate} onChange={event => setStartDate(event.target.value)}/></label>
+            <label className="block text-sm font-bold">Start Time<input type="time" className={input + " mt-2"} value={startTime} onChange={event => setStartTime(event.target.value)}/></label>
+            <label className="block text-sm font-bold">Last Join Date<input type="date" className={input + " mt-2"} value={deadlineDate} onChange={event => setDeadlineDate(event.target.value)}/></label>
+            <label className="block text-sm font-bold">Last Join Time<input type="time" className={input + " mt-2"} value={deadlineTime} onChange={event => setDeadlineTime(event.target.value)}/></label>
           </div>
+          <p className="rounded-xl border border-primary/20 bg-primary/5 p-3 text-xs leading-5 text-muted-foreground">শিক্ষার্থীরা Start Time থেকে Deadline-এর মধ্যে যেকোনো সময় পরীক্ষা শুরু করতে পারবে। একবার শুরু করলে MCQ + Written + Grace-এর নিজস্ব সময় পাবে; Deadline পেরোলেও চলমান পরীক্ষা বন্ধ হবে না।</p>
           <div className="grid gap-3 sm:grid-cols-3">
             <label className="block text-sm font-bold">MCQ সময় (মিনিট)
               <input type="number" min={1} max={180} className={input + " mt-2"} value={mcqMinutes} onChange={event => setMcqMinutes(Number(event.target.value))}/>
