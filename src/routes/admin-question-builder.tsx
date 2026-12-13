@@ -39,7 +39,7 @@ function parseMcq(source:string):MCQ[] {
  });
 }
 function parseCq(source:string):CQ[] {
- const blocks=source.replace(/\r/g,"").split(/(?=^\s*(?:CQ\s*)?\d+\s*(?:\[[^\]\n]+\])?\s*[.)।:-]?\s*$)/gim).filter(x=>x.trim());
+ const blocks=source.replace(/\r/g,"").split(/(?=^\s*#{0,6}\s*(?:CQ\s*)?\d+\s*(?:\[[^\]\n]+\])?\s*[.)।:-]?\s*$)/gim).filter(x=>x.trim());
  return blocks.map(block=>{
   const lines=block.split("\n").map(x=>x.replace(/^\s*\*\*|\*\*\s*$/g,"").trim()).filter(x=>Boolean(x)&&x!=="\\");
   const solutionStart=lines.findIndex(x=>/^(?:(?:আদর্শ\s*)?সমাধান|solution|answer|আদর্শ\s*উত্তর|উত্তর)\s*[:：-]/i.test(x));
@@ -60,8 +60,8 @@ function parseShort(source:string):ShortQ[] {
  const push=()=>{if(current){current.question=current.question.trim();current.answer=current.answer.trim();rows.push({...current,...(!current.question?{error:"প্রশ্ন নেই"}:!current.answer?{error:"আদর্শ উত্তর নেই"}:{})});current=null;}};
  for(const raw of source.replace(/\r/g,"").split("\n")){
   const line=raw.trim();if(!line){if(current){if(readingAnswer)current.answer+="\n";else current.question+="\n";}continue;}
-  const explicit=line.match(/^SQ\s*(\d+)\s*[.)।:-]?\s*(.*)$/i);
-  if(explicit){push();current={question:explicit[2]??"",answer:""};readingAnswer=false;continue;}
+  const explicit=line.match(/^SQ\s*(\d+)\s*(?:\[[^\]]+\])?\s*[.)।:-]?\s*(.*)$/i);
+  if(explicit){push();current={question:(explicit[2]??"").replace(/^પ્રશ્ન\s*[:：-]\s*/i,"").replace(/^প্রশ্ন\s*[:：-]\s*/i,""),answer:""};readingAnswer=false;continue;}
   const numbered=line.match(/^\s*\d+\s*[.)।:-]\s*(\S.*)$/);
   if(!current){if(numbered){current={question:numbered[1]??"",answer:""};readingAnswer=false;}continue;}
   if(!readingAnswer&&numbered){push();current={question:numbered[1]??"",answer:""};continue;}
