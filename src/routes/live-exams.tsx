@@ -97,7 +97,7 @@ function LiveExams() {
       if (!rows.length) return [];
       const eventIds = rows.map(row => row.routine_event_id).filter((id): id is string => !!id);
       const [events, attempts] = await Promise.all([
-        db.from("routine_events").select("id,subject_bn,sequence_no,stage,total_marks").in("id", eventIds),
+        db.from("routine_events").select("id,subject_bn,sequence_no,stage,total_marks,set_label,set_no").in("id", eventIds),
         db.from("routine_exam_attempts").select("id,routine_event_id,status,started_at,submitted_at,total_score,mcq_score,written_score")
           .eq("user_id", user!.id).in("routine_event_id", eventIds),
       ]);
@@ -142,7 +142,7 @@ function LiveExams() {
           const event = ex.event;
           return <article key={ex.id} className="exam-live-card">
             <div className="flex flex-wrap items-center justify-between gap-2"><span className={`exam-live-status ${attempt?.submitted_at ? "is-done" : active || resumable ? "is-live" : "is-upcoming"}`}>{attempt?.submitted_at ? t("COMPLETED", "জমা হয়েছে") : active || resumable ? t("LIVE NOW", "চলছে") : ended ? t("FINISHED", "শেষ") : t("UPCOMING", "আসন্ন")}</span><span className="exam-live-duration"><Clock3 />{ex.duration_minutes} min</span></div>
-            <h3>{event?.subject_bn ?? ex.title}</h3>
+            <h3>{event?.subject_bn ?? ex.title} · {event?.set_label ?? (event?.set_no ? "Set " + event.set_no : "")}</h3>
             <p className="exam-live-subject">Step {event?.stage ?? "—"} · Test {event?.sequence_no ?? "—"} · {ex.batch === "boys" ? t("Boys' Batch", "ছেলেদের ব্যাচ") : t("Girls' Batch", "মেয়েদের ব্যাচ")}</p><p className="mt-1 text-xs text-muted-foreground">MCQ {ex.mcq_duration_minutes} min + Written {ex.written_duration_minutes} min + Upload grace {ex.submission_grace_minutes} min</p>
             <div className="exam-live-details"><span><CalendarClock />{new Date(ex.starts_at).toLocaleString(lang === "bn" ? "bn-BD" : "en-US")}</span><span>{t("Last join", "শুরু করার শেষ সময়")}: {new Date(ex.ends_at).toLocaleString(lang === "bn" ? "bn-BD" : "en-US", { timeZone: "Asia/Dhaka" })}</span><span>{t("Duration", "সময়")}: {ex.duration_minutes} min</span></div>
             {resumable || active ? <Link to="/model-test-exam/$eventId" params={{eventId: ex.routine_event_id!}} search={{batch: ex.batch}} className={btn + " w-full"}><Radio />{resumable ? t("Resume exam", "পরীক্ষা চালিয়ে যাও") : t("Join live exam", "লাইভ পরীক্ষায় অংশ নাও")}<ChevronRight /></Link>
