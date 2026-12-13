@@ -41,7 +41,7 @@ function parseMcq(source:string):MCQ[] {
 function parseCq(source:string):CQ[] {
  const blocks=source.replace(/\r/g,"").split(/(?=^\s*#{0,6}\s*(?:CQ\s*)?\d+\s*(?:\[[^\]\n]+\])?\s*[.)।:-]?\s*$)/gim).filter(x=>x.trim());
  return blocks.map(block=>{
-  const lines=block.split("\n").map(x=>x.replace(/^\s*\*\*|\*\*\s*$/g,"").trim()).filter(x=>Boolean(x)&&x!=="\\");
+  const lines=block.split("\n").map(x=>x.replace(/^\s*#{1,6}\s*/,"").replace(/^\s*\*\*|\*\*\s*$/g,"").trim()).filter(x=>Boolean(x)&&x!=="\\");
   const solutionStart=lines.findIndex(x=>/^(?:(?:আদর্শ\s*)?সমাধান|solution|answer|আদর্শ\s*উত্তর|উত্তর)\s*[:：-]/i.test(x));
   const questionLines=solutionStart>=0?lines.slice(0,solutionStart):lines;
   const partLines=questionLines.map(line=>line.match(/^([কখগঘ]|[a-d])\s*[).:：-]\s*(.*)$/i)).filter(Boolean) as RegExpMatchArray[];
@@ -61,7 +61,7 @@ function parseShort(source:string):ShortQ[] {
  for(const raw of source.replace(/\r/g,"").split("\n")){
   const line=raw.trim();if(!line){if(current){if(readingAnswer)current.answer+="\n";else current.question+="\n";}continue;}
   const explicit=line.match(/^SQ\s*(\d+)\s*(?:\[[^\]]+\])?\s*[.)।:-]?\s*(.*)$/i);
-  if(explicit){push();current={question:(explicit[2]??"").replace(/^પ્રશ્ન\s*[:：-]\s*/i,"").replace(/^প্রশ্ন\s*[:：-]\s*/i,""),answer:""};readingAnswer=false;continue;}
+  if(explicit){push();current={question:(explicit[2]??"").replace(/^প্রশ্ন\s*[:：-]\s*/i,""),answer:""};readingAnswer=false;continue;}
   const numbered=line.match(/^\s*\d+\s*[.)।:-]\s*(\S.*)$/);
   if(!current){if(numbered){current={question:numbered[1]??"",answer:""};readingAnswer=false;}continue;}
   if(!readingAnswer&&numbered){push();current={question:numbered[1]??"",answer:""};continue;}
