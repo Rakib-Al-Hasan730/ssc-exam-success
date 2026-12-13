@@ -637,7 +637,7 @@ function AdminLiveExams() {
                         <p className="mb-2 text-xs font-extrabold text-foreground">প্রশ্ন ও উদ্দীপক</p>
                         <div className="whitespace-pre-wrap text-sm font-semibold leading-7"><MathText as="div">{q.stem}</MathText></div>
                         <div className="mt-3 space-y-2 border-t border-border pt-3 text-sm">
-                          {q.parts?.map((part: string, partIndex: number) => <p key={partIndex} className="flex gap-2"><strong className="w-5 shrink-0">{(question.part_labels?.[partIndex]??["ক","খ","গ","ঘ","ঙ","চ"][partIndex]??String(partIndex+1))}.</strong><span><MathText>{part}</MathText></span></p>)}
+                          {q.parts?.map((part: string, partIndex: number) => <p key={partIndex} className="flex gap-2"><strong className="w-5 shrink-0">{(q.part_labels?.[partIndex]??["ক","খ","গ","ঘ","ঙ","চ"][partIndex]??String(partIndex+1))}.</strong><span><MathText>{part}</MathText></span></p>)}
                         </div>
                       </div>
                       {q.solution && <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3 text-sm"><p className="font-extrabold text-emerald-800">আদর্শ সমাধান</p><div className="mt-1 whitespace-pre-wrap leading-7"><MathText as="div">{q.solution}</MathText></div></div>}
