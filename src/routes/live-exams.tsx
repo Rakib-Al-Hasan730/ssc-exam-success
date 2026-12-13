@@ -104,7 +104,17 @@ function LiveExams() {
       if (events.error) throw events.error;
       if (attempts.error) throw attempts.error;
       const eventMap = new Map((events.data ?? []).map(event => [event.id, event]));
-      const attemptMap = new Map((attempts.data ?? []).map(attempt => [attempt.routine_event_id, attempt]));
+      const sortedAttempts = [...(attempts.data ?? [])].sort((a, b) => {
+        const submittedPriority = Number(!!b.submitted_at) - Number(!!a.submitted_at);
+        if (submittedPriority !== 0) return submittedPriority;
+        const aTime = new Date(a.submitted_at ?? a.started_at ?? 0).getTime();
+        const bTime = new Date(b.submitted_at ?? b.started_at ?? 0).getTime();
+        return bTime - aTime;
+      });
+      const attemptMap = new Map();
+      for (const attempt of sortedAttempts) {
+        if (!attemptMap.has(attempt.routine_event_id)) attemptMap.set(attempt.routine_event_id, attempt);
+      }
       return rows.map(schedule => ({
         ...schedule,
         event: schedule.routine_event_id ? eventMap.get(schedule.routine_event_id) : undefined,
