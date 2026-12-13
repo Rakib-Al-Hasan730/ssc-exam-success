@@ -112,7 +112,7 @@ function AdminLiveExams() {
       const [eventRows, fileRows, cqRows, cqAnswerRows, shortRows, eventMcqRows, profileRows, cqOrderRows, shortOrderRows, shortAnswerRows] = await Promise.all([
         db.from("routine_events").select("id,subject_bn,stage,sequence_no,total_marks,mcq_required,cq_attempt,short_attempt,mcq_marks,cq_marks,short_marks,short_attempt").in("id", eventIds),
         db.from("routine_exam_written_files").select("id,attempt_id,section,question_id,bucket_id,object_path,file_name,content_type,review_object_path,review_file_name,review_content_type,reviewed_at,review_annotations").in("attempt_id", rows.map(row => row.id)),
-        cqIds.length ? db.from("cq_questions").select("id,stem,parts").in("id", cqIds) : Promise.resolve({ data: [], error: null }),
+        cqIds.length ? db.from("cq_questions").select("id,stem,parts,part_labels").in("id", cqIds) : Promise.resolve({ data: [], error: null }),
         cqIds.length ? db.from("cq_question_answers").select("question_id,answer").in("question_id", cqIds) : Promise.resolve({ data: [], error: null }),
         shortIds.length ? db.from("short_questions").select("id,question,marks").in("id", shortIds) : Promise.resolve({ data: [], error: null }),
         db.from("routine_event_mcqs").select("routine_event_id,question_id,position").in("routine_event_id", eventIds),
@@ -123,7 +123,7 @@ function AdminLiveExams() {
       ]);
       const allMcqIds = [...new Set([...mcqIds, ...(eventMcqRows.data ?? []).map((item: any) => item.question_id)])];
       const [mcqQuestionRows, answerRows] = await Promise.all([
-        allMcqIds.length ? db.from("mcq_questions").select("id,question,options,explanation").in("id", allMcqIds) : Promise.resolve({ data: [], error: null }),
+        allMcqIds.length ? db.from("mcq_questions").select("id,question,options,option_labels,explanation").in("id", allMcqIds) : Promise.resolve({ data: [], error: null }),
         allMcqIds.length ? db.from("mcq_answers").select("question_id,correct").in("question_id", allMcqIds) : Promise.resolve({ data: [], error: null }),
       ]);
       const failure = eventRows.error ?? fileRows.error ?? cqRows.error ?? cqAnswerRows.error ?? shortRows.error ?? eventMcqRows.error ?? mcqQuestionRows.error ?? answerRows.error ?? profileRows.error ?? cqOrderRows.error ?? shortOrderRows.error ?? shortAnswerRows.error;
@@ -607,7 +607,7 @@ function AdminLiveExams() {
                       <div className="mt-2 text-sm font-semibold leading-7"><MathText>{q.question}</MathText></div>
                       <div className="mt-2 grid gap-2 sm:grid-cols-2">
                         {(q.options ?? []).map((option: string, optionIndex: number) => <div key={optionIndex} className={"rounded-lg border p-2.5 text-sm " + (optionIndex === correct ? "border-emerald-400 bg-emerald-50 text-emerald-950" : optionIndex === picked ? "border-rose-400 bg-rose-50 text-rose-950" : "border-border bg-muted/20")}>
-                          <span className="font-extrabold">{["ক","খ","গ","ঘ"][optionIndex]}.</span> <MathText>{option}</MathText>
+                          <span className="font-extrabold">{(q.option_labels?.[optionIndex]??["ক","খ","গ","ঘ","ঙ","চ"][optionIndex]??String(optionIndex+1))}.</span> <MathText>{option}</MathText>
                           {optionIndex === picked && <span className="ml-2 text-[11px] font-extrabold text-rose-700">শিক্ষার্থীর উত্তর</span>}
                           {optionIndex === correct && <span className="ml-2 text-[11px] font-extrabold text-emerald-700">সঠিক উত্তর</span>}
                         </div>)}
@@ -637,7 +637,7 @@ function AdminLiveExams() {
                         <p className="mb-2 text-xs font-extrabold text-foreground">প্রশ্ন ও উদ্দীপক</p>
                         <div className="whitespace-pre-wrap text-sm font-semibold leading-7"><MathText as="div">{q.stem}</MathText></div>
                         <div className="mt-3 space-y-2 border-t border-border pt-3 text-sm">
-                          {q.parts?.map((part: string, partIndex: number) => <p key={partIndex} className="flex gap-2"><strong className="w-5 shrink-0">{["ক","খ","গ","ঘ"][partIndex]}.</strong><span><MathText>{part}</MathText></span></p>)}
+                          {q.parts?.map((part: string, partIndex: number) => <p key={partIndex} className="flex gap-2"><strong className="w-5 shrink-0">{(question.part_labels?.[partIndex]??["ক","খ","গ","ঘ","ঙ","চ"][partIndex]??String(partIndex+1))}.</strong><span><MathText>{part}</MathText></span></p>)}
                         </div>
                       </div>
                       {q.solution && <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3 text-sm"><p className="font-extrabold text-emerald-800">আদর্শ সমাধান</p><div className="mt-1 whitespace-pre-wrap leading-7"><MathText as="div">{q.solution}</MathText></div></div>}
