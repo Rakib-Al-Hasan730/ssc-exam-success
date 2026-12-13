@@ -21,8 +21,8 @@ type CQ = {stem:string;parts:string[];solution:string;error?:string};
 type ShortQ = {question:string;answer:string;error?:string};
 
 function parseMcq(source:string):MCQ[] {
- const lines=source.replace(/\r/g,"").split("\n");const starts:number[]=[];
- lines.forEach((line,i)=>{if(/^\s*(?:Q(?:uestion)?\s*)?\d+\s*[.)।:-]\s*\S/i.test(line))starts.push(i);});
+ const lines=source.replace(/\r/g,"").split("\n").map(line=>line.replace(/^\s*\*\*|\*\*\s*$/g,"").trim());const starts:number[]=[];
+ lines.forEach((line,i)=>{if(/^\s*(?:Q(?:uestion)?\s*)?\d+\s*(?:[.)।:-]|\[[^\]]+\])\s*\S/i.test(line))starts.push(i);});
  return starts.map((start,i)=>{
   const block=lines.slice(start,starts[i+1]??lines.length);const first=block[0]?.match(/^\s*(?:Q(?:uestion)?\s*)?\d+\s*[.)।:-]\s*(.*)$/i);
   const q=[first?.[1]??""];const opts=new Map<string,string>();let answer="";let explanation="";let explaining=false;let reading=false;
