@@ -9,6 +9,7 @@ import { RequireAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { card, btn, btnLight, input, meta } from "@/components/site-shell";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { parseShortQuestions } from "@/lib/short-question-import";
 
 export const Route = createFileRoute("/admin-question-builder")({
   head: () => meta("Universal Question Builder", "Build and attach MCQ, CQ and short questions in one place."),
@@ -56,23 +57,7 @@ function parseCq(source:string):CQ[] {
   return {stem,parts,part_labels:labels,solution,...(error?{error}:{})};
  });
 }
-function parseShort(source:string):ShortQ[] {
- const rows:ShortQ[]=[];let current:ShortQ|null=null;let readingAnswer=false;
- const push=()=>{if(current){current.question=current.question.trim();current.answer=current.answer.trim();rows.push({...current,...(!current.question?{error:"প্রশ্ন নেই"}:!current.answer?{error:"আদর্শ উত্তর নেই"}:{})});current=null;}};
- for(const raw of source.replace(/\r/g,"").split("\n")){
-  const line=raw.trim();if(!line){if(current){if(readingAnswer)current.answer+="\n";else current.question+="\n";}continue;}
-  const explicit=line.match(/^SQ\s*(\d+)\s*(?:\[[^\]]+\])?\s*[.)।:-]?\s*(.*)$/i);
-  if(explicit){push();current={question:(explicit[2]??"").replace(/^প্রশ্ন\s*[:：-]\s*/i,""),answer:""};readingAnswer=false;continue;}
-  const numbered=line.match(/^\s*\d+\s*[.)।:-]\s*(\S.*)$/);
-  if(!current){if(numbered){current={question:numbered[1]??"",answer:""};readingAnswer=false;}continue;}
-  if(!readingAnswer&&numbered){push();current={question:numbered[1]??"",answer:""};continue;}
-  const answerLine=line.match(/^(?:answer|উত্তর|আদর্শ\s*উত্তর)\s*[:：-]\s*(.*)$/i);
-  if(answerLine){readingAnswer=true;current.answer=answerLine[1]??"";continue;}
-  if(readingAnswer)current.answer+=(current.answer?"\n":"")+line;
-  else current.question+=(current.question?"\n":"")+line;
- }
- push();return rows;
-}
+function parseShort(source:string):ShortQ[] {return parseShortQuestions(source).map(x=>({question:x.question,answer:x.answer,...(x.error?{error:x.error}:{})}));}
 function UniversalQuestionBuilder(){
  const qc=useQueryClient();const [eventId,setEventId]=useState("");const [chapterId,setChapterId]=useState("");const [mcqText,setMcqText]=useState("");const [cqText,setCqText]=useState("");const [shortText,setShortText]=useState("");const [mcqRequired,setMcqRequired]=useState("30");const [cqTotal,setCqTotal]=useState("3");const [cqAttempt,setCqAttempt]=useState("2");const [shortTotal,setShortTotal]=useState("7");const [shortAttempt,setShortAttempt]=useState("5");const [duration,setDuration]=useState("90");const [marks,setMarks]=useState("60");const [mcqMarks,setMcqMarks]=useState("30");const [cqMarks,setCqMarks]=useState("20");const [shortMarks,setShortMarks]=useState("10");const [busy,setBusy]=useState(false);const [replaceExistingMcqs,setReplaceExistingMcqs]=useState(false);const [replaceExistingCqs,setReplaceExistingCqs]=useState(false);const [replaceExistingShorts,setReplaceExistingShorts]=useState(false);const [writtenDraft,setWrittenDraft]=useState<Record<string,string>>({});const [feedbackDraft,setFeedbackDraft]=useState<Record<string,string>>({});const [answerDraft,setAnswerDraft]=useState<Record<string,string>>({});const [mcqKeyDraft,setMcqKeyDraft]=useState<Record<string,string>>({});const [mcqExplanationDraft,setMcqExplanationDraft]=useState<Record<string,string>>({});const [questionPdf,setQuestionPdf]=useState<File|null>(null);const [solutionPdf,setSolutionPdf]=useState<File|null>(null);const [documentBusy,setDocumentBusy]=useState(false);
  const events=useQuery({queryKey:["universal-builder-events"],queryFn:async()=>{const {data,error}=await db.from("routine_events").select("id,stage,sequence_no,subject,subject_bn,duration_minutes,total_marks,status,exam_format,mcq_required,cq_total,cq_attempt,short_total,short_attempt,mcq_marks,cq_marks,short_marks,set_no,set_label,exam_programs(title,title_bn)").order("stage").order("sequence_no");if(error)throw error;return (data??[]) as EventRow[];}});
