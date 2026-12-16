@@ -24,7 +24,7 @@ export function SiteHeader() {
       const currentY = window.scrollY;
       const isMobile = window.matchMedia("(max-width: 767px)").matches;
       const progress = scrollableHeight > 0 ? Math.min(100, Math.max(0, (currentY / scrollableHeight) * 100)) : 0;
-      progressRef.current?.style.setProperty("--scroll-progress", `${progress}%`);
+      progressRef.current?.style.setProperty("--scroll-progress", String(progress / 100));
       progressRef.current?.setAttribute("aria-valuenow", String(Math.round(progress)));
       if (!isMobile) {
         setShowBackToTop(currentY > 480);
