@@ -8510,3 +8510,53 @@ textarea,select,[contenteditable="true"]) {
 @media (prefers-reduced-motion: reduce) {
   .site-header, .mobile-bottom-nav, .mobile-bottom-nav-item { transition: none !important; }
 }
+
+/* Final stability and premium polish pass */
+html {
+  scroll-behavior: auto;
+  scroll-padding-top: 5.5rem;
+  scrollbar-gutter: stable;
+}
+body {
+  min-height: 100%;
+  -webkit-overflow-scrolling: touch;
+}
+.site-scroll-progress > span {
+  width: 100%;
+  transform: scaleX(var(--scroll-progress, 0%));
+  transform-origin: left center;
+  transition: none;
+  will-change: transform;
+}
+.site-header,
+.mobile-bottom-nav,
+.mobile-overflow-menu,
+.mobile-account-sheet {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.surface-card,
+.learning-path-card,
+.subject-choice-card,
+.subject-mini-card,
+.how-step-card {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+button, a, [role="button"] {
+  touch-action: manipulation;
+}
+@media (max-width: 767px) {
+  html { scrollbar-gutter: auto; }
+  .page-container { width: min(100% - 1.25rem, var(--container-width)); }
+  .site-back-to-top { right: 14px; bottom: calc(82px + env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
