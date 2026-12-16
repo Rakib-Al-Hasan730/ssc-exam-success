@@ -45,7 +45,7 @@ function AdminLiveExams() {
   const [deadlineTime, setDeadlineTime] = useState("22:00");
   const [mcqMinutes, setMcqMinutes] = useState(30);
   const [writtenMinutes, setWrittenMinutes] = useState(60);
-  const [graceMinutes, setGraceMinutes] = useState(7);
+  const [graceMinutes, setGraceMinutes] = useState(10);
   const [busy, setBusy] = useState(false);
   const [gradeDrafts, setGradeDrafts] = useState<Record<string, { marks: Record<string,string>; feedback: string }>>({});
   const [editingFileId, setEditingFileId] = useState<string | null>(null);
@@ -394,7 +394,7 @@ function AdminLiveExams() {
     const current = schedulesQuery.data?.find(row => row.routine_event_id === selectedEvent.id && row.batch === batch);
     setMcqMinutes(current?.mcq_duration_minutes ?? 30);
     setWrittenMinutes(current?.written_duration_minutes ?? 60);
-    setGraceMinutes(current?.submission_grace_minutes ?? 7);
+    setGraceMinutes(10);
     const parts = (value?: string) => value ? new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(value)).replace(",", "").split(" ") : [];
     if (current?.starts_at) { const p = parts(current.starts_at); if (p[0]) setStartDate(p[0]); if (p[1]) setStartTime(p[1]); } else setStartDate(todayInDhaka());
     const today = todayInDhaka();
@@ -422,7 +422,7 @@ function AdminLiveExams() {
       return void toast.error("আগে Program এবং Routine Test Publish করো।");
     }
     if (!startDate) return void toast.error("পরীক্ষা শুরুর তারিখ নির্বাচন করো।");
-    if (mcqMinutes < 1 || writtenMinutes < 1 || mcqMinutes > 240 || writtenMinutes > 360 || graceMinutes < 0 || graceMinutes > 60) return void toast.error("MCQ ১–২৪০, Written ১–৩৬০ এবং Upload Grace ০–৬০ মিনিটের মধ্যে রাখো।");
+    if (mcqMinutes < 1 || writtenMinutes < 1 || mcqMinutes > 240 || writtenMinutes > 360 || graceMinutes !== 10) return void toast.error("MCQ ১–২৪০, Written ১–৩৬০ এবং Upload Grace ০–৬০ মিনিটের মধ্যে রাখো।");
     const counts = questionCountsQuery.data;
     if (!counts) return void toast.error("Question count যাচাই হচ্ছে; একটু পরে আবার চেষ্টা করো।");
     if (counts.mcq !== selectedEvent.mcq_required || counts.cq !== selectedEvent.cq_total || counts.short !== selectedEvent.short_total) {
@@ -527,7 +527,7 @@ function AdminLiveExams() {
               <input type="number" min={1} max={360} className={input + " mt-2"} value={writtenMinutes} onChange={event => setWrittenMinutes(Number(event.target.value))}/>
             </label>
             <label className="block text-sm font-bold">Upload Grace (মিনিট)
-              <input type="number" min={0} max={60} className={input + " mt-2"} value={graceMinutes} onChange={event => setGraceMinutes(Number(event.target.value))}/>
+              <input type="number" min={10} max={10} readOnly className={input + " mt-2"} value={10}/>
             </label>
           </div>
           {selectedEvent && <div className="rounded-xl border border-border bg-muted/40 p-3 text-sm">
