@@ -71,7 +71,7 @@ function RoutineEventPage(){
     const payload={routine_event_id:eventId,cq_question_id:q.id,user_id:user.id,answers:mergedAnswers,status:submit?"submitted":"draft",submitted_at:submit?new Date().toISOString():null};
     let submissionId=prior?.id??"";if(prior?.status==="returned"){const {error}=await db.from("routine_cq_submissions").update({answers:mergedAnswers,status:"returned",submitted_at:null}).eq("id",prior.id);if(error)throw error;}else{const {data,error}=await db.from("routine_cq_submissions").upsert({...payload,status:"draft",submitted_at:null},{onConflict:"routine_event_id,cq_question_id,user_id"}).select("id").single();if(error)throw error;submissionId=data.id;}
     const fileFailures:string[]=[];
-    await runWithConcurrency(selected,3,async originalFile=>{try{
+    await runWithConcurrency(selected,5,async originalFile=>{try{
       const file=await optimizeAnswerImage(originalFile);
       const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
       const path=`${user.id}/${submissionId}/${crypto.randomUUID()}-${safeName}`;
