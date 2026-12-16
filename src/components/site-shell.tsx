@@ -11,8 +11,8 @@ export function SiteHeader() {
   const { t, lang, setLang } = useLang();
   const [accountOpen, setAccountOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
   const [showBackToTop, setShowBackToTop] = useState(false);
+  const progressRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
   const accountTriggerRef = useRef<HTMLButtonElement>(null);
   const mobileAccountTriggerRef = useRef<HTMLButtonElement>(null);
@@ -23,7 +23,9 @@ export function SiteHeader() {
       const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
       const currentY = window.scrollY;
       const isMobile = window.matchMedia("(max-width: 767px)").matches;
-      setScrollProgress(scrollableHeight > 0 ? (currentY / scrollableHeight) * 100 : 0);
+      const progress = scrollableHeight > 0 ? Math.min(100, Math.max(0, (currentY / scrollableHeight) * 100)) : 0;
+      progressRef.current?.style.setProperty("--scroll-progress", `${progress}%`);
+      progressRef.current?.setAttribute("aria-valuenow", String(Math.round(progress)));
       if (!isMobile) {
         setShowBackToTop(currentY > 480);
       } else if (currentY <= 600) {
@@ -96,7 +98,7 @@ export function SiteHeader() {
   }, [accountOpen]);
 
   return (<>
-    <div role="region" aria-label={t("Page reading progress", "পেজে পড়ার অগ্রগতি")}><div className="site-scroll-progress" role="progressbar" aria-label={t("Page scroll progress", "পেজে পড়ার অগ্রগতি")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(scrollProgress)}><span style={{ width: `${scrollProgress}%` }} /></div></div>
+    <div role="region" aria-label={t("Page reading progress", "পেজে পড়ার অগ্রগতি")}><div ref={progressRef} className="site-scroll-progress" role="progressbar" aria-label={t("Page scroll progress", "পেজে পড়ার অগ্রগতি")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={0}><span /></div></div>
     <header className="site-header sticky top-0 z-50 border-b border-white/60 bg-background/85 shadow-[0_8px_30px_-24px_rgba(8,27,63,.35)] backdrop-blur-2xl">
       <div className="page-container flex h-[4.5rem] items-center justify-between gap-3">
         <Link to="/" className="group flex min-w-0 items-center gap-3">
