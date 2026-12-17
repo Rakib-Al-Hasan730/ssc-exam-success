@@ -44,7 +44,6 @@ function Cq() {
         <>
           <div className="mb-4 flex justify-end"><PrintButton targetId="cq-print-document" title={"CQ · " + subjectName(s, lang)} /></div>
           <div id="cq-print-document" className="mt-6 space-y-5">
-          <div className="mt-6 space-y-5">
             {cqs.map((c, i) => (
               <article key={c.id} className="group overflow-hidden rounded-3xl border border-border/70 bg-card shadow-[0_12px_40px_-28px_rgba(8,27,63,0.35)] transition duration-300 hover:-translate-y-0.5 hover:shadow-lg">
                 <div className="flex items-center justify-between border-b border-border/60 px-5 py-4 sm:px-7"><div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-primary/8 text-primary"><FileText className="h-5 w-5"/></span><div><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Question paper</p><p className="font-display font-extrabold text-foreground">{t("Question", "প্রশ্ন")} {String(i + 1).padStart(2,"0")}</p></div></div><span className="rounded-full bg-secondary px-3 py-1 text-[10px] font-bold text-muted-foreground">CQ</span></div>
