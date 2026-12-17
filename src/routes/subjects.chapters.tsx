@@ -37,6 +37,7 @@ function ChapterExplorer() {
         .order("chapter_no");
       if (chapterError) throw chapterError;
       const rows = chapters ?? [];
+      const looseSupabase = supabase as any;
       const [counts, attemptsResult, liveResult, routineResult] = await Promise.all([
         Promise.all(rows.map(ch =>
           supabase.from("mcq_questions").select("id", { count: "exact", head: true }).eq("chapter_id", ch.id)
@@ -47,8 +48,8 @@ function ChapterExplorer() {
         supabase.from("live_exam_attempts")
           .select("id, exam_id, details, submitted_at, started_at")
           .eq("user_id", user!.id).not("submitted_at", "is", null).order("started_at", { ascending: false }).limit(200),
-        supabase.from("routine_exam_attempts")
-          .select("id, routine_event_id, mcq_answers, submitted_at, graded_at, status")
+        looseSupabase.from("routine_exam_attempts")
+          .select("id, routine_event_id, mcq_answers, submitted_at, status")
           .eq("user_id", user!.id).in("status", ["submitted", "graded"]).order("submitted_at", { ascending: false }).limit(200),
       ]);
       const countError = counts.find(result => result.error)?.error;
@@ -56,7 +57,7 @@ function ChapterExplorer() {
       const attempts = attemptsResult.data ?? [];
       const routineIds = [...new Set((routineResult.data ?? []).map(row => row.routine_event_id))];
       const routineEventsResult = routineIds.length
-        ? await supabase.from("routine_events").select("id, subject").in("id", routineIds)
+        ? await looseSupabase.from("routine_events").select("id, subject").in("id", routineIds)
         : { data: [], error: null };
       if (routineEventsResult.error) throw routineEventsResult.error;
       const routineSubjects = new Map((routineEventsResult.data ?? []).map(row => [row.id, row.subject]));
@@ -126,7 +127,7 @@ function ChapterExplorer() {
           const chapterId = questionChapter.get(questionId);
           const correct = routineKeys.get(questionId);
           if (!chapterId || picked === null || picked === undefined || correct === undefined) continue;
-          add(chapterId, 1, Number(picked) === Number(correct) ? 1 : 0, attempt.submitted_at ?? attempt.graded_at ?? "");
+          add(chapterId, 1, Number(picked) === Number(correct) ? 1 : 0, attempt.submitted_at ?? "");
         }
       }
       return {
