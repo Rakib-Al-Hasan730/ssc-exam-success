@@ -154,7 +154,7 @@ function RootContent() {
     <>
       <a className="skip-to-content" href="#main-content">{lang === "bn" ? "মূল কনটেন্টে যাও" : "Skip to main content"}</a>
       <SiteHeader />
-      <main id="main-content" tabIndex={-1} className="min-h-[70vh] outline-none"><Outlet /></main>
+      <div id="main-content" tabIndex={-1} className="min-h-[70vh]"><Outlet /></div>
     </>
   );
 }
