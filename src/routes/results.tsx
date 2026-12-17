@@ -36,7 +36,8 @@ function ResultsCenter() {
   const query = useQuery({
     queryKey: ["student-performance-center", user?.id],
     enabled: !!user?.id,
-    queryFn: async () => {\n      const db = supabase as any;
+    queryFn: async () => {
+      const db = supabase as any;
       const [practiceQ, liveQ, routineQ] = await Promise.all([
         supabase.from("exam_attempts")
           .select("id, subject, correct, total, created_at, attempt_type, chapter_id, duration_seconds")
@@ -54,7 +55,8 @@ function ResultsCenter() {
       if (liveQ.error) throw liveQ.error;
       if (routineQ.error) throw routineQ.error;
 
-      const routineAttempts = (routineQ.data ?? []) as RoutineAttemptRow[];\n      const eventIds = [...new Set(routineAttempts.map(row => row.routine_event_id))];
+      const routineAttempts = (routineQ.data ?? []) as RoutineAttemptRow[];
+      const eventIds = [...new Set(routineAttempts.map(row => row.routine_event_id))];
       const examIds = [...new Set((liveQ.data ?? []).map(row => row.exam_id))];
       const [eventsQ, examsQ] = await Promise.all([
         eventIds.length
@@ -67,9 +69,11 @@ function ResultsCenter() {
       if (eventsQ.error) throw eventsQ.error;
       if (examsQ.error) throw examsQ.error;
 
-      const eventMap = new Map((eventsQ.data ?? []).map(row => [row.id, row] as const));
-      const examMap = new Map((examsQ.data ?? []).map(row => [row.id, row] as const));
-      const routineRows: ResultRow[] = (routineQ.data ?? []).map(row => {
+      const routineEvents = (eventsQ.data ?? []) as RoutineEventRow[];
+      const liveExams = (examsQ.data ?? []) as LiveExamRow[];
+      const eventMap = new Map(routineEvents.map(row => [row.id, row] as const));
+      const examMap = new Map(liveExams.map(row => [row.id, row] as const));
+      const routineRows: ResultRow[] = routineAttempts.map(row => {
         const event = eventMap.get(row.routine_event_id);
         const isGraded = row.status === "graded" && row.total_score !== null && Number(event?.total_marks ?? 0) > 0;
         const setLabel = event?.set_label ? " · " + event.set_label : event?.set_no ? " · Set " + event.set_no : "";
