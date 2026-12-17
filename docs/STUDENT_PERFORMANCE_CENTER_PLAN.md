@@ -54,3 +54,14 @@ The current `/result` route is an individual attempt review page. The current `/
 - GitHub Actions build, route generation, TypeScript, lint, and unit tests all pass for the current commit.
 - Vercel preview deployment is READY. Preview URL: `https://rakibeducation-h880jxql1-rakibul-730.vercel.app`.
 - Not production-deployed. Remaining before merge: authenticated student-path QA, individual routine-attempt detail view, ranking design/data rules, and the rest of Step 2/3 features.
+
+
+## Progress snapshot — continued work
+- Added `/model-test-result/$attemptId`, an owner-scoped individual Model Test report.
+- Report shows MCQ score, written score, total score, percentage, exam metadata, teacher feedback, and any saved written-question mark breakdown.
+- When the event result is published and the student's attempt is graded, the report calls the existing `get_routine_exam_leaderboard` RPC and displays the student's published rank and eligible ranked entries. It does not calculate or expose a rank for pending/unpublished results.
+- Model Test entries in Results Center now open this report.
+- Added a 7-day graded-exam snapshot, weekly average, strongest tested subject, and focus subject. The focus subject is explicitly based only on tested subjects and graded attempts; it is not presented as a diagnosis of overall ability.
+- No database migration or result data mutation was made.
+- Latest working commit: `a9e5bee924f1245ec3be60d9158bbc010c12b198`.
+- Build and route generation passed for the individual report commit `7d8d391bc751905f145205fb74f11be6e23ddbc5`; final lint/typecheck/tests and latest preview deployment are pending for the current working commit.
