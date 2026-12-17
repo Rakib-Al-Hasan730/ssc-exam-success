@@ -93,6 +93,8 @@ function ChapterExplorer() {
       const questionIds = [...new Set([...allDetails.map(item =>
         typeof item?.id === "string" ? item.id : null
       ).filter((id): id is string => !!id), ...routineQuestionIds])];
+      // The generated Supabase schema predates the additive topic column; keep this cast local.
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const questionRows = questionIds.length
         ? await (supabase as any).from("mcq_questions").select("id, chapter_id, topic").in("id", questionIds)
         : { data: [], error: null };
