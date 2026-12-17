@@ -137,11 +137,13 @@ function ChapterExplorer() {
         {data && Object.keys(data.performance).length > 0 && <section className="rounded-3xl border border-indigo-100 bg-gradient-to-br from-white via-indigo-50/60 to-cyan-50/50 p-4 shadow-sm sm:p-6">
           <div className="flex items-start gap-3">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-indigo-100 text-indigo-700"><TrendingDown className="h-5 w-5"/></span>
-            <div><h2 className="font-display text-lg font-extrabold text-primary">{t("Your chapter performance", "অধ্যায়ভিত্তিক অগ্রগতি")}</h2><p className="mt-1 text-xs leading-5 text-muted-foreground">{t("Based on your saved practice answers. A chapter is flagged only after at least 5 answered questions.", "তোমার সংরক্ষিত অনুশীলনের উত্তরের ভিত্তিতে। অন্তত ৫টি উত্তর না থাকলে কোনো অধ্যায়কে দুর্বল বলা হবে না।")}</p></div>
+            <div><h2 className="font-display text-lg font-extrabold text-primary">{t("Your chapter performance", "অধ্যায়ভিত্তিক অগ্রগতি")}</h2><p className="mt-1 text-xs leading-5 text-muted-foreground">{t("Based on your saved practice and submitted live-exam answers. A chapter is flagged only after at least 5 answered questions.", "তোমার সংরক্ষিত অনুশীলন ও জমা দেওয়া লাইভ পরীক্ষার উত্তরের ভিত্তিতে। অন্তত ৫টি উত্তর না থাকলে কোনো অধ্যায়কে দুর্বল বলা হবে না।")}</p></div>
           </div>
           <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {data.chapters.filter(ch => data.performance[ch.id]?.attempted >= 1).map(ch => {
+            {data.chapters.flatMap(ch => {
               const stat = data.performance[ch.id];
+              return stat && stat.attempted >= 1 ? [{ ch, stat }] : [];
+            }).map(({ ch, stat }) => {
               const accuracy = Math.round(stat.correct / stat.attempted * 100);
               const enough = stat.attempted >= 5;
               const status = !enough ? t("Need more practice data", "আরও অনুশীলন প্রয়োজন") : accuracy < 50 ? t("Priority revision", "অগ্রাধিকার দিয়ে পড়তে হবে") : accuracy < 70 ? t("Needs revision", "পুনরাবৃত্তি প্রয়োজন") : t("On track", "ভালো অগ্রগতি");
