@@ -68,7 +68,6 @@ function Result() {
     <div className="result-page min-h-[85vh] bg-[radial-gradient(ellipse_at_top,_rgba(29,78,216,0.08),_transparent_42%),var(--surface-muted)] px-4 py-10 sm:py-14">
       <div id="result-print-document" className="mx-auto max-w-4xl">
         <div className="mb-4 flex justify-end"><PrintButton targetId="result-print-document" title={"Exam Result · " + subjectName(subject, lang)} /></div>
-      <div className="mx-auto max-w-4xl">
         <div className="overflow-hidden rounded-[2rem] border border-border/70 bg-card shadow-[0_24px_80px_-36px_rgba(8,27,63,0.4)]">
           <div className="result-hero relative overflow-hidden bg-gradient-to-br from-[#081B3F] via-[#12306E] to-[#1D4ED8] px-6 py-10 text-center text-white sm:py-12">
             <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full border border-white/10"/><div className="pointer-events-none absolute -left-16 -bottom-32 h-72 w-72 rounded-full border border-white/10"/>
