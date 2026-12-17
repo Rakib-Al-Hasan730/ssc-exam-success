@@ -24,7 +24,7 @@ type ResultRow = {
 };
 type RoutineAttemptRow = { id:string; routine_event_id:string; status:string; total_score:number|string|null; submitted_at:string|null; created_at:string; };
 type RoutineEventRow = { id:string; subject:string|null; subject_bn:string|null; total_marks:number|string|null; stage:number|null; sequence_no:number|null; set_no:number|null; set_label:string|null; };
-type LiveExamRow = { id:string; title:string|null; subject:string|null; routine_event_id:string|null; };
+type LiveExamRow = { id:string; title:string|null; subject:string|null; routine_event_id:string|null; show_result:boolean|null; };
 
 
 function ResultsCenter() {
@@ -65,7 +65,7 @@ function ResultsCenter() {
           ? db.from("routine_events").select("id, subject, subject_bn, total_marks, stage, sequence_no, set_no, set_label").in("id", eventIds)
           : Promise.resolve({ data: [], error: null }),
         examIds.length
-          ? db.from("live_exams").select("id, title, subject, routine_event_id").in("id", examIds)
+          ? db.from("live_exams").select("id, title, subject, routine_event_id, show_result").in("id", examIds)
           : Promise.resolve({ data: [], error: null }),
       ]);
       if (eventsQ.error) throw eventsQ.error;
@@ -97,8 +97,10 @@ function ResultsCenter() {
         return {
           id: row.id, kind: "live", subject: exam?.subject ?? "",
           title: exam?.title ?? "Live Exam", date: row.submitted_at ?? row.started_at,
-          score: Number(row.score ?? 0), total: Number(row.total ?? 0),
-          status: "graded", href: "/result?id=" + row.id + "&live=true", live: true,
+          score: exam?.show_result === true && row.score !== null && Number(row.total ?? 0) > 0 ? Number(row.score) : null,
+          total: Number(row.total ?? 0),
+          status: exam?.show_result === true && row.score !== null && Number(row.total ?? 0) > 0 ? "graded" : "pending",
+          href: "/result?id=" + row.id + "&live=true", live: true,
         };
       });
       // A scheduled routine event can also have a linked live exam. Keep the routine
