@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import {
   ArrowRight, BarChart3, BookOpen, CalendarDays, CheckCircle2, Clock3,
   GraduationCap, Radio, Sparkles, Target, Trophy, TrendingUp,
@@ -114,19 +114,17 @@ function ResultsCenter() {
   const count = (k: Exclude<ExamKind,"all">) => inPeriod.filter(row => row.kind === k).length;
   const number = (n: number) => new Intl.NumberFormat(lang === "bn" ? "bn-BD" : "en-US").format(n);
   const fmtDate = (date: string) => new Date(date).toLocaleDateString(lang === "bn" ? "bn-BD" : "en-US", { day: "numeric", month: "short", year: "numeric" });
-  const subjectStats = useMemo(() => {
-    const map = new Map<string, { sum: number; count: number }>();
-    analysisRows.forEach(row => {
-      const key = row.subject || "other";
-      const value = map.get(key) ?? { sum: 0, count: 0 };
-      value.sum += row.score! / row.total * 100;
-      value.count += 1;
-      map.set(key, value);
-    });
-    return [...map.entries()].map(([subject,value]) => ({ subject, average: Math.round(value.sum / value.count), count: value.count }))
-      .sort((a,b) => b.average - a.average);
-  }, [completed]);
-  const trend = [...completed].sort((a,b) => new Date(a.date).getTime() - new Date(b.date).getTime()).slice(-8);
+  const subjectMap = new Map<string, { sum: number; count: number }>();
+  analysisRows.forEach(row => {
+    const key = row.subject || "other";
+    const value = subjectMap.get(key) ?? { sum: 0, count: 0 };
+    value.sum += row.score! / row.total * 100;
+    value.count += 1;
+    subjectMap.set(key, value);
+  });
+  const subjectStats = [...subjectMap.entries()].map(([subject,value]) => ({ subject, average: Math.round(value.sum / value.count), count: value.count }))
+    .sort((a,b) => b.average - a.average);
+  const trend = [...analysisRows].sort((a,b) => new Date(a.date).getTime() - new Date(b.date).getTime()).slice(-8);
   const chartPoints = trend.map((row,index) => {
     const x = trend.length < 2 ? 50 : 8 + index / (trend.length - 1) * 84;
     const pct = row.score! / row.total * 100;
