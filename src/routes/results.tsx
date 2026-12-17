@@ -115,7 +115,7 @@ function ResultsCenter() {
   const fmtDate = (date: string) => new Date(date).toLocaleDateString(lang === "bn" ? "bn-BD" : "en-US", { day: "numeric", month: "short", year: "numeric" });
   const subjectStats = useMemo(() => {
     const map = new Map<string, { sum: number; count: number }>();
-    completed.forEach(row => {
+    analysisRows.forEach(row => {
       const key = row.subject || "other";
       const value = map.get(key) ?? { sum: 0, count: 0 };
       value.sum += row.score! / row.total * 100;
@@ -155,7 +155,7 @@ function ResultsCenter() {
 
         <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {[
-            { label:t("Completed & graded","সম্পন্ন ও মূল্যায়িত"), value:completed.length, icon:CheckCircle2, color:"text-emerald-600", bg:"bg-emerald-500/10" },
+            { label:t("Completed & graded","সম্পন্ন ও মূল্যায়িত"), value:analysisRows.length, icon:CheckCircle2, color:"text-emerald-600", bg:"bg-emerald-500/10" },
             { label:t("Average score","গড় নম্বর"), value:average === null ? "—" : average+"%", icon:BarChart3, color:"text-blue-600", bg:"bg-blue-500/10" },
             { label:t("Personal best","সর্বোচ্চ স্কোর"), value:best === null ? "—" : best+"%", icon:Trophy, color:"text-amber-600", bg:"bg-amber-500/10" },
             { label:t("Exam records","মোট রেকর্ড"), value:inPeriod.length, icon:CalendarDays, color:"text-violet-600", bg:"bg-violet-500/10" },
