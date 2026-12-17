@@ -41,7 +41,7 @@ function ResultsCenter() {
           .select("id, exam_id, score, total, correct, started_at, submitted_at")
           .eq("user_id", user!.id).not("submitted_at", "is", null)
           .order("started_at", { ascending: false }),
-        supabase.from("routine_exam_attempts")
+        db.from("routine_exam_attempts")
           .select("id, routine_event_id, status, mcq_score, written_score, total_score, started_at, submitted_at, graded_at, created_at, batch")
           .eq("user_id", user!.id).in("status", ["submitted", "graded"])
           .order("created_at", { ascending: false }),
@@ -54,10 +54,10 @@ function ResultsCenter() {
       const examIds = [...new Set((liveQ.data ?? []).map(row => row.exam_id))];
       const [eventsQ, examsQ] = await Promise.all([
         eventIds.length
-          ? supabase.from("routine_events").select("id, subject, subject_bn, total_marks, stage, sequence_no, set_no, set_label").in("id", eventIds)
+          ? db.from("routine_events").select("id, subject, subject_bn, total_marks, stage, sequence_no, set_no, set_label").in("id", eventIds)
           : Promise.resolve({ data: [], error: null }),
         examIds.length
-          ? supabase.from("live_exams").select("id, title, subject, routine_event_id").in("id", examIds)
+          ? db.from("live_exams").select("id, title, subject, routine_event_id").in("id", examIds)
           : Promise.resolve({ data: [], error: null }),
       ]);
       if (eventsQ.error) throw eventsQ.error;
