@@ -95,3 +95,13 @@ The current `/result` route is an individual attempt review page. The current `/
 - CI run `50003553742` completed successfully: build, route generation, TypeScript, lint and unit tests passed.
 - Still open: topic metadata + admin import/edit workflow (requires reviewed schema migration), full admin-wide analytics, authenticated student browser QA, fair practice ranking design, and one-time production deployment.
 - Production has not been deployed. No database schema changes or destructive data operations have been made.
+
+
+## Admin and chapter analytics update — 2026-12-17
+- Added an Admin `Performance` tab with a subject-wise overview of the latest 1,000 practice attempts, including attempt count, distinct students, and answer accuracy.
+- The admin overview explicitly excludes Routine Model Test and Live Exam scores from the practice average; it is not presented as a cross-exam rank.
+- Chapter insights now include the student's own submitted/graded Routine Model Test MCQ responses, joined to their routine event subject and the real question chapter mapping. Existing Practice and submitted Live Exam chapter insights remain.
+- Live Exam scores on the subject explorer remain hidden until the associated exam's `show_result` flag is enabled.
+- Database verification confirmed Routine MCQ responses are stored as a JSON object keyed by question UUID, with selected option indices as string values; the answer key uses 0–3 option indices.
+- CI run `50004416139` for commit `000a51d5f9cb29797dffbb1d253a635eee83f7bc`: Build, route generation, TypeScript, lint, and unit tests all passed. Final post-job cleanup was still running at the time of this note.
+- Topic metadata workflow and authenticated student browser QA remain open. No schema migration has been applied and Production remains unchanged.
