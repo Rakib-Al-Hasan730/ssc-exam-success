@@ -94,9 +94,8 @@ function ChapterExplorer() {
         typeof item?.id === "string" ? item.id : null
       ).filter((id): id is string => !!id), ...routineQuestionIds])];
       // The generated Supabase schema predates the additive topic column; keep this cast local.
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const questionRows = questionIds.length
-        ? await (supabase as any).from("mcq_questions").select("id, chapter_id, topic").in("id", questionIds)
+        ? await (supabase as any).from("mcq_questions").select("id, chapter_id, topic").in("id", questionIds) // eslint-disable-line @typescript-eslint/no-explicit-any
         : { data: [], error: null };
       if (questionRows.error) throw questionRows.error;
       const questionMetadataRows = (questionRows.data ?? []) as Array<{ id: string; chapter_id: string | null; topic: string | null }>;
