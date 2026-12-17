@@ -135,6 +135,11 @@ function ResultsCenter() {
   const subjectStats = [...subjectMap.entries()].map(([subject,value]) => ({ subject, average: Math.round(value.sum / value.count), count: value.count }))
     .sort((a,b) => b.average - a.average);
   const trend = [...analysisRows].sort((a,b) => new Date(a.date).getTime() - new Date(b.date).getTime()).slice(-8);
+  const weekCutoff = Date.now() - 7 * 86400000;
+  const weekRows = analysisRows.filter(row => new Date(row.date).getTime() >= weekCutoff);
+  const weekAverage = weekRows.length ? Math.round(weekRows.reduce((sum,row) => sum + (row.score! / row.total) * 100, 0) / weekRows.length) : null;
+  const strongestSubject = subjectStats[0] ?? null;
+  const focusSubject = subjectStats.length > 1 ? subjectStats[subjectStats.length - 1] : null;
   const chartPoints = trend.map((row,index) => {
     const x = trend.length < 2 ? 50 : 8 + index / (trend.length - 1) * 84;
     const pct = row.score! / row.total * 100;
@@ -176,6 +181,12 @@ function ResultsCenter() {
             <div className="flex items-center justify-between gap-3"><span className={"grid h-11 w-11 place-items-center rounded-2xl "+(item.tone==="violet"?"bg-violet-500/10 text-violet-600":item.tone==="teal"?"bg-teal-500/10 text-teal-600":"bg-blue-500/10 text-blue-600")}><item.icon className="h-5 w-5"/></span><span className="rounded-full bg-muted px-3 py-1 text-xs font-bold tabular-nums">{number(item.count)} {t("records","টি")}</span></div>
             <h2 className="mt-4 font-display text-base font-extrabold text-foreground">{item.title}</h2><p className="mt-1 text-xs leading-5 text-muted-foreground">{item.desc}</p><span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-primary">{t("View analysis","বিশ্লেষণ দেখো")}<ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1"/></span>
           </button>)}
+        </section>
+
+        <section className="grid gap-3 sm:grid-cols-3">
+          <article className="rounded-2xl border border-border/70 bg-card p-4 shadow-sm"><p className="text-xs font-semibold text-muted-foreground">{t("This week","এই সপ্তাহে")}</p><p className="mt-2 text-2xl font-black text-foreground">{number(weekRows.length)} <span className="text-sm font-semibold text-muted-foreground">{t("graded exams","টি মূল্যায়িত পরীক্ষা")}</span></p><p className="mt-1 text-xs text-muted-foreground">{t("Last 7 days","গত ৭ দিন")}</p></article>
+          <article className="rounded-2xl border border-emerald-200/70 bg-emerald-500/5 p-4 shadow-sm dark:border-emerald-900/50"><p className="text-xs font-semibold text-muted-foreground">{t("Weekly average","সাপ্তাহিক গড়")}</p><p className="mt-2 text-2xl font-black text-emerald-700 dark:text-emerald-300">{weekAverage === null ? "—" : number(weekAverage)+"%"}</p><p className="mt-1 text-xs text-muted-foreground">{t("Based on graded exams only","শুধু মূল্যায়িত পরীক্ষা থেকে")}</p></article>
+          <article className="rounded-2xl border border-amber-200/70 bg-amber-500/5 p-4 shadow-sm dark:border-amber-900/50"><p className="text-xs font-semibold text-muted-foreground">{t("Focus subject","আরও অনুশীলন দরকার")}</p><p className="mt-2 truncate text-lg font-black text-amber-700 dark:text-amber-300">{focusSubject ? subjectName(focusSubject.subject,lang) : "—"}</p><p className="mt-1 text-xs text-muted-foreground">{focusSubject ? number(focusSubject.average)+"% "+t("average in tested exams","পরীক্ষায় গড়") : t("Need at least two tested subjects","কমপক্ষে দুটি বিষয়ের ফলাফল দরকার")}</p></article>
         </section>
 
         <section className="grid gap-5 lg:grid-cols-[1.15fr_.85fr]">
