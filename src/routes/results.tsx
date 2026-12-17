@@ -37,7 +37,9 @@ function ResultsCenter() {
     queryKey: ["student-performance-center", user?.id],
     enabled: !!user?.id,
     queryFn: async () => {
-      // The generated Supabase types do not yet include the routine-system tables.\n      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- scoped to these existing tables only.\n      const db = supabase as any;
+      // The generated Supabase types do not yet include the routine-system tables.
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- scoped to these existing tables only.
+      const db = supabase as any;
       const [practiceQ, liveQ, routineQ] = await Promise.all([
         supabase.from("exam_attempts")
           .select("id, subject, correct, total, created_at, attempt_type, chapter_id, duration_seconds")
