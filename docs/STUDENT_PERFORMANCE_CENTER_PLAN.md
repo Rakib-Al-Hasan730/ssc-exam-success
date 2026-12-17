@@ -46,7 +46,7 @@ The current `/result` route is an individual attempt review page. The current `/
 ## Progress snapshot — 2026-12-17
 - Working branch: `feature/student-performance-center`.
 - Draft PR: #13, based on the current production branch `fix/sq-upload-preview-and-selection`.
-- Current implementation commit: `4a4f903adb6e751f0729f7fc8de30fc2aeeaae5b`.
+- Current implementation commit is tracked by the PR head; see the latest PR commit for the authoritative SHA.
 - Added `/results` as the Student Performance Center and routed desktop, mobile, and footer Results navigation to it.
 - Added Model Test, Practice Exam, and Live Exam categories; overall summary cards; graded-only averages; category-scoped subject averages and score trend; exam history; date/category filters; pending written-evaluation labels.
 - Preserved `/dashboard` and the existing individual `/result` route.
@@ -83,5 +83,15 @@ The current `/result` route is an individual attempt review page. The current `/
 - Subject chapter explorer now computes chapter-level accuracy from the authenticated student's saved practice answers and submitted live-exam answer details, joined to question chapter metadata.
 - Chapter diagnosis uses a minimum of five answered questions before showing a priority/revision label. Lower sample sizes are shown as needing more practice data.
 - Topic-level diagnosis is not yet available: the question schema does not currently have reliable topic metadata. Do not infer topic labels from question text. Next implementation step is an admin-managed topic field, bulk-import support, and reviewed migration.
-- CI run 50003009253 passed build, route generation, TypeScript, lint, and unit tests after chapter analytics type fixes. The newest run 50003068245 is currently completing its final post-job cleanup; build, typecheck, lint, and unit tests all report success.
+- CI run 50003553742 completed successfully for commit `7ec1fb74586ffc39d5455263c086319f7917c8e9`: build, route generation, TypeScript, lint, and unit tests all passed.
 - No production deployment has been made. Authenticated browser QA, full topic metadata workflow, admin analytics, and final production verification remain open.
+
+
+## Latest verified update — 2026-12-17
+- Added a publication guard in the subject explorer: submitted Live Exam attempts show a pending message and no score/review link until the exam's `show_result` flag is true.
+- Confirmed the question-level attempt detail JSON is an array containing question id, picked option, correct option, options, question text and explanation; chapter aggregation joins only saved question IDs with actual `mcq_questions.chapter_id`.
+- Rechecked the live database: 1,812 MCQ questions exist; 922 currently have no chapter mapping. No topic column exists on MCQ, CQ or short-question tables.
+- Latest application commit: `7ec1fb74586ffc39d5455263c086319f7917c8e9`.
+- CI run `50003553742` completed successfully: build, route generation, TypeScript, lint and unit tests passed.
+- Still open: topic metadata + admin import/edit workflow (requires reviewed schema migration), full admin-wide analytics, authenticated student browser QA, fair practice ranking design, and one-time production deployment.
+- Production has not been deployed. No database schema changes or destructive data operations have been made.
