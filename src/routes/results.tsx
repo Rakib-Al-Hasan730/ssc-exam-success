@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import {
-  ArrowRight, BarChart3, BookOpen, CalendarDays, CheckCircle2, Clock3,
+  ArrowRight, BarChart3, BookOpen, CalendarDays, CheckCircle2, Clock3, Download,
   GraduationCap, Radio, Sparkles, Target, Trophy, TrendingUp,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -142,6 +142,29 @@ function ResultsCenter() {
   const weekAverage = weekRows.length ? Math.round(weekRows.reduce((sum,row) => sum + (row.score! / row.total) * 100, 0) / weekRows.length) : null;
   const strongestSubject = subjectStats[0] ?? null;
   const focusSubject = subjectStats.length > 1 ? subjectStats[subjectStats.length - 1] : null;
+  const exportCsv = () => {
+    const header = ["Exam type", "Subject", "Exam", "Date", "Status", "Score", "Total", "Percentage"];
+    const records = visible.map(row => [
+      row.kind === "model" ? "Model Test" : row.kind === "live" ? "Live Exam" : "Practice",
+      subjectName(row.subject, "en"), row.title, new Date(row.date).toISOString(),
+      row.status === "graded" ? "Graded" : "Pending",
+      row.score === null ? "" : String(row.score), String(row.total),
+      row.score === null || row.total <= 0 ? "" : String(Math.round(row.score / row.total * 100)) + "%",
+    ]);
+    const csv = [header, ...records].map(record =>
+      record.map(value => '"' + String(value).replace(/"/g, '""') + '"').join(",")
+    ).join("\\r\\n");
+    const blob = new Blob(["\\uFEFF", csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "rakibs-education-results.csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  };
+
   const chartPoints = trend.map((row,index) => {
     const x = trend.length < 2 ? 50 : 8 + index / (trend.length - 1) * 84;
     const pct = row.score! / row.total * 100;
@@ -207,7 +230,7 @@ function ResultsCenter() {
         <section className="overflow-hidden rounded-2xl border border-border/70 bg-card shadow-sm">
           <div className="flex flex-col gap-3 border-b border-border/70 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div><h2 className="font-display text-lg font-extrabold text-foreground">{t("Exam history","পরীক্ষার ইতিহাস")}</h2><p className="mt-1 text-xs text-muted-foreground">{t("Every submitted attempt, grouped by exam type","পরীক্ষার ধরন অনুযায়ী সব জমা দেওয়া পরীক্ষা")}</p></div>
-            <div className="flex flex-wrap gap-2"><select aria-label="Date range" value={period} onChange={e=>setPeriod(e.target.value as typeof period)} className="min-h-10 rounded-xl border border-input bg-background px-3 text-xs font-semibold"><option value="all">{t("All time","সব সময়")}</option><option value="90">{t("Last 90 days","শেষ ৯০ দিন")}</option><option value="30">{t("Last 30 days","শেষ ৩০ দিন")}</option></select><select aria-label="Exam category" value={kind} onChange={e=>setKind(e.target.value as ExamKind)} className="min-h-10 rounded-xl border border-input bg-background px-3 text-xs font-semibold"><option value="all">{t("All exams","সব পরীক্ষা")}</option><option value="model">{t("Model Test","মডেল টেস্ট")}</option><option value="practice">{t("Practice","প্র্যাকটিস")}</option><option value="live">{t("Live Exam","লাইভ পরীক্ষা")}</option></select></div>
+            <div className="flex flex-wrap gap-2"><button type="button" onClick={exportCsv} disabled={!visible.length} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-border bg-background px-3 text-xs font-bold text-foreground transition hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"><Download className="h-3.5 w-3.5"/>{t("Export CSV","CSV ডাউনলোড")}</button><select aria-label="Date range" value={period} onChange={e=>setPeriod(e.target.value as typeof period)} className="min-h-10 rounded-xl border border-input bg-background px-3 text-xs font-semibold"><option value="all">{t("All time","সব সময়")}</option><option value="90">{t("Last 90 days","শেষ ৯০ দিন")}</option><option value="30">{t("Last 30 days","শেষ ৩০ দিন")}</option></select><select aria-label="Exam category" value={kind} onChange={e=>setKind(e.target.value as ExamKind)} className="min-h-10 rounded-xl border border-input bg-background px-3 text-xs font-semibold"><option value="all">{t("All exams","সব পরীক্ষা")}</option><option value="model">{t("Model Test","মডেল টেস্ট")}</option><option value="practice">{t("Practice","প্র্যাকটিস")}</option><option value="live">{t("Live Exam","লাইভ পরীক্ষা")}</option></select></div>
           </div>
           {query.isLoading ? <div className="space-y-3 p-5"><div className="h-16 animate-pulse rounded-xl bg-muted"/><div className="h-16 animate-pulse rounded-xl bg-muted"/></div> : query.error ? <div role="alert" className="p-6 text-sm text-destructive">{query.error.message}</div> : visible.length ? <div className="divide-y divide-border/70">{visible.map(row=>{const pct=row.status==="graded"&&row.score!==null&&row.total>0?Math.round(row.score/row.total*100):null;return <article key={row.kind+"-"+row.id} className="flex flex-wrap items-center gap-3 p-4 transition hover:bg-muted/30 sm:px-6"><span className={"grid h-10 w-10 shrink-0 place-items-center rounded-xl "+(row.kind==="model"?"bg-violet-500/10 text-violet-600":row.kind==="live"?"bg-teal-500/10 text-teal-600":"bg-blue-500/10 text-blue-600")}>{row.kind==="model"?<GraduationCap className="h-5 w-5"/>:row.kind==="live"?<Radio className="h-5 w-5"/>:<BookOpen className="h-5 w-5"/>}</span><div className="min-w-0 flex-1"><p className="truncate text-sm font-bold text-foreground">{row.title}</p><p className="mt-1 text-xs text-muted-foreground">{subjectName(row.subject,lang)} · {fmtDate(row.date)} · {row.kind==="model"?t("Model Test", "মডেল টেস্ট"):row.kind==="live"?t("Live Exam","লাইভ পরীক্ষা"):t("Practice","প্র্যাকটিস")}</p></div><div className="text-right">{pct===null?<span className="rounded-full bg-amber-500/10 px-2.5 py-1 text-[11px] font-bold text-amber-700">{t("Evaluation pending","মূল্যায়ন বাকি")}</span>:<><div className="font-display text-lg font-extrabold text-primary tabular-nums">{number(pct)}%</div><div className="text-[11px] text-muted-foreground">{number(row.score!)} / {number(row.total)}</div></>}</div>{row.kind==="model"?<Link to="/model-test-result/$attemptId" params={{attemptId:row.id}} className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-border text-primary transition hover:bg-primary/5" aria-label={t("View detailed report","বিস্তারিত রিপোর্ট দেখো")}><ArrowRight className="h-4 w-4"/></Link>:row.kind==="live"&&row.status==="pending"?null:<Link to="/result" search={{id:row.id,live:row.kind==="live",timed:false}} className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-border text-primary transition hover:bg-primary/5" aria-label={t("Review result","ফলাফল দেখো")}><ArrowRight className="h-4 w-4"/></Link>}</article>})}</div> : <div className="p-10 text-center"><Clock3 className="mx-auto h-8 w-8 text-muted-foreground/50"/><p className="mt-3 text-sm font-semibold text-foreground">{t("No exam records in this category yet.","এই বিভাগে এখনো কোনো পরীক্ষার রেকর্ড নেই।")}</p><p className="mt-1 text-xs text-muted-foreground">{t("Your results will appear here after you submit an exam.","পরীক্ষা জমা দেওয়ার পর ফলাফল এখানে দেখা যাবে।")}</p></div>}
         </section>
