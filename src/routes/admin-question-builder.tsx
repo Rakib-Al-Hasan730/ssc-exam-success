@@ -3,7 +3,6 @@ import { MathText } from "@/components/math-text";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useId, useMemo, useState } from "react";
-import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { FileUp, CheckCircle2, AlertCircle, Save, ArrowLeft, UploadCloud, FileText } from "lucide-react";
@@ -101,6 +100,5 @@ function UniversalQuestionBuilder(){
  </main>;
 }
 function Preview({rows}:{rows:{title:string;body:string;error?:string}[]}){const id=useId();if(!rows.length)return null;return <><div className="mt-3"><PrintButton targetId={id} title="Question Import Preview" disabled={rows.some(row=>!!row.error)} /></div><div id={id} className="mt-3 space-y-2">{rows.map((x,i)=><div key={i} className="rounded-lg border border-border/60 p-3 text-sm"><div className="flex items-center gap-2 font-semibold">{x.error?<AlertCircle className="h-4 w-4 text-destructive"/>:<CheckCircle2 className="h-4 w-4 text-emerald-600"/>}{x.title}</div><div className="mt-1 whitespace-pre-wrap text-muted-foreground"><MathText as="div">{x.body}</MathText></div>{x.error&&<p className="mt-1 text-xs text-destructive">{x.error}</p>}</div>)}</div></>}
-function Preview({rows}:{rows:{title:string;body:string;error?:string}[]}){if(!rows.length)return null;return <div className="mt-3 space-y-2">{rows.map((x,i)=><div key={i} className="rounded-lg border border-border/60 p-3 text-sm"><div className="flex items-center gap-2 font-semibold">{x.error?<AlertCircle className="h-4 w-4 text-destructive"/>:<CheckCircle2 className="h-4 w-4 text-emerald-600"/>}{x.title}</div><div className="mt-1 whitespace-pre-wrap text-muted-foreground"><MathText as="div">{x.body}</MathText></div>{x.error&&<p className="mt-1 text-xs text-destructive">{x.error}</p>}</div>)}</div>}
 
 function TextImport({onLoad}:{onLoad:(value:string)=>void}){return <label className="mt-2 inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-border px-3 text-xs font-semibold text-primary"><UploadCloud className="h-4 w-4"/> TXT / MD / JSON File Upload<input type="file" accept=".txt,.md,.json,text/plain,text/markdown,application/json" className="sr-only" onChange={async e=>{const target=e.currentTarget;const file=target.files?.[0];if(file){try{onLoad(await file.text());}catch{toast.error("ফাইল পড়া যায়নি।");}}target.value="";}} /></label>}
