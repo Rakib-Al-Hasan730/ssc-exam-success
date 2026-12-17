@@ -8643,7 +8643,7 @@ button, a, [role="button"] {
   outline: 3px solid var(--ring);
   outline-offset: 3px;
 }
-#main-content:focus { outline: none; }
+#main-content:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
 :where(button, a, input, select, textarea, summary) { scroll-margin-block: 6rem; }
 :where(button, a, input, select, textarea):disabled { opacity: .58; }
 @media (max-width: 767px) {
