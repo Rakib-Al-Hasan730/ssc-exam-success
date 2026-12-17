@@ -6,10 +6,15 @@ import { useAuth } from "@/hooks/use-auth";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ArrowUp, BookOpen, BarChart3, CalendarDays, ChevronDown, ClipboardList, Home, LayoutDashboard, LogIn, LogOut, Library, ShieldCheck, Sparkles, UserRound, Languages, Radio, Trophy, Menu, X } from "lucide-react";
 import { useLang } from "@/lib/i18n";
+import { toast } from "sonner";
 
 export function SiteHeader() {
   const { t, lang, setLang } = useLang();
   const [accountOpen, setAccountOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const accountRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLElement>(null);
+  const menuTriggerRef = useRef<HTMLButtonElement>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
   const progressRef = useRef<HTMLDivElement>(null);
@@ -47,10 +52,19 @@ export function SiteHeader() {
   }, []);
   const { user, isAdmin } = useAuth();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  useEffect(() => { setMobileMenuOpen(false); }, [pathname]);
+  useEffect(() => { setMobileMenuOpen(false); setAccountOpen(false); }, [pathname]);
   useEffect(() => {
     if (!mobileMenuOpen) return;
-    const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape") setMobileMenuOpen(false); };
+    menuRef.current?.querySelector<HTMLAnchorElement>("a")?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") { setMobileMenuOpen(false); menuTriggerRef.current?.focus(); }
+      if (event.key === "Tab") {
+        const items = Array.from(menuRef.current?.querySelectorAll<HTMLAnchorElement>("a") ?? []);
+        const first = items[0], last = items[items.length - 1];
+        if (first && last && event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (first && last && !event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      }
+    };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [mobileMenuOpen]);
@@ -62,7 +76,17 @@ export function SiteHeader() {
   const isProgressActive = pathname === "/results" || pathname === "/dashboard" || pathname === "/result";
   const nav = useNavigate();
   const qc = useQueryClient();
-  const logout = async () => { await qc.cancelQueries(); qc.clear(); await supabase.auth.signOut(); setAccountOpen(false); nav({ to: "/login", replace: true }); };
+  const logout = async () => {
+    if (loggingOut) return;
+    setLoggingOut(true);
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+      await qc.cancelQueries(); qc.clear(); setAccountOpen(false);
+      await nav({ to: "/login", replace: true });
+    } catch { toast.error(t("Could not log out. Please try again.", "লগআউট করা যায়নি। আবার চেষ্টা করো।")); }
+    finally { setLoggingOut(false); }
+  };
   const primaryLinks = [
     { to: "/model-test-2027", l: t("Routine Model Test", "রুটিন মডেল টেস্ট"), icon: CalendarDays },
     { to: "/subjects", l: t("Subjects", "বিষয়সমূহ"), search: { s: undefined }, icon: Library },
@@ -75,26 +99,31 @@ export function SiteHeader() {
     ...primaryLinks,
     { to: "/live-exams", l: t("Live Exam", "লাইভ পরীক্ষা"), icon: Radio },
     { to: "/leaderboard", l: t("Leaderboard", "লিডারবোর্ড"), icon: Trophy },
-    { to: "/#help", l: t("Help", "সহায়তা"), icon: BookOpen },
+    { to: "/", hash: "help", l: t("Help", "সহায়তা"), icon: BookOpen },
     ...(isAdmin ? [{ to: "/admin", l: t("Admin", "অ্যাডমিন"), icon: ShieldCheck }, { to: "/admin-live-exams", l: t("Live Exam Manager", "লাইভ পরীক্ষা ম্যানেজার"), icon: Radio }, { to: "/admin-live-exams", hash: "answer-review", l: t("Answer Sheet Evaluation", "খাতা মূল্যায়ন"), icon: ClipboardList }] : []),
   ];
   const activeDesktopLink = desktopLinks.find(item => {
     if (item.to === "/subjects") return pathname.startsWith("/subjects");
     if (item.to === "/results") return pathname === "/results" || pathname === "/result";
     if (item.to === "/model-test-2027") return isModelTestActive;
-    return pathname === item.to;
+    return !("hash" in item) && pathname === item.to;
   });
   const initial = user?.email?.trim()?.charAt(0)?.toUpperCase() || "S";
   useEffect(() => {
     if (!accountOpen) return;
-    const getItems = () => Array.from(sheetRef.current?.querySelectorAll<HTMLElement>('a,button,[tabindex="0"]') ?? []);
+    const panel = window.matchMedia("(max-width: 767px)").matches ? sheetRef.current : accountRef.current;
+    const getItems = () => Array.from(panel?.querySelectorAll<HTMLElement>('a,button:not(:disabled),[tabindex="0"]') ?? []);
     getItems()[0]?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") { setAccountOpen(false); accountOpenerRef.current?.focus(); }
       if (event.key === "Tab") { const items=getItems(); if(!items.length)return; const first=items[0],last=items[items.length-1]; if(!first||!last)return; if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();} }
     };
     document.addEventListener("keydown",onKeyDown);
-    return () => document.removeEventListener("keydown",onKeyDown);
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.target instanceof Node && !panel?.contains(event.target) && !accountOpenerRef.current?.contains(event.target)) setAccountOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => { document.removeEventListener("keydown",onKeyDown); document.removeEventListener("pointerdown",onPointerDown); };
   }, [accountOpen]);
 
   return (<>
@@ -110,32 +139,32 @@ export function SiteHeader() {
         <div className="site-header-actions flex shrink-0 items-center gap-2">
           <button type="button" onClick={() => setLang(lang === "en" ? "bn" : "en")} className="site-language-toggle rounded-xl border border-border/70 bg-card/80 px-3 py-2 text-xs font-extrabold text-foreground shadow-sm" aria-label={lang === "en" ? "বাং — Change language" : "EN — ভাষা পরিবর্তন"}>{lang === "en" ? "বাং" : "EN"}</button>
           {user ? <div className="relative">
-            <button ref={accountTriggerRef} onClick={(event) => { accountOpenerRef.current = event.currentTarget; setAccountOpen(!accountOpen); }} aria-expanded={accountOpen} aria-label={t("Account menu", "অ্যাকাউন্ট মেনু")} className="site-account-trigger flex items-center gap-2 rounded-xl border border-border/70 bg-card p-1.5 pr-2.5 shadow-sm">
+            <button type="button" ref={accountTriggerRef} onClick={(event) => { setMobileMenuOpen(false); accountOpenerRef.current = event.currentTarget; setAccountOpen(!accountOpen); }} aria-expanded={accountOpen} aria-label={t("Account menu", "অ্যাকাউন্ট মেনু")} className="site-account-trigger flex items-center gap-2 rounded-xl border border-border/70 bg-card p-1.5 pr-2.5 shadow-sm">
               <span className="site-avatar grid h-9 w-9 place-items-center rounded-xl bg-hero text-xs font-extrabold text-white">{initial}</span><span className="site-account-name max-w-[108px] truncate text-xs font-bold text-foreground">{accountLabel(user.email).split("@")[0] || t("My account", "আমার অ্যাকাউন্ট")}</span><ChevronDown className={`h-3.5 w-3.5 text-muted-foreground transition ${accountOpen ? "rotate-180" : ""}`} />
             </button>
-            {accountOpen && <div className="site-account-dropdown absolute right-0 top-[calc(100%+10px)] z-50 w-60 rounded-2xl border border-border/80 bg-card p-2 shadow-[0_20px_60px_-20px_rgba(8,27,63,.3)]">
+            {accountOpen && <div ref={accountRef} className="site-account-dropdown absolute right-0 top-[calc(100%+10px)] z-50 w-60 rounded-2xl border border-border/80 bg-card p-2 shadow-[0_20px_60px_-20px_rgba(8,27,63,.3)]">
               <div className="border-b border-border/70 px-3 py-2.5"><p className="text-xs font-bold text-muted-foreground">{t("Signed in as", "লগইন করেছেন")}</p><p className="mt-1 truncate text-xs font-semibold text-foreground">{accountLabel(user.email)}</p></div>
               <Link to="/dashboard" onClick={() => setAccountOpen(false)} className="site-account-action"><UserRound />{t("My account", "আমার অ্যাকাউন্ট")}</Link>
               {isAdmin && <><Link to="/admin" onClick={() => setAccountOpen(false)} className="site-account-action"><ShieldCheck />{t("Admin panel", "অ্যাডমিন প্যানেল")}</Link><Link to="/admin-live-exams" hash="answer-review" onClick={() => setAccountOpen(false)} className="site-account-action"><ClipboardList />{t("Answer Sheet Evaluation", "খাতা মূল্যায়ন")}</Link></>}
               <button type="button" onClick={() => setLang(lang === "en" ? "bn" : "en")} className="site-account-action"><Languages />{t("Language", "ভাষা")}<span>{lang === "en" ? "EN | বাং" : "বাং | EN"}</span></button>
-              <button type="button" onClick={logout} className="site-account-action is-danger"><LogOut />{t("Logout", "লগআউট")}</button>
+              <button type="button" disabled={loggingOut} onClick={logout} className="site-account-action is-danger"><LogOut />{loggingOut ? t("Logging out…", "লগআউট হচ্ছে…") : t("Logout", "লগআউট")}</button>
             </div>}
           </div> : <Link to="/login" className="site-login-link hidden items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-extrabold text-primary-foreground sm:inline-flex"><LogIn className="h-3.5 w-3.5" />{t("Login", "লগইন")}</Link>}
-          <button type="button" className="mobile-overflow-trigger" aria-label={mobileMenuOpen ? t("Close navigation menu", "নেভিগেশন মেনু বন্ধ করুন") : t("Open navigation menu", "নেভিগেশন মেনু খুলুন")} aria-expanded={mobileMenuOpen} aria-controls="mobile-overflow-menu" onClick={() => setMobileMenuOpen(value => !value)}><span>{mobileMenuOpen ? <X size={20}/> : <Menu size={20}/>}</span></button>
-          {!user && <button ref={mobileAccountTriggerRef} type="button" onClick={(event) => { accountOpenerRef.current = event.currentTarget; setAccountOpen(true); }} aria-expanded={accountOpen} className="site-mobile-account-trigger" aria-label={t("Open account menu", "অ্যাকাউন্ট মেনু খুলুন")}><UserRound size={19}/></button>}
-          {user && <button ref={mobileAccountTriggerRef} type="button" onClick={(event) => { accountOpenerRef.current = event.currentTarget; setAccountOpen(true); }} aria-expanded={accountOpen} className="site-mobile-account-trigger" aria-label={t("Open account menu", "অ্যাকাউন্ট মেনু খুলুন")}><span>{initial}</span></button>}
+          <button ref={menuTriggerRef} type="button" className="mobile-overflow-trigger" aria-label={mobileMenuOpen ? t("Close navigation menu", "নেভিগেশন মেনু বন্ধ করুন") : t("Open navigation menu", "নেভিগেশন মেনু খুলুন")} aria-expanded={mobileMenuOpen} aria-controls="mobile-overflow-menu" onClick={() => { setAccountOpen(false); setMobileMenuOpen(value => !value); }}><span>{mobileMenuOpen ? <X size={20}/> : <Menu size={20}/>}</span></button>
+          {!user && <button ref={mobileAccountTriggerRef} type="button" onClick={(event) => { setMobileMenuOpen(false); accountOpenerRef.current = event.currentTarget; setAccountOpen(true); }} aria-expanded={accountOpen} className="site-mobile-account-trigger" aria-label={t("Open account menu", "অ্যাকাউন্ট মেনু খুলুন")}><UserRound size={19}/></button>}
+          {user && <button ref={mobileAccountTriggerRef} type="button" onClick={(event) => { setMobileMenuOpen(false); accountOpenerRef.current = event.currentTarget; setAccountOpen(true); }} aria-expanded={accountOpen} className="site-mobile-account-trigger" aria-label={t("Open account menu", "অ্যাকাউন্ট মেনু খুলুন")}><span>{initial}</span></button>}
         </div>
       </div>
 
     </header>
     {mobileMenuOpen && <>
       <button type="button" className="mobile-overflow-backdrop" aria-label={t("Close navigation menu", "নেভিগেশন মেনু বন্ধ করুন")} onClick={() => setMobileMenuOpen(false)} />
-      <nav id="mobile-overflow-menu" className="mobile-overflow-menu" aria-label={t("All navigation options", "সব নেভিগেশন অপশন")}>
+      <nav ref={menuRef} id="mobile-overflow-menu" className="mobile-overflow-menu" aria-label={t("All navigation options", "সব নেভিগেশন অপশন")}>
         <div className="mobile-overflow-heading">{t("Explore RAKIB EDUCATION", "RAKIB EDUCATION ঘুরে দেখো")}</div>
         {desktopLinks.map(x => <Link key={`mobile-${x.to}-${x.l}`} to={x.to} {...("hash" in x ? { hash: x.hash } : {})} search={"search" in x ? x.search : {}} aria-current={activeDesktopLink === x ? "page" : undefined} onClick={() => setMobileMenuOpen(false)} className={`mobile-overflow-link ${activeDesktopLink === x ? "is-active" : ""}`}><x.icon size={18}/><span>{x.l}</span><ArrowRight size={15} className="mobile-overflow-arrow"/></Link>)}
       </nav>
     </>}
-    {accountOpen && <div className="mobile-account-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) { setAccountOpen(false); accountOpenerRef.current?.focus(); } }}><section ref={sheetRef} className="mobile-account-sheet" role="dialog" aria-modal="true" aria-label={t("Account menu", "অ্যাকাউন্ট মেনু")}><div className="mobile-sheet-handle" /><div className="mobile-account-identity"><span className="site-avatar">{initial}</span><div><h2>{(user?.email?.endsWith("@phone.ssc-exam-success.com") ? accountLabel(user.email) : user?.email?.split("@")[0]) || t("Welcome", "স্বাগতম")}</h2><p>{accountLabel(user?.email) || t("Your SSC study space", "তোমার এসএসসি প্রস্তুতির জায়গা")}</p></div></div>{user ? <><Link to="/dashboard" onClick={() => setAccountOpen(false)}><UserRound />{t("My account", "আমার অ্যাকাউন্ট")}</Link>{isAdmin && <Link to="/admin" onClick={() => setAccountOpen(false)}><ShieldCheck />{t("Admin panel", "অ্যাডমিন প্যানেল")}</Link>}<button type="button" onClick={() => setLang(lang === "en" ? "bn" : "en")}><Languages />{t("Language", "ভাষা")}<span>{lang === "en" ? "EN | বাং" : "বাং | EN"}</span></button><button type="button" className="mobile-sheet-logout" onClick={logout}><LogOut />{t("Logout", "লগআউট")}</button></> : <><Link to="/login" onClick={() => setAccountOpen(false)}><LogIn />{t("Login", "লগইন")}</Link><Link to="/register" onClick={() => setAccountOpen(false)}><UserRound />{t("Create account", "অ্যাকাউন্ট তৈরি")}</Link><button type="button" onClick={() => setLang(lang === "en" ? "bn" : "en")}><Languages />{t("Language", "ভাষা")}<span>{lang === "en" ? "EN | বাং" : "বাং | EN"}</span></button></>}</section></div>}
+    {accountOpen && <div className="mobile-account-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) { setAccountOpen(false); accountOpenerRef.current?.focus(); } }}><section ref={sheetRef} className="mobile-account-sheet" role="dialog" aria-modal="true" aria-label={t("Account menu", "অ্যাকাউন্ট মেনু")}><div className="mobile-sheet-handle" /><div className="mobile-account-identity"><span className="site-avatar">{initial}</span><div><h2>{(user?.email?.endsWith("@phone.ssc-exam-success.com") ? accountLabel(user.email) : user?.email?.split("@")[0]) || t("Welcome", "স্বাগতম")}</h2><p>{accountLabel(user?.email) || t("Your SSC study space", "তোমার এসএসসি প্রস্তুতির জায়গা")}</p></div></div>{user ? <><Link to="/dashboard" onClick={() => setAccountOpen(false)}><UserRound />{t("My account", "আমার অ্যাকাউন্ট")}</Link>{isAdmin && <Link to="/admin" onClick={() => setAccountOpen(false)}><ShieldCheck />{t("Admin panel", "অ্যাডমিন প্যানেল")}</Link>}<button type="button" onClick={() => setLang(lang === "en" ? "bn" : "en")}><Languages />{t("Language", "ভাষা")}<span>{lang === "en" ? "EN | বাং" : "বাং | EN"}</span></button><button type="button" className="mobile-sheet-logout" disabled={loggingOut} onClick={logout}><LogOut />{loggingOut ? t("Logging out…", "লগআউট হচ্ছে…") : t("Logout", "লগআউট")}</button></> : <><Link to="/login" onClick={() => setAccountOpen(false)}><LogIn />{t("Login", "লগইন")}</Link><Link to="/register" onClick={() => setAccountOpen(false)}><UserRound />{t("Create account", "অ্যাকাউন্ট তৈরি")}</Link><button type="button" onClick={() => setLang(lang === "en" ? "bn" : "en")}><Languages />{t("Language", "ভাষা")}<span>{lang === "en" ? "EN | বাং" : "বাং | EN"}</span></button></>}</section></div>}
     {!hideMobileTabs && <nav className="mobile-bottom-nav" aria-label={t("Primary navigation", "প্রধান নেভিগেশন")}>
       <Link to="/model-test-2027" aria-current={isModelTestActive ? "page" : undefined} className={`mobile-bottom-nav-item ${isModelTestActive ? "is-active" : ""}`}><span className="mobile-bottom-nav-icon"><CalendarDays size={21}/></span><span>{t("Model Test", "মডেল টেস্ট")}</span></Link>
       <Link to="/subjects" search={{ s: undefined }} aria-current={isSubjectsActive ? "page" : undefined} className={`mobile-bottom-nav-item ${isSubjectsActive ? "is-active" : ""}`}><span className="mobile-bottom-nav-icon"><Library size={21}/></span><span>{t("Subjects", "বিষয়")}</span></Link>

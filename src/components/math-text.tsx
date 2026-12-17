@@ -129,3 +129,13 @@ export function MathText({ children, className = "", as = "span" }: { children: 
   if (html !== null) return <Tag className={"math-text " + className} dangerouslySetInnerHTML={{ __html: html }} />;
   return <Tag className={"math-text " + className}>{value}</Tag>;
 }
+
+/** Render the cloned print surface, without changing exam content or visibility. */
+export async function preparePrintMath(content: HTMLElement): Promise<void> {
+  const nodes = Array.from(content.querySelectorAll<HTMLElement>(".math-text"));
+  if (!nodes.some(node => !node.querySelector(".katex") && /[\\$^²³]|\d+\/\d+/.test(node.textContent ?? ""))) return;
+  const katex = await loadKatex();
+  for (const node of nodes) {
+    if (!node.querySelector(".katex")) node.innerHTML = renderMathHtml(node.textContent ?? "", katex);
+  }
+}

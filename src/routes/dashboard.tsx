@@ -1,3 +1,4 @@
+import { PrintButton } from "@/components/print-button";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -105,7 +106,8 @@ function Dashboard() {
     <div className="dashboard-page relative min-h-[85vh] overflow-hidden">
       <div className="dashboard-ambient dashboard-ambient-one" aria-hidden="true" />
       <div className="dashboard-ambient dashboard-ambient-two" aria-hidden="true" />
-      <div className="relative mx-auto w-full max-w-6xl px-4 pb-14 pt-7 sm:px-6 sm:pt-10">
+      <div id="dashboard-print-document" className="relative mx-auto w-full max-w-6xl px-4 pb-14 pt-7 sm:px-6 sm:pt-10">
+        <div className="mb-4 flex justify-end"><PrintButton targetId="dashboard-print-document" title={t("Student Progress Report", "শিক্ষার্থীর অগ্রগতি প্রতিবেদন")} disabled={isLoading || !!error} /></div>
         <section className="dashboard-hero mb-7 grid gap-7 p-6 text-white sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(260px,.72fr)] lg:items-center">
           <div className="relative z-10 min-w-0">
             <div className="dashboard-eyebrow mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[13px] font-bold uppercase tracking-[.12em] text-white/90">
