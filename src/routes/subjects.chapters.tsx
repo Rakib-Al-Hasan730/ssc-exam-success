@@ -37,7 +37,7 @@ function ChapterExplorer() {
         .order("chapter_no");
       if (chapterError) throw chapterError;
       const rows = chapters ?? [];
-      const [counts, attemptsResult, liveResult] = await Promise.all([
+      const [counts, attemptsResult, liveResult, routineResult] = await Promise.all([
         Promise.all(rows.map(ch =>
           supabase.from("mcq_questions").select("id", { count: "exact", head: true }).eq("chapter_id", ch.id)
         )),
@@ -47,10 +47,20 @@ function ChapterExplorer() {
         supabase.from("live_exam_attempts")
           .select("id, exam_id, details, submitted_at, started_at")
           .eq("user_id", user!.id).not("submitted_at", "is", null).order("started_at", { ascending: false }).limit(200),
+        supabase.from("routine_exam_attempts")
+          .select("id, routine_event_id, mcq_answers, submitted_at, status")
+          .eq("user_id", user!.id).in("status", ["submitted", "graded"]).order("submitted_at", { ascending: false }).limit(200),
       ]);
       const countError = counts.find(result => result.error)?.error;
-      if (countError || attemptsResult.error || liveResult.error) throw countError ?? attemptsResult.error ?? liveResult.error;
+      if (countError || attemptsResult.error || liveResult.error || routineResult.error) throw countError ?? attemptsResult.error ?? liveResult.error ?? routineResult.error;
       const attempts = attemptsResult.data ?? [];
+      const routineIds = [...new Set((routineResult.data ?? []).map(row => row.routine_event_id))];
+      const routineEventsResult = routineIds.length
+        ? await supabase.from("routine_events").select("id, subject").in("id", routineIds)
+        : { data: [], error: null };
+      if (routineEventsResult.error) throw routineEventsResult.error;
+      const routineSubjects = new Map((routineEventsResult.data ?? []).map(row => [row.id, row.subject]));
+      const relevantRoutine = (routineResult.data ?? []).filter(row => routineSubjects.get(row.routine_event_id) === s);
       const liveIds = [...new Set((liveResult.data ?? []).map(row => row.exam_id))];
       const liveExamsResult = liveIds.length
         ? await supabase.from("live_exams").select("id, subject").in("id", liveIds)
@@ -58,13 +68,22 @@ function ChapterExplorer() {
       if (liveExamsResult.error) throw liveExamsResult.error;
       const liveSubjects = new Map((liveExamsResult.data ?? []).map(row => [row.id, row.subject]));
       const relevantLive = (liveResult.data ?? []).filter(row => liveSubjects.get(row.exam_id) === s);
+      const routineQuestionIds = [...new Set(relevantRoutine.flatMap(attempt =>
+        attempt.mcq_answers && typeof attempt.mcq_answers === "object" && !Array.isArray(attempt.mcq_answers)
+          ? Object.keys(attempt.mcq_answers) : []
+      ))];
+      const routineKeysResult = routineQuestionIds.length
+        ? await supabase.from("mcq_answers").select("question_id, correct").in("question_id", routineQuestionIds)
+        : { data: [], error: null };
+      if (routineKeysResult.error) throw routineKeysResult.error;
+      const routineKeys = new Map((routineKeysResult.data ?? []).map(row => [row.question_id, row.correct]));
       const allDetails = [
         ...attempts.flatMap(attempt => Array.isArray(attempt.details) ? attempt.details : []),
         ...relevantLive.flatMap(attempt => Array.isArray(attempt.details) ? attempt.details : []),
       ] as Array<{ id?: unknown }>;
-      const questionIds = [...new Set(allDetails.map(item =>
+      const questionIds = [...new Set([...allDetails.map(item =>
         typeof item?.id === "string" ? item.id : null
-      ).filter((id): id is string => !!id))];
+      ).filter((id): id is string => !!id), ...routineQuestionIds])];
       const questionRows = questionIds.length
         ? await supabase.from("mcq_questions").select("id, chapter_id").in("id", questionIds)
         : { data: [], error: null };
@@ -98,6 +117,16 @@ function ChapterExplorer() {
           const chapterId = item.id ? questionChapter.get(item.id) : null;
           if (!chapterId || item.picked === null || item.picked === undefined) continue;
           add(chapterId, 1, Number(item.picked) === Number(item.correct) ? 1 : 0, attempt.submitted_at ?? attempt.started_at);
+        }
+      }
+      for (const attempt of relevantRoutine) {
+        const answers = attempt.mcq_answers && typeof attempt.mcq_answers === "object" && !Array.isArray(attempt.mcq_answers)
+          ? attempt.mcq_answers as Record<string, unknown> : {};
+        for (const [questionId, picked] of Object.entries(answers)) {
+          const chapterId = questionChapter.get(questionId);
+          const correct = routineKeys.get(questionId);
+          if (!chapterId || picked === null || picked === undefined || correct === undefined) continue;
+          add(chapterId, 1, Number(picked) === Number(correct) ? 1 : 0, attempt.submitted_at);
         }
       }
       return {
@@ -137,7 +166,7 @@ function ChapterExplorer() {
         {data && Object.keys(data.performance).length > 0 && <section className="rounded-3xl border border-indigo-100 bg-gradient-to-br from-white via-indigo-50/60 to-cyan-50/50 p-4 shadow-sm sm:p-6">
           <div className="flex items-start gap-3">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-indigo-100 text-indigo-700"><TrendingDown className="h-5 w-5"/></span>
-            <div><h2 className="font-display text-lg font-extrabold text-primary">{t("Your chapter performance", "অধ্যায়ভিত্তিক অগ্রগতি")}</h2><p className="mt-1 text-xs leading-5 text-muted-foreground">{t("Based on your saved practice and submitted live-exam answers. A chapter is flagged only after at least 5 answered questions.", "তোমার সংরক্ষিত অনুশীলন ও জমা দেওয়া লাইভ পরীক্ষার উত্তরের ভিত্তিতে। অন্তত ৫টি উত্তর না থাকলে কোনো অধ্যায়কে দুর্বল বলা হবে না।")}</p></div>
+            <div><h2 className="font-display text-lg font-extrabold text-primary">{t("Your chapter performance", "অধ্যায়ভিত্তিক অগ্রগতি")}</h2><p className="mt-1 text-xs leading-5 text-muted-foreground">{t("Based on your saved practice, submitted live-exam and routine Model Test answers. A chapter is flagged only after at least 5 answered questions.", "তোমার সংরক্ষিত অনুশীলন, জমা দেওয়া Live Exam ও Routine Model Test-এর উত্তরের ভিত্তিতে। অন্তত ৫টি উত্তর না থাকলে কোনো অধ্যায়কে দুর্বল বলা হবে না।")}</p></div>
           </div>
           <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {data.chapters.flatMap(ch => {
