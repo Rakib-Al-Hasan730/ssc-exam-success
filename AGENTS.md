@@ -28,3 +28,5 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Print exports clone only already-rendered, authorized content into an A4 preview; never fetch new answer keys or change exam visibility to create an export.
