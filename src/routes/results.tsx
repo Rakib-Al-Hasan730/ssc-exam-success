@@ -22,6 +22,10 @@ type ResultRow = {
   date: string; score: number | null; total: number; status: "graded" | "pending";
   href: string; live?: boolean;
 };
+type RoutineAttemptRow = { id:string; routine_event_id:string; status:string; total_score:number|string|null; submitted_at:string|null; created_at:string; };
+type RoutineEventRow = { id:string; subject:string|null; subject_bn:string|null; total_marks:number|string|null; stage:number|null; sequence_no:number|null; set_no:number|null; set_label:string|null; };
+type LiveExamRow = { id:string; title:string|null; subject:string|null; routine_event_id:string|null; };
+
 
 function ResultsCenter() {
   const { user } = useAuth();
@@ -32,7 +36,7 @@ function ResultsCenter() {
   const query = useQuery({
     queryKey: ["student-performance-center", user?.id],
     enabled: !!user?.id,
-    queryFn: async () => {
+    queryFn: async () => {\n      const db = supabase as any;
       const [practiceQ, liveQ, routineQ] = await Promise.all([
         supabase.from("exam_attempts")
           .select("id, subject, correct, total, created_at, attempt_type, chapter_id, duration_seconds")
@@ -50,7 +54,7 @@ function ResultsCenter() {
       if (liveQ.error) throw liveQ.error;
       if (routineQ.error) throw routineQ.error;
 
-      const eventIds = [...new Set((routineQ.data ?? []).map(row => row.routine_event_id))];
+      const routineAttempts = (routineQ.data ?? []) as RoutineAttemptRow[];\n      const eventIds = [...new Set(routineAttempts.map(row => row.routine_event_id))];
       const examIds = [...new Set((liveQ.data ?? []).map(row => row.exam_id))];
       const [eventsQ, examsQ] = await Promise.all([
         eventIds.length
@@ -93,7 +97,7 @@ function ResultsCenter() {
       });
       // A scheduled routine event can also have a linked live exam. Keep the routine
       // attempt as the model-test record and do not duplicate it in the live section.
-      const linkedRoutineIds = new Set((eventsQ.data ?? []).map(row => row.id));
+      const linkedRoutineIds = new Set(routineEvents.map(row => row.id));
       const filteredLive = liveRows.filter(row => {
         const source = (liveQ.data ?? []).find(item => item.id === row.id);
         const exam = source ? examMap.get(source.exam_id) : undefined;
