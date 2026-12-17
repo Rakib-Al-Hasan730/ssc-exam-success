@@ -48,7 +48,7 @@ function ChapterExplorer() {
           .select("id, exam_id, details, submitted_at, started_at")
           .eq("user_id", user!.id).not("submitted_at", "is", null).order("started_at", { ascending: false }).limit(200),
         supabase.from("routine_exam_attempts")
-          .select("id, routine_event_id, mcq_answers, submitted_at, status")
+          .select("id, routine_event_id, mcq_answers, submitted_at, graded_at, status")
           .eq("user_id", user!.id).in("status", ["submitted", "graded"]).order("submitted_at", { ascending: false }).limit(200),
       ]);
       const countError = counts.find(result => result.error)?.error;
@@ -126,7 +126,7 @@ function ChapterExplorer() {
           const chapterId = questionChapter.get(questionId);
           const correct = routineKeys.get(questionId);
           if (!chapterId || picked === null || picked === undefined || correct === undefined) continue;
-          add(chapterId, 1, Number(picked) === Number(correct) ? 1 : 0, attempt.submitted_at);
+          add(chapterId, 1, Number(picked) === Number(correct) ? 1 : 0, attempt.submitted_at ?? attempt.graded_at ?? "");
         }
       }
       return {
