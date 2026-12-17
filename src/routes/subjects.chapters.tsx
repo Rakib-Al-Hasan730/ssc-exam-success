@@ -37,6 +37,8 @@ function ChapterExplorer() {
         .order("chapter_no");
       if (chapterError) throw chapterError;
       const rows = chapters ?? [];
+      // routine tables are not yet represented in the generated client schema.
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const looseSupabase = supabase as any;
       const [counts, attemptsResult, liveResult, routineResult] = await Promise.all([
         Promise.all(rows.map(ch =>
@@ -55,15 +57,18 @@ function ChapterExplorer() {
       const countError = counts.find(result => result.error)?.error;
       if (countError || attemptsResult.error || liveResult.error || routineResult.error) throw countError ?? attemptsResult.error ?? liveResult.error ?? routineResult.error;
       const attempts = attemptsResult.data ?? [];
-      const routineRows: any[] = routineResult.data ?? [];
-      const routineIds: string[] = [...new Set(routineRows.map((row: any) => String(row.routine_event_id)))];
+      type RoutineAttempt = { routine_event_id: string; mcq_answers: Record<string, unknown> | null; submitted_at: string | null };
+      type RoutineEvent = { id: string; subject: string };
+      type RoutineAnswerKey = { question_id: string; correct: number };
+      const routineRows = (routineResult.data ?? []) as RoutineAttempt[];
+      const routineIds: string[] = [...new Set(routineRows.map(row => row.routine_event_id))];
       const routineEventsResult = routineIds.length
         ? await looseSupabase.from("routine_events").select("id, subject").in("id", routineIds)
         : { data: [], error: null };
       if (routineEventsResult.error) throw routineEventsResult.error;
-      const routineEvents: any[] = routineEventsResult.data ?? [];
-      const routineSubjects = new Map<string, string>(routineEvents.map((row: any) => [String(row.id), String(row.subject)]));
-      const relevantRoutine = routineRows.filter((row: any) => routineSubjects.get(String(row.routine_event_id)) === s);
+      const routineEvents = (routineEventsResult.data ?? []) as RoutineEvent[];
+      const routineSubjects = new Map<string, string>(routineEvents.map(row => [row.id, row.subject]));
+      const relevantRoutine = routineRows.filter(row => routineSubjects.get(row.routine_event_id) === s);
       const liveIds = [...new Set((liveResult.data ?? []).map(row => row.exam_id))];
       const liveExamsResult = liveIds.length
         ? await supabase.from("live_exams").select("id, subject").in("id", liveIds)
@@ -71,7 +76,7 @@ function ChapterExplorer() {
       if (liveExamsResult.error) throw liveExamsResult.error;
       const liveSubjects = new Map((liveExamsResult.data ?? []).map(row => [row.id, row.subject]));
       const relevantLive = (liveResult.data ?? []).filter(row => liveSubjects.get(row.exam_id) === s);
-      const routineQuestionIds: string[] = [...new Set(relevantRoutine.flatMap((attempt: any) =>
+      const routineQuestionIds: string[] = [...new Set(relevantRoutine.flatMap(attempt =>
         attempt.mcq_answers && typeof attempt.mcq_answers === "object" && !Array.isArray(attempt.mcq_answers)
           ? Object.keys(attempt.mcq_answers) : []
       ))];
@@ -79,8 +84,8 @@ function ChapterExplorer() {
         ? await supabase.from("mcq_answers").select("question_id, correct").in("question_id", routineQuestionIds)
         : { data: [], error: null };
       if (routineKeysResult.error) throw routineKeysResult.error;
-      const routineKeyRows: any[] = routineKeysResult.data ?? [];
-      const routineKeys = new Map<string, number>(routineKeyRows.map((row: any) => [String(row.question_id), Number(row.correct)]));
+      const routineKeyRows = (routineKeysResult.data ?? []) as RoutineAnswerKey[];
+      const routineKeys = new Map<string, number>(routineKeyRows.map(row => [row.question_id, row.correct]));
       const allDetails = [
         ...attempts.flatMap(attempt => Array.isArray(attempt.details) ? attempt.details : []),
         ...relevantLive.flatMap(attempt => Array.isArray(attempt.details) ? attempt.details : []),
@@ -123,7 +128,7 @@ function ChapterExplorer() {
           add(chapterId, 1, Number(item.picked) === Number(item.correct) ? 1 : 0, attempt.submitted_at ?? attempt.started_at);
         }
       }
-      for (const attempt of relevantRoutine as any[]) {
+      for (const attempt of relevantRoutine) {
         const answers = attempt.mcq_answers && typeof attempt.mcq_answers === "object" && !Array.isArray(attempt.mcq_answers)
           ? attempt.mcq_answers as Record<string, unknown> : {};
         for (const [questionId, picked] of Object.entries(answers)) {
