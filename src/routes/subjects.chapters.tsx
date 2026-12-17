@@ -94,7 +94,7 @@ function ChapterExplorer() {
         typeof item?.id === "string" ? item.id : null
       ).filter((id): id is string => !!id), ...routineQuestionIds])];
       const questionRows = questionIds.length
-        ? await supabase.from("mcq_questions").select("id, chapter_id, topic").in("id", questionIds)
+        ? await (supabase as any).from("mcq_questions").select("id, chapter_id, topic").in("id", questionIds)
         : { data: [], error: null };
       if (questionRows.error) throw questionRows.error;
       const questionChapter = new Map((questionRows.data ?? []).filter(row => row.chapter_id).map(row => [row.id, row.chapter_id]));
