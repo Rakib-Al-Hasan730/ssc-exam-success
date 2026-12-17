@@ -94,11 +94,14 @@ function ChapterExplorer() {
         typeof item?.id === "string" ? item.id : null
       ).filter((id): id is string => !!id), ...routineQuestionIds])];
       const questionRows = questionIds.length
-        ? await supabase.from("mcq_questions").select("id, chapter_id").in("id", questionIds)
+        ? await supabase.from("mcq_questions").select("id, chapter_id, topic").in("id", questionIds)
         : { data: [], error: null };
       if (questionRows.error) throw questionRows.error;
       const questionChapter = new Map((questionRows.data ?? []).filter(row => row.chapter_id).map(row => [row.id, row.chapter_id]));
+      const questionTopic = new Map((questionRows.data ?? []).filter(row => typeof row.topic === "string" && row.topic.trim()).map(row => [row.id, row.topic.trim()]));
       const stats = new Map<string, { attempted: number; correct: number; lastAttempt: string | null }>();
+      const topicStats = new Map<string, { attempted: number; correct: number }>();
+      const addTopic = (questionId: string, isCorrect: boolean) => { const topic = questionTopic.get(questionId); if (!topic) return; const current = topicStats.get(topic) ?? { attempted: 0, correct: 0 }; current.attempted += 1; current.correct += isCorrect ? 1 : 0; topicStats.set(topic, current); };
       const add = (chapterId: string, attempted: number, correct: number, date: string) => {
         const current = stats.get(chapterId) ?? { attempted: 0, correct: 0, lastAttempt: null };
         current.attempted += attempted;
@@ -114,6 +117,7 @@ function ChapterExplorer() {
           if (!chapterId || item.picked === null || item.picked === undefined) continue;
           mapped += 1;
           add(chapterId, 1, Number(item.picked) === Number(item.correct) ? 1 : 0, attempt.created_at);
+          addTopic(item.id!, Number(item.picked) === Number(item.correct));
         }
         if (!mapped && attempt.chapter_id && Number(attempt.total) > 0) {
           const attempted = Math.max(0, Number(attempt.total) - Number(attempt.unanswered ?? 0));
@@ -126,6 +130,7 @@ function ChapterExplorer() {
           const chapterId = item.id ? questionChapter.get(item.id) : null;
           if (!chapterId || item.picked === null || item.picked === undefined) continue;
           add(chapterId, 1, Number(item.picked) === Number(item.correct) ? 1 : 0, attempt.submitted_at ?? attempt.started_at);
+          addTopic(item.id!, Number(item.picked) === Number(item.correct));
         }
       }
       for (const attempt of relevantRoutine) {
@@ -136,12 +141,14 @@ function ChapterExplorer() {
           const correct = routineKeys.get(questionId);
           if (!chapterId || picked === null || picked === undefined || correct === undefined) continue;
           add(chapterId, 1, Number(picked) === Number(correct) ? 1 : 0, attempt.submitted_at ?? "");
+          addTopic(questionId, Number(picked) === Number(correct));
         }
       }
       return {
         chapters: rows,
         counts: Object.fromEntries(rows.map((ch, i) => [ch.id, counts[i]?.count ?? 0])),
         performance: Object.fromEntries(stats),
+        topicPerformance: Object.fromEntries(topicStats),
       };
     },
   });
@@ -192,6 +199,10 @@ function ChapterExplorer() {
               </div>;
             })}
           </div>
+        </section>}
+        {data && Object.keys(data.topicPerformance).length > 0 && <section className="rounded-3xl border border-cyan-100 bg-gradient-to-br from-white via-cyan-50/50 to-indigo-50/40 p-4 shadow-sm sm:p-6">
+          <div className="flex items-start gap-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-cyan-100 text-cyan-800"><Target className="h-5 w-5"/></span><div><h2 className="font-display text-lg font-extrabold text-primary">{t("Topic-wise performance", "টপিকভিত্তিক অগ্রগতি")}</h2><p className="mt-1 text-xs leading-5 text-muted-foreground">{t("Only topics explicitly assigned by an admin are shown. A topic is flagged after at least 5 answered questions; untagged questions are excluded.", "শুধু Admin-এর নির্ধারিত টপিক দেখানো হয়। অন্তত ৫টি উত্তর হলে টপিকের অবস্থা নির্ধারণ করা হয়; টপিকবিহীন প্রশ্ন বাদ থাকে।")}</p></div></div>
+          <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{Object.entries(data.topicPerformance).sort((a,b)=>b[1].attempted-a[1].attempted).map(([topic,stat])=>{const accuracy=Math.round(stat.correct/stat.attempted*100);const enough=stat.attempted>=5;const status=!enough?t("Need more data","আরও তথ্য প্রয়োজন"):accuracy<50?t("Priority revision","অগ্রাধিকার দিয়ে পড়তে হবে"):accuracy<70?t("Needs revision","পুনরাবৃত্তি প্রয়োজন"):t("On track","ভালো অগ্রগতি");return <div key={topic} className="rounded-2xl border border-white bg-white/85 p-3.5"><div className="flex items-start justify-between gap-2"><p className="min-w-0 text-sm font-bold text-primary">{topic}</p>{enough&&accuracy<50?<AlertCircle className="h-4 w-4 shrink-0 text-rose-600"/>:null}</div><p className="mt-1 text-[11px] text-muted-foreground">{displayNumber(stat.attempted)} {t("answered","টি উত্তর")} · {displayNumber(accuracy)}% {t("accuracy","সঠিক")}</p><div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-indigo-500" style={{width:accuracy+"%"}}/></div><p className="mt-2 text-[11px] font-bold text-muted-foreground">{status}</p></div>})}</div>
         </section>}
         <section>
           <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
