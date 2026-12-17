@@ -108,8 +108,9 @@ function ResultsCenter() {
   const inPeriod = rows.filter(row => !cutoff || new Date(row.date).getTime() >= cutoff);
   const visible = inPeriod.filter(row => kind === "all" || row.kind === kind);
   const completed = inPeriod.filter(row => row.status === "graded" && row.score !== null && row.total > 0);
-  const average = completed.length ? Math.round(completed.reduce((sum,row) => sum + (row.score! / row.total) * 100, 0) / completed.length) : null;
-  const best = completed.length ? Math.max(...completed.map(row => Math.round((row.score! / row.total) * 100))) : null;
+  const analysisRows = completed.filter(row => kind === "all" || row.kind === kind);
+  const average = analysisRows.length ? Math.round(analysisRows.reduce((sum,row) => sum + (row.score! / row.total) * 100, 0) / analysisRows.length) : null;
+  const best = analysisRows.length ? Math.max(...analysisRows.map(row => Math.round((row.score! / row.total) * 100))) : null;
   const count = (k: Exclude<ExamKind,"all">) => inPeriod.filter(row => row.kind === k).length;
   const number = (n: number) => new Intl.NumberFormat(lang === "bn" ? "bn-BD" : "en-US").format(n);
   const fmtDate = (date: string) => new Date(date).toLocaleDateString(lang === "bn" ? "bn-BD" : "en-US", { day: "numeric", month: "short", year: "numeric" });
