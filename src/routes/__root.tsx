@@ -129,23 +129,32 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  const { lang } = useLang();
-  useEffect(() => {
-    document.documentElement.lang = lang === "bn" ? "bn" : "en";
-  }, [lang]);
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <LangProvider>
-      <AuthProvider>
-        <a className="skip-to-content" href="#main-content">{lang === "bn" ? "মূল কনটেন্টে যাও" : "Skip to main content"}</a>
-        <SiteHeader />
-        <main id="main-content" tabIndex={-1} className="min-h-[70vh] outline-none"><Outlet /></main>
-        <SiteFooter />
-        <Toaster />
-        <DebugErrorReporter />
-      </AuthProvider>
+        <AuthProvider>
+          <RootContent />
+          <SiteFooter />
+          <Toaster />
+          <DebugErrorReporter />
+        </AuthProvider>
       </LangProvider>
     </QueryClientProvider>
+  );
+}
+
+function RootContent() {
+  const { lang } = useLang();
+  useEffect(() => {
+    document.documentElement.lang = lang === "bn" ? "bn" : "en";
+  }, [lang]);
+
+  return (
+    <>
+      <a className="skip-to-content" href="#main-content">{lang === "bn" ? "মূল কনটেন্টে যাও" : "Skip to main content"}</a>
+      <SiteHeader />
+      <main id="main-content" tabIndex={-1} className="min-h-[70vh] outline-none"><Outlet /></main>
+    </>
   );
 }
