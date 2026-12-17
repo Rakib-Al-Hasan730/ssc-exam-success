@@ -37,22 +37,34 @@ function ChapterExplorer() {
         .order("chapter_no");
       if (chapterError) throw chapterError;
       const rows = chapters ?? [];
-      const [counts, attemptsResult] = await Promise.all([
+      const [counts, attemptsResult, liveResult] = await Promise.all([
         Promise.all(rows.map(ch =>
           supabase.from("mcq_questions").select("id", { count: "exact", head: true }).eq("chapter_id", ch.id)
         )),
         supabase.from("exam_attempts")
           .select("id, chapter_id, details, correct, incorrect, unanswered, total, created_at")
           .eq("user_id", user!.id).eq("subject", s).order("created_at", { ascending: false }).limit(200),
+        supabase.from("live_exam_attempts")
+          .select("id, exam_id, details, submitted_at, started_at")
+          .eq("user_id", user!.id).not("submitted_at", "is", null).order("started_at", { ascending: false }).limit(200),
       ]);
       const countError = counts.find(result => result.error)?.error;
-      if (countError || attemptsResult.error) throw countError ?? attemptsResult.error;
+      if (countError || attemptsResult.error || liveResult.error) throw countError ?? attemptsResult.error ?? liveResult.error;
       const attempts = attemptsResult.data ?? [];
-      const questionIds = [...new Set(attempts.flatMap(attempt =>
-        Array.isArray(attempt.details) ? attempt.details.map((item: { id?: unknown }) =>
-          typeof item?.id === "string" ? item.id : null
-        ).filter((id): id is string => !!id) : []
-      ))];
+      const liveIds = [...new Set((liveResult.data ?? []).map(row => row.exam_id))];
+      const liveExamsResult = liveIds.length
+        ? await supabase.from("live_exams").select("id, subject").in("id", liveIds)
+        : { data: [], error: null };
+      if (liveExamsResult.error) throw liveExamsResult.error;
+      const liveSubjects = new Map((liveExamsResult.data ?? []).map(row => [row.id, row.subject]));
+      const relevantLive = (liveResult.data ?? []).filter(row => liveSubjects.get(row.exam_id) === s);
+      const allDetails = [
+        ...attempts.flatMap(attempt => Array.isArray(attempt.details) ? attempt.details : []),
+        ...relevantLive.flatMap(attempt => Array.isArray(attempt.details) ? attempt.details : []),
+      ] as Array<{ id?: unknown }>;
+      const questionIds = [...new Set(allDetails.map(item =>
+        typeof item?.id === "string" ? item.id : null
+      ).filter((id): id is string => !!id))];
       const questionRows = questionIds.length
         ? await supabase.from("mcq_questions").select("id, chapter_id").in("id", questionIds)
         : { data: [], error: null };
@@ -78,6 +90,14 @@ function ChapterExplorer() {
         if (!mapped && attempt.chapter_id && Number(attempt.total) > 0) {
           const attempted = Math.max(0, Number(attempt.total) - Number(attempt.unanswered ?? 0));
           add(attempt.chapter_id, attempted, Math.min(attempted, Number(attempt.correct ?? 0)), attempt.created_at);
+        }
+      }
+      for (const attempt of relevantLive) {
+        const details = Array.isArray(attempt.details) ? attempt.details : [];
+        for (const item of details as Array<{ id?: string; picked?: number | null; correct?: number }>) {
+          const chapterId = item.id ? questionChapter.get(item.id) : null;
+          if (!chapterId || item.picked === null || item.picked === undefined) continue;
+          add(chapterId, 1, Number(item.picked) === Number(item.correct) ? 1 : 0, attempt.submitted_at ?? attempt.started_at);
         }
       }
       return {
