@@ -41,3 +41,16 @@ The current `/result` route is an individual attempt review page. The current `/
 - Do not infer missing scores, chapter mappings, or ranks.
 - Keep individual answer review at `/result`.
 - Any schema change must have a reviewed migration, RLS policy review, and verification query.
+
+
+## Progress snapshot — 2026-12-17
+- Working branch: `feature/student-performance-center`.
+- Draft PR: #13, based on the current production branch `fix/sq-upload-preview-and-selection`.
+- Current implementation commit: `4a4f903adb6e751f0729f7fc8de30fc2aeeaae5b`.
+- Added `/results` as the Student Performance Center and routed desktop, mobile, and footer Results navigation to it.
+- Added Model Test, Practice Exam, and Live Exam categories; overall summary cards; graded-only averages; category-scoped subject averages and score trend; exam history; date/category filters; pending written-evaluation labels.
+- Preserved `/dashboard` and the existing individual `/result` route.
+- Verified database RLS policies: students can read only their own practice, live, and routine attempts; routine event metadata is readable when published.
+- GitHub Actions build, route generation, TypeScript, lint, and unit tests all pass for the current commit.
+- Vercel preview deployment is READY. Preview URL: `https://rakibeducation-h880jxql1-rakibul-730.vercel.app`.
+- Not production-deployed. Remaining before merge: authenticated student-path QA, individual routine-attempt detail view, ranking design/data rules, and the rest of Step 2/3 features.
