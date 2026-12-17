@@ -75,3 +75,13 @@ The current `/result` route is an individual attempt review page. The current `/
 - Latest application commit: `3f291664f29cf87c65311e80c9e8df681ab5fe57`.
 - The application source commit `a9e5bee924f1245ec3be60d9158bbc010c12b198` passed build, route generation, typecheck, lint, and unit tests. The later live-result publication guard and leaderboard shortcut are queued for their own final CI/preview verification.
 - Production remains unchanged; only the feature branch and Vercel preview are updated.
+
+
+## Progress snapshot — 2026-12-17 (latest)
+- Results Center now supports CSV export of the currently filtered records, including pending status and score fields only when available.
+- Added milestone badges based on the student's own graded-attempt count, a personal-best card for the selected period, and a study-focus suggestion based on the lowest average among tested subjects.
+- Subject chapter explorer now computes chapter-level accuracy from the authenticated student's saved practice answers and submitted live-exam answer details, joined to question chapter metadata.
+- Chapter diagnosis uses a minimum of five answered questions before showing a priority/revision label. Lower sample sizes are shown as needing more practice data.
+- Topic-level diagnosis is not yet available: the question schema does not currently have reliable topic metadata. Do not infer topic labels from question text. Next implementation step is an admin-managed topic field, bulk-import support, and reviewed migration.
+- CI run 50003009253 passed build, route generation, TypeScript, lint, and unit tests after chapter analytics type fixes. The newest run 50003068245 is currently completing its final post-job cleanup; build, typecheck, lint, and unit tests all report success.
+- No production deployment has been made. Authenticated browser QA, full topic metadata workflow, admin analytics, and final production verification remain open.
