@@ -28,6 +28,7 @@ function parseMcq(source:string):MCQ[] {
   const block=lines.slice(start,starts[i+1]??lines.length);const first=block[0]?.match(/^\s*(?:Q(?:uestion)?\s*)?\d+\s*[.)।:-]\s*(.*)$/i);
   const q=[first?.[1]??""];const opts=new Map<string,string>();let answer="";let explanation="";let topic="";let explaining=false;let reading=false;
   for(const raw of block.slice(1)){const line=raw.trim();if(!line)continue;
+   const topicLine=line.match(/^(?:topic|টপিক)\s*[:：-]\s*(.*)$/i);if(topicLine){topic=(topicLine[1]??"").trim();continue;}
    const a=line.match(/^(?:answer|ans|correct(?:\s+answer)?|সঠিক\s*উত্তর|উত্তর)\s*[:：-]?\s*([A-Fকখগঘঙচ1-6])\s*$/i);if(a){answer=(a[1]??"").toUpperCase();explaining=false;continue;}
    const explanationLine=line.match(/^(?:explanation|ব্যাখ্যা)\s*[:：-]\s*(.*)$/i);if(explanationLine){explanation=explanationLine[1]??"";explaining=true;reading=false;continue;}
    const o=line.match(/^([A-Fকখগঘঙচ])\s*[).:：-]\s*(.+)$/i);if(o){reading=true;explaining=false;opts.set((o[1]??"").toUpperCase(),(o[2]??"").trim());}
