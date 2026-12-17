@@ -39,7 +39,7 @@ function Subjects() {
         Promise.all(chapterRows.map(ch =>
           supabase.from("mcq_questions").select("id", { count: "exact", head: true }).eq("chapter_id", ch.id)
         )),
-        supabase.from("live_exams").select("id, title, subject, duration_minutes, starts_at, ends_at, negative_mark").eq("subject", sel).eq("status", "published").order("starts_at"),
+        supabase.from("live_exams").select("id, title, subject, duration_minutes, starts_at, ends_at, negative_mark, show_result").eq("subject", sel).eq("status", "published").order("starts_at"),
         supabase.from("live_exam_attempts").select("id, exam_id, submitted_at, score").eq("user_id", user!.id),
       ]);
       const questionCountError = questionCounts.find(result => result.error)?.error;
@@ -122,7 +122,7 @@ function Subjects() {
                 <h3 className="mt-4 font-display text-lg font-bold text-primary">{ex.title}</h3>
                 <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground"><span className="inline-flex items-center gap-1.5"><CalendarClock className="h-3.5 w-3.5"/>{new Date(ex.starts_at).toLocaleString(lang === "bn" ? "bn-BD" : "en-US")}</span><span>Negative marking: {ex.negative_mark}</span></div>
               </div>
-              {attempt?.submitted_at ? <Link to="/result" search={{ id: attempt.id, live: true, timed: false }} className={btnLight + " w-full"}>View result · {Number(attempt.score)} marks <ChevronRight className="h-4 w-4"/></Link> : active ? <Link to="/exam/mcq" search={{ s: sel, chapter: undefined, set: undefined, exam: ex.id, mode: "practice", routine: undefined, religionTrack: undefined }} className={btn + " w-full"}><Radio className="h-4 w-4"/>{attempt ? "Resume exam" : "Join live exam"} <ChevronRight className="h-4 w-4"/></Link> : <div className="rounded-xl bg-muted/70 px-4 py-3 text-center text-xs font-medium text-muted-foreground">{attempt ? "তোমার পরীক্ষা শুরু হয়েছে; Resume করে চালিয়ে যাও" : "পরীক্ষা শুরু হলে Join করতে পারবে"}</div>}
+              {attempt?.submitted_at ? (ex.show_result ? <Link to="/result" search={{ id: attempt.id, live: true, timed: false }} className={btnLight + " w-full"}>View result · {Number(attempt.score)} marks <ChevronRight className="h-4 w-4"/></Link> : <div className="rounded-xl bg-muted/70 px-4 py-3 text-center text-xs font-medium text-muted-foreground">পরীক্ষা জমা হয়েছে · ফলাফল প্রকাশের অপেক্ষায়</div>) : active ? <Link to="/exam/mcq" search={{ s: sel, chapter: undefined, set: undefined, exam: ex.id, mode: "practice", routine: undefined, religionTrack: undefined }} className={btn + " w-full"}><Radio className="h-4 w-4"/>{attempt ? "Resume exam" : "Join live exam"} <ChevronRight className="h-4 w-4"/></Link> : <div className="rounded-xl bg-muted/70 px-4 py-3 text-center text-xs font-medium text-muted-foreground">{attempt ? "তোমার পরীক্ষা শুরু হয়েছে; Resume করে চালিয়ে যাও" : "পরীক্ষা শুরু হলে Join করতে পারবে"}</div>}
             </article>;
           })}</div> : <div role="status" className={card + " py-10 text-center"}><span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-secondary text-primary"><CalendarClock className="h-6 w-6"/></span><p className="mt-3 font-semibold text-primary">এই Subject-এর জন্য বর্তমানে কোনো Scheduled Live Exam নেই।</p><p className="mt-1 text-xs text-muted-foreground">নতুন পরীক্ষা প্রকাশিত হলে এখানে দেখা যাবে।</p></div>}
         </section>

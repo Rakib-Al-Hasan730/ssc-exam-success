@@ -59,7 +59,7 @@ export function SiteHeader() {
   const isExamsActive = pathname === "/exams";
   const isModelTestActive = pathname === "/model-test-2027" || pathname.startsWith("/model-test-event/") || pathname.startsWith("/model-test-exam/");
   const isLiveActive = pathname === "/live-exams";
-  const isProgressActive = pathname === "/dashboard" || pathname === "/result";
+  const isProgressActive = pathname === "/results" || pathname === "/dashboard" || pathname === "/result";
   const nav = useNavigate();
   const qc = useQueryClient();
   const logout = async () => { await qc.cancelQueries(); qc.clear(); await supabase.auth.signOut(); setAccountOpen(false); nav({ to: "/login", replace: true }); };
@@ -67,7 +67,7 @@ export function SiteHeader() {
     { to: "/model-test-2027", l: t("Routine Model Test", "রুটিন মডেল টেস্ট"), icon: CalendarDays },
     { to: "/subjects", l: t("Subjects", "বিষয়সমূহ"), search: { s: undefined }, icon: Library },
     { to: "/exams", l: t("Practice", "অনুশীলন"), icon: ClipboardList },
-    { to: "/dashboard", l: t("Results", "ফলাফল"), icon: BarChart3 },
+    { to: "/results", l: t("Results", "ফলাফল"), icon: BarChart3 },
     { to: "/", l: t("Home", "হোম"), icon: Home },
   ] as const;
   // These shortcuts intentionally lead to existing, working destinations.
@@ -80,7 +80,7 @@ export function SiteHeader() {
   ];
   const activeDesktopLink = desktopLinks.find(item => {
     if (item.to === "/subjects") return pathname.startsWith("/subjects");
-    if (item.to === "/dashboard") return pathname === "/dashboard" || pathname === "/result";
+    if (item.to === "/results") return pathname === "/results" || pathname === "/result";
     if (item.to === "/model-test-2027") return isModelTestActive;
     return pathname === item.to;
   });
@@ -141,7 +141,7 @@ export function SiteHeader() {
       <Link to="/subjects" search={{ s: undefined }} aria-current={isSubjectsActive ? "page" : undefined} className={`mobile-bottom-nav-item ${isSubjectsActive ? "is-active" : ""}`}><span className="mobile-bottom-nav-icon"><Library size={21}/></span><span>{t("Subjects", "বিষয়")}</span></Link>
       <Link to="/exams" aria-current={isExamsActive ? "page" : undefined} className={`mobile-bottom-nav-item ${isExamsActive ? "is-active" : ""}`}><span className="mobile-bottom-nav-icon"><ClipboardList size={21}/></span><span>{t("Practice", "অনুশীলন")}</span></Link>
       <Link to="/live-exams" aria-current={isLiveActive ? "page" : undefined} className={`mobile-bottom-nav-item ${isLiveActive ? "is-active" : ""}`}><span className="mobile-bottom-nav-icon"><Radio size={21}/></span><span>{t("Live Exam", "লাইভ")}</span></Link>
-      <Link to="/dashboard" aria-current={isProgressActive ? "page" : undefined} className={`mobile-bottom-nav-item ${isProgressActive ? "is-active" : ""}`}><span className="mobile-bottom-nav-icon"><BarChart3 size={21}/></span><span>{t("Results", "ফলাফল")}</span></Link>
+      <Link to="/results" aria-current={isProgressActive ? "page" : undefined} className={`mobile-bottom-nav-item ${isProgressActive ? "is-active" : ""}`}><span className="mobile-bottom-nav-icon"><BarChart3 size={21}/></span><span>{t("Results", "ফলাফল")}</span></Link>
     </nav>}
     {showBackToTop && <button type="button" className="site-back-to-top" onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })} aria-label={t("Back to top", "উপরে ফিরে যাও")}><ArrowUp className="h-4 w-4" /><span>{t("Top", "উপরে")}</span></button>}
   </>);
@@ -156,7 +156,7 @@ export function SiteFooter() {
         <p className="mt-4 max-w-sm text-sm leading-6 text-muted-foreground">{t("Learn with purpose. Practice with confidence. Make every exam count.", "লক্ষ্য নিয়ে শেখো, আত্মবিশ্বাসের সঙ্গে অনুশীলন করো, প্রতিটি পরীক্ষায় এগিয়ে যাও।")}</p>
         <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-emerald-500/15 bg-emerald-500/5 px-3 py-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />{t("Made for SSC learners", "এসএসসি শিক্ষার্থীদের জন্য")}</div>
       </div>
-      <div><h2 className="text-xs font-extrabold uppercase tracking-[.16em] text-foreground">{t("Explore", "এক্সপ্লোর")}</h2><div className="footer-link-list mt-4 grid gap-3 text-sm font-medium text-muted-foreground"><Link to="/">{t("Home", "হোম")}</Link><Link to="/subjects" search={{ s: undefined }}>{t("Subjects & Chapters", "বিষয় ও অধ্যায়")}</Link><Link to="/exams">{t("Examinations", "পরীক্ষাসমূহ")}</Link><Link to="/dashboard">{t("Results & Progress", "ফলাফল ও অগ্রগতি")}</Link><Link to="/login">{t("Student Login", "শিক্ষার্থী লগইন")}</Link></div></div>
+      <div><h2 className="text-xs font-extrabold uppercase tracking-[.16em] text-foreground">{t("Explore", "এক্সপ্লোর")}</h2><div className="footer-link-list mt-4 grid gap-3 text-sm font-medium text-muted-foreground"><Link to="/">{t("Home", "হোম")}</Link><Link to="/subjects" search={{ s: undefined }}>{t("Subjects & Chapters", "বিষয় ও অধ্যায়")}</Link><Link to="/exams">{t("Examinations", "পরীক্ষাসমূহ")}</Link><Link to="/results">{t("Results & Progress", "ফলাফল ও অগ্রগতি")}</Link><Link to="/login">{t("Student Login", "শিক্ষার্থী লগইন")}</Link></div></div>
       <div><h2 className="text-xs font-extrabold uppercase tracking-[.16em] text-foreground">{t("Your next step", "পরবর্তী ধাপ")}</h2><p className="mt-4 text-sm leading-6 text-muted-foreground">{t("Build a daily practice habit and track your progress as you prepare for the SSC exam.", "এসএসসি পরীক্ষার প্রস্তুতিতে প্রতিদিন অনুশীলন করো এবং নিজের অগ্রগতি দেখো।")}</p><Link to="/subjects" search={{ s: undefined }} className="mt-4 inline-flex items-center gap-2 text-xs font-extrabold text-primary transition hover:gap-3">{t("Start learning", "শেখা শুরু করো")}<ArrowRight className="h-3.5 w-3.5" /></Link></div>
     </div>
     <div className="border-t border-border/70"><div className="page-container flex flex-col items-center justify-between gap-2 py-4 text-center text-xs text-muted-foreground sm:flex-row sm:text-left"><span>© {new Date().getFullYear()} RAKIB’S EDUCATION. {t("All rights reserved.", "সর্বস্বত্ব সংরক্ষিত।")}</span><span>{t("Made for focused learning.", "মনোযোগী শিক্ষার্থীদের জন্য তৈরি।")}</span></div></div>
