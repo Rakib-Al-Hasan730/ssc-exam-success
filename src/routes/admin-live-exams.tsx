@@ -572,7 +572,6 @@ function AdminLiveExams() {
                 ? Number(row.event.short_marks) / Math.max(1, Number(row.event?.short_attempt ?? row.shorts.length)) : 2);
             const jumpTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
             return <article id={"admin-review-print-" + row.id} key={row.id} className="space-y-4">
-            return <article key={row.id} className="space-y-4">
               <div className="sticky top-2 z-30 rounded-2xl border border-primary/25 bg-card/95 p-3 shadow-lg backdrop-blur">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="min-w-0">
@@ -587,7 +586,6 @@ function AdminLiveExams() {
                   </div>
                 </div>
                 <div className="review-question-shortcuts mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
                   {row.mcqs.map((q: any, index: number) => <button key={q.id} type="button" onClick={() => jumpTo("review-mcq-" + q.id)} className="shrink-0 rounded-full border border-indigo-300 bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-800">MCQ {index + 1}</button>)}
                   {row.cqs.map((q: any, index: number) => <button key={q.id} type="button" onClick={() => jumpTo("review-cq-" + q.id)} className="shrink-0 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-bold">CQ {index + 1}</button>)}
                   {row.shorts.map((q: any, index: number) => <button key={q.id} type="button" onClick={() => jumpTo("review-sq-" + q.id)} className="shrink-0 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-bold">SQ {index + 1}</button>)}
