@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Award, BookOpen, CheckCircle2, Clock3, GraduationCap, Medal, Sparkles, Trophy } from "lucide-react";
+import { ArrowLeft, Award, BookOpen, CheckCircle2, Clock3, GraduationCap, Sparkles, Trophy } from "lucide-react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { RequireAuth, useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
