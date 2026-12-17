@@ -1,7 +1,7 @@
 import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Atom, BookOpen, BookText, Calculator, ChevronRight, FlaskConical, Languages, Monitor, Search, Target, Dna, Ruler } from "lucide-react";
+import { ArrowLeft, Atom, BookOpen, BookText, Calculator, ChevronRight, FlaskConical, Languages, Monitor, Search, Target, Dna, Ruler, TrendingDown, AlertCircle } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { subjectName, subjects } from "@/lib/data";
 import { supabase } from "@/integrations/supabase/client";
@@ -37,12 +37,54 @@ function ChapterExplorer() {
         .order("chapter_no");
       if (chapterError) throw chapterError;
       const rows = chapters ?? [];
-      const counts = await Promise.all(rows.map(ch =>
-        supabase.from("mcq_questions").select("id", { count: "exact", head: true }).eq("chapter_id", ch.id)
-      ));
+      const [counts, attemptsResult] = await Promise.all([
+        Promise.all(rows.map(ch =>
+          supabase.from("mcq_questions").select("id", { count: "exact", head: true }).eq("chapter_id", ch.id)
+        )),
+        supabase.from("exam_attempts")
+          .select("id, chapter_id, details, correct, incorrect, unanswered, total, created_at")
+          .eq("user_id", user!.id).eq("subject", s).order("created_at", { ascending: false }).limit(200),
+      ]);
       const countError = counts.find(result => result.error)?.error;
-      if (countError) throw countError;
-      return { chapters: rows, counts: Object.fromEntries(rows.map((ch, i) => [ch.id, counts[i]?.count ?? 0])) };
+      if (countError || attemptsResult.error) throw countError ?? attemptsResult.error;
+      const attempts = attemptsResult.data ?? [];
+      const questionIds = [...new Set(attempts.flatMap(attempt =>
+        Array.isArray(attempt.details) ? attempt.details.map((item: { id?: unknown }) =>
+          typeof item?.id === "string" ? item.id : null
+        ).filter((id): id is string => !!id) : []
+      ))];
+      const questionRows = questionIds.length
+        ? await supabase.from("mcq_questions").select("id, chapter_id").in("id", questionIds)
+        : { data: [], error: null };
+      if (questionRows.error) throw questionRows.error;
+      const questionChapter = new Map((questionRows.data ?? []).filter(row => row.chapter_id).map(row => [row.id, row.chapter_id]));
+      const stats = new Map<string, { attempted: number; correct: number; lastAttempt: string | null }>();
+      const add = (chapterId: string, attempted: number, correct: number, date: string) => {
+        const current = stats.get(chapterId) ?? { attempted: 0, correct: 0, lastAttempt: null };
+        current.attempted += attempted;
+        current.correct += correct;
+        if (!current.lastAttempt || date > current.lastAttempt) current.lastAttempt = date;
+        stats.set(chapterId, current);
+      };
+      for (const attempt of attempts) {
+        const details = Array.isArray(attempt.details) ? attempt.details : [];
+        let mapped = 0;
+        for (const item of details as Array<{ id?: string; picked?: number | null; correct?: number }>) {
+          const chapterId = item.id ? questionChapter.get(item.id) : null;
+          if (!chapterId || item.picked === null || item.picked === undefined) continue;
+          mapped += 1;
+          add(chapterId, 1, Number(item.picked) === Number(item.correct) ? 1 : 0, attempt.created_at);
+        }
+        if (!mapped && attempt.chapter_id && Number(attempt.total) > 0) {
+          const attempted = Math.max(0, Number(attempt.total) - Number(attempt.unanswered ?? 0));
+          add(attempt.chapter_id, attempted, Math.min(attempted, Number(attempt.correct ?? 0)), attempt.created_at);
+        }
+      }
+      return {
+        chapters: rows,
+        counts: Object.fromEntries(rows.map((ch, i) => [ch.id, counts[i]?.count ?? 0])),
+        performance: Object.fromEntries(stats),
+      };
     },
   });
   const filtered = useMemo(() => (data?.chapters ?? []).filter(ch => {
@@ -72,6 +114,25 @@ function ChapterExplorer() {
           </div>
         </section>
 
+        {data && Object.keys(data.performance).length > 0 && <section className="rounded-3xl border border-indigo-100 bg-gradient-to-br from-white via-indigo-50/60 to-cyan-50/50 p-4 shadow-sm sm:p-6">
+          <div className="flex items-start gap-3">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-indigo-100 text-indigo-700"><TrendingDown className="h-5 w-5"/></span>
+            <div><h2 className="font-display text-lg font-extrabold text-primary">{t("Your chapter performance", "অধ্যায়ভিত্তিক অগ্রগতি")}</h2><p className="mt-1 text-xs leading-5 text-muted-foreground">{t("Based on your saved practice answers. A chapter is flagged only after at least 5 answered questions.", "তোমার সংরক্ষিত অনুশীলনের উত্তরের ভিত্তিতে। অন্তত ৫টি উত্তর না থাকলে কোনো অধ্যায়কে দুর্বল বলা হবে না।")}</p></div>
+          </div>
+          <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {data.chapters.filter(ch => data.performance[ch.id]?.attempted >= 1).map(ch => {
+              const stat = data.performance[ch.id];
+              const accuracy = Math.round(stat.correct / stat.attempted * 100);
+              const enough = stat.attempted >= 5;
+              const status = !enough ? t("Need more practice data", "আরও অনুশীলন প্রয়োজন") : accuracy < 50 ? t("Priority revision", "অগ্রাধিকার দিয়ে পড়তে হবে") : accuracy < 70 ? t("Needs revision", "পুনরাবৃত্তি প্রয়োজন") : t("On track", "ভালো অগ্রগতি");
+              return <div key={ch.id} className="rounded-2xl border border-white bg-white/85 p-3.5">
+                <div className="flex items-start justify-between gap-2"><div className="min-w-0"><p className="text-xs font-bold text-primary">{lang === "bn" ? (ch.title_bn || ch.title) : ch.title}</p><p className="mt-1 text-[11px] text-muted-foreground">{displayNumber(stat.attempted)} {t("answered", "টি উত্তর")} · {displayNumber(accuracy)}% {t("accuracy", "সঠিক")}</p></div>{enough && accuracy < 50 ? <AlertCircle className="h-4 w-4 shrink-0 text-rose-600"/> : null}</div>
+                <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-cyan-500" style={{ width: accuracy + "%" }}/></div>
+                <p className={`mt-2 text-[11px] font-bold ${enough && accuracy < 50 ? "text-rose-700" : "text-muted-foreground"}`}>{status}</p>
+              </div>;
+            })}
+          </div>
+        </section>}
         <section>
           <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
             <div><p className="mb-1 text-[10px] font-extrabold tracking-[.18em] text-indigo-500">{t("YOUR LEARNING PATH", "তোমার পড়াশোনার পথ")}</p><h2 className="font-display text-xl font-extrabold tracking-tight text-primary sm:text-2xl">{t("All Chapters", "সকল অধ্যায়")}</h2><p className="mt-1 text-sm text-muted-foreground">{t("Select any chapter to choose Live Exam or Practice Exam.", "Live Exam অথবা Practice Exam বেছে নিতে একটি অধ্যায় নির্বাচন করো।")}</p></div>
