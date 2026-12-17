@@ -98,7 +98,8 @@ function ChapterExplorer() {
         : { data: [], error: null };
       if (questionRows.error) throw questionRows.error;
       const questionChapter = new Map((questionRows.data ?? []).filter(row => row.chapter_id).map(row => [row.id, row.chapter_id]));
-      const questionTopic = new Map((questionRows.data ?? []).filter(row => typeof row.topic === "string" && row.topic.trim()).map(row => [row.id, row.topic.trim()]));
+      const topicRows = (questionRows.data ?? []) as Array<{ id: string; topic: string | null }>;
+      const questionTopic = new Map(topicRows.filter(row => typeof row.topic === "string" && row.topic.trim()).map(row => [row.id, row.topic!.trim()]));
       const stats = new Map<string, { attempted: number; correct: number; lastAttempt: string | null }>();
       const topicStats = new Map<string, { attempted: number; correct: number }>();
       const addTopic = (questionId: string, isCorrect: boolean) => { const topic = questionTopic.get(questionId); if (!topic) return; const current = topicStats.get(topic) ?? { attempted: 0, correct: 0 }; current.attempted += 1; current.correct += isCorrect ? 1 : 0; topicStats.set(topic, current); };
