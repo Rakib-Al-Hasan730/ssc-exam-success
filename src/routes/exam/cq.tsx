@@ -1,3 +1,4 @@
+import { PrintButton } from "@/components/print-button";
 import { MathText } from "@/components/math-text";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -41,6 +42,8 @@ function Cq() {
         </div>
       ) : (
         <>
+          <div className="mb-4 flex justify-end"><PrintButton targetId="cq-print-document" title={"CQ · " + subjectName(s, lang)} /></div>
+          <div id="cq-print-document" className="mt-6 space-y-5">
           <div className="mt-6 space-y-5">
             {cqs.map((c, i) => (
               <article key={c.id} className="group overflow-hidden rounded-3xl border border-border/70 bg-card shadow-[0_12px_40px_-28px_rgba(8,27,63,0.35)] transition duration-300 hover:-translate-y-0.5 hover:shadow-lg">
