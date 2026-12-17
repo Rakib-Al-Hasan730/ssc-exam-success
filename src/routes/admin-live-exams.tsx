@@ -1,3 +1,4 @@
+import { PrintButton } from "@/components/print-button";
 import { MathText } from "@/components/math-text";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -570,7 +571,7 @@ function AdminLiveExams() {
               ? Number(question.marks) : (Number(row.event?.short_marks ?? 0) > 0
                 ? Number(row.event.short_marks) / Math.max(1, Number(row.event?.short_attempt ?? row.shorts.length)) : 2);
             const jumpTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
-            return <article key={row.id} className="space-y-4">
+            return <article id={"admin-review-print-" + row.id} key={row.id} className="space-y-4">
               <div className="sticky top-2 z-30 rounded-2xl border border-primary/25 bg-card/95 p-3 shadow-lg backdrop-blur">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="min-w-0">
@@ -580,10 +581,11 @@ function AdminLiveExams() {
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="rounded-lg bg-primary/10 px-3 py-2 text-xs font-extrabold text-primary">MCQ {row.mcqScore}</span>
+                    <PrintButton targetId={"admin-review-print-" + row.id} title={"Exam Evaluation · " + (row.event?.subject_bn ?? "Routine Exam")} />
                     <button type="button" onClick={() => setSelectedReviewId(null)} className={btnLight}>← তালিকায় ফিরুন</button>
                   </div>
                 </div>
-                <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+                <div className="review-question-shortcuts mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
                   {row.mcqs.map((q: any, index: number) => <button key={q.id} type="button" onClick={() => jumpTo("review-mcq-" + q.id)} className="shrink-0 rounded-full border border-indigo-300 bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-800">MCQ {index + 1}</button>)}
                   {row.cqs.map((q: any, index: number) => <button key={q.id} type="button" onClick={() => jumpTo("review-cq-" + q.id)} className="shrink-0 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-bold">CQ {index + 1}</button>)}
                   {row.shorts.map((q: any, index: number) => <button key={q.id} type="button" onClick={() => jumpTo("review-sq-" + q.id)} className="shrink-0 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-bold">SQ {index + 1}</button>)}
