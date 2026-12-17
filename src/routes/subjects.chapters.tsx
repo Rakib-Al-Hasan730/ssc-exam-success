@@ -55,13 +55,15 @@ function ChapterExplorer() {
       const countError = counts.find(result => result.error)?.error;
       if (countError || attemptsResult.error || liveResult.error || routineResult.error) throw countError ?? attemptsResult.error ?? liveResult.error ?? routineResult.error;
       const attempts = attemptsResult.data ?? [];
-      const routineIds = [...new Set((routineResult.data ?? []).map(row => row.routine_event_id))];
+      const routineRows: any[] = routineResult.data ?? [];
+      const routineIds: string[] = [...new Set(routineRows.map((row: any) => String(row.routine_event_id)))];
       const routineEventsResult = routineIds.length
         ? await looseSupabase.from("routine_events").select("id, subject").in("id", routineIds)
         : { data: [], error: null };
       if (routineEventsResult.error) throw routineEventsResult.error;
-      const routineSubjects = new Map((routineEventsResult.data ?? []).map(row => [row.id, row.subject]));
-      const relevantRoutine = (routineResult.data ?? []).filter(row => routineSubjects.get(row.routine_event_id) === s);
+      const routineEvents: any[] = routineEventsResult.data ?? [];
+      const routineSubjects = new Map<string, string>(routineEvents.map((row: any) => [String(row.id), String(row.subject)]));
+      const relevantRoutine = routineRows.filter((row: any) => routineSubjects.get(String(row.routine_event_id)) === s);
       const liveIds = [...new Set((liveResult.data ?? []).map(row => row.exam_id))];
       const liveExamsResult = liveIds.length
         ? await supabase.from("live_exams").select("id, subject").in("id", liveIds)
@@ -69,7 +71,7 @@ function ChapterExplorer() {
       if (liveExamsResult.error) throw liveExamsResult.error;
       const liveSubjects = new Map((liveExamsResult.data ?? []).map(row => [row.id, row.subject]));
       const relevantLive = (liveResult.data ?? []).filter(row => liveSubjects.get(row.exam_id) === s);
-      const routineQuestionIds = [...new Set(relevantRoutine.flatMap(attempt =>
+      const routineQuestionIds: string[] = [...new Set(relevantRoutine.flatMap((attempt: any) =>
         attempt.mcq_answers && typeof attempt.mcq_answers === "object" && !Array.isArray(attempt.mcq_answers)
           ? Object.keys(attempt.mcq_answers) : []
       ))];
@@ -77,7 +79,8 @@ function ChapterExplorer() {
         ? await supabase.from("mcq_answers").select("question_id, correct").in("question_id", routineQuestionIds)
         : { data: [], error: null };
       if (routineKeysResult.error) throw routineKeysResult.error;
-      const routineKeys = new Map((routineKeysResult.data ?? []).map(row => [row.question_id, row.correct]));
+      const routineKeyRows: any[] = routineKeysResult.data ?? [];
+      const routineKeys = new Map<string, number>(routineKeyRows.map((row: any) => [String(row.question_id), Number(row.correct)]));
       const allDetails = [
         ...attempts.flatMap(attempt => Array.isArray(attempt.details) ? attempt.details : []),
         ...relevantLive.flatMap(attempt => Array.isArray(attempt.details) ? attempt.details : []),
@@ -120,7 +123,7 @@ function ChapterExplorer() {
           add(chapterId, 1, Number(item.picked) === Number(item.correct) ? 1 : 0, attempt.submitted_at ?? attempt.started_at);
         }
       }
-      for (const attempt of relevantRoutine) {
+      for (const attempt of relevantRoutine as any[]) {
         const answers = attempt.mcq_answers && typeof attempt.mcq_answers === "object" && !Array.isArray(attempt.mcq_answers)
           ? attempt.mcq_answers as Record<string, unknown> : {};
         for (const [questionId, picked] of Object.entries(answers)) {
