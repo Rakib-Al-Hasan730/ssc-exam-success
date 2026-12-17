@@ -142,6 +142,7 @@ function ResultsCenter() {
   const weekAverage = weekRows.length ? Math.round(weekRows.reduce((sum,row) => sum + (row.score! / row.total) * 100, 0) / weekRows.length) : null;
   const strongestSubject = subjectStats[0] ?? null;
   const focusSubject = subjectStats.length > 1 ? subjectStats[subjectStats.length - 1] : null;
+  const nextMilestone = analysisRows.length < 5 ? 5 : analysisRows.length < 10 ? 10 : analysisRows.length < 25 ? 25 : 50;
   const exportCsv = () => {
     const header = ["Exam type", "Subject", "Exam", "Date", "Status", "Score", "Total", "Percentage"];
     const records = visible.map(row => [
@@ -199,6 +200,27 @@ function ResultsCenter() {
             { label:t("Personal best","সর্বোচ্চ স্কোর"), value:best === null ? "—" : best+"%", icon:Trophy, color:"text-amber-600", bg:"bg-amber-500/10" },
             { label:t("Exam records","মোট রেকর্ড"), value:inPeriod.length, icon:CalendarDays, color:"text-violet-600", bg:"bg-violet-500/10" },
           ].map(stat => <article key={stat.label} className="rounded-2xl border border-white/70 bg-card/90 p-4 shadow-sm backdrop-blur sm:p-5"><div className="flex items-center justify-between gap-2"><span className="text-xs font-semibold text-muted-foreground">{stat.label}</span><span className={"grid h-9 w-9 place-items-center rounded-xl "+stat.bg+" "+stat.color}><stat.icon className="h-4 w-4"/></span></div><div className="mt-3 font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">{query.isLoading?"—":typeof stat.value === "string" ? stat.value : number(stat.value)}</div></article>)}
+        </section>
+
+        <section className="grid gap-3 md:grid-cols-3">
+          <article className="rounded-2xl border border-border/70 bg-card p-4 shadow-sm sm:p-5">
+            <div className="flex items-center gap-2 text-amber-600"><Trophy className="h-4 w-4"/><h2 className="text-sm font-extrabold text-foreground">{t("Milestones","অর্জনের ধাপ")}</h2></div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {[1,5,10,25].map(goal => <span key={goal} className={"rounded-full px-3 py-1.5 text-[11px] font-bold "+(analysisRows.length>=goal?"bg-amber-500/15 text-amber-700":"bg-muted text-muted-foreground")}>{goal} {t("graded exams","টি পরীক্ষা")}</span>)}
+            </div>
+            <p className="mt-3 text-xs text-muted-foreground">{analysisRows.length >= 50 ? t("Excellent consistency — 50 graded exams completed.","দারুণ ধারাবাহিকতা—৫০টি মূল্যায়িত পরীক্ষা সম্পন্ন।") : t("Next milestone:","পরবর্তী ধাপ:")+" "+number(nextMilestone)+" "+t("graded exams","টি মূল্যায়িত পরীক্ষা")}</p>
+          </article>
+          <article className="rounded-2xl border border-border/70 bg-card p-4 shadow-sm sm:p-5">
+            <div className="flex items-center gap-2 text-blue-600"><Target className="h-4 w-4"/><h2 className="text-sm font-extrabold text-foreground">{t("Suggested focus","যে বিষয়ে মনোযোগ দেবে")}</h2></div>
+            <p className="mt-3 font-display text-xl font-extrabold text-foreground">{focusSubject ? subjectName(focusSubject.subject,lang) : t("More results needed","আরও ফলাফল প্রয়োজন")}</p>
+            <p className="mt-1 text-xs leading-5 text-muted-foreground">{focusSubject ? t("Lowest average among your tested subjects. Review this subject and practise its chapters.","পরীক্ষা দেওয়া বিষয়গুলোর মধ্যে এখানে গড় সবচেয়ে কম। বিষয়টি পুনরাবৃত্তি করে অধ্যায়ভিত্তিক অনুশীলন করো।") : t("Complete graded exams in at least two subjects to get a useful focus suggestion.","কার্যকর পরামর্শ পেতে অন্তত দুটি বিষয়ের মূল্যায়িত পরীক্ষা সম্পন্ন করো।")}</p>
+            <Link to="/subjects" search={{s:focusSubject?.subject}} className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-primary">{t("Explore subjects","বিষয়গুলো দেখো")}<ArrowRight className="h-3.5 w-3.5"/></Link>
+          </article>
+          <article className="rounded-2xl border border-border/70 bg-card p-4 shadow-sm sm:p-5">
+            <div className="flex items-center gap-2 text-emerald-600"><TrendingUp className="h-4 w-4"/><h2 className="text-sm font-extrabold text-foreground">{t("Personal best","ব্যক্তিগত সেরা")}</h2></div>
+            <p className="mt-3 font-display text-3xl font-extrabold text-foreground">{best === null ? "—" : number(best)+"%"}</p>
+            <p className="mt-1 text-xs text-muted-foreground">{t("Highest percentage across your graded attempts in the selected period.","নির্বাচিত সময়ের মূল্যায়িত পরীক্ষাগুলোর মধ্যে সর্বোচ্চ শতাংশ।")}</p>
+          </article>
         </section>
 
         <section className="grid gap-3 md:grid-cols-3">
