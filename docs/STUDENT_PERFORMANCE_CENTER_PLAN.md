@@ -65,3 +65,13 @@ The current `/result` route is an individual attempt review page. The current `/
 - No database migration or result data mutation was made.
 - Latest working commit: `a9e5bee924f1245ec3be60d9158bbc010c12b198`.
 - Build and route generation passed for the individual report commit `7d8d391bc751905f145205fb74f11be6e23ddbc5`; final lint/typecheck/tests and latest preview deployment are pending for the current working commit.
+
+
+## Additional integrity and navigation updates
+- Live exam score/percentage is now shown only when the related live exam has `show_result = true` and a valid score/total exists. Otherwise the attempt remains visible as pending, not as a false zero.
+- Added a direct Results Center shortcut to the existing published Leaderboard page.
+- Existing per-event Model Test ranking is reused; no new ranking function or database schema has been added.
+- Practice-wide overall ranking and cross-event Model Test overall ranking remain unimplemented. They need a transparent, comparable scoring/cohort rule before publication; do not invent a rank from unlike exams.
+- Latest application commit: `3f291664f29cf87c65311e80c9e8df681ab5fe57`.
+- The application source commit `a9e5bee924f1245ec3be60d9158bbc010c12b198` passed build, route generation, typecheck, lint, and unit tests. The later live-result publication guard and leaderboard shortcut are queued for their own final CI/preview verification.
+- Production remains unchanged; only the feature branch and Vercel preview are updated.
