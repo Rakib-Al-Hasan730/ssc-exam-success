@@ -165,7 +165,7 @@ function ResultsCenter() {
               <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{t("Your progress, clearly measured.","তোমার অগ্রগতি—এবার এক জায়গায়।")}</h1>
               <p className="mt-2 max-w-xl text-sm leading-6 text-blue-100 sm:text-base">{t("Explore your model tests, practice exams and live exam results with a clear view of your progress.","মডেল টেস্ট, প্র্যাকটিস ও লাইভ পরীক্ষার ফলাফল এবং অগ্রগতি এক জায়গায় দেখো।")}</p>
             </div>
-            <Link to="/subjects" search={{s:undefined}} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-blue-900 shadow-lg transition hover:-translate-y-0.5"><Target className="h-4 w-4"/>{t("Take an exam","পরীক্ষা দাও")}<ArrowRight className="h-4 w-4"/></Link>
+            <div className="flex flex-wrap gap-2"><Link to="/leaderboard" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-sm font-bold text-white backdrop-blur transition hover:bg-white/15"><Trophy className="h-4 w-4"/>{t("View leaderboard","মেধাতালিকা দেখো")}</Link><Link to="/subjects" search={{s:undefined}} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-blue-900 shadow-lg transition hover:-translate-y-0.5"><Target className="h-4 w-4"/>{t("Take an exam","পরীক্ষা দাও")}<ArrowRight className="h-4 w-4"/></Link></div>
           </div>
         </section>
 
