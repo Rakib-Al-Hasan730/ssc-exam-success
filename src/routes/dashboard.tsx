@@ -79,10 +79,10 @@ function Dashboard() {
       const routineEventIds = new Set(eventIds);
 
       return [
-        ...(practice.data ?? []).map(row => ({ ...row, title: "", live: false, category: "practice" as const, score: Number(row.correct) })),
+        ...(practice.data ?? []).map(row => ({ ...row, title: "", eventId: null, live: false, category: "practice" as const, score: Number(row.correct) })),
         ...(live.data ?? [])
           .filter(row => !examMap.get(row.exam_id)?.routine_event_id || !routineEventIds.has(examMap.get(row.exam_id)!.routine_event_id!))
-          .map(row => ({ ...row, created_at: row.started_at, subject: examMap.get(row.exam_id)?.subject ?? "", title: examMap.get(row.exam_id)?.title ?? "Live Exam", live: true, category: "live" as const })),
+          .map(row => ({ ...row, created_at: row.started_at, subject: examMap.get(row.exam_id)?.subject ?? "", title: examMap.get(row.exam_id)?.title ?? "Live Exam", eventId: null, live: true, category: "live" as const })),
         ...(routine.data ?? []).flatMap(row => {
           const event = eventMap.get(row.routine_event_id);
           if (!event || Number(event.total_marks) <= 0 || row.total_score === null) return [];
