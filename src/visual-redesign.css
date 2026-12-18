@@ -680,3 +680,43 @@ header.site-header {
   .mobile-bottom-nav { background:linear-gradient(105deg,rgba(14,37,75,.99),rgba(10,91,103,.99))!important; }
   .dashboard-feature-card { min-height:96px!important;padding:13px!important; }
 }
+
+
+/* Student Performance Center — rounded premium glass system */
+.site-header {background:linear-gradient(112deg,rgba(9,29,62,.88),rgba(13,67,101,.84) 56%,rgba(7,112,112,.82))!important;border-bottom:1px solid rgba(196,235,255,.30)!important;box-shadow:0 12px 32px rgba(4,22,48,.22)!important;-webkit-backdrop-filter:blur(24px) saturate(165%)!important;backdrop-filter:blur(24px) saturate(165%)!important;}
+.site-logo-glass {display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;padding:7px 13px;border-radius:18px;background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(231,246,255,.94));border:1px solid rgba(255,255,255,.88);box-shadow:0 5px 18px rgba(0,15,42,.20),inset 0 1px 0 #fff;}
+.site-logo-glass img {display:block;max-height:43px;}
+.site-primary-nav {border-radius:999px!important;padding:5px!important;gap:3px!important;background:rgba(3,19,43,.42)!important;border:1px solid rgba(218,241,255,.32)!important;box-shadow:inset 0 1px rgba(255,255,255,.12),0 8px 20px rgba(0,0,0,.12)!important;-webkit-backdrop-filter:blur(18px) saturate(150%)!important;backdrop-filter:blur(18px) saturate(150%)!important;}
+.site-primary-nav-link {border-radius:999px!important;color:#f5fbff!important;padding:9px 13px!important;font-weight:750!important;}
+.site-primary-nav-link:hover {background:rgba(255,255,255,.15)!important;color:#fff!important;}
+.site-primary-nav-link.is-active {background:linear-gradient(135deg,#effcff,#c8f5ed)!important;color:#10345b!important;box-shadow:0 3px 12px rgba(0,0,0,.18)!important;}
+.site-header-actions .site-language-toggle,.site-header-actions .site-account-trigger,.site-header-actions .site-login-link {border-radius:999px!important;}
+.mobile-overflow-trigger {border-radius:999px!important;}
+.mobile-bottom-nav {border-radius:22px 22px 0 0!important;background:linear-gradient(110deg,rgba(9,29,62,.96),rgba(7,112,112,.94))!important;border:1px solid rgba(196,235,255,.24)!important;box-shadow:0 -10px 30px rgba(4,22,48,.24)!important;-webkit-backdrop-filter:blur(22px) saturate(160%)!important;backdrop-filter:blur(22px) saturate(160%)!important;}
+.mobile-bottom-nav-item {border-radius:14px!important;}
+.mobile-overflow-menu {border-radius:20px!important;overflow:hidden;}
+.performance-overview-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
+.performance-stat-card {min-width:0;padding:16px;border-radius:19px;border:1px solid rgba(153,190,222,.45);background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(228,242,255,.70) 58%,rgba(222,248,243,.66));box-shadow:0 10px 28px rgba(21,62,100,.07),inset 0 1px rgba(255,255,255,.85);-webkit-backdrop-filter:blur(16px) saturate(145%);backdrop-filter:blur(16px) saturate(145%);}
+.performance-stat-heading {display:flex;align-items:center;justify-content:space-between;gap:8px;color:#526a84;font-size:12px;font-weight:750;}
+.performance-stat-icon {display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:rgba(37,99,235,.10);color:#176b8c;}
+.performance-stat-value {display:block;margin-top:12px;color:#153b65;font-size:clamp(22px,3vw,30px);font-weight:850;letter-spacing:-.03em;overflow-wrap:anywhere;}
+.performance-stat-card p {margin-top:5px;color:#60758c;font-size:11px;line-height:1.45;}
+.performance-stat-teal .performance-stat-icon {background:#dff7f3;color:#087d78;}
+.performance-stat-green .performance-stat-icon {background:#e2f7e9;color:#16834c;}
+.performance-stat-violet .performance-stat-icon {background:#eee8ff;color:#6c49b5;}
+.performance-stat-amber .performance-stat-icon {background:#fff1d9;color:#a86612;}
+.performance-stat-merit .performance-stat-icon {background:#fff0cf;color:#a66a0b;}
+.performance-destination-card {border-radius:20px!important;min-height:112px!important;padding:17px!important;}
+.performance-destination-model {background:linear-gradient(135deg,rgba(232,242,255,.92),rgba(255,255,255,.76))!important;}
+.performance-destination-practice {background:linear-gradient(135deg,rgba(225,248,239,.92),rgba(255,255,255,.76))!important;}
+.performance-destination-live {background:linear-gradient(135deg,rgba(239,233,255,.92),rgba(255,255,255,.76))!important;}
+.performance-destination-overall {background:linear-gradient(135deg,rgba(255,242,220,.92),rgba(255,255,255,.76))!important;}
+.performance-history-section,.performance-panel,.performance-empty-state,.performance-error-state {border:1px solid rgba(153,190,222,.42);border-radius:20px;padding:18px;background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(235,245,255,.74));box-shadow:0 8px 24px rgba(21,62,100,.06);}
+.performance-report-link,.performance-retry-button {display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:9px 14px;font-size:12px;font-weight:800;background:#e4f5f3;color:#126b72;}
+.performance-skeleton {border-radius:12px;background:linear-gradient(90deg,#e6edf5,#f7fbff,#e6edf5);background-size:200% 100%;animation:performance-shimmer 1.3s infinite;}
+@keyframes performance-shimmer {to{background-position:-200% 0;}}
+.dark .performance-stat-card,.dark .performance-history-section,.dark .performance-panel,.dark .performance-empty-state,.dark .performance-error-state {background:linear-gradient(145deg,rgba(17,34,57,.96),rgba(17,54,65,.86));border-color:#34536f;color:#eaf4ff;}
+.dark .performance-stat-heading,.dark .performance-stat-card p {color:#bfd0e2;}
+.dark .performance-stat-value {color:#f2f8ff;}
+@media(max-width:767px) {.site-logo-glass{padding:5px 9px;border-radius:14px}.site-logo-glass img{max-height:37px;max-width:164px!important}.site-primary-nav{border-radius:18px!important}.performance-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.performance-stat-card{padding:12px;border-radius:15px}.performance-stat-heading{font-size:10px}.performance-stat-icon{width:29px;height:29px}.performance-stat-value{font-size:22px}.performance-destination-card{min-height:100px!important;padding:12px!important}}
+@media(max-width:380px) {.site-logo-glass img{max-width:143px!important}.performance-overview-grid{gap:7px}.performance-stat-card{padding:10px}.performance-stat-value{font-size:20px}}
