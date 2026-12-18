@@ -430,6 +430,7 @@ export type Database = {
         Args: { _picked: number; _question_id: string }
         Returns: Json
       }
+      get_live_exam_attempt_review: { Args: { _attempt_id: string }; Returns: Json }
       get_live_exam_leaderboard: { Args: { _exam_id: string }; Returns: Json }
       has_role: {
         Args: {
