@@ -10,7 +10,7 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
-import { LangProvider } from "@/lib/i18n";
+import { LangProvider, useLang } from "@/lib/i18n";
 import { AuthProvider } from "@/hooks/use-auth";
 import { Toaster } from "@/components/ui/sonner";
 import { SiteHeader, SiteFooter } from "@/components/site-shell";
@@ -133,14 +133,28 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <LangProvider>
-      <AuthProvider>
-        <SiteHeader />
-        <main className="min-h-[70vh]"><Outlet /></main>
-        <SiteFooter />
-        <Toaster />
-        <DebugErrorReporter />
-      </AuthProvider>
+        <AuthProvider>
+          <RootContent />
+          <SiteFooter />
+          <Toaster />
+          <DebugErrorReporter />
+        </AuthProvider>
       </LangProvider>
     </QueryClientProvider>
+  );
+}
+
+function RootContent() {
+  const { lang } = useLang();
+  useEffect(() => {
+    document.documentElement.lang = lang === "bn" ? "bn" : "en";
+  }, [lang]);
+
+  return (
+    <>
+      <a className="skip-to-content" href="#main-content">{lang === "bn" ? "মূল কনটেন্টে যাও" : "Skip to main content"}</a>
+      <SiteHeader />
+      <div id="main-content" tabIndex={-1} className="min-h-[70vh]"><Outlet /></div>
+    </>
   );
 }

@@ -2,9 +2,9 @@ name: Verify application
 
 on:
   push:
-    branches: [main, feature/mobile-nav-refinement, feature/udvash-routine-system, feature/student-teacher-friendly-review, feature/review-audit-2026-12-02, feature/student-performance-center, fix/full-app-navigation-pdf-ui-production-base]
+    branches: [main, feature/mobile-nav-refinement, feature/udvash-routine-system, feature/student-teacher-friendly-review, feature/review-audit-2026-12-02, feature/student-performance-center, fix/full-app-navigation-pdf-ui-production-base, polish/student-first-premium-ux]
   pull_request:
-    branches: [main]
+    branches: [main, fix/sq-upload-preview-and-selection]
 
 jobs:
   verify:
