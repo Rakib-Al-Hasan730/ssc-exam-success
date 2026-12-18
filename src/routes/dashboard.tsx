@@ -150,9 +150,11 @@ function Dashboard() {
                 <div className="flex items-center gap-2 text-sm font-semibold text-white/80"><Target className="h-4 w-4" />{t("Continue where you left off", "আগের অনুশীলন থেকে চালিয়ে যাও")}</div>
                 <p className="mt-3 text-lg font-bold text-white">{latestAttempt.category === "routine" ? latestAttempt.title : latestAttempt.live ? latestAttempt.title : subjectName(latestAttempt.subject, lang) + " · Practice"}</p>
                 <p className="mt-1 text-sm text-white/75">{new Date(latestAttempt.created_at).toLocaleDateString(lang === "bn" ? "bn-BD" : "en-US")}</p>
-                <Link to="/result" search={{ id: latestAttempt.id, live: latestAttempt.live, timed: false }} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-blue-800 transition hover:-translate-y-0.5 hover:bg-blue-50">
+                {latestAttempt.category === "routine" ? <Link to="/model-test-2027" className="mt-4 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-blue-800 transition hover:-translate-y-0.5 hover:bg-blue-50">
                   {t("View last result", "শেষ ফলাফল দেখো")}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                </Link>
+                </Link> : <Link to="/result" search={{ id: latestAttempt.id, live: latestAttempt.live, timed: false }} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-blue-800 transition hover:-translate-y-0.5 hover:bg-blue-50">
+                  {t("View last result", "শেষ ফলাফল দেখো")}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </Link>}
               </div>
             ) : (
               <Link to="/subjects" search={{ s: undefined }} className="dashboard-explore-button group inline-flex items-center gap-3 rounded-full bg-white px-5 py-3.5 text-sm font-bold text-blue-800 shadow-lg transition hover:-translate-y-0.5 hover:bg-blue-50">
