@@ -59,7 +59,7 @@ function ModelTest2027() {
       <section className="relative mb-7 overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#081B3F] via-[#12306E] to-[#1D4ED8] p-6 text-white shadow-[0_24px_70px_-28px_rgba(8,27,63,0.65)] sm:p-9">
         <div className="pointer-events-none absolute -right-14 -top-16 h-64 w-64 rounded-full border border-white/10"/><div className="pointer-events-none absolute -right-4 top-10 h-44 w-44 rounded-full border border-white/10"/>
         <div className="relative">
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[.16em] text-blue-100"><GraduationCap className="h-4 w-4"/> Routine-based preparation</div>
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[.16em] text-blue-100"><GraduationCap className="h-4 w-4"/> {t("Routine-based preparation","রুটিনভিত্তিক প্রস্তুতি")}</div>
           <h1 className="font-display text-2xl font-extrabold tracking-tight !text-white sm:text-4xl">{t(UDVASH_PROGRAM.title,UDVASH_PROGRAM.titleBn)}</h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 !text-blue-100 sm:text-base">{t("Follow the published routine, prepare by syllabus and practise every scheduled test in one place.","রুটিন অনুযায়ী প্রস্তুতি নাও, সিলেবাস দেখো এবং প্রতিটি নির্ধারিত পরীক্ষা এক জায়গায় অনুশীলন করো।")}</p>
           <div className="mt-6 grid grid-cols-3 gap-2 sm:max-w-xl sm:gap-3">
