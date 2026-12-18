@@ -52,21 +52,32 @@ function Dashboard() {
     queryKey: ["student-attempts", user?.id],
     enabled: !!user?.id,
     queryFn: async () => {
+      // The live database has submitted_at, but the generated client type is not refreshed yet.
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- scoped to the schema field missing from generated types.
+      const db = supabase as any;
       const [practice, live] = await Promise.all([
-        supabase.from("exam_attempts").select("id, subject, correct, incorrect, unanswered, total, created_at").eq("user_id", user!.id).order("created_at", { ascending: false }),
+        db.from("exam_attempts").select("id, subject, correct, incorrect, unanswered, total, created_at, submitted_at").eq("user_id", user!.id).not("submitted_at", "is", null).order("created_at", { ascending: false }),
         supabase.from("live_exam_attempts").select("id, exam_id, correct, incorrect, unanswered, score, total, started_at").eq("user_id", user!.id).not("submitted_at", "is", null).order("started_at", { ascending: false }),
       ]);
       if (practice.error) throw practice.error;
       if (live.error) throw live.error;
-      const examIds = (live.data ?? []).map(row => row.exam_id);
+      const practiceRows = (practice.data ?? []) as Array<{
+        id: string; subject: string; correct: number; incorrect: number;
+        unanswered: number; total: number; created_at: string; submitted_at: string | null;
+      }>;
+      const liveRows = (live.data ?? []) as Array<{
+        id: string; exam_id: string; correct: number; incorrect: number;
+        unanswered: number; score: number | null; total: number | null; started_at: string;
+      }>;
+      const examIds = liveRows.map(row => row.exam_id);
       const { data: exams, error: examError } = examIds.length
         ? await supabase.from("live_exams").select("id, title, subject").in("id", examIds)
         : { data: [], error: null };
       if (examError) throw examError;
       const examMap = new Map((exams ?? []).map(ex => [ex.id, ex] as const));
       return [
-        ...(practice.data ?? []).map(row => ({ ...row, title: "", live: false, score: row.correct })),
-        ...(live.data ?? []).map(row => ({ ...row, created_at: row.started_at, subject: examMap.get(row.exam_id)?.subject ?? "", title: examMap.get(row.exam_id)?.title ?? "Live Exam", live: true })),
+        ...practiceRows.map(row => ({ ...row, title: "", live: false, score: row.correct })),
+        ...liveRows.map(row => ({ ...row, created_at: row.started_at, subject: examMap.get(row.exam_id)?.subject ?? "", title: examMap.get(row.exam_id)?.title ?? "Live Exam", live: true })),
       ].sort((a,b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
     },
   });

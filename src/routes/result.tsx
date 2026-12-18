@@ -34,12 +34,23 @@ function Result() {
       const { data, error } = await supabase.from("live_exam_attempts").select("*").eq("id", id).eq("user_id", user!.id).maybeSingle();
       if (error) throw error;
       if (!data) return null;
-      const { data: examInfo, error: examError } = await supabase.from("live_exams").select("subject").eq("id", data.exam_id).maybeSingle();
+      const { data: examInfo, error: examError } = await supabase.from("live_exams").select("subject,show_result,ends_at").eq("id", data.exam_id).maybeSingle();
       if (examError) throw examError;
-      return { ...data, subject: examInfo?.subject ?? "" };
+      return { ...data, subject: examInfo?.subject ?? "", show_result: examInfo?.show_result ?? false, ends_at: examInfo?.ends_at ?? null };
     },
   });
   const la = liveQuery.data;
+  const answerReviewReady = !!la?.show_result && !!la?.ends_at && new Date(la.ends_at).getTime() <= Date.now();
+  const liveReviewQuery = useQuery({
+    queryKey: ["live-attempt-review", id, la?.show_result, la?.ends_at],
+    enabled: live && !!id && answerReviewReady,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("get_live_exam_attempt_review", { _attempt_id: id! });
+      if (error) throw error;
+      return (data ?? []) as unknown as Detail[];
+    },
+    staleTime: 60_000,
+  });
   const leaderboardQuery = useQuery({
     queryKey: ["live-leaderboard", la?.exam_id],
     enabled: live && !!la?.exam_id,
@@ -63,7 +74,7 @@ function Result() {
   const total = live ? la!.total : a!.total;
   const score = live ? Number(la!.score) : correct;
   const pct = total ? Math.max(0, Math.round((score / Number(total)) * 100)) : 0;
-  const details = (live ? la!.details : a!.details) as unknown as Detail[];
+  const details = (live ? (liveReviewQuery.data ?? []) : a!.details) as unknown as Detail[];
   return (
     <div className="result-page min-h-[85vh] bg-[radial-gradient(ellipse_at_top,_rgba(29,78,216,0.08),_transparent_42%),var(--surface-muted)] px-4 py-10 sm:py-14">
       <div id="result-print-document" className="mx-auto max-w-4xl">
@@ -105,10 +116,20 @@ function Result() {
           </div>
         </section>}
         {live && !leaderboardQuery.isLoading && leaderboardQuery.data && !leaderboardQuery.data.available && <p className="mt-6 rounded-xl border bg-card p-4 text-sm text-muted-foreground">Leaderboard পরীক্ষার নির্ধারিত সময় শেষ হলে প্রকাশিত হবে।</p>}
-        <div className="mt-10 flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-display text-xl font-bold text-primary">Answer Review</h2><p className="text-sm text-muted-foreground">প্রতিটি প্রশ্নের উত্তর ও ব্যাখ্যা দেখে নাও।</p></div><span className="text-xs text-muted-foreground">{details.length} Questions</span></div>
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-display text-xl font-bold text-primary">Answer Review</h2><p className="text-sm text-muted-foreground">{live && !answerReviewReady ? "পরীক্ষার সময় শেষ ও ফলাফল প্রকাশিত হলে উত্তরসূচি দেখা যাবে।" : "প্রতিটি প্রশ্নের উত্তর ও ব্যাখ্যা দেখে নাও।"}</p></div><span className="text-xs text-muted-foreground">{live && !answerReviewReady ? "Pending" : liveReviewQuery.isLoading ? "Loading…" : `${details.length} Questions`}</span></div>
+        {live && !answerReviewReady ? (
+          <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-relaxed text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100">
+            পরীক্ষার নির্ধারিত সময় শেষ এবং Admin ফলাফল প্রকাশ না করা পর্যন্ত সঠিক উত্তর ও ব্যাখ্যা দেখানো হবে না।
+          </div>
+        ) : liveReviewQuery.isLoading ? (
+          <p role="status" className="mt-4 rounded-xl border bg-card p-4 text-sm text-muted-foreground">উত্তরসূচি লোড হচ্ছে…</p>
+        ) : liveReviewQuery.error ? (
+          <p role="alert" className="mt-4 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">উত্তরসূচি এখন পাওয়া যাচ্ছে না। পরে আবার চেষ্টা করো।</p>
+        ) : (
         <div role="region" aria-label="Question-by-question answer review" className="answer-review-list mt-4 space-y-3">
           {details.map((d,i)=>{const right=d.picked===d.correct;return <div key={d.id??i} className="answer-review-item rounded-2xl border border-border/70 bg-card p-4 shadow-sm transition hover:shadow-md sm:p-5"><div className="flex items-start gap-3"><span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl text-xs font-extrabold ${d.picked===null?"bg-muted text-muted-foreground":right?"bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300":"bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"}`}>{i+1}</span><div className="min-w-0 flex-1"><p className="break-words font-semibold leading-relaxed [overflow-wrap:anywhere]"><MathText>{d.question}</MathText></p><div className="mt-3 grid gap-2 sm:grid-cols-2">{d.options.map((option,j)=><div key={j} className={`min-w-0 break-words rounded-lg border px-3 py-2 text-sm [overflow-wrap:anywhere] ${j===d.correct?"border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200":j===d.picked?"border-rose-300 bg-rose-50 text-rose-800 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-200":"text-muted-foreground"}`}>{ "ABCD"[j]}. <MathText>{option}</MathText>{j===d.correct?" · Correct":j===d.picked?" · Your answer":""}</div>)}</div>{d.explanation&&<p className="mt-3 rounded-lg bg-secondary/70 p-3 text-sm leading-relaxed"><b>ব্যাখ্যা:</b> <MathText>{d.explanation}</MathText></p>}</div></div></div>})}
         </div>
+        )}
         <div className="mt-8 flex flex-wrap gap-3 rounded-2xl border border-border/70 bg-card p-4 shadow-sm sm:p-5"><Link to="/subjects" search={{s:subject}} className={btn}>Practice Again</Link><Link to="/dashboard" className={btnLight}>My Dashboard</Link></div>
       </div>
     </div>
