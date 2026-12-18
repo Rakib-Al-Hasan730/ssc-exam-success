@@ -116,7 +116,7 @@ function Result() {
           </div>
         </section>}
         {live && !leaderboardQuery.isLoading && leaderboardQuery.data && !leaderboardQuery.data.available && <p className="mt-6 rounded-xl border bg-card p-4 text-sm text-muted-foreground">Leaderboard পরীক্ষার নির্ধারিত সময় শেষ হলে প্রকাশিত হবে।</p>}
-        <div className="mt-10 flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-display text-xl font-bold text-primary">Answer Review</h2><p className="text-sm text-muted-foreground">{live && !answerReviewReady ? "পরীক্ষার সময় শেষ ও ফলাফল প্রকাশিত হলে উত্তরসূচি দেখা যাবে।" : "প্রতিটি প্রশ্নের উত্তর ও ব্যাখ্যা দেখে নাও।"}</p></div><span className="text-xs text-muted-foreground">{details.length} Questions</span></div>
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-display text-xl font-bold text-primary">Answer Review</h2><p className="text-sm text-muted-foreground">{live && !answerReviewReady ? "পরীক্ষার সময় শেষ ও ফলাফল প্রকাশিত হলে উত্তরসূচি দেখা যাবে।" : "প্রতিটি প্রশ্নের উত্তর ও ব্যাখ্যা দেখে নাও।"}</p></div><span className="text-xs text-muted-foreground">{live && !answerReviewReady ? "Pending" : liveReviewQuery.isLoading ? "Loading…" : `${details.length} Questions`}</span></div>
         {live && !answerReviewReady ? (
           <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-relaxed text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100">
             পরীক্ষার নির্ধারিত সময় শেষ এবং Admin ফলাফল প্রকাশ না করা পর্যন্ত সঠিক উত্তর ও ব্যাখ্যা দেখানো হবে না।
