@@ -53,7 +53,7 @@ function Dashboard() {
     enabled: !!user?.id,
     queryFn: async () => {
       const [practice, live] = await Promise.all([
-        supabase.from("exam_attempts").select("id, subject, correct, incorrect, unanswered, total, created_at").eq("user_id", user!.id).order("created_at", { ascending: false }),
+        supabase.from("exam_attempts").select("id, subject, correct, incorrect, unanswered, total, created_at, submitted_at").eq("user_id", user!.id).not("submitted_at", "is", null).order("created_at", { ascending: false }),
         supabase.from("live_exam_attempts").select("id, exam_id, correct, incorrect, unanswered, score, total, started_at").eq("user_id", user!.id).not("submitted_at", "is", null).order("started_at", { ascending: false }),
       ]);
       if (practice.error) throw practice.error;
