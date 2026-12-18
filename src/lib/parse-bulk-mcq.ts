@@ -8,17 +8,17 @@ export type ParsedMcq = {
 };
 
 export function parseBulkMcq(source: string): ParsedMcq[] {
-  const lines = source.replace(/\\r/g, "").split("\\n");
+  const lines = source.replace(/\r/g, "").split("\n");
   const starts: number[] = [];
   lines.forEach((line, index) => {
-    if (/^\\s*(?:Q(?:uestion)?\\s*)?\\d+\\s*[.)।:-]\\s*\\S/i.test(line)) starts.push(index);
+    if (/^\s*(?:Q(?:uestion)?\s*)?\d+\s*[.)।:-]\s*\S/i.test(line)) starts.push(index);
   });
   if (!starts.length) return [];
 
   return starts.map((start, index) => {
     const block = lines.slice(start, starts[index + 1] ?? lines.length);
     const firstLine = block[0] ?? "";
-    const first = firstLine.match(/^\\s*(?:Q(?:uestion)?\\s*)?(\\d+)\\s*[.)।:-]\\s*(.*)$/i);
+    const first = firstLine.match(/^\s*(?:Q(?:uestion)?\s*)?(\d+)\s*[.)।:-]\s*(.*)$/i);
     const number = Number(first?.[1] ?? index + 1);
     const questionLines = first?.[2] ? [first[2]] : [];
     const optionMap = new Map<string, string>();
@@ -30,20 +30,20 @@ export function parseBulkMcq(source: string): ParsedMcq[] {
       const line = raw.trim();
       if (!line) continue;
 
-      const explanation = line.match(/^(?:explanation|ব্যাখ্যা)\\s*[:：-]\\s*(.*)$/i);
+      const explanation = line.match(/^(?:explanation|ব্যাখ্যা)\s*[:：-]\s*(.*)$/i);
       if (explanation) {
         section = "explanation";
         if (explanation[1]) explanationLines.push(explanation[1].trim());
         continue;
       }
 
-      const answer = line.match(/^(?:answer|ans|correct(?:\\s+answer)?|সঠিক\\s*উত্তর|উত্তর)\\s*[:：-]?\\s*([A-Dকখগঘ1-4])\\s*$/i);
+      const answer = line.match(/^(?:answer|ans|correct(?:\s+answer)?|সঠিক\s*উত্তর|উত্তর)\s*[:：-]?\s*([A-Dকখগঘ1-4])\s*$/i);
       if (answer) {
         answerToken = answer[1]?.toUpperCase() ?? "";
         continue;
       }
 
-      const option = line.match(/^([A-Dকখগঘ])\\s*[).:：-]\\s*(.+)$/i);
+      const option = line.match(/^([A-Dকখগঘ])\s*[).:：-]\s*(.+)$/i);
       if (option) {
         section = "options";
         optionMap.set(option[1]?.toUpperCase() ?? "", (option[2] ?? "").trim());
