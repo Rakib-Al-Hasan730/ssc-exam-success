@@ -18,55 +18,84 @@ export const Route = createFileRoute("/admin")({
 });
 
 
-type ParsedMcq = { number: number; question: string; options: string[]; correct: number; error?: string };
+type ParsedMcq = { number: number; question: string; options: string[]; correct: number; explanation?: string; error?: string };
 
 function parseBulkMcq(source: string): ParsedMcq[] {
-  const lines = source.replace(/\r/g, "").split("\n");
+  const lines = source.replace(/\\r/g, "").split("\\n");
   const starts: number[] = [];
   lines.forEach((line, index) => {
-    if (/^\s*(?:Q(?:uestion)?\s*)?\d+\s*[.)।:-]\s*\S/i.test(line)) starts.push(index);
+    if (/^\\s*(?:Q(?:uestion)?\\s*)?\\d+\\s*[.)।:-]\\s*\\S/i.test(line)) starts.push(index);
   });
   if (!starts.length) return [];
-  const blocks = starts.map((start, i) => lines.slice(start, starts[i + 1] ?? lines.length));
-  return blocks.map((block, index) => {
+
+  return starts.map((start, index) => {
+    const block = lines.slice(start, starts[index + 1] ?? lines.length);
     const firstLine = block[0] ?? "";
-    const first = firstLine.match(/^\s*(?:Q(?:uestion)?\s*)?(\d+)\s*[.)।:-]\s*(.*)$/i);
+    const first = firstLine.match(/^\\s*(?:Q(?:uestion)?\\s*)?(\\d+)\\s*[.)।:-]\\s*(.*)$/i);
     const number = Number(first?.[1] ?? index + 1);
     const questionLines = first?.[2] ? [first[2]] : [];
     const optionMap = new Map<string, string>();
+    const explanationLines: string[] = [];
     let answerToken = "";
-    let readingOptions = false;
-    for (const raw of block.slice(1).concat(firstLine.includes("\n") ? [] : [])) {
+    let section: "question" | "options" | "explanation" = "question";
+
+    for (const raw of block.slice(1)) {
       const line = raw.trim();
       if (!line) continue;
-      const answer = line.match(/^(?:answer|ans|correct(?:\s+answer)?|সঠিক\s*উত্তর|উত্তর)\s*[:：-]?\s*([A-Dকখগঘ1-4])\s*$/i);
-      if (answer) { answerToken = answer[1]?.toUpperCase() ?? ""; continue; }
-      const option = line.match(/^([A-Dকখগঘ])\s*[).:：-]\s*(.+)$/i);
+
+      const explanation = line.match(/^(?:explanation|ব্যাখ্যা)\\s*[:：-]\\s*(.*)$/i);
+      if (explanation) {
+        section = "explanation";
+        if (explanation[1]) explanationLines.push(explanation[1].trim());
+        continue;
+      }
+
+      const answer = line.match(/^(?:answer|ans|correct(?:\\s+answer)?|সঠিক\\s*উত্তর|উত্তর)\\s*[:：-]?\\s*([A-Dকখগঘ1-4])\\s*$/i);
+      if (answer) {
+        answerToken = answer[1]?.toUpperCase() ?? "";
+        continue;
+      }
+
+      const option = line.match(/^([A-Dকখগঘ])\\s*[).:：-]\\s*(.+)$/i);
       if (option) {
-        readingOptions = true;
+        section = "options";
         optionMap.set(option[1]?.toUpperCase() ?? "", (option[2] ?? "").trim());
-      } else if (!readingOptions && !/^(?:answer|ans|correct|সঠিক|উত্তর)/i.test(line)) {
-        questionLines.push(line);
-      } else if (readingOptions && optionMap.size) {
+        continue;
+      }
+
+      if (section === "explanation") {
+        explanationLines.push(line);
+      } else if (section === "options" && optionMap.size) {
         const last = Array.from(optionMap.keys()).pop();
         if (last) optionMap.set(last, (optionMap.get(last) ?? "") + " " + line);
+      } else {
+        questionLines.push(line);
       }
     }
-    const labels = ["A","B","C","D"];
-    const bnLabels = ["ক","খ","গ","ঘ"];
-    const keys = labels.every(k => optionMap.has(k)) ? labels : bnLabels;
-    const options = keys.map(k => optionMap.get(k) ?? "");
-    const answerIndex = [...labels, ...bnLabels, "1","2","3","4"].indexOf(answerToken);
+
+    const labels = ["A", "B", "C", "D"];
+    const bnLabels = ["ক", "খ", "গ", "ঘ"];
+    const keys = labels.every(key => optionMap.has(key)) ? labels : bnLabels;
+    const options = keys.map(key => optionMap.get(key) ?? "");
+    const answerIndex = [...labels, ...bnLabels, "1", "2", "3", "4"].indexOf(answerToken);
     const correct = answerIndex < 4 ? answerIndex : answerIndex < 8 ? answerIndex - 4 : answerIndex - 8;
     const question = questionLines.join(" ").trim();
+    const explanation = explanationLines.join(" ").trim();
     let error = "";
     if (!question) error = "প্রশ্ন পাওয়া যায়নি";
-    else if (optionMap.size !== 4 || options.some(x => !x)) error = "A-D / ক-ঘ চারটি Option পাওয়া যায়নি";
+    else if (optionMap.size !== 4 || options.some(value => !value)) error = "A-D / ক-ঘ চারটি Option পাওয়া যায়নি";
     else if (!answerToken || answerIndex < 0) error = "সঠিক Answer পাওয়া যায়নি";
-    return error ? { number, question, options, correct, error } : { number, question, options, correct };
+
+    return {
+      number,
+      question,
+      options,
+      correct,
+      ...(explanation ? { explanation } : {}),
+      ...(error ? { error } : {}),
+    };
   });
 }
-
 
 function AdminCount({value,loading,locale}:{value:number|undefined;loading:boolean;locale:string}){const[shown,setShown]=useState(0);useEffect(()=>{if(loading||value===undefined)return;if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){setShown(value);return;}let start=0,frame=0;const tick=(now:number)=>{if(!start)start=now;const p=Math.min(1,(now-start)/700);setShown(Math.round(value*(1-Math.pow(1-p,3))));if(p<1)frame=window.requestAnimationFrame(tick);};frame=window.requestAnimationFrame(tick);return()=>window.cancelAnimationFrame(frame);},[value,loading]);return <>{loading?"—":value===undefined?"—":shown.toLocaleString(locale)}</>;}
 function Admin() {
@@ -189,7 +218,7 @@ function Admin() {
       const duplicates = parsedBulk.filter(q => existingSet.has(q.question.toLocaleLowerCase().replace(/\s+/g, " ").trim()));
       if (duplicates.length) throw new Error(`${duplicates.length}টি প্রশ্ন এই Subject-এ আগে থেকেই আছে। Duplicate বাদ দিয়ে Import করো।`);
       const { data: inserted, error: insertError } = await supabase.from("mcq_questions")
-        .insert(parsedBulk.map(q => ({ subject, chapter_id: chapterId, set_name: setName.trim() || "Set 1", question: q.question, options: q.options })))
+        .insert(parsedBulk.map(q => ({ subject, chapter_id: chapterId, set_name: setName.trim() || "Set 1", question: q.question, options: q.options, explanation: q.explanation ?? "" })))
         .select("id, question");
       if (insertError) throw insertError;
       if (!inserted || inserted.length !== parsedBulk.length) throw new Error("সব প্রশ্ন Save হয়েছে কি না নিশ্চিত হওয়া যায়নি।");
@@ -357,7 +386,7 @@ function Admin() {
           {bulkChecked && <div className="max-h-96 space-y-3 overflow-auto rounded-md border p-3">
             {parsedBulk.map((q,i)=><div key={i} className="border-b pb-3 text-sm last:border-0">
               <div className="flex items-start justify-between gap-2"><b>{q.number}. <MathText>{q.question || "(প্রশ্ন পাওয়া যায়নি)"}</MathText></b>{q.error?<span className="text-xs text-destructive">{q.error}</span>:<span className="text-xs text-emerald-600">Answer: {["A","B","C","D"][q.correct]}</span>}</div>
-              <ol className="mt-1 list-inside list-[upper-alpha]">{q.options.map((o,j)=><li key={j}><MathText>{o || "—"}</MathText></li>)}</ol>
+              <ol className="mt-1 list-inside list-[upper-alpha]">{q.options.map((o,j)=><li key={j}><MathText>{o || "—"}</MathText></li>)}</ol>{q.explanation && <p className="mt-2 rounded-lg bg-muted/60 px-3 py-2 text-xs leading-relaxed text-muted-foreground"><strong>ব্যাখ্যা:</strong> <MathText>{q.explanation}</MathText></p>}
             </div>)}
           </div>}
           <div className="admin-bulk-actions"><button type="button" disabled={busy||!bulkChecked||!parsedBulk.length||!!bulkErrors.length} className={btn+" admin-import-button"} onClick={()=>void importBulkMcq()}>{busy?<><span className="admin-spinner"/>Import হচ্ছে…</>:<><Upload className="h-4 w-4"/>Import {parsedBulk.length}টি MCQ</>}</button><button type="button" disabled={busy||!bulkText} className="admin-secondary-button" onClick={()=>{setBulkText("");setBulkChecked(false);}}>{t("Clear","মুছে ফেলো")}</button></div>
