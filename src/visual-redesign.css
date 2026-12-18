@@ -791,47 +791,43 @@ header.site-header {
  .site-primary-nav-link {padding:5px 7px!important;}
 }
 
-
-/* Ultra-compact navigation and cards: final sizing override */
+/* Compact hero sections only — keep content cards at their existing size */
 .site-header .page-container { min-height:44px!important; height:44px!important; gap:6px!important; }
 .site-header .site-primary-nav { gap:2px!important; padding:2px!important; border-radius:9px!important; }
-.site-header .site-primary-nav-link {
-  min-height:23px!important; height:23px!important; padding:3px 6px!important;
-  border-radius:6px!important; font-size:9px!important; line-height:1!important;
-  font-weight:650!important; letter-spacing:0!important;
-}
+.site-header .site-primary-nav-link { min-height:23px!important; height:23px!important; padding:3px 6px!important; border-radius:6px!important; font-size:9px!important; line-height:1!important; font-weight:650!important; }
 .site-header .site-primary-nav-link.is-active { box-shadow:none!important; }
-.site-header .site-account-trigger,.site-header .site-language-toggle {
-  min-height:25px!important; height:25px!important; padding:3px 6px!important;
-  border-radius:7px!important; font-size:10px!important;
-}
+.site-header .site-account-trigger,.site-header .site-language-toggle { min-height:25px!important; height:25px!important; padding:3px 6px!important; border-radius:7px!important; font-size:10px!important; }
 .site-header .site-logo-glass { padding:1px!important; border:0!important; background:transparent!important; box-shadow:none!important; }
 .site-header .site-header-logo img,.site-header .group img { max-height:29px!important; width:auto!important; max-width:132px!important; }
-.dashboard-results-card { border-radius:10px!important; box-shadow:none!important; }
-.dashboard-results-card>div:first-child { padding:8px 10px!important; }
-.dashboard-results-card>div:nth-child(2) { padding:8px 10px!important; }
-.dashboard-results-card h2,.dashboard-results-card h3 { font-size:13px!important; line-height:1.25!important; }
-.dashboard-results-card p,.dashboard-results-card span { font-size:10px!important; line-height:1.35!important; }
-.dashboard-results-card svg { width:16px!important; height:16px!important; }
-.dashboard-stat-card { padding:9px!important; border-radius:10px!important; box-shadow:none!important; }
-.dashboard-stat-value { margin-top:4px!important; font-size:19px!important; }
-.dashboard-stat-label,.dashboard-stat-caption { font-size:10px!important; }
-.dashboard-review-link,.dashboard-primary-button,.dashboard-retry-button {
-  min-height:25px!important; padding:4px 7px!important; border-radius:6px!important; font-size:10px!important;
-}
+
+/* All page hero banners: reduce vertical height and typography */
+.page-hero .page-container { padding-top:12px!important; padding-bottom:12px!important; }
+.page-hero .page-hero-eyebrow { margin-bottom:5px!important; padding:3px 7px!important; font-size:9px!important; }
+.page-hero h1 { font-size:clamp(20px,3vw,27px)!important; line-height:1.15!important; }
+.page-hero p { margin-top:4px!important; font-size:12px!important; line-height:1.45!important; }
+.dashboard-hero,.dashboard-page .dashboard-hero { padding:12px!important; border-radius:14px!important; box-shadow:0 5px 14px rgba(20,56,102,.08)!important; }
+.model-test-page>div>section:first-child { padding:12px!important; border-radius:14px!important; box-shadow:0 5px 14px rgba(20,56,102,.08)!important; }
+.performance-category-hero { padding:10px!important; border-radius:12px!important; }
+.admin-hero { padding:12px!important; border-radius:14px!important; box-shadow:0 5px 14px rgba(20,56,102,.08)!important; }
+.result-hero { padding:14px 12px!important; }
+.home-hero .page-container { padding-top:20px!important; padding-bottom:20px!important; gap:16px!important; }
+.home-hero-title { font-size:clamp(25px,6vw,38px)!important; line-height:1.12!important; }
+.home-hero-copy>p { font-size:13px!important; line-height:1.5!important; }
 @media (min-width:768px) {
-  .site-header .page-container { min-height:46px!important; height:46px!important; }
-  .site-header .site-primary-nav-link { min-height:25px!important; height:25px!important; font-size:9.5px!important; padding:4px 7px!important; }
+ .site-header .page-container { min-height:46px!important; height:46px!important; }
+ .site-header .site-primary-nav-link { min-height:25px!important; height:25px!important; font-size:9.5px!important; padding:4px 7px!important; }
 }
 @media (max-width:767px) {
-  .site-header .page-container { min-height:42px!important; height:42px!important; }
-  .site-header .site-primary-nav-link { min-height:22px!important; height:22px!important; padding:3px 5px!important; font-size:8.5px!important; }
-  .site-header .site-header-logo img,.site-header .group img { max-height:25px!important; max-width:112px!important; }
-  .mobile-bottom-nav { min-height:52px!important; padding:3px 4px calc(3px + env(safe-area-inset-bottom))!important; }
-  .mobile-bottom-nav-item { gap:1px!important; padding:2px!important; font-size:9px!important; }
-  .mobile-bottom-nav-item>span:last-child { font-size:8px!important; }
-  .mobile-bottom-nav-icon { width:18px!important; height:18px!important; }
-  .dashboard-results-card>div:first-child,.dashboard-results-card>div:nth-child(2) { padding:7px 8px!important; }
-  .dashboard-stat-grid { gap:6px!important; }
-  .dashboard-stat-card { padding:7px!important; }
+ .site-header .page-container { min-height:42px!important; height:42px!important; }
+ .site-header .site-primary-nav-link { min-height:22px!important; height:22px!important; padding:3px 5px!important; font-size:8.5px!important; }
+ .site-header .site-header-logo img,.site-header .group img { max-height:25px!important; max-width:112px!important; }
+ .page-hero .page-container { padding-top:9px!important; padding-bottom:9px!important; }
+ .page-hero h1 { font-size:20px!important; }
+ .page-hero p { font-size:11px!important; line-height:1.4!important; }
+ .dashboard-hero,.dashboard-page .dashboard-hero,.model-test-page>div>section:first-child,.admin-hero { padding:9px!important; border-radius:11px!important; }
+ .performance-category-hero { padding:8px!important; }
+ .result-hero { padding:10px!important; }
+ .home-hero .page-container { padding-top:14px!important; padding-bottom:14px!important; gap:12px!important; }
+ .home-hero-title { font-size:25px!important; }
+ .home-hero-copy>p { font-size:12px!important; }
 }
