@@ -22,7 +22,8 @@ type ResultRow = {
   date: string; score: number | null; total: number; status: "graded" | "pending";
   href: string; live?: boolean;
 };
-type RoutineAttemptRow = { id:string; routine_event_id:string; status:string; total_score:number|string|null; submitted_at:string|null; created_at:string; };\ntype PracticeAttemptRow = { id:string; subject:string|null; correct:number|null; total:number|null; created_at:string; submitted_at:string|null; attempt_type:string|null; chapter_id:string|null; duration_seconds:number|null; };
+type RoutineAttemptRow = { id:string; routine_event_id:string; status:string; total_score:number|string|null; submitted_at:string|null; created_at:string; };
+type PracticeAttemptRow = { id:string; subject:string|null; correct:number|null; total:number|null; created_at:string; submitted_at:string|null; attempt_type:string|null; chapter_id:string|null; duration_seconds:number|null; };
 type RoutineEventRow = { id:string; subject:string|null; subject_bn:string|null; total_marks:number|string|null; stage:number|null; sequence_no:number|null; set_no:number|null; set_label:string|null; };
 type LiveExamRow = { id:string; title:string|null; subject:string|null; routine_event_id:string|null; show_result:boolean|null; };
 
