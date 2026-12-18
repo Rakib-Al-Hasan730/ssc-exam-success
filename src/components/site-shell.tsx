@@ -98,7 +98,7 @@ export function SiteHeader() {
   return (<>
     <div role="region" aria-label={t("Page reading progress", "পেজে পড়ার অগ্রগতি")}><div className="site-scroll-progress" role="progressbar" aria-label={t("Page scroll progress", "পেজে পড়ার অগ্রগতি")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(scrollProgress)}><span style={{ width: `${scrollProgress}%` }} /></div></div>
     <header className="site-header sticky top-0 z-50 border-b border-white/60 bg-background/85 shadow-[0_8px_30px_-24px_rgba(8,27,63,.35)] backdrop-blur-2xl">
-      <div className="page-container flex h-[4.5rem] items-center justify-between gap-3">
+      <div className="page-container flex h-[3.5rem] items-center justify-between gap-3">
         <Link to="/" className="group flex min-w-0 items-center gap-3">
           <span className="site-logo-glass"><img src="/rakibs-education-logo.svg" alt="RAKIB’S EDUCATION" className="h-10 w-auto max-w-[205px] object-contain transition duration-300 group-hover:scale-[1.02] sm:h-11 sm:max-w-[245px]" /></span>
         </Link>
