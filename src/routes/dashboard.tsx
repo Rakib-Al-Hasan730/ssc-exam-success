@@ -144,6 +144,19 @@ function Dashboard() {
           <div className="dashboard-hero-orbit dashboard-orbit-two" aria-hidden="true" />
         </section>
 
+        <section aria-label={t("Results and rankings", "ফলাফল ও মেধাতালিকা")} className="mb-8">
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+            <div><h2 className="text-xl font-extrabold text-slate-900">{t("Results & Performance", "ফলাফল ও পারফরম্যান্স")}</h2><p className="mt-1 text-sm text-slate-600">{t("Open an exam category or view the leaderboard.", "পরীক্ষার ধরন অনুযায়ী ফলাফল ও মেধাতালিকা দেখো।")}</p></div>
+            <Link to="/leaderboard" className="text-sm font-bold text-blue-700">{t("View leaderboard", "লিডারবোর্ড দেখো")} <ArrowUpRight className="inline h-4 w-4"/></Link>
+          </div>
+          <div className="dashboard-feature-grid">
+            <Link to="/model-test-2027" className="dashboard-feature-card"><span className="dashboard-feature-icon"><CalendarDays className="h-5 w-5"/></span><span className="min-w-0"><strong>{t("Model Test", "মডেল টেস্ট")}</strong><small>{t("Routine tests and published results", "রুটিন পরীক্ষা ও প্রকাশিত ফলাফল")}</small></span><ArrowRight className="dashboard-feature-arrow h-4 w-4"/></Link>
+            <Link to="/exams" className="dashboard-feature-card"><span className="dashboard-feature-icon"><BookOpen className="h-5 w-5"/></span><span className="min-w-0"><strong>{t("Practice Exam", "প্র্যাকটিস পরীক্ষা")}</strong><small>{t("Subject-wise practice history", "বিষয়ভিত্তিক অনুশীলনের ইতিহাস")}</small></span><ArrowRight className="dashboard-feature-arrow h-4 w-4"/></Link>
+            <Link to="/live-exams" className="dashboard-feature-card"><span className="dashboard-feature-icon"><ClipboardCheck className="h-5 w-5"/></span><span className="min-w-0"><strong>{t("Live Exam", "লাইভ পরীক্ষা")}</strong><small>{t("Live exam results and review", "লাইভ পরীক্ষার ফলাফল ও রিভিউ")}</small></span><ArrowRight className="dashboard-feature-arrow h-4 w-4"/></Link>
+            <Link to="/leaderboard" className="dashboard-feature-card"><span className="dashboard-feature-icon"><Trophy className="h-5 w-5"/></span><span className="min-w-0"><strong>{t("Leaderboard", "লিডারবোর্ড")}</strong><small>{t("Published merit lists by exam", "প্রকাশিত পরীক্ষার মেধাতালিকা")}</small></span><ArrowRight className="dashboard-feature-arrow h-4 w-4"/></Link>
+          </div>
+        </section>
+
         <section aria-label={t("Your statistics", "তোমার পরিসংখ্যান")} className="dashboard-stat-grid mb-8 grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[
             { label: t("Exams taken", "সম্পন্ন পরীক্ষা"), value: number(totalExams), caption: t("Completed practice and live exams", "সম্পন্ন প্র্যাকটিস ও লাইভ পরীক্ষা"), icon: ClipboardCheck, tone: "blue" },
