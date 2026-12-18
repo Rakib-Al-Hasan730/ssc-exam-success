@@ -108,7 +108,7 @@ export function SiteHeader() {
     if (item.to === "/results") return pathname === "/results" || pathname === "/result" || pathname.startsWith("/model-test-result/");
     if (item.to === "/model-test-2027") return isModelTestActive;
     if ("hash" in item) return pathname === item.to && locationHash === item.hash;
-    return pathname === item.to;
+    return pathname === item.to && !locationHash;
   });
   const initial = user?.email?.trim()?.charAt(0)?.toUpperCase() || "S";
   useEffect(() => {
