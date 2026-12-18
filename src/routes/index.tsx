@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ArrowRight, ArrowUpRight, BookOpen, BookText, Languages, Calculator, Atom, FlaskConical, Dna, Monitor, Ruler, CheckCircle2, GraduationCap, PlayCircle, ShieldCheck, Sparkles, Target, Trophy, Zap, Clock3, BarChart3, Star, FileText } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BookOpen, BookText, Languages, Calculator, Atom, FlaskConical, Dna, Monitor, Ruler, ShieldCheck, Target, Trophy, Zap, Clock3, BarChart3, FileText } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { subjects } from "@/lib/data";
 import { meta } from "@/components/site-shell";
@@ -40,50 +40,55 @@ function Home() {
   ];
   return (
     <div className="overflow-hidden">
-      <section className="home-hero relative isolate overflow-hidden" lang={lang}>
-        <div className="home-hero-decoration pointer-events-none absolute -right-40 -top-44 h-[34rem] w-[34rem] rounded-full border border-white/[.08]" />
-        <div className="home-hero-decoration pointer-events-none absolute -right-20 -top-24 h-[26rem] w-[26rem] rounded-full border border-white/[.08]" />
-        <div className="home-hero-decoration pointer-events-none absolute right-[15%] top-[20%] h-72 w-72 rounded-full bg-cyan-400/10 blur-[90px]" />
-        <div className="page-container relative grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.05fr_.95fr] lg:gap-12 lg:py-[4.5rem]">
-          <div className="home-hero-copy relative z-10">
-            <div className="home-hero-eyebrow inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[.08] px-3.5 py-2 text-xs font-extrabold tracking-[.13em] text-white/85 shadow-inner shadow-white/5 backdrop-blur"><Sparkles className="h-3.5 w-3.5 text-amber-300" />{t("YOUR SMART SSC PARTNER", "তোমার স্মার্ট এসএসসি প্রস্তুতির সঙ্গী")}</div>
-            <h1 className="mt-7 max-w-2xl font-display text-[2.65rem] font-extrabold leading-[1.08] tracking-[-.01em] sm:text-5xl lg:text-[3.65rem] home-hero-title">
-              {t("Prepare smarter.", "প্রস্তুতি হোক ")}<span className="home-aurora-headline block">{t("Perform better.", "আরও স্মার্ট।")}</span>
+      <section className="home-hero home-editorial-hero relative isolate overflow-hidden" lang={lang}>
+        <div className="page-container home-editorial-grid relative grid items-center gap-8 lg:grid-cols-[.94fr_1.06fr] lg:gap-14">
+          <div className="home-hero-copy home-editorial-copy relative z-10">
+            <p className="home-editorial-kicker">{t("RAKIB’S EDUCATION  ·  SSC PREPARATION", "RAKIB’S EDUCATION  ·  এসএসসি প্রস্তুতি")}</p>
+            <h1 className="home-hero-title mt-5 max-w-xl font-display font-extrabold tracking-[-.045em]">
+              {t("A better way to prepare for SSC.", "এসএসসি প্রস্তুতি হোক আরও গোছানো।")}
             </h1>
-            <p className="mt-6 max-w-xl text-[15px] leading-7 text-white/70 sm:text-base sm:leading-8">{t("Practice SSC MCQs chapter by chapter, take timed exams and see exactly how far you have improved.", "অধ্যায়ভিত্তিক MCQ অনুশীলন করো, সময় ধরে পরীক্ষা দাও, আর নিজের উন্নতি নিজেই দেখো।")}</p>
-            <div className="home-hero-actions mt-8 flex flex-wrap gap-3">
-              <Link to="/subjects" search={{ s: undefined }} className="home-hero-cta home-hero-cta-primary home-hero-cta-glass group inline-flex items-center gap-2.5 rounded-xl px-5 py-3.5 text-sm font-extrabold text-white shadow-lg transition duration-300 hover:-translate-y-1 hover:shadow-xl"><PlayCircle className="h-4 w-4 text-white" />{t(user ? "Continue practicing" : "Start practicing", user ? "অনুশীলন চালিয়ে যাও" : "অনুশীলন শুরু করো")}<ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></Link>
-              <Link to={user ? "/dashboard" : "/register"} className="home-hero-cta home-hero-cta-secondary home-hero-cta-glass inline-flex items-center gap-2">{user ? t("Go to dashboard", "ড্যাশবোর্ডে যাও") : t("Create free account", "ফ্রি অ্যাকাউন্ট খোলো")}<ArrowRight className="h-4 w-4" /></Link>
+            <p className="home-editorial-description mt-5 max-w-lg">
+              {t("Practice chapter by chapter, take timed exams and understand your progress — all in one place.", "অধ্যায়ভিত্তিক অনুশীলন করো, সময় ধরে পরীক্ষা দাও এবং নিজের অগ্রগতি বুঝে নাও—সব এক জায়গায়।")}
+            </p>
+            <div className="home-hero-actions home-editorial-actions mt-7 flex flex-wrap items-center gap-3">
+              <Link to="/subjects" search={{ s: undefined }} className="home-hero-cta home-editorial-primary group inline-flex min-h-12 items-center gap-2.5 rounded-xl px-5 py-3 text-sm font-extrabold transition">
+                {t(user ? "Continue practicing" : "Start practicing", user ? "অনুশীলন চালিয়ে যাও" : "অনুশীলন শুরু করো")}
+                <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+              </Link>
+              <Link to={user ? "/dashboard" : "/register"} className="home-editorial-secondary inline-flex min-h-12 items-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition">
+                {user ? t("Go to dashboard", "ড্যাশবোর্ডে যাও") : t("Create free account", "ফ্রি অ্যাকাউন্ট খোলো")}
+                <ArrowUpRight className="h-4 w-4" />
+              </Link>
+            </div>
+            <div className="home-editorial-proof mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold">
+              <span><BookOpen className="h-4 w-4" />{t("Chapter-wise practice", "অধ্যায়ভিত্তিক অনুশীলন")}</span>
+              <span><Clock3 className="h-4 w-4" />{t("Timed exams", "সময়-নিয়ন্ত্রিত পরীক্ষা")}</span>
+              <span><BarChart3 className="h-4 w-4" />{t("Progress reports", "অগ্রগতির রিপোর্ট")}</span>
             </div>
           </div>
 
-          <div className="home-study-wrap relative mx-auto w-full max-w-[440px] lg:mr-0">
-            <div className="absolute -inset-7 rounded-[2.5rem] bg-cyan-300/10 blur-3xl" />
-            <div className="home-goal-chip absolute right-4 top-4 z-20 flex items-center gap-2 rounded-xl border px-3 py-2 shadow-lg"><span className="grid h-8 w-8 place-items-center rounded-xl bg-emerald-300/15 text-emerald-200"><CheckCircle2 className="h-4 w-4" /></span><span><span className="block text-[13px] font-bold text-white/70">{t("Your next goal", "পরবর্তী লক্ষ্য")}</span><span className="mt-0.5 block text-xs font-extrabold text-white">{t("Keep improving", "এগিয়ে যেতে থাকো")}</span></span></div>
-            <div className="home-study-panel relative rounded-[1.8rem] border p-5 pt-16 shadow-[0_24px_65px_-35px_rgba(25,55,95,.35)] sm:p-6 sm:pt-[4.5rem]">
-              <div className="flex items-center justify-between border-b border-white/10 pb-4">
-                <div><div className="text-[10px] font-extrabold uppercase tracking-[.17em] text-white/45">{t("YOUR STUDY SPACE", "তোমার পড়ার জায়গা")}</div><div className="mt-1.5 font-display text-lg font-extrabold tracking-tight">{t("Ready to level up?", "এগিয়ে যেতে প্রস্তুত?")}</div></div>
-                <div className="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-cyan-300/25 to-blue-300/10 text-cyan-100 ring-1 ring-white/10"><GraduationCap className="h-6 w-6" /></div>
+          <div className="home-editorial-visual relative mx-auto w-full max-w-[560px] lg:ml-auto">
+            <div className="home-editorial-photo-frame relative overflow-hidden rounded-[1.65rem]">
+              <img
+                src="https://images.pexels.com/photos/20754865/pexels-photo-20754865/free-photo-of-a-schoolboy-wearing-a-traditional-cap-sitting-at-the-desk-in-a-classroom.jpeg?auto=compress&dpr=1&h=1100&w=900"
+                alt={t("A Bangladeshi schoolboy concentrating on his schoolwork at a classroom desk.", "শ্রেণিকক্ষে মনোযোগ দিয়ে পড়াশোনা করছে একজন বাংলাদেশি স্কুলশিক্ষার্থী।")}
+                className="home-editorial-photo h-full w-full object-cover"
+                width={900}
+                height={1100}
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
+              />
+              <div className="home-editorial-photo-caption">
+                <span className="home-editorial-caption-mark"><BookOpen className="h-4 w-4" /></span>
+                <span><strong>{t("Every chapter counts.", "প্রতিটি অধ্যায় গুরুত্বপূর্ণ।")}</strong><small>{t("Make your preparation consistent.", "নিয়মিত প্রস্তুতিই এগিয়ে রাখে।")}</small></span>
               </div>
-              <div className="home-focus-panel mt-4 rounded-2xl border p-4 sm:p-5">
-                <div className="flex items-center justify-between text-[11px] font-semibold text-white/55"><span>{t("Today's focus", "আজকের লক্ষ্য")}</span><span className="rounded-full bg-emerald-300/10 px-2.5 py-1 text-[10px] font-bold text-emerald-200">{t("Start now", "এখনই শুরু")}</span></div>
-                <div className="mt-3 text-[22px] font-extrabold leading-tight tracking-tight sm:text-2xl">{t("One chapter at a time.", "একবারে একটি অধ্যায়।")}</div>
-                <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full w-0 rounded-full bg-gradient-to-r from-cyan-300 via-sky-300 to-emerald-300" /></div>
-                <div className="mt-2 text-right text-[10px] font-medium text-white/40">{t("Start your first chapter", "প্রথম অধ্যায় শুরু করো")}</div>
-              </div>
-              <div className="mt-3 grid grid-cols-2 gap-3">
-                <div className="rounded-2xl border border-white/10 bg-white/[.045] p-4 transition hover:bg-white/[.08]"><span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-blue-600 to-sky-400 text-white shadow-lg shadow-blue-500/20"><BookOpen className="h-[18px] w-[18px]" /></span><div className="mt-3 text-sm font-extrabold">{t("Practice", "অনুশীলন")}</div><div className="mt-1 text-[13px] text-white/65">{t("Learn at your pace", "নিজের গতিতে শেখো")}</div></div>
-                <div className="rounded-2xl border border-white/10 bg-white/[.045] p-4 transition hover:bg-white/[.08]"><span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-amber-500 to-orange-400 text-white shadow-lg shadow-amber-500/20"><Trophy className="h-[18px] w-[18px]" /></span><div className="mt-3 text-sm font-extrabold">{t("Exams", "পরীক্ষা")}</div><div className="mt-1 text-[11px] text-white/45">{t("Test your skills", "নিজেকে যাচাই করো")}</div></div>
-              </div>
-              <div className="mt-3 flex items-center gap-2.5 rounded-xl border border-emerald-300/10 bg-emerald-300/[.07] px-3.5 py-3 text-[11px] font-semibold text-emerald-100/80"><CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-300" />{t("Every attempt helps you improve.", "প্রতিটি চেষ্টাই তোমাকে এগিয়ে নেবে।")}</div>
             </div>
-            <div className="home-motto-chip absolute -bottom-4 left-5 z-20 hidden items-center gap-2 rounded-xl border px-3.5 py-2.5 shadow-lg sm:flex"><span className="grid h-8 w-8 place-items-center rounded-xl bg-amber-300/15 text-amber-200"><Star className="h-4 w-4 fill-current" /></span><span className="text-xs font-extrabold text-white">{t("Earn your first badge", "তোমার প্রথম ব্যাজ অর্জন করো")}</span></div>
+            <p className="home-editorial-photo-credit">{t("Photo", "ছবি")}: <a href="https://www.pexels.com/photo/a-schoolboy-wearing-a-traditional-cap-sitting-at-the-desk-in-a-classroom-20754865/" target="_blank" rel="noreferrer">Moktader Billah / Pexels</a></p>
           </div>
         </div>
-        <div className="home-hero-fade pointer-events-none absolute inset-x-0 bottom-0 h-12" />
       </section>
 
-      
       <section className="home-benefit-strip page-container" aria-label={t("Learning benefits", "শেখার সুবিধা")}>
         <div className="home-benefit-item"><span className="home-benefit-icon home-benefit-icon-green"><ShieldCheck className="h-4 w-4" /></span><span>{t("Student-focused learning", "শিক্ষার্থীদের জন্য তৈরি")}</span></div>
         <div className="home-benefit-item"><span className="home-benefit-icon home-benefit-icon-amber"><Zap className="h-4 w-4" /></span><span>{t("Instant exam feedback", "সাথে সাথে ফলাফল")}</span></div>
