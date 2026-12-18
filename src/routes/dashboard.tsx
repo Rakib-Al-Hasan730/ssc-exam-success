@@ -4,9 +4,12 @@ import { useEffect, useState } from "react";
 import { ArrowRight, ArrowUpRight, BookOpen, CalendarDays, ChartNoAxesCombined, ClipboardCheck, Sparkles, Trophy, Target, TrendingUp, RefreshCw, AlertCircle, GraduationCap } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { useAuth, RequireAuth } from "@/hooks/use-auth";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { subjectName } from "@/lib/data";
 import { meta } from "@/components/site-shell";
+
+const db = supabase as unknown as SupabaseClient;
 
 export const Route = createFileRoute("/dashboard")({
   head: () => meta("Student Dashboard", "Your exams, scores and progress at a glance."),
@@ -54,7 +57,7 @@ function Dashboard() {
       const [practice, live, routine] = await Promise.all([
         supabase.from("exam_attempts").select("id, subject, correct, incorrect, unanswered, total, created_at").eq("user_id", user!.id).order("created_at", { ascending: false }),
         supabase.from("live_exam_attempts").select("id, exam_id, correct, incorrect, unanswered, score, total, started_at").eq("user_id", user!.id).not("submitted_at", "is", null).order("started_at", { ascending: false }),
-        supabase.from("routine_exam_attempts").select("id, routine_event_id, total_score, mcq_score, created_at, submitted_at, status").eq("user_id", user!.id).eq("status", "graded").order("submitted_at", { ascending: false }),
+        db.from("routine_exam_attempts").select("id, routine_event_id, total_score, mcq_score, created_at, submitted_at, status").eq("user_id", user!.id).eq("status", "graded").order("submitted_at", { ascending: false }),
       ]);
       if (practice.error) throw practice.error;
       if (live.error) throw live.error;
@@ -62,14 +65,14 @@ function Dashboard() {
 
       const examIds = (live.data ?? []).map(row => row.exam_id);
       const { data: exams, error: examError } = examIds.length
-        ? await supabase.from("live_exams").select("id, title, subject, routine_event_id").in("id", examIds)
+        ? await db.from("live_exams").select("id, title, subject, routine_event_id").in("id", examIds)
         : { data: [], error: null };
       if (examError) throw examError;
       const examMap = new Map((exams ?? []).map(ex => [ex.id, ex] as const));
 
       const eventIds = [...new Set((routine.data ?? []).map(row => row.routine_event_id))];
       const { data: events, error: eventError } = eventIds.length
-        ? await supabase.from("routine_events").select("id, subject_bn, stage, sequence_no, total_marks").in("id", eventIds)
+        ? await db.from("routine_events").select("id, subject_bn, stage, sequence_no, total_marks").in("id", eventIds)
         : { data: [], error: null };
       if (eventError) throw eventError;
       const eventMap = new Map((events ?? []).map(event => [event.id, event] as const));
@@ -178,7 +181,7 @@ function Dashboard() {
 
         <section aria-label={t("Your statistics", "তোমার পরিসংখ্যান")} className="dashboard-stat-grid mb-8 grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[
-            { label: t("Exams taken", "সম্পন্ন পরীক্ষা"), value: number(totalExams), caption: t("Completed practice and live exams", "সম্পন্ন প্র্যাকটিস ও লাইভ পরীক্ষা"), icon: ClipboardCheck, tone: "blue" },
+            { label: t("Exams taken", "সম্পন্ন পরীক্ষা"), value: number(totalExams), caption: t("Completed practice, live and model tests", "সম্পন্ন প্র্যাকটিস, লাইভ ও মডেল টেস্ট"), icon: ClipboardCheck, tone: "blue" },
             { label: t("Average score", "গড় নম্বর"), value: isLoading ? "—" : `${number(average)}%`, caption: totalExams ? t("Across all completed exams", "সব সম্পন্ন পরীক্ষার গড়") : t("Your score average will appear here", "পরীক্ষা দিলে গড় নম্বর দেখা যাবে"), icon: ChartNoAxesCombined, tone: "green" },
             { label: t("Best score", "সর্বোচ্চ নম্বর"), value: isLoading ? "—" : bestScore === null ? "—" : `${number(bestScore)}%`, caption: bestScore === null ? t("Complete an exam to set your best", "সর্বোচ্চ নম্বর পেতে একটি পরীক্ষা দাও") : t("Your highest exam percentage", "তোমার সর্বোচ্চ পরীক্ষার শতাংশ"), icon: Trophy, tone: "amber" },
             { label: t("Total marks", "সর্বমোট নম্বর"), value: isLoading ? "—" : `${number(totalObtained)} / ${number(totalPossible)}`, caption: t("Obtained marks / full marks across included exams", "অন্তর্ভুক্ত পরীক্ষাগুলোর প্রাপ্ত নম্বর / পূর্ণমান"), icon: ChartNoAxesCombined, tone: "blue" },
