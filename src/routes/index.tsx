@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ArrowRight, ArrowUpRight, BookOpen, BookText, Languages, Calculator, Atom, FlaskConical, Dna, Monitor, Ruler, CheckCircle2, GraduationCap, PlayCircle, ShieldCheck, Sparkles, Target, Trophy, Zap, Clock3, BarChart3, Star, FileText } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BookOpen, BookText, Languages, Calculator, Atom, FlaskConical, Dna, Monitor, Ruler, ShieldCheck, Target, Trophy, Zap, Clock3, BarChart3, FileText } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { subjects } from "@/lib/data";
 import { meta } from "@/components/site-shell";
@@ -55,8 +55,8 @@ function Home() {
                 {t(user ? "Continue practicing" : "Start practicing", user ? "অনুশীলন চালিয়ে যাও" : "অনুশীলন শুরু করো")}
                 <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
               </Link>
-              <Link to="/subjects" search={{ s: undefined }} className="home-editorial-secondary inline-flex min-h-12 items-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition">
-                {t("Explore subjects", "বিষয়গুলো দেখো")}
+              <Link to={user ? "/dashboard" : "/register"} className="home-editorial-secondary inline-flex min-h-12 items-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition">
+                {user ? t("Go to dashboard", "ড্যাশবোর্ডে যাও") : t("Create free account", "ফ্রি অ্যাকাউন্ট খোলো")}
                 <ArrowUpRight className="h-4 w-4" />
               </Link>
             </div>
