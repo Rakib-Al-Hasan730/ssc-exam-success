@@ -50,7 +50,7 @@ function Home() {
             <p className="home-editorial-description mt-5 max-w-lg">
               {t("Practice chapter by chapter, take timed exams and understand your progress — all in one place.", "অধ্যায়ভিত্তিক অনুশীলন করো, সময় ধরে পরীক্ষা দাও এবং নিজের অগ্রগতি বুঝে নাও—সব এক জায়গায়।")}
             </p>
-            <div className="home-hero-actions mt-7 flex flex-wrap items-center gap-3">
+            <div className="home-hero-actions home-editorial-actions mt-7 flex flex-wrap items-center gap-3">
               <Link to="/subjects" search={{ s: undefined }} className="home-hero-cta home-editorial-primary group inline-flex min-h-12 items-center gap-2.5 rounded-xl px-5 py-3 text-sm font-extrabold transition">
                 {t(user ? "Continue practicing" : "Start practicing", user ? "অনুশীলন চালিয়ে যাও" : "অনুশীলন শুরু করো")}
                 <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
