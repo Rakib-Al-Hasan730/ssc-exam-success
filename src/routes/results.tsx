@@ -41,7 +41,7 @@ function ResultsCenter() {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any -- scoped to these existing tables only.
       const db = supabase as any;
       const [practiceQ, liveQ, routineQ] = await Promise.all([
-        supabase.from("exam_attempts")
+        db.from("exam_attempts")
           .select("id, subject, correct, total, created_at, submitted_at, attempt_type, chapter_id, duration_seconds")
           .eq("user_id", user!.id).not("submitted_at", "is", null).order("created_at", { ascending: false }),
         supabase.from("live_exam_attempts")
