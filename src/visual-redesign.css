@@ -831,3 +831,38 @@ header.site-header {
  .home-hero-title { font-size:25px!important; }
  .home-hero-copy>p { font-size:12px!important; }
 }
+
+
+/* Premium brand lockup: clear navy/teal wordmark on a luminous glass tile */
+.site-header .site-logo-glass,
+.site-header a.site-logo-glass,
+.site-header .site-header-logo .site-logo-glass {
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  padding:5px 10px!important;
+  border-radius:15px!important;
+  background:linear-gradient(135deg,rgba(255,255,255,.97) 0%,rgba(235,249,255,.91) 58%,rgba(224,250,245,.90) 100%)!important;
+  border:1px solid rgba(255,255,255,.88)!important;
+  box-shadow:0 7px 20px rgba(1,18,43,.22),inset 0 1px 0 rgba(255,255,255,.98)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(160%)!important;
+  backdrop-filter:blur(18px) saturate(160%)!important;
+}
+.site-header .site-logo-glass img,
+.site-header .site-header-logo .site-logo-glass img {
+  display:block!important;
+  max-height:34px!important;
+  max-width:176px!important;
+  filter:drop-shadow(0 1px 1px rgba(15,42,70,.08));
+}
+.site-header .site-logo-glass:hover {
+  border-color:rgba(167,243,208,.95)!important;
+  box-shadow:0 9px 24px rgba(1,18,43,.26),0 0 0 3px rgba(167,243,208,.12),inset 0 1px 0 #fff!important;
+}
+@media(max-width:767px) {
+  .site-header .site-logo-glass {padding:4px 7px!important;border-radius:12px!important;}
+  .site-header .site-logo-glass img {max-height:29px!important;max-width:148px!important;}
+}
+@media(max-width:380px) {
+  .site-header .site-logo-glass img {max-width:132px!important;}
+}
