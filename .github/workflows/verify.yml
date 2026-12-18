@@ -1,8 +1,9 @@
 name: Verify application
 
 on:
+  workflow_dispatch:
   push:
-    branches: [main, feature/mobile-nav-refinement, feature/udvash-routine-system, feature/student-teacher-friendly-review, feature/review-audit-2026-12-02]
+    branches: [main, feature/mobile-nav-refinement, feature/udvash-routine-system, feature/student-teacher-friendly-review, feature/review-audit-2026-12-02, design/full-site-premium-implementation]
   pull_request:
     branches: [main]
 
