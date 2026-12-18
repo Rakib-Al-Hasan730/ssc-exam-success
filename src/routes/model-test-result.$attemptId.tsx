@@ -50,8 +50,8 @@ function ModelTestResult() {
       let ranking: RankRow[] = [];
       if (attempt.status === "graded" && event?.status === "published") {
         const { data, error } = await db.rpc("get_routine_exam_leaderboard", { _event_id: attempt.routine_event_id });
-        if (error) throw error;
-        ranking = (data ?? []) as RankRow[];
+        if (error) { console.warn("Model test ranking is temporarily unavailable:", error.message); }
+        else ranking = (data ?? []) as RankRow[];
       }
       return { attempt: attempt as Attempt, event: event as Event | null, ranking };
     },
@@ -90,6 +90,8 @@ function ModelTestResult() {
         </div>
       </section>
 
+      {(attempt.status === "submitted" || attempt.status === "graded") && <Link to="/model-test-exam/$eventId" params={{ eventId: event.id }} search={{ batch: attempt.batch === "girls" ? "girls" : "boys" }} className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#174766] to-[#176C78] px-4 py-3 text-sm font-extrabold text-white shadow-md transition hover:-translate-y-0.5 hover:shadow-lg"><BookOpen className="h-4 w-4"/>{t("Open full answer review","সম্পূর্ণ উত্তরপত্র ও সমাধান দেখো")}</Link>}
+
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <article className="rounded-2xl border border-border/70 bg-card p-4"><p className="text-xs text-muted-foreground">{t("MCQ score","MCQ নম্বর")}</p><p className="mt-2 text-2xl font-black text-blue-600 tabular-nums">{attempt.mcq_score === null ? "—" : number(Number(attempt.mcq_score))}<span className="text-sm font-semibold text-muted-foreground"> / {number(Number(event.mcq_marks ?? 0))}</span></p></article>
         <article className="rounded-2xl border border-border/70 bg-card p-4"><p className="text-xs text-muted-foreground">{t("Written score","লিখিত নম্বর")}</p><p className="mt-2 text-2xl font-black text-violet-600 tabular-nums">{attempt.written_score === null ? "—" : number(Number(attempt.written_score))}<span className="text-sm font-semibold text-muted-foreground"> / {number(Number(event.cq_marks ?? 0) + Number(event.short_marks ?? 0))}</span></p></article>
@@ -101,7 +103,7 @@ function ModelTestResult() {
         {myRank ? <div className="mt-4 flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs text-muted-foreground">{t("Your position","তোমার অবস্থান")}</p><p className="text-4xl font-black text-amber-700 dark:text-amber-300">#{number(Number(myRank.rank))}</p></div><div className="text-right"><p className="text-xs text-muted-foreground">{t("Eligible students","মেধাতালিকায় শিক্ষার্থী")}</p><p className="text-2xl font-black text-foreground">{number(ranking.length)}</p></div></div> : <p className="mt-4 text-sm text-muted-foreground">{t("Your rank is not available yet.","তোমার মেধাস্থান এখনো পাওয়া যাচ্ছে না।")}</p>}
       </section>}
 
-      {writtenBreakdown.length > 0 && <section className="rounded-2xl border border-border/70 bg-card p-5"><div className="mb-3 flex items-center gap-2"><BookOpen className="h-5 w-5 text-violet-600"/><h2 className="font-extrabold">{t("Written question breakdown","লিখিত প্রশ্নের নম্বর বিভাজন")}</h2></div><div className="space-y-2">{writtenBreakdown.map(([key,value])=><div key={key} className="flex items-center justify-between gap-3 rounded-xl bg-muted/50 px-3 py-2.5 text-sm"><span className="font-semibold">{key}</span><span className="font-black tabular-nums">{typeof value === "object" && value !== null ? JSON.stringify(value) : String(value)}</span></div>)}</div></section>}
+      {writtenBreakdown.length > 0 && <section className="rounded-2xl border border-border/70 bg-card p-5"><div className="mb-3 flex items-center gap-2"><BookOpen className="h-5 w-5 text-violet-600"/><h2 className="font-extrabold">{t("Written question breakdown","লিখিত প্রশ্নের নম্বর বিভাজন")}</h2></div><div className="space-y-2">{writtenBreakdown.map(([key,value])=><div key={key} className="flex items-center justify-between gap-3 rounded-xl bg-muted/50 px-3 py-2.5 text-sm"><span className="font-semibold">{key}</span><span className="font-black tabular-nums">{typeof value === "object" && value !== null ? ("marks" in value && "max" in value ? String((value as {marks:unknown}).marks) + " / " + String((value as {max:unknown}).max) : JSON.stringify(value)) : String(value)}</span></div>)}</div></section>}
 
       {attempt.feedback && <section className="rounded-2xl border border-border/70 bg-card p-5"><div className="mb-2 flex items-center gap-2"><Award className="h-5 w-5 text-teal-600"/><h2 className="font-extrabold">{t("Teacher feedback","শিক্ষকের মন্তব্য")}</h2></div><p className="whitespace-pre-wrap text-sm leading-6 text-muted-foreground">{attempt.feedback}</p></section>}
 

@@ -52,6 +52,7 @@ export function SiteHeader() {
   }, []);
   const { user, isAdmin } = useAuth();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const locationHash = useRouterState({ select: (state) => state.location.hash });
   useEffect(() => { setMobileMenuOpen(false); setAccountOpen(false); }, [pathname]);
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -104,9 +105,10 @@ export function SiteHeader() {
   ];
   const activeDesktopLink = desktopLinks.find(item => {
     if (item.to === "/subjects") return pathname.startsWith("/subjects");
-    if (item.to === "/results") return pathname === "/results" || pathname === "/result";
+    if (item.to === "/results") return pathname === "/results" || pathname === "/result" || pathname.startsWith("/model-test-result/");
     if (item.to === "/model-test-2027") return isModelTestActive;
-    return !("hash" in item) && pathname === item.to;
+    if ("hash" in item) return pathname === item.to && locationHash === item.hash;
+    return pathname === item.to && !locationHash;
   });
   const initial = user?.email?.trim()?.charAt(0)?.toUpperCase() || "S";
   useEffect(() => {

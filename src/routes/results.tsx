@@ -23,6 +23,7 @@ type ResultRow = {
   href: string; live?: boolean;
 };
 type RoutineAttemptRow = { id:string; routine_event_id:string; status:string; total_score:number|string|null; submitted_at:string|null; created_at:string; };
+type PracticeAttemptRow = { id:string; subject:string|null; correct:number|null; total:number|null; created_at:string; submitted_at:string|null; attempt_type:string|null; chapter_id:string|null; duration_seconds:number|null; };
 type RoutineEventRow = { id:string; subject:string|null; subject_bn:string|null; total_marks:number|string|null; stage:number|null; sequence_no:number|null; set_no:number|null; set_label:string|null; };
 type LiveExamRow = { id:string; title:string|null; subject:string|null; routine_event_id:string|null; show_result:boolean|null; };
 
@@ -41,9 +42,9 @@ function ResultsCenter() {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any -- scoped to these existing tables only.
       const db = supabase as any;
       const [practiceQ, liveQ, routineQ] = await Promise.all([
-        supabase.from("exam_attempts")
-          .select("id, subject, correct, total, created_at, attempt_type, chapter_id, duration_seconds")
-          .eq("user_id", user!.id).order("created_at", { ascending: false }),
+        db.from("exam_attempts")
+          .select("id, subject, correct, total, created_at, submitted_at, attempt_type, chapter_id, duration_seconds")
+          .eq("user_id", user!.id).not("submitted_at", "is", null).order("created_at", { ascending: false }),
         supabase.from("live_exam_attempts")
           .select("id, exam_id, score, total, correct, started_at, submitted_at")
           .eq("user_id", user!.id).not("submitted_at", "is", null)
@@ -87,7 +88,7 @@ function ResultsCenter() {
           href: "/model-test-result/" + row.id,
         };
       });
-      const practiceRows: ResultRow[] = (practiceQ.data ?? []).map(row => ({
+      const practiceRows: ResultRow[] = ((practiceQ.data ?? []) as PracticeAttemptRow[]).map(row => ({
         id: row.id, kind: "practice", subject: row.subject ?? "", title: row.attempt_type ? String(row.attempt_type) : "Practice Exam",
         date: row.created_at, score: Number(row.correct ?? 0), total: Number(row.total ?? 0),
         status: "graded", href: "/result?id=" + row.id,
@@ -224,7 +225,7 @@ function ResultsCenter() {
         </section>
 
         <section className="grid gap-3 md:grid-cols-3">
-          {categories.map(item => <button key={item.id} type="button" onClick={() => setKind(item.id)} className={"group rounded-2xl border bg-card p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg sm:p-5 "+(kind===item.id?"border-primary ring-2 ring-primary/10":"border-border/70")}>
+          {categories.map(item => <button key={item.id} type="button" onClick={() => { setKind(item.id); document.getElementById("exam-history")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className={"group rounded-2xl border bg-card p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg sm:p-5 "+(kind===item.id?"border-primary ring-2 ring-primary/10":"border-border/70")}>
             <div className="flex items-center justify-between gap-3"><span className={"grid h-11 w-11 place-items-center rounded-2xl "+(item.tone==="violet"?"bg-violet-500/10 text-violet-600":item.tone==="teal"?"bg-teal-500/10 text-teal-600":"bg-blue-500/10 text-blue-600")}><item.icon className="h-5 w-5"/></span><span className="rounded-full bg-muted px-3 py-1 text-xs font-bold tabular-nums">{number(item.count)} {t("records","টি")}</span></div>
             <h2 className="mt-4 font-display text-base font-extrabold text-foreground">{item.title}</h2><p className="mt-1 text-xs leading-5 text-muted-foreground">{item.desc}</p><span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-primary">{t("View analysis","বিশ্লেষণ দেখো")}<ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1"/></span>
           </button>)}
@@ -249,7 +250,7 @@ function ResultsCenter() {
           </article>
         </section>
 
-        <section className="overflow-hidden rounded-2xl border border-border/70 bg-card shadow-sm">
+        <section id="exam-history" className="scroll-mt-28 overflow-hidden rounded-2xl border border-border/70 bg-card shadow-sm">
           <div className="flex flex-col gap-3 border-b border-border/70 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div><h2 className="font-display text-lg font-extrabold text-foreground">{t("Exam history","পরীক্ষার ইতিহাস")}</h2><p className="mt-1 text-xs text-muted-foreground">{t("Every submitted attempt, grouped by exam type","পরীক্ষার ধরন অনুযায়ী সব জমা দেওয়া পরীক্ষা")}</p></div>
             <div className="flex flex-wrap gap-2"><button type="button" onClick={exportCsv} disabled={!visible.length} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-border bg-background px-3 text-xs font-bold text-foreground transition hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"><Download className="h-3.5 w-3.5"/>{t("Export CSV","CSV ডাউনলোড")}</button><select aria-label="Date range" value={period} onChange={e=>setPeriod(e.target.value as typeof period)} className="min-h-10 rounded-xl border border-input bg-background px-3 text-xs font-semibold"><option value="all">{t("All time","সব সময়")}</option><option value="90">{t("Last 90 days","শেষ ৯০ দিন")}</option><option value="30">{t("Last 30 days","শেষ ৩০ দিন")}</option></select><select aria-label="Exam category" value={kind} onChange={e=>setKind(e.target.value as ExamKind)} className="min-h-10 rounded-xl border border-input bg-background px-3 text-xs font-semibold"><option value="all">{t("All exams","সব পরীক্ষা")}</option><option value="model">{t("Model Test","মডেল টেস্ট")}</option><option value="practice">{t("Practice","প্র্যাকটিস")}</option><option value="live">{t("Live Exam","লাইভ পরীক্ষা")}</option></select></div>
