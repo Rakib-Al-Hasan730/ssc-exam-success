@@ -79,14 +79,14 @@ function Dashboard() {
       const routineEventIds = new Set(eventIds);
 
       return [
-        ...(practice.data ?? []).map(row => ({ ...row, title: "", live: false, category: "practice" as const, score: Number(row.correct) })),
+        ...(practice.data ?? []).map(row => ({ ...row, title: "", eventId: null, live: false, category: "practice" as const, score: Number(row.correct) })),
         ...(live.data ?? [])
           .filter(row => !examMap.get(row.exam_id)?.routine_event_id || !routineEventIds.has(examMap.get(row.exam_id)!.routine_event_id!))
-          .map(row => ({ ...row, created_at: row.started_at, subject: examMap.get(row.exam_id)?.subject ?? "", title: examMap.get(row.exam_id)?.title ?? "Live Exam", live: true, category: "live" as const })),
+          .map(row => ({ ...row, created_at: row.started_at, subject: examMap.get(row.exam_id)?.subject ?? "", title: examMap.get(row.exam_id)?.title ?? "Live Exam", eventId: null, live: true, category: "live" as const })),
         ...(routine.data ?? []).flatMap(row => {
           const event = eventMap.get(row.routine_event_id);
           if (!event || Number(event.total_marks) <= 0 || row.total_score === null) return [];
-          return [{ id: row.id, created_at: row.submitted_at ?? row.created_at, subject: event.subject_bn, title: `${event.subject_bn} · Step ${event.stage} · Test ${event.sequence_no}`, live: false, category: "routine" as const, score: Number(row.total_score), total: Number(event.total_marks) }];
+          return [{ id: row.id, eventId: row.routine_event_id, created_at: row.submitted_at ?? row.created_at, subject: event.subject_bn, title: `${event.subject_bn} · Step ${event.stage} · Test ${event.sequence_no}`, live: false, category: "routine" as const, score: Number(row.total_score), total: Number(event.total_marks) }];
         }),
       ].sort((a,b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
     },
@@ -277,7 +277,7 @@ function Dashboard() {
                             <td className="max-w-[240px] px-4 py-4 text-sm font-semibold text-slate-800">{a.title || (a.live ? t("Live Exam","লাইভ পরীক্ষা") : t("Practice MCQ","অনুশীলন MCQ"))}</td>
                             <td className="px-4 py-4"><span className="dashboard-subject-badge" style={{ color: subjectColors[subjectKey] || "#1D4ED8", backgroundColor: `${subjectColors[subjectKey] || "#1D4ED8"}14` }}>{subjectName(a.subject,lang)}</span></td>
                             <td className="px-4 py-4"><span className={`dashboard-score-pill dashboard-score-${scoreTone} tabular-nums`}>{number(percent)}%</span><span className="ml-2 whitespace-nowrap text-xs text-slate-500">{number(Number(a.score)||0)}/{number(Number(a.total)||0)}</span></td>
-                            <td className="px-4 py-4 text-right">{a.category === "routine" ? <Link to="/model-test-2027" className="dashboard-review-link">{t("Model tests","মডেল টেস্ট")}<ArrowUpRight className="h-3.5 w-3.5" /></Link> : <Link to="/result" search={{ id:a.id, live:a.live, timed: false }} className="dashboard-review-link">{t("Review","দেখো")}<ArrowUpRight className="h-3.5 w-3.5" /></Link>}</td>
+                            <td className="px-4 py-4 text-right">{a.category === "routine" ? <Link to="/model-test-exam/$eventId" params={{ eventId: a.eventId ?? "" }} search={{ batch: profile["batch"] === "boys" ? "boys" : "girls" }} className="dashboard-review-link">{t("Full report","বিস্তারিত রিপোর্ট")}<ArrowUpRight className="h-3.5 w-3.5" /></Link> : <Link to="/result" search={{ id:a.id, live:a.live, timed: false }} className="dashboard-review-link">{t("Review","দেখো")}<ArrowUpRight className="h-3.5 w-3.5" /></Link>}</td>
                           </tr>;
                         })}
                       </tbody>
