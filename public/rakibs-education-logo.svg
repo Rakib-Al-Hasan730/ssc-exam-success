@@ -1,15 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 104" role="img" aria-labelledby="title">
 <title id="title">RAKIB’S EDUCATION</title>
-<defs>
-  <linearGradient id="brand" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#08A6A4"/><stop offset="1" stop-color="#2456A6"/></linearGradient>
-  <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#DDF7FF"/></linearGradient>
-</defs>
-<rect x="4" y="4" width="96" height="96" rx="27" fill="url(#brand)"/>
-<path d="M18 39 52 21l34 18-34 18z" fill="#fff"/>
-<path d="M29 47v20c13 11 33 11 46 0V47L52 58z" fill="url(#shine)"/>
-<path d="M86 40v23" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
-<circle cx="86" cy="69" r="4" fill="#FBBF24"/>
-<path d="M38 78c8 5 20 7 29 4" fill="none" stroke="#8DE5F3" stroke-width="3" stroke-linecap="round"/>
+<rect x="4" y="4" width="96" height="96" rx="27" fill="#FFFFFF"/>
+<path d="M18 39 52 21l34 18-34 18z" fill="#12305B"/>
+<path d="M29 47v20c13 11 33 11 46 0V47L52 58z" fill="#12305B"/>
+<path d="M86 40v23" stroke="#12305B" stroke-width="4" stroke-linecap="round"/>
+<circle cx="86" cy="69" r="4" fill="#0F9D9A"/>
+<path d="M38 78c8 5 20 7 29 4" fill="none" stroke="#0F9D9A" stroke-width="3" stroke-linecap="round"/>
 <text x="119" y="49" fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-size="36" font-weight="800" letter-spacing="-1.6">RAKIB’S</text>
-<text x="120" y="81" fill="#8DE5E6" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="800" letter-spacing="4.2">EDUCATION</text>
+<text x="120" y="81" fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="800" letter-spacing="4.2">EDUCATION</text>
 </svg>
