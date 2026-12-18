@@ -42,8 +42,8 @@ function ResultsCenter() {
       const db = supabase as any;
       const [practiceQ, liveQ, routineQ] = await Promise.all([
         supabase.from("exam_attempts")
-          .select("id, subject, correct, total, created_at, attempt_type, chapter_id, duration_seconds")
-          .eq("user_id", user!.id).order("created_at", { ascending: false }),
+          .select("id, subject, correct, total, created_at, submitted_at, attempt_type, chapter_id, duration_seconds")
+          .eq("user_id", user!.id).not("submitted_at", "is", null).order("created_at", { ascending: false }),
         supabase.from("live_exam_attempts")
           .select("id, exam_id, score, total, correct, started_at, submitted_at")
           .eq("user_id", user!.id).not("submitted_at", "is", null)
@@ -224,7 +224,7 @@ function ResultsCenter() {
         </section>
 
         <section className="grid gap-3 md:grid-cols-3">
-          {categories.map(item => <button key={item.id} type="button" onClick={() => setKind(item.id)} className={"group rounded-2xl border bg-card p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg sm:p-5 "+(kind===item.id?"border-primary ring-2 ring-primary/10":"border-border/70")}>
+          {categories.map(item => <button key={item.id} type="button" onClick={() => { setKind(item.id); document.getElementById("exam-history")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className={"group rounded-2xl border bg-card p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg sm:p-5 "+(kind===item.id?"border-primary ring-2 ring-primary/10":"border-border/70")}>
             <div className="flex items-center justify-between gap-3"><span className={"grid h-11 w-11 place-items-center rounded-2xl "+(item.tone==="violet"?"bg-violet-500/10 text-violet-600":item.tone==="teal"?"bg-teal-500/10 text-teal-600":"bg-blue-500/10 text-blue-600")}><item.icon className="h-5 w-5"/></span><span className="rounded-full bg-muted px-3 py-1 text-xs font-bold tabular-nums">{number(item.count)} {t("records","টি")}</span></div>
             <h2 className="mt-4 font-display text-base font-extrabold text-foreground">{item.title}</h2><p className="mt-1 text-xs leading-5 text-muted-foreground">{item.desc}</p><span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-primary">{t("View analysis","বিশ্লেষণ দেখো")}<ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1"/></span>
           </button>)}
