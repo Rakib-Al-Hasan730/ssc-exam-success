@@ -22,7 +22,7 @@ type ResultRow = {
   date: string; score: number | null; total: number; status: "graded" | "pending";
   href: string; live?: boolean;
 };
-type RoutineAttemptRow = { id:string; routine_event_id:string; status:string; total_score:number|string|null; submitted_at:string|null; created_at:string; };
+type RoutineAttemptRow = { id:string; routine_event_id:string; status:string; total_score:number|string|null; submitted_at:string|null; created_at:string; };\ntype PracticeAttemptRow = { id:string; subject:string|null; correct:number|null; total:number|null; created_at:string; submitted_at:string|null; attempt_type:string|null; chapter_id:string|null; duration_seconds:number|null; };
 type RoutineEventRow = { id:string; subject:string|null; subject_bn:string|null; total_marks:number|string|null; stage:number|null; sequence_no:number|null; set_no:number|null; set_label:string|null; };
 type LiveExamRow = { id:string; title:string|null; subject:string|null; routine_event_id:string|null; show_result:boolean|null; };
 
@@ -87,7 +87,7 @@ function ResultsCenter() {
           href: "/model-test-result/" + row.id,
         };
       });
-      const practiceRows: ResultRow[] = (practiceQ.data ?? []).map(row => ({
+      const practiceRows: ResultRow[] = ((practiceQ.data ?? []) as PracticeAttemptRow[]).map(row => ({
         id: row.id, kind: "practice", subject: row.subject ?? "", title: row.attempt_type ? String(row.attempt_type) : "Practice Exam",
         date: row.created_at, score: Number(row.correct ?? 0), total: Number(row.total ?? 0),
         status: "graded", href: "/result?id=" + row.id,
