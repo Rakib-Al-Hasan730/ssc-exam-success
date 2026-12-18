@@ -33,6 +33,11 @@ function HomeStatCount({ value }: { value: number }) {
 function Home() {
   const { t, lang } = useLang();
   const { user } = useAuth();
+  const features = [
+    { icon: BookOpen, number: "01", title: t("Chapter-wise practice", "অধ্যায়ভিত্তিক অনুশীলন"), desc: t("Build confidence one chapter at a time with focused MCQ practice.", "নির্দিষ্ট অধ্যায়ের MCQ অনুশীলনের মাধ্যমে ধাপে ধাপে আত্মবিশ্বাস বাড়াও।"), tone: "blue" },
+    { icon: Target, number: "02", title: t("Real exam experience", "বাস্তব পরীক্ষার অভিজ্ঞতা"), desc: t("Timed tests, simple Previous/Next navigation and a focused exam environment.", "সময়-নিয়ন্ত্রিত পরীক্ষা, সহজে আগের ও পরের প্রশ্নে যাওয়ার ব্যবস্থা এবং বাস্তব পরীক্ষার পরিবেশ।"), tone: "cyan" },
+    { icon: Trophy, number: "03", title: t("Track your progress", "নিজের অগ্রগতি দেখো"), desc: t("Review your results and discover where to improve next.", "ফলাফল বিশ্লেষণ করে কোথায় উন্নতি করতে হবে তা বুঝে নাও।"), tone: "amber" },
+  ];
   return (
     <div className="overflow-hidden">
       <section className="home-hero home-editorial-hero relative isolate overflow-hidden" lang={lang}>
