@@ -41,7 +41,7 @@ function Home() {
   return (
     <div className="overflow-hidden">
       <section className="home-hero home-editorial-hero relative isolate overflow-hidden" lang={lang}>
-        <div className="page-container home-editorial-grid relative grid items-center gap-8 lg:grid-cols-[.94fr_1.06fr] lg:gap-14">
+        <div className="page-container home-editorial-grid relative mx-auto max-w-6xl py-14 sm:py-20">
           <div className="home-hero-copy home-editorial-copy relative z-10">
             <p className="home-editorial-kicker">{t("RAKIB’S EDUCATION  ·  SSC PREPARATION", "RAKIB’S EDUCATION  ·  এসএসসি প্রস্তুতি")}</p>
             <h1 className="home-hero-title mt-5 max-w-xl font-display font-extrabold tracking-[-.045em]">
@@ -67,25 +67,6 @@ function Home() {
             </div>
           </div>
 
-          <div className="home-editorial-visual relative mx-auto w-full max-w-[560px] lg:ml-auto">
-            <div className="home-editorial-photo-frame relative overflow-hidden rounded-[1.65rem]">
-              <img
-                src="https://images.pexels.com/photos/20754865/pexels-photo-20754865/free-photo-of-a-schoolboy-wearing-a-traditional-cap-sitting-at-the-desk-in-a-classroom.jpeg?auto=compress&dpr=1&h=1100&w=900"
-                alt={t("A Bangladeshi schoolboy concentrating on his schoolwork at a classroom desk.", "শ্রেণিকক্ষে মনোযোগ দিয়ে পড়াশোনা করছে একজন বাংলাদেশি স্কুলশিক্ষার্থী।")}
-                className="home-editorial-photo h-full w-full object-cover"
-                width={900}
-                height={1100}
-                loading="eager"
-                fetchPriority="high"
-                decoding="async"
-              />
-              <div className="home-editorial-photo-caption">
-                <span className="home-editorial-caption-mark"><BookOpen className="h-4 w-4" /></span>
-                <span><strong>{t("Every chapter counts.", "প্রতিটি অধ্যায় গুরুত্বপূর্ণ।")}</strong><small>{t("Make your preparation consistent.", "নিয়মিত প্রস্তুতিই এগিয়ে রাখে।")}</small></span>
-              </div>
-            </div>
-            <p className="home-editorial-photo-credit">{t("Photo", "ছবি")}: <a href="https://www.pexels.com/photo/a-schoolboy-wearing-a-traditional-cap-sitting-at-the-desk-in-a-classroom-20754865/" target="_blank" rel="noreferrer">Moktader Billah / Pexels</a></p>
-          </div>
         </div>
       </section>
 
@@ -95,14 +76,6 @@ function Home() {
         <div className="home-benefit-item home-benefit-count"><span className="home-benefit-icon home-benefit-icon-blue"><BookOpen className="h-4 w-4" /></span><span><strong><HomeStatCount value={subjects.length} /></strong> {t("subjects to explore", "টি বিষয় অনুশীলনের জন্য")}</span></div>
       </section>
 
-      <section className="quick-subjects-section" aria-label={t("Quick subjects", "দ্রুত বিষয় নির্বাচন")}>
-        <div className="quick-subjects-row">
-          {subjects.map((subject) => <Link key={subject.id} to="/subjects" search={{ s: subject.id }} className={`quick-subject-chip quick-subject-${subject.id}`}>
-            <span className="quick-subject-dot" aria-hidden="true" />
-            <span>{lang === "bn" ? subject.bn : subject.en}</span>
-          </Link>)}
-        </div>
-      </section>
 
       <section className="learning-path-stage page-container py-16 sm:py-20">
         <div className="mx-auto max-w-2xl text-center">
@@ -114,11 +87,10 @@ function Home() {
           {[
             { icon: BookOpen, number: "01", title: t("Subject-wise Practice", "বিষয়ভিত্তিক অনুশীলন"), desc: t("Explore your SSC subjects and build a strong foundation.", "এসএসসির বিষয়গুলো বেছে নিয়ে প্রস্তুতির ভিত্তি মজবুত করো।"), note: t("Explore all subjects", "সব বিষয় দেখো"), to: "/subjects" as const, search: { s: undefined }, theme: "blue" },
             { icon: Target, number: "02", title: t("Chapter-wise MCQ", "অধ্যায়ভিত্তিক MCQ"), desc: t("Focus on one chapter, practice questions and improve step by step.", "একটি অধ্যায় ধরে MCQ অনুশীলন করো, ধাপে ধাপে উন্নতি করো।"), note: t("Start practicing", "অনুশীলন শুরু করো"), to: "/subjects" as const, search: { s: undefined }, theme: "violet" },
-            { icon: Clock3, number: "03", title: t("Live Examination", "লাইভ পরীক্ষা"), desc: t("Challenge yourself with timed exams and a real exam environment.", "সময় ধরে পরীক্ষা দিয়ে বাস্তব পরীক্ষার অভিজ্ঞতা নাও।"), note: t("Find an exam", "পরীক্ষা খুঁজে নাও"), to: "/subjects" as const, search: { s: undefined }, theme: "teal" },
+            { icon: Clock3, number: "03", title: t("Live Examination", "লাইভ পরীক্ষা"), desc: t("Challenge yourself with timed exams and a real exam environment.", "সময় ধরে পরীক্ষা দিয়ে বাস্তব পরীক্ষার অভিজ্ঞতা নাও।"), note: t("Find an exam", "পরীক্ষা খুঁজে নাও"), to: "/live-exams" as const, search: {}, theme: "teal" },
             { icon: FileText, number: "04", title: t("Creative Questions", "সৃজনশীল প্রশ্ন"), desc: t("Practice CQ questions and prepare structured written answers.", "সৃজনশীল প্রশ্ন অনুশীলন করে লিখিত উত্তরের প্রস্তুতি নাও।"), note: t("Explore CQ practice", "CQ অনুশীলন করো"), to: "/exam/cq" as const, search: { s: "physics" }, theme: "amber" },
           ].map(({ icon: Icon, number, title, desc, note, to, search, theme }) => (
             <Link key={number} to={to} search={search} className={`learning-path-card learning-path-${theme} group relative flex min-h-[260px] flex-col overflow-hidden rounded-[1.6rem] border p-6 sm:p-7`}>
-              <span className="learning-path-orb pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full" />
               <span className="relative flex items-center justify-between">
                 <span className="learning-path-icon grid h-14 w-14 place-items-center rounded-2xl shadow-sm transition duration-500"><Icon className="h-6 w-6" /></span>
                 <span className="font-display text-3xl font-extrabold tracking-tight opacity-20">{number}</span>
@@ -130,26 +102,6 @@ function Home() {
                 <span className="learning-path-arrow grid h-9 w-9 place-items-center rounded-full transition duration-500"><ArrowUpRight className="h-4 w-4" /></span>
               </span>
             </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className="page-container py-16 sm:py-20">
-        <div className="mx-auto max-w-2xl text-center">
-          <p className="eyebrow">{t("A SIMPLE WAY TO GET BETTER", "সহজ তিন ধাপে আরও ভালো প্রস্তুতি")}</p>
-          <h2 className="mt-3 font-display text-2xl font-extrabold tracking-[-.04em] text-foreground sm:text-3xl">{t("How your preparation works", "যেভাবে এগোবে তোমার প্রস্তুতি")}</h2>
-          <p className="mt-3 text-sm leading-7 text-muted-foreground">{t("A clear routine that turns practice into measurable progress.", "নিয়মিত অনুশীলনকে ধাপে ধাপে উন্নতিতে বদলে দেওয়ার সহজ পদ্ধতি।")}</p>
-        </div>
-        <div className="mt-9 grid gap-4 md:grid-cols-3">
-          {features.map(({ icon: Icon, number, title, desc, tone }) => (
-            <article key={number} className="how-step-card group relative overflow-hidden rounded-[22px] border border-border/70 bg-card p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl">
-              <div className="flex items-center justify-between">
-                <span className={`how-step-icon how-step-${tone} grid h-12 w-12 place-items-center rounded-2xl text-white shadow-lg`}><Icon className="h-5 w-5" /></span>
-                <span className="font-display text-3xl font-extrabold tracking-tight text-slate-200">{number}</span>
-              </div>
-              <h3 className="mt-6 font-display text-lg font-extrabold text-foreground">{title}</h3>
-              <p className="mt-2 text-[14px] leading-7 text-muted-foreground">{desc}</p>
-            </article>
           ))}
         </div>
       </section>
@@ -175,10 +127,7 @@ function Home() {
 
 
       <section className="home-founder-section page-container py-14 sm:py-18">
-        <div className="home-founder-about grid items-center gap-8 overflow-hidden rounded-[1.8rem] border border-slate-200/70 bg-white/85 p-5 shadow-[0_18px_55px_-35px_rgba(20,40,80,.28)] backdrop-blur sm:grid-cols-[minmax(260px,1fr)_1.1fr] sm:gap-10 sm:p-8 lg:p-10">
-          <div className="home-founder-about-image overflow-hidden rounded-[1.35rem]">
-            <img src="/rakib-portrait.webp" alt="Founder of RAKIB’S EDUCATION" className="aspect-[4/5] w-full object-cover object-[center_35%]" loading="lazy" />
-          </div>
+        <div className="home-founder-about mx-auto max-w-4xl overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-9">
           <div className="py-2">
             <p className="eyebrow">{t("A NOTE FROM THE FOUNDER", "প্রতিষ্ঠাতার পক্ষ থেকে")}</p>
             <h2 className="mt-3 font-display text-2xl font-extrabold tracking-[-.035em] text-foreground sm:text-3xl">{t("Built with students in mind.", "শিক্ষার্থীদের কথা ভেবেই তৈরি।")}</h2>
@@ -205,16 +154,6 @@ function Home() {
         </div>
       </section>
 
-      <section className="home-founder-signoff page-container pb-8 sm:pb-10">
-        <div className="flex items-center justify-center gap-3 rounded-2xl border border-slate-200/70 bg-white/75 px-4 py-3 shadow-sm">
-          <img src="/rakib-portrait.webp" alt="" className="h-11 w-11 rounded-full object-cover object-[center_30%] ring-2 ring-white shadow" loading="lazy" />
-          <div className="min-w-0">
-            <p className="text-xs font-extrabold text-slate-800">RAKIB AL HASAN</p>
-            <p className="mt-0.5 text-[10px] font-semibold tracking-wide text-slate-500">{t("Founder of RAKIB’S EDUCATION", "RAKIB’S EDUCATION-এর প্রতিষ্ঠাতা")}</p>
-          </div>
-          <span className="ml-2 h-1.5 w-1.5 rounded-full bg-cyan-500" />
-        </div>
-      </section>
     </div>
   );
 }
