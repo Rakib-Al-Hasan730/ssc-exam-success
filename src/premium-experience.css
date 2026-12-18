@@ -519,3 +519,38 @@ button { touch-action: manipulation; }
 @media (max-width: 360px) {
   .home-subject-grid { grid-template-columns: 1fr; }
 }
+
+
+/* Final cascade overrides for legacy homepage selectors. */
+.home-hero.home-editorial-hero {
+  background: #f5f8fc !important;
+  background-image: none !important;
+}
+.home-hero.home-editorial-hero .home-editorial-grid {
+  display: block !important;
+  width: min(100% - 2rem, 76rem) !important;
+  max-width: 76rem !important;
+  padding-block: clamp(3rem, 6vw, 5rem) !important;
+}
+.home-editorial-copy .home-hero-title {
+  max-width: 13ch !important;
+  font-size: clamp(2.25rem, 6.2vw, 4.4rem) !important;
+  line-height: 1.08 !important;
+}
+.dark .home-hero.home-editorial-hero {
+  background: #12263d !important;
+  background-image: none !important;
+}
+@media (max-width: 767px) {
+  .home-hero.home-editorial-hero .home-editorial-grid {
+    width: min(100% - 1.5rem, 76rem) !important;
+    padding-block: 2.5rem !important;
+  }
+  .home-editorial-copy .home-hero-title {
+    max-width: 100% !important;
+    font-size: clamp(2rem, 9vw, 2.8rem) !important;
+    line-height: 1.12 !important;
+  }
+  .home-editorial-actions { display: grid !important; grid-template-columns: 1fr !important; }
+  .home-editorial-actions a { width: 100% !important; justify-content: center !important; }
+}
