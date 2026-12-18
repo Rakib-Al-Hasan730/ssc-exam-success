@@ -61,15 +61,23 @@ function Dashboard() {
       ]);
       if (practice.error) throw practice.error;
       if (live.error) throw live.error;
-      const examIds = (live.data ?? []).map(row => row.exam_id);
+      const practiceRows = (practice.data ?? []) as Array<{
+        id: string; subject: string; correct: number; incorrect: number;
+        unanswered: number; total: number; created_at: string; submitted_at: string | null;
+      }>;
+      const liveRows = (live.data ?? []) as Array<{
+        id: string; exam_id: string; correct: number; incorrect: number;
+        unanswered: number; score: number | null; total: number | null; started_at: string;
+      }>;
+      const examIds = liveRows.map(row => row.exam_id);
       const { data: exams, error: examError } = examIds.length
         ? await supabase.from("live_exams").select("id, title, subject").in("id", examIds)
         : { data: [], error: null };
       if (examError) throw examError;
       const examMap = new Map((exams ?? []).map(ex => [ex.id, ex] as const));
       return [
-        ...(practice.data ?? []).map(row => ({ ...row, title: "", live: false, score: row.correct })),
-        ...(live.data ?? []).map(row => ({ ...row, created_at: row.started_at, subject: examMap.get(row.exam_id)?.subject ?? "", title: examMap.get(row.exam_id)?.title ?? "Live Exam", live: true })),
+        ...practiceRows.map(row => ({ ...row, title: "", live: false, score: row.correct })),
+        ...liveRows.map(row => ({ ...row, created_at: row.started_at, subject: examMap.get(row.exam_id)?.subject ?? "", title: examMap.get(row.exam_id)?.title ?? "Live Exam", live: true })),
       ].sort((a,b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
     },
   });
