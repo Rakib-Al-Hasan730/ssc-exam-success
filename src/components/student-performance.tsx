@@ -377,3 +377,13 @@ export function OverallPerformancePage({ range }: { range: PerformanceRange }) {
     </main>
   </>;
 }
+
+
+export function DashboardPerformanceSummary() {
+  const { user } = useAuth();
+  const { t } = useLang();
+  const performance = useStudentPerformance(user?.id);
+  if (performance.isLoading) return <PerformanceLoading />;
+  if (performance.error) return <PerformanceError message={performance.error instanceof Error ? performance.error.message : String(performance.error)} retry={() => void performance.refetch()} busy={performance.isFetching} />;
+  return <div className="mt-6 space-y-4"><OverviewStats attempts={performance.data ?? []} /><div className="flex justify-end"><Link to="/results/overall" search={{ range: "all" }} className="performance-report-link">{t("Open complete analysis", "সম্পূর্ণ বিশ্লেষণ দেখো")}<ArrowUpRight aria-hidden="true" /></Link></div></div>;
+}
