@@ -54,7 +54,7 @@ function ModelTest2027() {
   const marks=(e:NormalizedEvent)=>e.marks;
   const sequence=(e:NormalizedEvent)=>e.sequence;
   const remoteReady=!!remoteEvents?.length;
-  return <div className="min-h-[80vh] bg-[radial-gradient(ellipse_at_top,_rgba(29,78,216,0.08),_transparent_45%)] px-4 py-7 sm:py-10">
+  return <div className="model-test-page min-h-[80vh] bg-[radial-gradient(ellipse_at_top,_rgba(29,78,216,0.08),_transparent_45%)] px-4 py-7 sm:py-10">
     <div className="mx-auto max-w-6xl">
       <section className="relative mb-7 overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#081B3F] via-[#12306E] to-[#1D4ED8] p-6 text-white shadow-[0_24px_70px_-28px_rgba(8,27,63,0.65)] sm:p-9">
         <div className="pointer-events-none absolute -right-14 -top-16 h-64 w-64 rounded-full border border-white/10"/><div className="pointer-events-none absolute -right-4 top-10 h-44 w-44 rounded-full border border-white/10"/>
