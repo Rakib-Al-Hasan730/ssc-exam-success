@@ -52,8 +52,11 @@ function Dashboard() {
     queryKey: ["student-attempts", user?.id],
     enabled: !!user?.id,
     queryFn: async () => {
+      // The live database has submitted_at, but the generated client type is not refreshed yet.
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- scoped to the schema field missing from generated types.
+      const db = supabase as any;
       const [practice, live] = await Promise.all([
-        supabase.from("exam_attempts").select("id, subject, correct, incorrect, unanswered, total, created_at, submitted_at").eq("user_id", user!.id).not("submitted_at", "is", null).order("created_at", { ascending: false }),
+        db.from("exam_attempts").select("id, subject, correct, incorrect, unanswered, total, created_at, submitted_at").eq("user_id", user!.id).not("submitted_at", "is", null).order("created_at", { ascending: false }),
         supabase.from("live_exam_attempts").select("id, exam_id, correct, incorrect, unanswered, score, total, started_at").eq("user_id", user!.id).not("submitted_at", "is", null).order("started_at", { ascending: false }),
       ]);
       if (practice.error) throw practice.error;
