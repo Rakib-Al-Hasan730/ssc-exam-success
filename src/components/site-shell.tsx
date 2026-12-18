@@ -129,7 +129,7 @@ export function SiteHeader() {
     {mobileMenuOpen && <>
       <button type="button" className="mobile-overflow-backdrop" aria-label={t("Close navigation menu", "নেভিগেশন মেনু বন্ধ করুন")} onClick={() => setMobileMenuOpen(false)} />
       <nav id="mobile-overflow-menu" className="mobile-overflow-menu" aria-label={t("All navigation options", "সব নেভিগেশন অপশন")}>
-        <div className="mobile-overflow-heading">{t("Explore RAKIB EDUCATION", "RAKIB EDUCATION ঘুরে দেখো")}</div>
+        <div className="mobile-overflow-heading">{t("Explore RAKIB’S EDUCATION", "RAKIB’S EDUCATION ঘুরে দেখো")}</div>
         {desktopLinks.map(x => <Link key={`mobile-${x.to}-${x.l}`} to={x.to} {...("hash" in x ? { hash: x.hash } : {})} search={"search" in x ? x.search : {}} aria-current={activeDesktopLink === x ? "page" : undefined} onClick={() => setMobileMenuOpen(false)} className={`mobile-overflow-link ${activeDesktopLink === x ? "is-active" : ""}`}><x.icon size={18}/><span>{x.l}</span><ArrowRight size={15} className="mobile-overflow-arrow"/></Link>)}
       </nav>
     </>}
