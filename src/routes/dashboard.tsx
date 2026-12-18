@@ -148,7 +148,7 @@ function Dashboard() {
             {latestAttempt && !isLoading ? (
               <div className="dashboard-continue w-full rounded-2xl border border-white/20 bg-white/10 p-5 shadow-lg backdrop-blur-xl">
                 <div className="flex items-center gap-2 text-sm font-semibold text-white/80"><Target className="h-4 w-4" />{t("Continue where you left off", "আগের অনুশীলন থেকে চালিয়ে যাও")}</div>
-                <p className="mt-3 text-lg font-bold text-white">{latestAttempt.live ? latestAttempt.title : subjectName(latestAttempt.subject, lang) + " · Practice"}</p>
+                <p className="mt-3 text-lg font-bold text-white">{latestAttempt.category === "routine" ? latestAttempt.title : latestAttempt.live ? latestAttempt.title : subjectName(latestAttempt.subject, lang) + " · Practice"}</p>
                 <p className="mt-1 text-sm text-white/75">{new Date(latestAttempt.created_at).toLocaleDateString(lang === "bn" ? "bn-BD" : "en-US")}</p>
                 <Link to="/result" search={{ id: latestAttempt.id, live: latestAttempt.live, timed: false }} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-blue-800 transition hover:-translate-y-0.5 hover:bg-blue-50">
                   {t("View last result", "শেষ ফলাফল দেখো")}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -179,7 +179,7 @@ function Dashboard() {
           </div>
         </section>
 
-        <section aria-label={t("Your statistics", "তোমার পরিসংখ্যান")} className="dashboard-stat-grid mb-8 grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <section aria-label={t("Your statistics", "তোমার পরিসংখ্যান")} className="dashboard-stat-grid mb-8 grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[
             { label: t("Exams taken", "সম্পন্ন পরীক্ষা"), value: number(totalExams), caption: t("Completed practice, live and model tests", "সম্পন্ন প্র্যাকটিস, লাইভ ও মডেল টেস্ট"), icon: ClipboardCheck, tone: "blue" },
             { label: t("Average score", "গড় নম্বর"), value: isLoading ? "—" : `${number(average)}%`, caption: totalExams ? t("Across all completed exams", "সব সম্পন্ন পরীক্ষার গড়") : t("Your score average will appear here", "পরীক্ষা দিলে গড় নম্বর দেখা যাবে"), icon: ChartNoAxesCombined, tone: "green" },
