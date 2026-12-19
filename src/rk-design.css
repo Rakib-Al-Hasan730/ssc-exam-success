@@ -1754,3 +1754,118 @@ button, [role="button"] { touch-action:manipulation; }
 .cq-upload-page .bg-secondary { background:rgba(64,196,224,.1) !important; color:#eaf6ff !important; }
 .cq-upload-page .text-muted-foreground { color:#aebfe2 !important; }
 .cq-upload-page label { color:#eaf1ff !important; }
+
+
+/* Chapter mode selector */
+.chapter-summary-glass {
+  background:radial-gradient(circle at 90% 10%,rgba(64,196,224,.14),transparent 30%),linear-gradient(145deg,rgba(38,63,134,.84),rgba(17,31,72,.95)) !important;
+  border-color:rgba(145,190,255,.25) !important;
+  box-shadow:0 16px 38px rgba(2,8,28,.27),inset 0 1px 0 rgba(255,255,255,.08);
+}
+.chapter-summary-glass .text-muted-foreground { color:#b9c9e9 !important; }
+.chapter-summary-glass h1 { color:#f7f9ff !important; }
+.chapter-set-card {
+  background:linear-gradient(145deg,rgba(38,63,134,.78),rgba(17,31,72,.94)) !important;
+  border-color:rgba(129,170,255,.23) !important;
+  box-shadow:0 15px 34px rgba(2,8,28,.25),inset 0 1px 0 rgba(255,255,255,.07);
+}
+.chapter-set-badge {
+  background:rgba(64,196,224,.12); color:#bdf5ff;
+  border:1px solid rgba(64,196,224,.24);
+}
+.chapter-mode-link {
+  min-height:78px; text-decoration:none;
+  box-shadow:0 10px 24px rgba(2,8,28,.16);
+}
+.chapter-mode-link b { display:block; color:#fff; font-size:14px; }
+.chapter-mode-link span span { display:block; margin-top:4px; color:#c3d4f4; font-size:11px; }
+.chapter-mode-live {
+  background:linear-gradient(125deg,rgba(49,77,155,.88),rgba(18,53,106,.94)) !important;
+  border-color:rgba(129,170,255,.28) !important;
+}
+.chapter-mode-live svg { color:#8feaff; }
+.chapter-mode-practice {
+  background:linear-gradient(125deg,rgba(69,57,139,.88),rgba(34,37,91,.94)) !important;
+  border-color:rgba(167,145,255,.28) !important;
+}
+.chapter-mode-practice svg { color:#c4b5fd; }
+.chapter-mode-link:hover { transform:translateY(-2px); border-color:rgba(64,196,224,.55) !important; }
+@media (max-width:480px) {
+  .chapter-mode-link { padding:13px; min-height:70px; }
+}
+
+/* Routine model-test hub: high-contrast stage selector, batch filters and schedule cards */
+.model-test-page { color:#edf3ff !important; background:#0b1533 !important; }
+.model-test-page .rk-panel-head {
+  background:radial-gradient(circle at 90% 8%,rgba(64,196,224,.2),transparent 28%),linear-gradient(125deg,#091432,#1b326f 58%,#3454c8) !important;
+  border:1px solid rgba(145,190,255,.25); box-shadow:0 22px 52px rgba(2,8,28,.32);
+}
+.model-test-page .text-foreground { color:#f4f7ff !important; }
+.model-test-page .text-muted-foreground { color:#afc0e2 !important; }
+.model-test-page .border-border { border-color:rgba(129,170,255,.22) !important; }
+.model-test-page .bg-card {
+  background:linear-gradient(145deg,rgba(38,63,134,.82),rgba(17,31,72,.94)) !important;
+  color:#edf3ff !important; border-color:rgba(129,170,255,.22) !important;
+}
+.model-test-page .bg-primary { background:linear-gradient(120deg,#4263eb,#176b8a) !important; color:#fff !important; }
+.model-test-page .bg-amber-500\/5, .model-test-page .bg-blue-500\/5 {
+  background:rgba(64,196,224,.07) !important; border-color:rgba(129,170,255,.2) !important;
+}
+.model-test-page .text-primary { color:#8feaff !important; }
+.model-test-page .rk-step {
+  min-width:0; border:1px solid rgba(190,215,255,.2);
+  background:rgba(7,18,47,.35); color:#e9f1ff;
+  border-radius:15px; padding:11px 9px;
+  transition:background .2s,border-color .2s,transform .2s;
+}
+.model-test-page .rk-step.is-active {
+  background:linear-gradient(135deg,rgba(64,196,224,.2),rgba(139,124,255,.22));
+  border-color:rgba(143,234,255,.58); box-shadow:0 0 24px rgba(64,196,224,.12);
+}
+.model-test-page .rk-step:focus-visible { outline:2px solid #8feaff; outline-offset:3px; }
+.model-test-page button, .model-test-page a { -webkit-tap-highlight-color:transparent; }
+.model-test-page .rounded-xl.border, .model-test-page .rounded-2xl.border {
+  border-color:rgba(129,170,255,.22) !important;
+}
+.model-test-page .rounded-xl.border.bg-amber-500\/5,
+.model-test-page .rounded-xl.border.bg-blue-500\/5 { border-color:rgba(129,170,255,.2) !important; }
+.model-test-page .text-amber-700 { color:#ffdda0 !important; }
+.model-test-page .text-emerald-700 { color:#a8f0d0 !important; }
+@media (max-width:520px) {
+  .model-test-page { padding-inline:12px !important; }
+  .model-test-page .rk-panel-head { border-radius:21px; padding:17px; }
+  .model-test-page .rk-step { padding:9px 5px; }
+  .model-test-page .rk-step span:last-child { font-size:9px; line-height:1.35; }
+}
+
+/* Live exam leaderboard should not fall back to its legacy pale panel */
+.live-leaderboard {
+  background:linear-gradient(145deg,rgba(38,63,134,.86),rgba(17,31,72,.96)) !important;
+  border-color:rgba(129,170,255,.25) !important;
+  box-shadow:0 18px 42px rgba(2,8,28,.3),inset 0 1px 0 rgba(255,255,255,.08);
+}
+.live-leaderboard > div:first-child { border-color:rgba(129,170,255,.2) !important; }
+.live-leaderboard > div:first-child > span {
+  background:linear-gradient(135deg,rgba(66,99,235,.36),rgba(64,196,224,.18)) !important;
+  color:#a9efff !important;
+}
+.live-leaderboard h4 { color:#f4f7ff !important; }
+.live-leaderboard p { color:#afc0e2 !important; }
+.live-leaderboard .leaderboard-student-card {
+  display:flex; background:linear-gradient(135deg,rgba(49,76,151,.74),rgba(17,34,78,.9));
+  border-color:rgba(129,170,255,.2) !important; color:#edf3ff;
+}
+.live-leaderboard .leaderboard-student-card.is-current-student {
+  background:linear-gradient(135deg,rgba(30,111,143,.4),rgba(48,67,140,.9));
+  border-color:rgba(64,196,224,.48) !important;
+}
+.live-leaderboard .leaderboard-rank { background:rgba(66,99,235,.24); color:#dceaff; border:1px solid rgba(145,190,255,.2); }
+.live-leaderboard .leaderboard-rank.is-first { background:linear-gradient(135deg,#b88b38,#e8c66d); color:#17213c; }
+.live-leaderboard .leaderboard-student-name { color:#f4f7ff !important; }
+.live-leaderboard .leaderboard-position { color:#aebfe2 !important; }
+.live-leaderboard .leaderboard-score { background:rgba(64,196,224,.1); border:1px solid rgba(64,196,224,.16); color:#a9efff; }
+.live-leaderboard .leaderboard-score span { color:#c0d4f5; }
+@media (max-width:480px) {
+  .live-leaderboard .leaderboard-student-card { gap:8px; padding:10px; }
+  .live-leaderboard .leaderboard-rank { width:34px; height:34px; font-size:11px; }
+}
