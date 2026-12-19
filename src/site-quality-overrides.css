@@ -3,11 +3,34 @@
    set of final visual tokens. No route, auth, exam, or data behavior is changed. */
 
 :root {
+  /* One source of truth for every route and Tailwind semantic utility. */
+  --background: #F5F8FC;
+  --foreground: #172033;
+  --card: #FFFFFF;
+  --card-foreground: #172033;
+  --popover: #FFFFFF;
+  --popover-foreground: #172033;
+  --primary: #1D4ED8;
+  --primary-foreground: #FFFFFF;
+  --secondary: #EAF1FB;
+  --secondary-foreground: #17427D;
+  --muted: #EEF3F9;
+  --muted-foreground: #5C6D83;
+  --accent: #0F9D9A;
+  --accent-foreground: #FFFFFF;
+  --border: #DCE5EF;
+  --input: #C8D5E4;
+  --ring: #2878D0;
+  --chart-1: #1D4ED8;
+  --chart-2: #0F9D9A;
+  --chart-3: #16A34A;
+  --chart-4: #64748B;
+  --chart-5: #F5B942;
   --re-ink-strong: #173653;
-  --re-ink-muted: #536b80;
-  --re-border-soft: #d6e2ec;
-  --re-brand-navy: #15395d;
-  --re-brand-teal: #0b8582;
+  --re-ink-muted: #536B80;
+  --re-border-soft: #D6E2EC;
+  --re-brand-navy: #15395D;
+  --re-brand-teal: #0B8582;
 }
 
 /* Header: preserve the complete wordmark and prevent flex compression on phones. */
