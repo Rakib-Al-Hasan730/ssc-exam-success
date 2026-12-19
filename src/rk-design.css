@@ -1092,3 +1092,28 @@ button, [role="button"] { touch-action:manipulation; }
 .admin-live-exams-page .text-emerald-900 { color:#e8f0ff !important; }
 .admin-live-exams-page .bg-amber-50\/60 { background:rgba(245,158,11,.1) !important; }
 .admin-live-exams-page .text-amber-900, .admin-live-exams-page .text-amber-800 { color:#ffdc9b !important; }
+
+
+/* Final mobile chrome and remaining card surfaces */
+@media (max-width:1099px) {
+  body:has(.rk-mobile-bottom) .rk-home { padding-bottom:calc(84px + env(safe-area-inset-bottom,0px)); }
+  body:has(.rk-mobile-bottom) .rk-footer { padding-bottom:calc(96px + env(safe-area-inset-bottom,0px)); }
+}
+.admin-live-exams-page article.bg-white,
+.admin-question-builder-page article.bg-white,
+.admin-routine-page article.bg-white,
+.cq-upload-page article.bg-white {
+  background:linear-gradient(145deg,rgba(35,57,117,.9),rgba(17,31,72,.96)) !important;
+  border-color:rgba(129,170,255,.22) !important;
+  color:#edf3ff !important;
+}
+.admin-live-exams-page .bg-emerald-50,
+.admin-live-exams-page .bg-emerald-50\/70 {
+  background:rgba(16,185,129,.1) !important;
+  border-color:rgba(52,211,153,.24) !important;
+}
+.admin-live-exams-page .text-emerald-950,
+.admin-live-exams-page .text-emerald-900,
+.admin-live-exams-page .text-emerald-800 { color:#b8f6db !important; }
+.admin-live-exams-page .bg-rose-50 { background:rgba(244,63,94,.1) !important; color:#ffd9e2 !important; }
+.admin-live-exams-page .text-rose-950, .admin-live-exams-page .text-rose-700 { color:#ffd9e2 !important; }
