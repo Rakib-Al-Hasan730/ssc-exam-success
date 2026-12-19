@@ -1,0 +1,1543 @@
+diff --git a/HANDOFF.md b/HANDOFF.md
+new file mode 100644
+index 0000000..d8a54cb
+--- /dev/null
++++ b/HANDOFF.md
+@@ -0,0 +1,54 @@
++# Design handoff (branch: design/clean-consolidation)
++
++## Goal
++Professional, consistent redesign of RAKIB'S EDUCATION (SSC exam portal). Design only.
++Rules: never touch Supabase data/schema, never expose secrets, never push to main,
++never deploy to production without the owner's approval. Do not delete original assets.
++
++## Root cause of the "mess"
++Four stacked stylesheets (styles.css, src/styles.css, visual-redesign.css, premium-experience.css),
++~13,000 lines and 4,300+ `!important`. Many design systems were layered on top of each other.
++Old styles force teal gradients and white text on white cards on some pages.
++
++## Strategy (keep doing this)
++- New isolated stylesheet `src/rk-design.css`, loaded LAST. Only `rk-*` classes, `--rk-*` tokens, no `!important`.
++- Migrate one page at a time: rewrite its JSX to use `rk-*` classes instead of legacy classes
++  (`subject-choice-card`, `surface-card`, `bg-hero`, `home-*`, `aurora-*` ...). When a page is migrated,
++  its legacy CSS becomes dead and can be deleted later.
++- Brand palette: navy #0b1f4b / #12306e, blue #2563eb / #1d4ed8, sky #38bdf8, page bg #f6f8fc.
++  No teal, no rainbow card colours. Subject cards = navy, hover fades to blue gradient.
++- Small "compatibility bridge" at the end of rk-design.css forces `.btn-primary` and the auth panel onto brand
++  colours. Remove it when all pages are migrated.
++- Legacy rule `main > *, #root > * { animation: ssc-fade-up }` (src/styles.css) re-fades content; disable it
++  in screenshot scripts or delete it.
++
++## DONE (verified with screenshots at 390px and 1366px, no horizontal overflow)
++- SiteHeader (desktop nav + one mobile drawer + language switch + account menu), SiteFooter, PageTitle (src/components/site-shell.tsx)
++- Homepage src/routes/index.tsx
++- login.tsx / register.tsx (brand name, readable heading, navy panel)
++- subjects.tsx, subjects.chapters.tsx, exams.tsx fully rebuilt with rk-* components (navy cards, search, skeletons, live exam cards)
++- Bridge fixes (end of src/rk-design.css, uses !important on purpose, remove after full migration):
++  .btn-primary, .bg-primary, .text-primary, .eyebrow, headings inside .text-white, .bg-hero / .dashboard-hero, auth panel
++- live-exams.tsx, admin.tsx container width -> rk-wrap; leaderboard central merit header -> .rk-panel-head;
++  model-test-2027.tsx hero + step buttons (.rk-step)
++- Hero photo: hotlinked Pexels photo 10109027 (credit Moktader Billah) with fallback.
++  TODO: download it into public/ and use the local file.
++
++## STILL TODO (these pages work and are readable, but still use legacy classes)
++1. Migrate to rk-* markup (same pattern as subjects.tsx): live-exams.tsx, leaderboard.tsx, model-test-2027.tsx
++   (cards, tabs, pills), dashboard.tsx + student-performance.tsx, subjects.chapters.$chapterId.tsx,
++   result page, admin pages (admin.tsx, admin-live-exams.tsx, admin-routine.tsx), exam-taking screens (/exam/*).
++2. Model test hero still shows a faint teal glow in the bottom-right corner (legacy .model-test-page rule).
++3. Replace the legacy `card`, `btn`, `btnLight`, `input` exports in site-shell.tsx with rk-* versions.
++4. Remove the compatibility bridge and delete dead legacy CSS only after every page is migrated and verified.
++5. Logged-out visitors clicking "Start practicing" land on "Please log in" (/subjects is behind RequireAuth).
++   Product decision for the owner.
++6. Unit tests answer-sheet-annotator.test.tsx and math-text.test.tsx need `@testing-library/dom`
++   (missing in a --legacy-peer-deps install; unrelated to the design work).
++
++## Verify after every step
++- `npx tsc --noEmit` (3 pre-existing errors only in *.test.tsx)
++- `npx vite build`
++- Check mobile 390px, tablet 820px, desktop 1366px: no horizontal scroll, no invisible text.
++- Local run needs placeholder env (no real secrets): VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY,
++  SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY. Pages behind login need a real session.
+diff --git a/src/components/site-shell.tsx b/src/components/site-shell.tsx
+index 5913ce0..c0e5039 100644
+--- a/src/components/site-shell.tsx
++++ b/src/components/site-shell.tsx
+@@ -4,160 +4,212 @@ import { useQueryClient } from "@tanstack/react-query";
+ import { supabase } from "@/integrations/supabase/client";
+ import { useAuth } from "@/hooks/use-auth";
+ import { useEffect, useRef, useState } from "react";
+-import { ArrowRight, ArrowUp, BookOpen, BarChart3, CalendarDays, ChevronDown, ClipboardList, Home, LayoutDashboard, LogIn, LogOut, Library, ShieldCheck, Sparkles, UserRound, Languages, Radio, Trophy, Menu, X } from "lucide-react";
++import { ArrowUp, BarChart3, CalendarDays, ChevronDown, ChevronRight, ClipboardList, HelpCircle, Home, Library, LogIn, LogOut, Menu, Radio, ShieldCheck, Trophy, UserRound, X } from "lucide-react";
+ import { useLang } from "@/lib/i18n";
+ 
++/**
++ * Site chrome (header, drawer, footer).
++ * Styled only by the isolated `rk-*` classes in src/rk-design.css so legacy
++ * stylesheet rules (header nav {...!important} etc.) can no longer affect it.
++ * One navigation model for every screen size:
++ *   - >= 1100px: horizontal links + language switch + account/login
++ *   - <  1100px: logo + language switch + one menu button that opens a drawer
++ */
+ export function SiteHeader() {
+   const { t, lang, setLang } = useLang();
+-  const [accountOpen, setAccountOpen] = useState(false);
+-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+-  const [scrollProgress, setScrollProgress] = useState(0);
+-  const [showBackToTop, setShowBackToTop] = useState(false);
+-  const sheetRef = useRef<HTMLDivElement>(null);
+-  const accountTriggerRef = useRef<HTMLButtonElement>(null);
+-  const mobileAccountTriggerRef = useRef<HTMLButtonElement>(null);
+-  const accountOpenerRef = useRef<HTMLButtonElement>(null);
+-  const lastScrollYRef = useRef(0);
+-  useEffect(() => {
+-    const updateScrollState = () => {
+-      const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+-      const currentY = window.scrollY;
+-      const isMobile = window.matchMedia("(max-width: 767px)").matches;
+-      setScrollProgress(scrollableHeight > 0 ? (currentY / scrollableHeight) * 100 : 0);
+-      if (!isMobile) {
+-        setShowBackToTop(currentY > 480);
+-      } else if (currentY <= 600) {
+-        setShowBackToTop(false);
+-      } else if (currentY < lastScrollYRef.current - 2) {
+-        setShowBackToTop(true);
+-      } else if (currentY > lastScrollYRef.current + 2) {
+-        setShowBackToTop(false);
+-      }
+-      lastScrollYRef.current = currentY;
+-    };
+-    updateScrollState();
+-    window.addEventListener("scroll", updateScrollState, { passive: true });
+-    window.addEventListener("resize", updateScrollState);
+-    return () => {
+-      window.removeEventListener("scroll", updateScrollState);
+-      window.removeEventListener("resize", updateScrollState);
+-    };
+-  }, []);
+   const { user, isAdmin } = useAuth();
+   const pathname = useRouterState({ select: (state) => state.location.pathname });
+-  useEffect(() => { setMobileMenuOpen(false); }, [pathname]);
+-  useEffect(() => {
+-    if (!mobileMenuOpen) return;
+-    const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape") setMobileMenuOpen(false); };
+-    document.addEventListener("keydown", onKeyDown);
+-    return () => document.removeEventListener("keydown", onKeyDown);
+-  }, [mobileMenuOpen]);
+-  const hideMobileTabs = /^\/exam\//.test(pathname) || pathname.startsWith("/model-test-exam/") || ["/login", "/register"].includes(pathname);
+-  const isHomeActive = pathname === "/";
+-  const isSubjectsActive = pathname.startsWith("/subjects");
+-  const isExamsActive = pathname === "/exams";
+-  const isModelTestActive = pathname === "/model-test-2027" || pathname.startsWith("/model-test-event/") || pathname.startsWith("/model-test-exam/");
+-  const isProgressActive = pathname === "/dashboard" || pathname === "/result";
+   const nav = useNavigate();
+   const qc = useQueryClient();
+-  const logout = async () => { await qc.cancelQueries(); qc.clear(); await supabase.auth.signOut(); setAccountOpen(false); nav({ to: "/login", replace: true }); };
+-  const primaryLinks = [
+-    { to: "/", l: t("Home", "হোম"), icon: Home },
+-    { to: "/subjects", l: t("Subjects", "বিষয়সমূহ"), search: { s: undefined }, icon: Library },
+-    { to: "/exams", l: t("Practice", "অনুশীলন"), icon: ClipboardList },
+-    { to: "/model-test-2027", l: t("Model Test", "মডেল টেস্ট"), icon: CalendarDays },
+-    { to: "/dashboard", l: t("Results", "ফলাফল"), icon: BarChart3 },
+-  ] as const;
+-  // These shortcuts intentionally lead to existing, working destinations.
+-  const desktopLinks = [
+-    ...primaryLinks,
+-    { to: "/live-exams", l: t("Live Exam", "লাইভ পরীক্ষা"), icon: Radio },
+-    { to: "/leaderboard", l: t("Leaderboard", "লিডারবোর্ড"), icon: Trophy },
+-    { to: "/#help", l: t("Help", "সহায়তা"), icon: BookOpen },
+-    ...(isAdmin ? [{ to: "/admin", l: t("Admin", "অ্যাডমিন"), icon: ShieldCheck }, { to: "/admin-live-exams", l: t("Live Exam Manager", "লাইভ পরীক্ষা ম্যানেজার"), icon: Radio }, { to: "/admin-live-exams", hash: "answer-review", l: t("Answer Sheet Evaluation", "খাতা মূল্যায়ন"), icon: ClipboardList }] : []),
+-  ];
+-  const activeDesktopLink = desktopLinks.find(item => {
+-    if (item.to === "/subjects") return pathname.startsWith("/subjects");
+-    if (item.to === "/dashboard") return pathname === "/dashboard" || pathname === "/result";
+-    if (item.to === "/model-test-2027") return isModelTestActive;
+-    return pathname === item.to;
+-  });
+-  const initial = user?.email?.trim()?.charAt(0)?.toUpperCase() || "S";
++  const [accountOpen, setAccountOpen] = useState(false);
++  const [drawerOpen, setDrawerOpen] = useState(false);
++  const [showTop, setShowTop] = useState(false);
++  const accountRef = useRef<HTMLDivElement>(null);
++  const drawerRef = useRef<HTMLElement>(null);
++  const burgerRef = useRef<HTMLButtonElement>(null);
++
++  useEffect(() => {
++    const onScroll = () => setShowTop(window.scrollY > 520);
++    onScroll();
++    window.addEventListener("scroll", onScroll, { passive: true });
++    return () => window.removeEventListener("scroll", onScroll);
++  }, []);
++
++  useEffect(() => { setDrawerOpen(false); setAccountOpen(false); }, [pathname]);
++
+   useEffect(() => {
+     if (!accountOpen) return;
+-    const getItems = () => Array.from(sheetRef.current?.querySelectorAll<HTMLElement>('a,button,[tabindex="0"]') ?? []);
+-    getItems()[0]?.focus();
+-    const onKeyDown = (event: KeyboardEvent) => {
+-      if (event.key === "Escape") { setAccountOpen(false); accountOpenerRef.current?.focus(); }
+-      if (event.key === "Tab") { const items=getItems(); if(!items.length)return; const first=items[0],last=items[items.length-1]; if(!first||!last)return; if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();} }
+-    };
+-    document.addEventListener("keydown",onKeyDown);
+-    return () => document.removeEventListener("keydown",onKeyDown);
++    const onDown = (event: MouseEvent) => { if (!accountRef.current?.contains(event.target as Node)) setAccountOpen(false); };
++    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setAccountOpen(false); };
++    document.addEventListener("mousedown", onDown);
++    document.addEventListener("keydown", onKey);
++    return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey); };
+   }, [accountOpen]);
+ 
++  useEffect(() => {
++    if (!drawerOpen) return;
++    const opener = burgerRef.current;
++    const previousOverflow = document.body.style.overflow;
++    document.body.style.overflow = "hidden";
++    const focusable = () => Array.from(drawerRef.current?.querySelectorAll<HTMLElement>("a[href],button:not([disabled])") ?? []);
++    focusable()[0]?.focus();
++    const onKey = (event: KeyboardEvent) => {
++      if (event.key === "Escape") { setDrawerOpen(false); return; }
++      if (event.key !== "Tab") return;
++      const items = focusable();
++      const first = items[0];
++      const last = items[items.length - 1];
++      if (!first || !last) return;
++      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
++      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
++    };
++    document.addEventListener("keydown", onKey);
++    return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = previousOverflow; opener?.focus(); };
++  }, [drawerOpen]);
++
++  const logout = async () => {
++    await qc.cancelQueries(); qc.clear(); await supabase.auth.signOut();
++    setAccountOpen(false); setDrawerOpen(false);
++    nav({ to: "/login", replace: true });
++  };
++
++  const isModelTest = pathname === "/model-test-2027" || pathname.startsWith("/model-test-event/") || pathname.startsWith("/model-test-exam/");
++  const links = [
++    { to: "/", l: t("Home", "হোম"), icon: Home, active: pathname === "/" },
++    { to: "/subjects", search: { s: undefined }, l: t("Subjects", "বিষয়সমূহ"), icon: Library, active: pathname.startsWith("/subjects") },
++    { to: "/exams", l: t("Practice", "অনুশীলন"), icon: ClipboardList, active: pathname === "/exams" || pathname.startsWith("/exam/") },
++    { to: "/live-exams", l: t("Live Exam", "লাইভ পরীক্ষা"), icon: Radio, active: pathname === "/live-exams" },
++    { to: "/model-test-2027", l: t("Model Test", "মডেল টেস্ট"), icon: CalendarDays, active: isModelTest },
++    { to: "/dashboard", l: t("Results", "ফলাফল"), icon: BarChart3, active: pathname === "/dashboard" || pathname === "/result" || pathname.startsWith("/results") },
++    { to: "/leaderboard", l: t("Leaderboard", "লিডারবোর্ড"), icon: Trophy, active: pathname === "/leaderboard" },
++  ] as const;
++
++  const initial = user?.email?.trim()?.charAt(0)?.toUpperCase() || "S";
++  const displayName = user ? (accountLabel(user.email).split("@")[0] || t("My account", "আমার অ্যাকাউন্ট")) : "";
++
++  const langSwitch = (
++    <div className="rk-lang" role="group" aria-label={t("Language", "ভাষা")}>
++      <button type="button" aria-pressed={lang === "en"} onClick={() => setLang("en")}>EN</button>
++      <button type="button" aria-pressed={lang === "bn"} onClick={() => setLang("bn")}>বাংলা</button>
++    </div>
++  );
++
+   return (<>
+-    <div role="region" aria-label={t("Page reading progress", "পেজে পড়ার অগ্রগতি")}><div className="site-scroll-progress" role="progressbar" aria-label={t("Page scroll progress", "পেজে পড়ার অগ্রগতি")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(scrollProgress)}><span style={{ width: `${scrollProgress}%` }} /></div></div>
+-    <header className="site-header sticky top-0 z-50 border-b border-white/60 bg-background/85 shadow-[0_8px_30px_-24px_rgba(8,27,63,.35)] backdrop-blur-2xl">
+-      <div className="page-container flex h-[3.5rem] items-center justify-between gap-3">
+-        <Link to="/" className="group flex min-w-0 items-center gap-3">
+-          <span className="site-logo-glass"><img src="/rakibs-education-logo.svg" alt="RAKIB’S EDUCATION" className="h-10 w-auto max-w-[205px] object-contain transition duration-300 group-hover:scale-[1.02] sm:h-11 sm:max-w-[245px]" /></span>
+-        </Link>
+-        <nav aria-label="Main navigation" className="site-primary-nav hidden items-center gap-1 rounded-2xl border border-border/60 bg-muted/45 p-1 md:flex">
+-          {desktopLinks.filter(x => x.to !== "/live-exams" && x.to !== "/leaderboard").map(x => <Link key={`${x.to}-${x.l}`} to={x.to} {...("hash" in x ? { hash: x.hash } : {})} search={"search" in x ? x.search : {}} aria-current={activeDesktopLink === x ? "page" : undefined} className={`site-primary-nav-link ${activeDesktopLink === x ? "is-active" : ""}`}>{x.l}</Link>)}
++    <div className="rk-header" role="banner">
++      <div className="rk-wrap rk-header-inner">
++        <Link to="/" className="rk-logo" aria-label="RAKIB’S EDUCATION"><img src="/rakibs-education-logo.svg" alt="RAKIB’S EDUCATION" /></Link>
++
++        <nav className="rk-nav" aria-label={t("Main navigation", "প্রধান নেভিগেশন")}>
++          {links.map((x) => <Link key={x.to} to={x.to} search={"search" in x ? x.search : {}} aria-current={x.active ? "page" : undefined}>{x.l}</Link>)}
+         </nav>
+-        <div className="site-header-actions flex shrink-0 items-center gap-2">
+-          <button type="button" onClick={() => setLang(lang === "en" ? "bn" : "en")} className="site-language-toggle rounded-xl border border-border/70 bg-card/80 px-3 py-2 text-xs font-extrabold text-foreground shadow-sm" aria-label={lang === "en" ? "বাং — Change language" : "EN — ভাষা পরিবর্তন"}>{lang === "en" ? "বাং" : "EN"}</button>
+-          {user ? <div className="relative">
+-            <button ref={accountTriggerRef} onClick={(event) => { accountOpenerRef.current = event.currentTarget; setAccountOpen(!accountOpen); }} aria-expanded={accountOpen} aria-label={t("Account menu", "অ্যাকাউন্ট মেনু")} className="site-account-trigger flex items-center gap-2 rounded-xl border border-border/70 bg-card p-1.5 pr-2.5 shadow-sm">
+-              <span className="site-avatar grid h-9 w-9 place-items-center rounded-xl bg-hero text-xs font-extrabold text-white">{initial}</span><span className="site-account-name max-w-[108px] truncate text-xs font-bold text-foreground">{accountLabel(user.email).split("@")[0] || t("My account", "আমার অ্যাকাউন্ট")}</span><ChevronDown className={`h-3.5 w-3.5 text-muted-foreground transition ${accountOpen ? "rotate-180" : ""}`} />
++
++        <div className="rk-actions rk-actions-desktop">
++          {langSwitch}
++          {user ? <div className="rk-account" ref={accountRef}>
++            <button type="button" className="rk-account-trigger" aria-expanded={accountOpen} aria-haspopup="menu" aria-label={t("Account menu", "অ্যাকাউন্ট মেনু")} onClick={() => setAccountOpen((v) => !v)}>
++              <span className="rk-avatar">{initial}</span><span className="rk-account-name">{displayName}</span><ChevronDown />
+             </button>
+-            {accountOpen && <div className="site-account-dropdown absolute right-0 top-[calc(100%+10px)] z-50 w-60 rounded-2xl border border-border/80 bg-card p-2 shadow-[0_20px_60px_-20px_rgba(8,27,63,.3)]">
+-              <div className="border-b border-border/70 px-3 py-2.5"><p className="text-xs font-bold text-muted-foreground">{t("Signed in as", "লগইন করেছেন")}</p><p className="mt-1 truncate text-xs font-semibold text-foreground">{accountLabel(user.email)}</p></div>
+-              <Link to="/dashboard" onClick={() => setAccountOpen(false)} className="site-account-action"><UserRound />{t("My account", "আমার অ্যাকাউন্ট")}</Link>
+-              {isAdmin && <><Link to="/admin" onClick={() => setAccountOpen(false)} className="site-account-action"><ShieldCheck />{t("Admin panel", "অ্যাডমিন প্যানেল")}</Link><Link to="/admin-live-exams" hash="answer-review" onClick={() => setAccountOpen(false)} className="site-account-action"><ClipboardList />{t("Answer Sheet Evaluation", "খাতা মূল্যায়ন")}</Link></>}
+-              <button type="button" onClick={() => setLang(lang === "en" ? "bn" : "en")} className="site-account-action"><Languages />{t("Language", "ভাষা")}<span>{lang === "en" ? "EN | বাং" : "বাং | EN"}</span></button>
+-              <button type="button" onClick={logout} className="site-account-action is-danger"><LogOut />{t("Logout", "লগআউট")}</button>
++            {accountOpen && <div className="rk-menu" role="menu">
++              <div className="rk-menu-head"><small>{t("Signed in as", "লগইন করেছেন")}</small><strong>{accountLabel(user.email)}</strong></div>
++              <Link to="/dashboard" className="rk-menu-item" role="menuitem"><UserRound />{t("My account", "আমার অ্যাকাউন্ট")}</Link>
++              {isAdmin && <>
++                <Link to="/admin" className="rk-menu-item" role="menuitem"><ShieldCheck />{t("Admin panel", "অ্যাডমিন প্যানেল")}</Link>
++                <Link to="/admin-live-exams" hash="answer-review" className="rk-menu-item" role="menuitem"><ClipboardList />{t("Answer Sheet Evaluation", "খাতা মূল্যায়ন")}</Link>
++              </>}
++              <button type="button" className="rk-menu-item is-danger" role="menuitem" onClick={logout}><LogOut />{t("Logout", "লগআউট")}</button>
+             </div>}
+-          </div> : <Link to="/login" className="site-login-link hidden items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-extrabold text-primary-foreground sm:inline-flex"><LogIn className="h-3.5 w-3.5" />{t("Login", "লগইন")}</Link>}
+-          <button type="button" className="mobile-overflow-trigger" aria-label={mobileMenuOpen ? t("Close navigation menu", "নেভিগেশন মেনু বন্ধ করুন") : t("Open navigation menu", "নেভিগেশন মেনু খুলুন")} aria-expanded={mobileMenuOpen} aria-controls="mobile-overflow-menu" onClick={() => setMobileMenuOpen(value => !value)}><span>{mobileMenuOpen ? <X size={20}/> : <Menu size={20}/>}</span></button>
+-          {!user && <button ref={mobileAccountTriggerRef} type="button" onClick={(event) => { accountOpenerRef.current = event.currentTarget; setAccountOpen(true); }} aria-expanded={accountOpen} className="site-mobile-account-trigger" aria-label={t("Open account menu", "অ্যাকাউন্ট মেনু খুলুন")}><UserRound size={19}/></button>}
+-          {user && <button ref={mobileAccountTriggerRef} type="button" onClick={(event) => { accountOpenerRef.current = event.currentTarget; setAccountOpen(true); }} aria-expanded={accountOpen} className="site-mobile-account-trigger" aria-label={t("Open account menu", "অ্যাকাউন্ট মেনু খুলুন")}><span>{initial}</span></button>}
++          </div> : <>
++            <Link to="/login" className="rk-btn rk-btn-outline rk-btn-sm">{t("Login", "লগইন")}</Link>
++            <Link to="/register" className="rk-btn rk-btn-primary rk-btn-sm">{t("Sign up free", "ফ্রি অ্যাকাউন্ট")}</Link>
++          </>}
++        </div>
++
++        <div className="rk-actions rk-actions-mobile">
++          {langSwitch}
++          <button ref={burgerRef} type="button" className="rk-burger" aria-label={t("Open menu", "মেনু খুলুন")} aria-expanded={drawerOpen} aria-controls="rk-drawer" onClick={() => setDrawerOpen(true)}><Menu /></button>
+         </div>
+       </div>
++    </div>
+ 
+-    </header>
+-    {mobileMenuOpen && <>
+-      <button type="button" className="mobile-overflow-backdrop" aria-label={t("Close navigation menu", "নেভিগেশন মেনু বন্ধ করুন")} onClick={() => setMobileMenuOpen(false)} />
+-      <nav id="mobile-overflow-menu" className="mobile-overflow-menu" aria-label={t("All navigation options", "সব নেভিগেশন অপশন")}>
+-        <div className="mobile-overflow-heading">{t("Explore RAKIB’S EDUCATION", "RAKIB’S EDUCATION ঘুরে দেখো")}</div>
+-        {desktopLinks.map(x => <Link key={`mobile-${x.to}-${x.l}`} to={x.to} {...("hash" in x ? { hash: x.hash } : {})} search={"search" in x ? x.search : {}} aria-current={activeDesktopLink === x ? "page" : undefined} onClick={() => setMobileMenuOpen(false)} className={`mobile-overflow-link ${activeDesktopLink === x ? "is-active" : ""}`}><x.icon size={18}/><span>{x.l}</span><ArrowRight size={15} className="mobile-overflow-arrow"/></Link>)}
+-      </nav>
++    {drawerOpen && <>
++      <button type="button" className="rk-backdrop" aria-label={t("Close menu", "মেনু বন্ধ করুন")} onClick={() => setDrawerOpen(false)} />
++      <aside id="rk-drawer" ref={drawerRef} className="rk-drawer" role="dialog" aria-modal="true" aria-label={t("Menu", "মেনু")}>
++        <div className="rk-drawer-top">
++          <Link to="/" className="rk-logo" aria-label="RAKIB’S EDUCATION"><img src="/rakibs-education-logo.svg" alt="" /></Link>
++          <button type="button" className="rk-burger" aria-label={t("Close menu", "মেনু বন্ধ করুন")} onClick={() => setDrawerOpen(false)}><X /></button>
++        </div>
++        <div className="rk-drawer-body">
++          {user ? <div className="rk-drawer-card">
++            <span className="rk-avatar">{initial}</span>
++            <div><strong>{displayName}</strong><small>{accountLabel(user.email)}</small></div>
++          </div> : <div className="rk-drawer-cta">
++            <Link to="/login" className="rk-btn rk-btn-primary rk-btn-block"><LogIn />{t("Login", "লগইন")}</Link>
++            <Link to="/register" className="rk-btn rk-btn-outline rk-btn-block">{t("Create free account", "ফ্রি অ্যাকাউন্ট খোলো")}</Link>
++          </div>}
++          <div className="rk-drawer-label">{t("Explore", "এক্সপ্লোর")}</div>
++          {links.map((x) => <Link key={x.to} to={x.to} search={"search" in x ? x.search : {}} className="rk-drawer-link" aria-current={x.active ? "page" : undefined}><x.icon /><span>{x.l}</span><ChevronRight className="rk-chev" /></Link>)}
++          <Link to="/" hash="help" activeOptions={{ includeHash: true }} className="rk-drawer-link"><HelpCircle /><span>{t("Help", "সহায়তা")}</span><ChevronRight className="rk-chev" /></Link>
++          {user && isAdmin && <>
++            <div className="rk-drawer-label">{t("Admin", "অ্যাডমিন")}</div>
++            <Link to="/admin" className="rk-drawer-link"><ShieldCheck /><span>{t("Admin panel", "অ্যাডমিন প্যানেল")}</span><ChevronRight className="rk-chev" /></Link>
++            <Link to="/admin-live-exams" hash="answer-review" className="rk-drawer-link"><ClipboardList /><span>{t("Answer Sheet Evaluation", "খাতা মূল্যায়ন")}</span><ChevronRight className="rk-chev" /></Link>
++          </>}
++        </div>
++        {user && <div className="rk-drawer-foot">
++          <button type="button" className="rk-btn rk-btn-outline rk-btn-block rk-logout" onClick={logout}><LogOut />{t("Logout", "লগআউট")}</button>
++        </div>}
++      </aside>
+     </>}
+-    {accountOpen && <div className="mobile-account-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) { setAccountOpen(false); accountOpenerRef.current?.focus(); } }}><section ref={sheetRef} className="mobile-account-sheet" role="dialog" aria-modal="true" aria-label={t("Account menu", "অ্যাকাউন্ট মেনু")}><div className="mobile-sheet-handle" /><div className="mobile-account-identity"><span className="site-avatar">{initial}</span><div><h2>{(user?.email?.endsWith("@phone.ssc-exam-success.com") ? accountLabel(user.email) : user?.email?.split("@")[0]) || t("Welcome", "স্বাগতম")}</h2><p>{accountLabel(user?.email) || t("Your SSC study space", "তোমার এসএসসি প্রস্তুতির জায়গা")}</p></div></div>{user ? <><Link to="/dashboard" onClick={() => setAccountOpen(false)}><UserRound />{t("My account", "আমার অ্যাকাউন্ট")}</Link>{isAdmin && <Link to="/admin" onClick={() => setAccountOpen(false)}><ShieldCheck />{t("Admin panel", "অ্যাডমিন প্যানেল")}</Link>}<button type="button" onClick={() => setLang(lang === "en" ? "bn" : "en")}><Languages />{t("Language", "ভাষা")}<span>{lang === "en" ? "EN | বাং" : "বাং | EN"}</span></button><button type="button" className="mobile-sheet-logout" onClick={logout}><LogOut />{t("Logout", "লগআউট")}</button></> : <><Link to="/login" onClick={() => setAccountOpen(false)}><LogIn />{t("Login", "লগইন")}</Link><Link to="/register" onClick={() => setAccountOpen(false)}><UserRound />{t("Create account", "অ্যাকাউন্ট তৈরি")}</Link><button type="button" onClick={() => setLang(lang === "en" ? "bn" : "en")}><Languages />{t("Language", "ভাষা")}<span>{lang === "en" ? "EN | বাং" : "বাং | EN"}</span></button></>}</section></div>}
+-    {showBackToTop && <button type="button" className="site-back-to-top" onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })} aria-label={t("Back to top", "উপরে ফিরে যাও")}><ArrowUp className="h-4 w-4" /><span>{t("Top", "উপরে")}</span></button>}
++
++    {showTop && <button type="button" className="rk-top" onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })} aria-label={t("Back to top", "উপরে ফিরে যাও")}><ArrowUp />{t("Top", "উপরে")}</button>}
+   </>);
+ }
+ 
+ export function SiteFooter() {
+   const { t } = useLang();
+-  return <footer id="help" className="site-footer relative mt-16 overflow-hidden border-t border-border/70 bg-card">
+-    <div className="pointer-events-none absolute -right-24 -top-28 h-72 w-72 rounded-full bg-sky-400/10 blur-3xl" />
+-    <div className="page-container relative grid gap-10 py-10 sm:grid-cols-[1.5fr_1fr_1fr] sm:py-12">
+-      <div><Link to="/" className="inline-flex items-center gap-3"><img src="/rakibs-education-footer.svg" alt="RAKIB’S EDUCATION" className="h-11 w-auto max-w-[245px] object-contain" /></Link>
+-        <p className="mt-4 max-w-sm text-sm leading-6 text-muted-foreground">{t("Learn with purpose. Practice with confidence. Make every exam count.", "লক্ষ্য নিয়ে শেখো, আত্মবিশ্বাসের সঙ্গে অনুশীলন করো, প্রতিটি পরীক্ষায় এগিয়ে যাও।")}</p>
+-        <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-emerald-500/15 bg-emerald-500/5 px-3 py-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />{t("Made for SSC learners", "এসএসসি শিক্ষার্থীদের জন্য")}</div>
++  return <footer id="help" className="rk-footer">
++    <div className="rk-wrap rk-footer-grid">
++      <div>
++        <Link to="/" aria-label="RAKIB’S EDUCATION"><img src="/rakibs-education-footer.svg" alt="RAKIB’S EDUCATION" /></Link>
++        <p>{t("Learn with purpose. Practice with confidence. Make every exam count.", "লক্ষ্য নিয়ে শেখো, আত্মবিশ্বাসের সঙ্গে অনুশীলন করো, প্রতিটি পরীক্ষায় এগিয়ে যাও।")}</p>
++      </div>
++      <div>
++        <h2>{t("Learn", "শেখো")}</h2>
++        <ul>
++          <li><Link to="/subjects" search={{ s: undefined }}>{t("Subjects & Chapters", "বিষয় ও অধ্যায়")}</Link></li>
++          <li><Link to="/exams">{t("Practice", "অনুশীলন")}</Link></li>
++          <li><Link to="/live-exams">{t("Live Exam", "লাইভ পরীক্ষা")}</Link></li>
++          <li><Link to="/model-test-2027">{t("Model Test", "মডেল টেস্ট")}</Link></li>
++        </ul>
++      </div>
++      <div>
++        <h2>{t("Your account", "তোমার অ্যাকাউন্ট")}</h2>
++        <ul>
++          <li><Link to="/dashboard">{t("Results & Progress", "ফলাফল ও অগ্রগতি")}</Link></li>
++          <li><Link to="/leaderboard">{t("Leaderboard", "লিডারবোর্ড")}</Link></li>
++          <li><Link to="/login">{t("Student Login", "শিক্ষার্থী লগইন")}</Link></li>
++          <li><Link to="/register">{t("Create account", "অ্যাকাউন্ট খোলো")}</Link></li>
++        </ul>
++      </div>
++      <div>
++        <h2>{t("Contact", "যোগাযোগ")}</h2>
++        <ul>
++          <li><a href="mailto:srakibulislam730@gmail.com">srakibulislam730@gmail.com</a></li>
++          <li><a href="tel:+8801836351996">01836351996</a></li>
++        </ul>
+       </div>
+-      <div><h2 className="text-xs font-extrabold uppercase tracking-[.16em] text-foreground">{t("Explore", "এক্সপ্লোর")}</h2><div className="footer-link-list mt-4 grid gap-3 text-sm font-medium text-muted-foreground"><Link to="/">{t("Home", "হোম")}</Link><Link to="/subjects" search={{ s: undefined }}>{t("Subjects & Chapters", "বিষয় ও অধ্যায়")}</Link><Link to="/exams">{t("Examinations", "পরীক্ষাসমূহ")}</Link><Link to="/dashboard">{t("Results & Progress", "ফলাফল ও অগ্রগতি")}</Link><Link to="/login">{t("Student Login", "শিক্ষার্থী লগইন")}</Link></div></div>
+-      <div><h2 className="text-xs font-extrabold uppercase tracking-[.16em] text-foreground">{t("Your next step", "পরবর্তী ধাপ")}</h2><p className="mt-4 text-sm leading-6 text-muted-foreground">{t("Build a daily practice habit and track your progress as you prepare for the SSC exam.", "এসএসসি পরীক্ষার প্রস্তুতিতে প্রতিদিন অনুশীলন করো এবং নিজের অগ্রগতি দেখো।")}</p><Link to="/subjects" search={{ s: undefined }} className="mt-4 inline-flex items-center gap-2 text-xs font-extrabold text-primary transition hover:gap-3">{t("Start learning", "শেখা শুরু করো")}<ArrowRight className="h-3.5 w-3.5" /></Link></div>
+     </div>
+-    <div className="border-t border-border/70"><div className="page-container flex flex-col items-center justify-between gap-2 py-4 text-center text-xs text-muted-foreground sm:flex-row sm:text-left"><span>© {new Date().getFullYear()} RAKIB’S EDUCATION. {t("All rights reserved.", "সর্বস্বত্ব সংরক্ষিত।")}</span><span>{t("Made for focused learning.", "মনোযোগী শিক্ষার্থীদের জন্য তৈরি।")}</span></div></div>
++    <div className="rk-wrap rk-footer-bottom"><span>© {new Date().getFullYear()} RAKIB’S EDUCATION. {t("All rights reserved.", "সর্বস্বত্ব সংরক্ষিত।")}</span><span>{t("Made for SSC learners.", "এসএসসি শিক্ষার্থীদের জন্য তৈরি।")}</span></div>
+   </footer>;
+ }
+ 
+ export function PageTitle({ title, sub }: { title: string; sub?: string }) {
+-  return <section className="page-hero relative isolate overflow-hidden bg-hero text-white">
+-    <div className="pointer-events-none absolute -right-16 -top-32 h-80 w-80 rounded-full border border-white/10" /><div className="pointer-events-none absolute -right-2 top-8 h-52 w-52 rounded-full bg-cyan-300/10 blur-3xl" />
+-    <div className="page-container relative py-9 sm:py-12"><div className="page-hero-eyebrow mb-3 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[.10] px-3 py-1.5 text-[12px] font-bold uppercase tracking-[.14em] text-white/90"><img src="/rakibs-education-mark.svg" alt="" className="h-4 w-4 rounded" /><span>RAKIB’S EDUCATION</span></div><h1 className="font-display text-3xl font-bold tracking-[-.02em] sm:text-4xl">{title}</h1>{sub && <p className="mt-2 max-w-2xl text-base leading-7 text-white/88">{sub}</p>}</div>
++  return <section className="rk-pagehero">
++    <div className="rk-wrap rk-pagehero-inner">
++      <span className="rk-pagehero-eyebrow"><img src="/rakibs-education-mark.svg" alt="" />RAKIB’S EDUCATION</span>
++      <h1>{title}</h1>
++      {sub && <p>{sub}</p>}
++    </div>
+   </section>;
+ }
+ 
+diff --git a/src/rk-design.css b/src/rk-design.css
+new file mode 100644
+index 0000000..b74f9c0
+--- /dev/null
++++ b/src/rk-design.css
+@@ -0,0 +1,443 @@
++/* ==========================================================================
++   RAKIB'S EDUCATION - clean design system (rk-*)
++   Loaded LAST. Uses only its own `rk-` class names and --rk-* tokens, so it
++   does not depend on (or fight with) the legacy stylesheets. No !important.
++   ========================================================================== */
++
++:root {
++  --rk-navy-950: #071433;
++  --rk-navy-900: #0b1f4b;
++  --rk-navy-800: #12306e;
++  --rk-blue-600: #2563eb;
++  --rk-blue-700: #1d4ed8;
++  --rk-sky-400: #38bdf8;
++  --rk-ink: #0f172a;
++  --rk-text: #334155;
++  --rk-muted: #5b6b82;
++  --rk-line: #e3e9f3;
++  --rk-bg: #f6f8fc;
++  --rk-tint: #eef3ff;
++  --rk-card: #ffffff;
++  --rk-radius: 16px;
++  --rk-radius-sm: 10px;
++  --rk-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
++  --rk-shadow-md: 0 1px 2px rgba(15, 23, 42, 0.05), 0 10px 28px -14px rgba(15, 23, 42, 0.18);
++  --rk-shadow-lg: 0 18px 44px -18px rgba(11, 31, 75, 0.35);
++  --rk-header-h: 64px;
++  --rk-ease: cubic-bezier(0.22, 1, 0.36, 1);
++}
++
++.rk-wrap { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: 16px; }
++@media (min-width: 640px) { .rk-wrap { padding-inline: 24px; } }
++
++/* ---------- Header ---------- */
++.rk-header {
++  position: sticky; top: 0; z-index: 60;
++  background: rgba(255, 255, 255, 0.92);
++  -webkit-backdrop-filter: saturate(1.4) blur(14px);
++  backdrop-filter: saturate(1.4) blur(14px);
++  border-bottom: 1px solid var(--rk-line);
++}
++.rk-header-inner { display: flex; align-items: center; gap: 12px; height: var(--rk-header-h); }
++.rk-logo { display: inline-flex; align-items: center; flex-shrink: 0; border-radius: 12px; }
++.rk-logo img { display: block; height: 38px; width: auto; max-width: 190px; }
++@media (min-width: 640px) { .rk-logo img { height: 42px; max-width: 220px; } }
++
++.rk-nav { display: none; align-items: center; justify-content: center; gap: 2px; flex: 1; min-width: 0; }
++.rk-nav a {
++  position: relative; display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px;
++  border-radius: var(--rk-radius-sm); font-size: 14px; font-weight: 600; white-space: nowrap;
++  color: var(--rk-text); text-decoration: none;
++  transition: background-color 0.2s var(--rk-ease), color 0.2s var(--rk-ease);
++}
++.rk-nav a:hover { background: var(--rk-tint); color: var(--rk-blue-700); }
++.rk-nav a[aria-current="page"] { color: var(--rk-navy-800); font-weight: 700; background: var(--rk-tint); }
++.rk-nav a[aria-current="page"]::after {
++  content: ""; position: absolute; left: 12px; right: 12px; bottom: 3px; height: 2px; border-radius: 2px; background: var(--rk-blue-600);
++}
++
++.rk-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
++.rk-actions-desktop { display: none; align-items: center; gap: 8px; }
++
++.rk-lang { display: inline-flex; padding: 2px; border: 1px solid var(--rk-line); border-radius: var(--rk-radius-sm); background: #f1f5f9; }
++.rk-lang button {
++  min-width: 34px; height: 30px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent;
++  font: inherit; font-size: 12px; font-weight: 700; color: var(--rk-muted); cursor: pointer;
++  transition: background-color 0.2s var(--rk-ease), color 0.2s var(--rk-ease);
++}
++.rk-lang button:last-child { font-size: 13px; }
++.rk-lang button[aria-pressed="true"] { background: #fff; color: var(--rk-navy-800); box-shadow: var(--rk-shadow-sm); }
++
++.rk-btn {
++  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px;
++  border: 1px solid transparent; border-radius: 12px; font: inherit; font-size: 14px; font-weight: 700; line-height: 1;
++  text-decoration: none; cursor: pointer; white-space: nowrap;
++  transition: transform 0.2s var(--rk-ease), box-shadow 0.2s var(--rk-ease), background-color 0.2s var(--rk-ease), border-color 0.2s var(--rk-ease), color 0.2s var(--rk-ease);
++}
++.rk-btn svg { width: 16px; height: 16px; flex-shrink: 0; transition: transform 0.2s var(--rk-ease); }
++.rk-btn-primary { background: linear-gradient(135deg, var(--rk-navy-800), var(--rk-blue-600)); color: #fff; box-shadow: 0 8px 18px -10px rgba(37, 99, 235, 0.7); }
++.rk-btn-primary:hover { transform: translateY(-1px); box-shadow: 0 12px 22px -10px rgba(37, 99, 235, 0.8); }
++.rk-btn-primary:hover svg { transform: translateX(3px); }
++.rk-btn-outline { background: #fff; color: var(--rk-navy-800); border-color: #cfd9ea; }
++.rk-btn-outline:hover { border-color: var(--rk-blue-600); color: var(--rk-blue-700); background: var(--rk-tint); }
++.rk-btn-light { background: #fff; color: var(--rk-navy-800); }
++.rk-btn-light:hover { transform: translateY(-1px); box-shadow: 0 12px 24px -12px rgba(0, 0, 0, 0.45); }
++.rk-btn-sm { min-height: 38px; padding: 0 16px; font-size: 13px; }
++.rk-btn-block { width: 100%; }
++
++.rk-account { position: relative; }
++.rk-account-trigger {
++  display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 4px 10px 4px 4px; border: 1px solid var(--rk-line);
++  border-radius: 12px; background: #fff; font: inherit; cursor: pointer; color: var(--rk-ink);
++  transition: border-color 0.2s var(--rk-ease), box-shadow 0.2s var(--rk-ease);
++}
++.rk-account-trigger:hover { border-color: #bcd0f5; box-shadow: var(--rk-shadow-sm); }
++.rk-avatar {
++  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
++  background: linear-gradient(135deg, var(--rk-navy-800), var(--rk-blue-600)); color: #fff; font-size: 13px; font-weight: 800;
++}
++.rk-account-name { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 600; }
++.rk-account-trigger > svg { width: 14px; height: 14px; color: var(--rk-muted); transition: transform 0.2s var(--rk-ease); }
++.rk-account-trigger[aria-expanded="true"] > svg { transform: rotate(180deg); }
++.rk-menu {
++  position: absolute; right: 0; top: calc(100% + 8px); z-index: 70; width: 248px; padding: 8px;
++  border: 1px solid var(--rk-line); border-radius: 14px; background: #fff; box-shadow: var(--rk-shadow-lg);
++  animation: rk-pop 0.16s var(--rk-ease);
++}
++.rk-menu-head { padding: 8px 10px 10px; margin-bottom: 6px; border-bottom: 1px solid var(--rk-line); }
++.rk-menu-head small { display: block; font-size: 11px; font-weight: 600; color: var(--rk-muted); }
++.rk-menu-head strong { display: block; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--rk-ink); }
++.rk-menu-item {
++  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 0 10px; border: 0; border-radius: 10px;
++  background: transparent; font: inherit; font-size: 13px; font-weight: 600; color: var(--rk-text); text-decoration: none; text-align: left; cursor: pointer;
++}
++.rk-menu-item svg { width: 16px; height: 16px; color: var(--rk-muted); }
++.rk-menu-item:hover { background: var(--rk-tint); color: var(--rk-blue-700); }
++.rk-menu-item:hover svg { color: var(--rk-blue-600); }
++.rk-menu-item.is-danger { color: #b91c1c; }
++.rk-menu-item.is-danger svg { color: #dc2626; }
++.rk-menu-item.is-danger:hover { background: #fef2f2; }
++
++.rk-burger {
++  display: inline-grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--rk-line); border-radius: 12px;
++  background: #fff; color: var(--rk-navy-800); cursor: pointer;
++  transition: background-color 0.2s var(--rk-ease), border-color 0.2s var(--rk-ease);
++}
++.rk-burger:hover { background: var(--rk-tint); border-color: #bcd0f5; }
++.rk-burger svg { width: 20px; height: 20px; }
++
++@media (min-width: 1100px) {
++  .rk-nav { display: flex; }
++  .rk-actions-desktop { display: flex; }
++  .rk-actions-mobile { display: none; }
++  .rk-actions { margin-left: 0; }
++}
++@media (max-width: 1099px) { .rk-actions-mobile { display: flex; align-items: center; gap: 8px; } }
++
++/* ---------- Mobile drawer ---------- */
++.rk-backdrop { position: fixed; inset: 0; z-index: 80; border: 0; background: rgba(7, 20, 51, 0.5); animation: rk-fade 0.2s ease; cursor: pointer; }
++.rk-drawer {
++  position: fixed; top: 0; right: 0; bottom: 0; z-index: 90; display: flex; flex-direction: column; width: min(88vw, 360px);
++  background: #fff; box-shadow: -24px 0 48px -24px rgba(7, 20, 51, 0.45); animation: rk-slide 0.28s var(--rk-ease);
++  padding-bottom: env(safe-area-inset-bottom, 0px);
++}
++.rk-drawer-top { display: flex; align-items: center; justify-content: space-between; height: var(--rk-header-h); padding: 0 16px; border-bottom: 1px solid var(--rk-line); flex-shrink: 0; }
++.rk-drawer-body { flex: 1; overflow-y: auto; padding: 16px; overscroll-behavior: contain; }
++.rk-drawer-card { display: flex; align-items: center; gap: 12px; padding: 14px; margin-bottom: 14px; border-radius: 14px; background: var(--rk-tint); }
++.rk-drawer-card strong { display: block; font-size: 14px; color: var(--rk-ink); }
++.rk-drawer-card small { display: block; margin-top: 2px; font-size: 12px; color: var(--rk-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 200px; }
++.rk-drawer-cta { display: grid; gap: 8px; margin-bottom: 16px; }
++.rk-drawer-label { padding: 8px 6px 6px; font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--rk-muted); }
++.rk-drawer-link {
++  display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: 12px; font-size: 15px; font-weight: 600;
++  color: var(--rk-text); text-decoration: none; transition: background-color 0.2s var(--rk-ease), color 0.2s var(--rk-ease);
++}
++.rk-drawer-link svg:first-child { width: 20px; height: 20px; color: var(--rk-muted); }
++.rk-drawer-link .rk-chev { width: 16px; height: 16px; margin-left: auto; color: #b6c2d6; }
++.rk-drawer-link:hover { background: var(--rk-tint); color: var(--rk-blue-700); }
++.rk-drawer-link[aria-current="page"] { background: var(--rk-tint); color: var(--rk-navy-800); font-weight: 700; }
++.rk-drawer-link[aria-current="page"] svg:first-child { color: var(--rk-blue-600); }
++.rk-drawer-foot { display: grid; gap: 10px; padding: 14px 16px; border-top: 1px solid var(--rk-line); flex-shrink: 0; }
++.rk-drawer-foot .rk-lang { justify-self: start; }
++.rk-logout { color: #b91c1c; border-color: #fecaca; background: #fff; }
++.rk-logout:hover { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
++
++.rk-top {
++  position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 55; display: inline-flex; align-items: center; gap: 6px;
++  height: 42px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--rk-navy-900); color: #fff; font: inherit; font-size: 12px; font-weight: 700;
++  box-shadow: var(--rk-shadow-lg); cursor: pointer;
++}
++.rk-top svg { width: 15px; height: 15px; }
++
++@keyframes rk-fade { from { opacity: 0; } to { opacity: 1; } }
++@keyframes rk-slide { from { transform: translateX(100%); } to { transform: translateX(0); } }
++@keyframes rk-pop { from { opacity: 0; transform: translateY(-4px) scale(0.98); } to { opacity: 1; transform: none; } }
++
++/* ---------- Focus (consistent, visible) ---------- */
++.rk-header a:focus-visible, .rk-header button:focus-visible, .rk-drawer a:focus-visible, .rk-drawer button:focus-visible,
++.rk-home a:focus-visible, .rk-footer a:focus-visible, .rk-top:focus-visible {
++  outline: 2px solid var(--rk-blue-600); outline-offset: 2px;
++}
++
++/* ---------- Homepage ---------- */
++.rk-home { background: var(--rk-bg); color: var(--rk-ink); overflow-x: clip; }
++.rk-eyebrow { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--rk-blue-700); }
++.rk-h2 { margin: 10px 0 0; font-size: clamp(1.6rem, 4.2vw, 2.25rem); line-height: 1.2; font-weight: 800; letter-spacing: -0.02em; color: var(--rk-ink); }
++.rk-lead { margin: 12px 0 0; max-width: 560px; font-size: 16px; line-height: 1.7; color: var(--rk-muted); }
++.rk-section { padding-block: 56px; }
++@media (min-width: 900px) { .rk-section { padding-block: 80px; } }
++.rk-section-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 32px; }
++.rk-section-head.is-center { flex-direction: column; align-items: center; text-align: center; }
++.rk-section-head.is-center .rk-lead { margin-inline: auto; }
++
++.rk-hero { position: relative; overflow: hidden; background: linear-gradient(180deg, #ffffff 0%, #eef3ff 100%); border-bottom: 1px solid var(--rk-line); }
++.rk-hero::before {
++  content: ""; position: absolute; width: 520px; height: 520px; right: -140px; top: -200px; border-radius: 50%;
++  background: radial-gradient(circle, rgba(56, 189, 248, 0.22), transparent 68%); pointer-events: none;
++}
++.rk-hero-grid { position: relative; display: grid; gap: 32px; align-items: center; padding-block: 40px 48px; }
++@media (min-width: 900px) { .rk-hero-grid { grid-template-columns: 1.1fr 0.9fr; gap: 56px; padding-block: 72px 80px; } }
++.rk-kicker {
++  display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid #cfe0ff; border-radius: 999px; background: #fff;
++  font-size: 12px; font-weight: 700; letter-spacing: 0.04em; color: var(--rk-navy-800);
++}
++.rk-kicker::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #16a34a; box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.18); }
++.rk-hero h1 { margin: 18px 0 0; font-size: clamp(2.1rem, 6.4vw, 3.5rem); line-height: 1.1; font-weight: 800; letter-spacing: -0.03em; color: var(--rk-navy-900); }
++.rk-hero h1 em { font-style: normal; background: linear-gradient(135deg, var(--rk-blue-700), var(--rk-sky-400)); -webkit-background-clip: text; background-clip: text; color: transparent; }
++.rk-hero p.rk-lead { font-size: 17px; }
++.rk-hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
++@media (max-width: 519px) { .rk-hero-cta .rk-btn { flex: 1 1 100%; } }
++.rk-proof { display: flex; flex-wrap: wrap; gap: 10px 20px; margin: 26px 0 0; padding: 0; list-style: none; font-size: 13px; font-weight: 600; color: var(--rk-text); }
++.rk-proof li { display: inline-flex; align-items: center; gap: 8px; }
++.rk-proof svg { width: 16px; height: 16px; color: var(--rk-blue-600); }
++
++.rk-hero-visual {
++  position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 24px;
++  background: linear-gradient(135deg, var(--rk-navy-900), var(--rk-blue-700) 60%, #0e7490); box-shadow: var(--rk-shadow-lg);
++}
++.rk-hero-visual > svg.rk-hero-icon { position: absolute; inset: 0; margin: auto; width: 34%; height: 34%; color: rgba(255, 255, 255, 0.18); }
++.rk-hero-visual img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
++.rk-hero-visual::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(7, 20, 51, 0.55)); pointer-events: none; }
++.rk-chip {
++  position: absolute; z-index: 2; display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 12px;
++  background: rgba(255, 255, 255, 0.96); box-shadow: var(--rk-shadow-md); font-size: 12px; font-weight: 700; color: var(--rk-navy-900);
++}
++.rk-chip svg { width: 16px; height: 16px; color: var(--rk-blue-600); }
++.rk-chip.is-a { left: 14px; bottom: 14px; }
++.rk-chip.is-b { right: 14px; top: 14px; }
++.rk-credit { margin: 8px 4px 0; font-size: 11px; color: var(--rk-muted); text-align: right; }
++.rk-credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
++
++.rk-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 14px; margin-top: -28px; position: relative; z-index: 2; background: #fff; border: 1px solid var(--rk-line); border-radius: var(--rk-radius); box-shadow: var(--rk-shadow-md); }
++.rk-stat { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; text-align: center; }
++.rk-stat + .rk-stat { border-left: 1px solid var(--rk-line); }
++.rk-stat strong { font-size: clamp(1.15rem, 4vw, 1.6rem); font-weight: 800; color: var(--rk-navy-800); line-height: 1.2; }
++.rk-stat span { font-size: 12px; font-weight: 600; color: var(--rk-muted); line-height: 1.4; }
++
++.rk-paths { display: grid; gap: 16px; grid-template-columns: 1fr; }
++@media (min-width: 640px) { .rk-paths { grid-template-columns: repeat(2, 1fr); } }
++@media (min-width: 1000px) { .rk-paths { grid-template-columns: repeat(4, 1fr); } }
++.rk-path {
++  position: relative; display: flex; flex-direction: column; padding: 22px; border: 1px solid var(--rk-line); border-radius: var(--rk-radius);
++  background: var(--rk-card); box-shadow: var(--rk-shadow-sm); color: inherit; text-decoration: none;
++  transition: transform 0.3s var(--rk-ease), box-shadow 0.3s var(--rk-ease), border-color 0.3s var(--rk-ease);
++}
++.rk-path:hover { transform: translateY(-4px); border-color: #b9cdf7; box-shadow: var(--rk-shadow-md); }
++.rk-path-top { display: flex; align-items: center; justify-content: space-between; }
++.rk-path-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: var(--rk-tint); color: var(--rk-blue-700); transition: background-color 0.3s var(--rk-ease), color 0.3s var(--rk-ease); }
++.rk-path-icon svg { width: 22px; height: 22px; }
++.rk-path:hover .rk-path-icon { background: var(--rk-blue-600); color: #fff; }
++.rk-path-num { font-size: 13px; font-weight: 800; letter-spacing: 0.08em; color: #b6c2d6; }
++.rk-path h3 { margin: 18px 0 0; font-size: 18px; font-weight: 800; letter-spacing: -0.01em; color: var(--rk-ink); }
++.rk-path p { margin: 8px 0 0; font-size: 14px; line-height: 1.65; color: var(--rk-muted); }
++.rk-path-link { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 18px; font-size: 13px; font-weight: 700; color: var(--rk-blue-700); }
++.rk-path-link svg { width: 15px; height: 15px; transition: transform 0.25s var(--rk-ease); }
++.rk-path:hover .rk-path-link svg { transform: translateX(4px); }
++
++.rk-subjects-band { background: #fff; border-block: 1px solid var(--rk-line); }
++.rk-subjects { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
++@media (min-width: 700px) { .rk-subjects { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
++@media (min-width: 1000px) { .rk-subjects { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
++.rk-subject {
++  position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: 148px; padding: 16px; overflow: hidden;
++  border-radius: var(--rk-radius); background: var(--rk-navy-900); color: #fff; text-decoration: none;
++  box-shadow: 0 10px 22px -16px rgba(11, 31, 75, 0.8);
++  transition: transform 0.35s var(--rk-ease), box-shadow 0.35s var(--rk-ease);
++}
++.rk-subject::before {
++  content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; background: linear-gradient(135deg, var(--rk-blue-700), var(--rk-sky-400));
++  transition: opacity 0.4s var(--rk-ease);
++}
++.rk-subject:hover, .rk-subject:focus-visible { transform: translateY(-4px); box-shadow: 0 18px 30px -16px rgba(37, 99, 235, 0.65); }
++.rk-subject:hover::before, .rk-subject:focus-visible::before { opacity: 1; }
++.rk-subject-top { display: flex; align-items: center; justify-content: space-between; }
++.rk-subject-icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: rgba(255, 255, 255, 0.12); }
++.rk-subject-icon svg { width: 22px; height: 22px; }
++.rk-subject-num { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; color: rgba(255, 255, 255, 0.45); }
++.rk-subject h3 { margin: 14px 0 0; font-size: 16px; line-height: 1.3; font-weight: 700; color: #fff; }
++.rk-subject-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 12px; font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, 0.72); }
++.rk-subject-meta svg { width: 16px; height: 16px; transition: transform 0.25s var(--rk-ease); }
++.rk-subject:hover .rk-subject-meta { color: #fff; }
++.rk-subject:hover .rk-subject-meta svg { transform: translateX(4px); }
++
++.rk-founder { display: grid; gap: 0; overflow: hidden; border: 1px solid var(--rk-line); border-radius: 24px; background: #fff; box-shadow: var(--rk-shadow-md); }
++@media (min-width: 800px) { .rk-founder { grid-template-columns: 0.8fr 1.2fr; } }
++.rk-founder-photo { position: relative; min-height: 240px; background: var(--rk-navy-900); }
++.rk-founder-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
++.rk-founder-body { padding: 28px 22px; }
++@media (min-width: 800px) { .rk-founder-body { padding: 44px; } }
++.rk-founder-body p.rk-lead { max-width: none; font-size: 15px; }
++.rk-sign { margin-top: 22px; padding-left: 16px; border-left: 3px solid var(--rk-blue-600); }
++.rk-sign strong { display: block; font-size: 17px; color: var(--rk-ink); }
++.rk-sign span { display: block; margin-top: 2px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--rk-muted); }
++.rk-sign p { margin: 8px 0 0; font-size: 14px; line-height: 1.6; color: var(--rk-text); }
++.rk-contact { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 12px; font-size: 13px; font-weight: 600; }
++.rk-contact a { color: var(--rk-blue-700); text-decoration: none; }
++.rk-contact a:hover { text-decoration: underline; }
++
++.rk-cta { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 22px; padding: 32px 24px; border-radius: 24px; background: linear-gradient(135deg, var(--rk-navy-950), var(--rk-navy-800) 60%, var(--rk-blue-700)); color: #fff; box-shadow: var(--rk-shadow-lg); }
++.rk-cta::after { content: ""; position: absolute; width: 320px; height: 320px; right: -80px; top: -140px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.14); pointer-events: none; }
++@media (min-width: 800px) { .rk-cta { flex-direction: row; align-items: center; justify-content: space-between; padding: 44px 48px; } }
++.rk-cta .rk-eyebrow { color: #7dd3fc; }
++.rk-cta h2 { color: #fff; margin: 8px 0 0; font-size: clamp(1.5rem, 4vw, 2.1rem); line-height: 1.2; font-weight: 800; letter-spacing: -0.02em; }
++.rk-cta p { margin: 8px 0 0; font-size: 15px; color: rgba(255, 255, 255, 0.75); }
++
++/* ---------- Footer ---------- */
++.rk-footer { margin-top: 0; background: var(--rk-navy-950); color: #cbd5e1; }
++.rk-footer-grid { display: grid; gap: 32px; padding-block: 48px 36px; }
++@media (min-width: 800px) { .rk-footer-grid { grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 40px; } }
++.rk-footer img { height: 42px; width: auto; max-width: 230px; }
++.rk-footer p { margin: 14px 0 0; max-width: 320px; font-size: 14px; line-height: 1.7; color: #94a3b8; }
++.rk-footer h2 { margin: 0 0 14px; font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #fff; }
++.rk-footer ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
++.rk-footer li a { font-size: 14px; color: #94a3b8; text-decoration: none; transition: color 0.2s var(--rk-ease); }
++.rk-footer li a:hover { color: #fff; }
++.rk-footer-bottom { display: flex; flex-direction: column; gap: 6px; padding-block: 18px; border-top: 1px solid rgba(255, 255, 255, 0.1); font-size: 12px; color: #7f8ea8; }
++@media (min-width: 640px) { .rk-footer-bottom { flex-direction: row; justify-content: space-between; } }
++
++@media (prefers-reduced-motion: reduce) {
++  .rk-header *, .rk-drawer, .rk-backdrop, .rk-menu, .rk-path, .rk-subject, .rk-subject::before, .rk-btn { animation: none; transition: none; }
++}
++
++/* ---------- Inner page hero (shared PageTitle) ---------- */
++.rk-pagehero { position: relative; overflow: hidden; background: linear-gradient(135deg, var(--rk-navy-950), var(--rk-navy-800) 62%, var(--rk-blue-700)); color: #fff; }
++.rk-pagehero::after { content: ""; position: absolute; width: 360px; height: 360px; right: -90px; top: -170px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.12); pointer-events: none; }
++.rk-pagehero-inner { position: relative; padding-block: 32px 36px; }
++@media (min-width: 800px) { .rk-pagehero-inner { padding-block: 44px 48px; } }
++.rk-pagehero-eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 8px; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 999px; background: rgba(255, 255, 255, 0.08); font-size: 11px; font-weight: 800; letter-spacing: 0.14em; color: rgba(255, 255, 255, 0.9); }
++.rk-pagehero-eyebrow img { width: 18px; height: 18px; border-radius: 5px; }
++.rk-pagehero h1 { margin: 14px 0 0; font-size: clamp(1.7rem, 5vw, 2.5rem); line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; color: #fff; }
++.rk-pagehero p { margin: 10px 0 0; max-width: 640px; font-size: 16px; line-height: 1.7; color: rgba(255, 255, 255, 0.85); }
++
++/* ---------- Login / register side panel ---------- */
++.rk-auth-panel { background: linear-gradient(150deg, var(--rk-navy-950), var(--rk-navy-800) 60%, var(--rk-blue-700)); }
++.rk-on-dark { color: #fff; }
++
++/* ---------- Compatibility bridge (temporary) ----------
++   Legacy stylesheets still force teal gradients with high-specificity / !important
++   rules on classes used by pages not yet migrated. These few overrides bring the
++   shared primary button and the auth panel onto the brand navy-blue palette.
++   Remove once those pages are migrated and the legacy CSS is deleted. */
++.btn-primary.btn-primary { background: linear-gradient(135deg, #12306e, #2563eb) !important; color: #fff !important; border-color: transparent !important; box-shadow: 0 8px 18px -10px rgba(37, 99, 235, 0.7) !important; }
++.btn-primary.btn-primary:hover:not(:disabled) { background: linear-gradient(135deg, #0b1f4b, #1d4ed8) !important; }
++aside.rk-auth-panel.rk-auth-panel { background: linear-gradient(150deg, #071433, #12306e 60%, #1d4ed8) !important; }
++
++/* ---------- Shared inner-page building blocks ---------- */
++.rk-page { display: grid; gap: 48px; padding-block: 32px 64px; }
++@media (min-width: 900px) { .rk-page { gap: 64px; padding-block: 48px 80px; } }
++.rk-pill { display: inline-flex; align-items: center; padding: 7px 14px; border: 1px solid var(--rk-line); border-radius: 999px; background: #fff; font-size: 12px; font-weight: 700; color: var(--rk-muted); }
++.rk-subject.is-active { background: linear-gradient(135deg, var(--rk-blue-700), #0e7490); box-shadow: 0 18px 30px -16px rgba(37, 99, 235, 0.7); }
++.rk-subject-check { width: 22px; height: 22px; color: #fff; }
++
++.rk-explore { display: grid; gap: 24px; padding: 24px; border-radius: 24px; background: linear-gradient(135deg, var(--rk-navy-950), var(--rk-navy-800) 60%, var(--rk-blue-700)); color: #fff; box-shadow: var(--rk-shadow-lg); }
++@media (min-width: 900px) { .rk-explore { grid-template-columns: 1fr auto; align-items: center; padding: 36px; gap: 40px; } }
++.rk-explore-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 999px; background: rgba(255, 255, 255, 0.1); font-size: 12px; font-weight: 700; color: #fff; }
++.rk-explore-badge svg { width: 14px; height: 14px; }
++.rk-explore-title { display: flex; align-items: center; gap: 14px; margin-top: 16px; }
++.rk-explore-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 16px; background: rgba(255, 255, 255, 0.12); }
++.rk-explore-icon svg { width: 28px; height: 28px; }
++.rk-explore-title small { display: block; font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255, 255, 255, 0.65); }
++.rk-explore-title h2 { margin: 4px 0 0; font-size: clamp(1.4rem, 4vw, 1.9rem); font-weight: 800; color: #fff; }
++.rk-explore-main p { margin: 14px 0 0; max-width: 520px; font-size: 14px; line-height: 1.7; color: rgba(255, 255, 255, 0.8); }
++.rk-explore-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
++@media (min-width: 900px) { .rk-explore-stats { width: 340px; } }
++.rk-explore-stats > div { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 8px; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 16px; background: rgba(255, 255, 255, 0.08); text-align: center; }
++.rk-explore-stats svg { width: 18px; height: 18px; color: #7dd3fc; }
++.rk-explore-stats strong { font-size: 24px; font-weight: 800; color: #fff; }
++.rk-explore-stats span { font-size: 11px; font-weight: 600; color: rgba(255, 255, 255, 0.72); }
++
++.rk-live-tag { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border: 1px solid #fecdd3; border-radius: 999px; background: #fff1f2; font-size: 12px; font-weight: 800; color: #e11d48; }
++.rk-live-tag svg { width: 14px; height: 14px; }
++.rk-dot { width: 8px; height: 8px; border-radius: 50%; background: #f43f5e; animation: rk-pulse 1.6s ease-in-out infinite; }
++@keyframes rk-pulse { 50% { opacity: 0.35; } }
++.rk-live-grid { display: grid; gap: 16px; }
++@media (min-width: 800px) { .rk-live-grid { grid-template-columns: repeat(2, 1fr); } }
++.rk-live-card { display: flex; flex-direction: column; justify-content: space-between; gap: 20px; padding: 22px; border: 1px solid var(--rk-line); border-radius: var(--rk-radius); background: #fff; box-shadow: var(--rk-shadow-sm); transition: box-shadow 0.3s var(--rk-ease), border-color 0.3s var(--rk-ease); }
++.rk-live-card:hover { border-color: #b9cdf7; box-shadow: var(--rk-shadow-md); }
++.rk-live-card h3 { margin: 16px 0 0; font-size: 18px; font-weight: 800; color: var(--rk-navy-900); }
++.rk-live-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
++.rk-live-meta, .rk-live-meta-row span { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--rk-muted); }
++.rk-live-meta svg, .rk-live-meta-row svg { width: 14px; height: 14px; }
++.rk-live-meta-row { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 12px; }
++.rk-badge { padding: 4px 10px; border-radius: 999px; font-size: 10px; font-weight: 800; letter-spacing: 0.08em; }
++.rk-badge.is-live { background: #fff1f2; color: #be123c; }
++.rk-badge.is-soon { background: #eff6ff; color: #1d4ed8; }
++.rk-badge.is-done { background: #ecfdf5; color: #047857; }
++.rk-note { padding: 12px 16px; border-radius: 12px; background: #f1f5f9; text-align: center; font-size: 12px; font-weight: 600; color: var(--rk-muted); }
++.rk-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 40px 20px; border: 1px dashed #c9d6ec; border-radius: var(--rk-radius); background: #fff; text-align: center; font-size: 14px; color: var(--rk-muted); }
++.rk-empty strong { color: var(--rk-navy-800); font-size: 15px; }
++.rk-empty small { font-size: 12px; }
++.rk-empty.is-error { border-color: #fecaca; background: #fef2f2; color: #b91c1c; }
++.rk-empty-icon { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 6px; border-radius: 14px; background: var(--rk-tint); color: var(--rk-blue-700); }
++.rk-empty-icon svg { width: 24px; height: 24px; }
++
++/* ---------- Chapters / search / skeleton ---------- */
++.rk-explore-stats.is-one { grid-template-columns: 1fr; width: 100%; }
++@media (min-width: 900px) { .rk-explore-stats.is-one { width: 160px; } }
++.rk-explore h1 { margin: 4px 0 0; font-size: clamp(1.5rem, 4.5vw, 2.1rem); font-weight: 800; color: #fff; }
++.rk-chip-sm { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.14); font-size: 10px; font-weight: 800; letter-spacing: 0.06em; color: #fff; }
++.rk-chip-sm svg { width: 13px; height: 13px; }
++.rk-chapter { min-height: 140px; }
++.rk-chapter h3 { overflow-wrap: anywhere; }
++.rk-chapter-sub { margin-top: 2px; font-size: 11px; color: rgba(255, 255, 255, 0.72); }
++.rk-chapter .rk-subject-meta span { display: inline-flex; align-items: center; gap: 6px; }
++.rk-chapter .rk-subject-meta svg { width: 14px; height: 14px; }
++.rk-chapter .rk-subject-check { width: 18px; height: 18px; color: rgba(255, 255, 255, 0.8); transition: transform 0.25s var(--rk-ease); }
++.rk-chapter:hover .rk-subject-check { transform: translateX(4px); }
++.rk-search { position: relative; display: block; width: 100%; }
++@media (min-width: 640px) { .rk-search { max-width: 320px; } }
++.rk-search svg { position: absolute; left: 14px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%); color: var(--rk-muted); pointer-events: none; }
++.rk-search input { width: 100%; height: 46px; padding: 0 14px 0 40px; border: 1px solid #cfd9ea; border-radius: 12px; background: #fff; font: inherit; font-size: 14px; color: var(--rk-ink); }
++.rk-search input:focus { outline: 2px solid var(--rk-blue-600); outline-offset: 1px; border-color: var(--rk-blue-600); }
++.rk-skeleton { min-height: 140px; border-radius: var(--rk-radius); background: linear-gradient(90deg, #e6ecf7, #f3f6fc, #e6ecf7); background-size: 200% 100%; animation: rk-shimmer 1.4s linear infinite; }
++@keyframes rk-shimmer { to { background-position: -200% 0; } }
++
++/* ---------- Banner link (exams -> model test) ---------- */
++a.rk-banner { color: #fff; text-decoration: none; transition: transform 0.3s var(--rk-ease), box-shadow 0.3s var(--rk-ease); }
++a.rk-banner:hover { transform: translateY(-2px); }
++.rk-banner h2 { color: #fff; }
++.rk-banner p { max-width: 560px; }
++.rk-chapter .rk-subject-meta { gap: 12px; }
++
++/* Bridge: legacy eyebrow labels were teal; use brand blue. */
++.eyebrow.eyebrow { color: var(--rk-blue-700) !important; }
++
++/* Bridge: headings inside any `text-white` block stay white (legacy h1-h3 colour rules made them dark on dark). */
++.text-white h1, .text-white h2, .text-white h3, .text-white h4 { color: #fff !important; }
++.rk-panel-head.rk-panel-head { background: linear-gradient(135deg, var(--rk-navy-950), var(--rk-navy-800) 60%, var(--rk-blue-700)) !important; }
++
++/* ---------- Model test step buttons ---------- */
++.rk-step { padding: 12px; border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 16px; background: rgba(255, 255, 255, 0.1); text-align: left; cursor: pointer; transition: background-color 0.2s var(--rk-ease), transform 0.2s var(--rk-ease); }
++.rk-step, .rk-step span { color: #fff !important; }
++.rk-step:hover { background: rgba(255, 255, 255, 0.18); }
++.rk-step.is-active { border-color: #fff; background: #fff; box-shadow: var(--rk-shadow-lg); }
++.rk-step.is-active, .rk-step.is-active span { color: var(--rk-navy-900) !important; }
++
++/* Bridge: solid "primary" fills (active tabs, toggles, pills) use the brand gradient instead of legacy teal. */
++.bg-primary.bg-primary { background: linear-gradient(135deg, #12306e, #2563eb) !important; color: #fff !important; }
++
++/* Bridge: legacy "text-primary" resolved to teal; use the brand navy-blue. */
++.text-primary.text-primary { color: var(--rk-navy-800) !important; }
++
++/* Bridge: dashboard hero and any remaining `bg-hero` blocks use the brand navy gradient. */
++.dashboard-hero.dashboard-hero, .bg-hero.bg-hero { background: linear-gradient(135deg, #071433, #12306e 60%, #1d4ed8) !important; }
+diff --git a/src/routes/__root.tsx b/src/routes/__root.tsx
+index 292dc51..cdacf32 100644
+--- a/src/routes/__root.tsx
++++ b/src/routes/__root.tsx
+@@ -18,6 +18,7 @@ import { DebugErrorReporter } from "@/components/debug-error-reporter";
+ import appCss from "../styles.css?url";
+ import visualRedesignCss from "../visual-redesign.css?url";
+ import premiumExperienceCss from "../premium-experience.css?url";
++import rkDesignCss from "../rk-design.css?url";
+ import { reportLovableError } from "../lib/lovable-error-reporting";
+ 
+ function NotFoundComponent() {
+@@ -111,6 +112,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
+         rel: "stylesheet",
+         href: premiumExperienceCss,
+       },
++      {
++        rel: "stylesheet",
++        href: rkDesignCss,
++      },
+       { rel: "preconnect", href: "https://fonts.googleapis.com" },
+       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" },
+diff --git a/src/routes/admin.tsx b/src/routes/admin.tsx
+index 89099ae..3ae978d 100644
+--- a/src/routes/admin.tsx
++++ b/src/routes/admin.tsx
+@@ -316,7 +316,7 @@ function Admin() {
+   const stats=[{label:t("Students","শিক্ষার্থী"),value:data?.students,caption:t("Registered learners","নিবন্ধিত শিক্ষার্থী"),icon:Users,tone:"blue"},{label:t("MCQ Questions","MCQ প্রশ্ন"),value:data?.mcq,caption:t("In the question bank","প্রশ্নভান্ডারে সংরক্ষিত"),icon:BookOpenText,tone:"violet"},{label:t("CQ Questions","CQ প্রশ্ন"),value:data?.cq,caption:t("Creative questions","সৃজনশীল প্রশ্ন"),icon:FileText,tone:"amber"},{label:t("Exam Attempts","পরীক্ষা"),value:data?.attempts,caption:t("Total submissions","মোট পরীক্ষার চেষ্টা"),icon:ClipboardList,tone:"green"}] as const;
+   return <>
+     <div className="admin-page min-h-screen">
+-    <div className="admin-content mx-auto max-w-7xl space-y-7 px-4 py-7 sm:px-6 lg:px-8">
++    <div className="admin-content rk-wrap space-y-7 py-7">
+       <header className="admin-hero relative isolate overflow-hidden rounded-[2rem] px-6 py-8 text-white shadow-xl sm:px-9 sm:py-10">
+         <div className="pointer-events-none absolute -right-16 -top-28 -z-10 h-80 w-80 rounded-full border-[36px] border-white/5" />
+         <div className="pointer-events-none absolute -bottom-32 right-1/3 -z-10 h-64 w-64 rounded-full border-[28px] border-white/5" /><div className="admin-hero-dots pointer-events-none absolute inset-0" />
+diff --git a/src/routes/exams.tsx b/src/routes/exams.tsx
+index b9b3836..e0327ed 100644
+--- a/src/routes/exams.tsx
++++ b/src/routes/exams.tsx
+@@ -39,36 +39,35 @@ function PracticeExams() {
+     const name = lang === "bn" ? subject.bn : subject.en;
+     return name.toLowerCase().includes(search.toLowerCase()) || subject.en.toLowerCase().includes(search.toLowerCase());
+   }), [lang, search]);
+-  const colors = ["violet","blue","cyan","teal","amber","rose","indigo","green"];
+   return <>
+-    <PageTitle title={t("Practice Exam", "অনুশীলন পরীক্ষা")} sub={t("Choose a subject first. Then select a chapter and start practising MCQs.", "প্রথমে বিষয় বেছে নাও। এরপর অধ্যায় নির্বাচন করে MCQ অনুশীলন শুরু করো।")} />
+-    <main className="exam-hub mx-auto max-w-7xl space-y-7 px-4 py-7 sm:px-6 lg:px-8">
+-      <Link to="/model-test-2027" className="group relative block overflow-hidden rounded-3xl bg-gradient-to-r from-[#081B3F] via-[#12306E] to-[#1D4ED8] p-5 text-white shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl sm:p-7">
+-        <div className="pointer-events-none absolute -right-8 -top-16 h-48 w-48 rounded-full border border-white/15"/>
+-        <div className="relative flex flex-wrap items-center justify-between gap-4">
+-          <div><span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-blue-100">NEW · ROUTINE BASED</span><h2 className="mt-3 font-display text-xl font-extrabold sm:text-2xl">{t("SSC Model Test 2027","এসএসসি মডেল টেস্ট ২০২৭")}</h2><p className="mt-1 max-w-2xl text-sm text-blue-100">{t("Follow the UDVASH routine: chapter-wise CQ, MCQ booster and final model tests.","উদ্ভাসের রুটিন অনুযায়ী অধ্যায়ভিত্তিক CQ, MCQ Booster ও Final Model Test।")}</p></div>
+-          <span className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-extrabold text-[#12306E]">{t("Open routine","রুটিন দেখো")}<ChevronRight className="h-4 w-4"/></span>
++    <PageTitle title={t("Practice Exam", "অনুশীলন পরীক্ষা")} sub={t("Choose a subject first. Then select a chapter and start practising MCQs.", "প্রথমে বিষয় বেছে নাও। এরপর অধ্যায় নির্বাচন করে MCQ অনুশীলন শুরু করো।")} />
++    <div className="rk-wrap rk-page">
++      <Link to="/model-test-2027" className="rk-cta rk-banner">
++        <div>
++          <span className="rk-explore-badge">NEW · ROUTINE BASED</span>
++          <h2 style={{ marginTop: 14 }}>{t("SSC Model Test 2027","এসএসসি মডেল টেস্ট ২০২৭")}</h2>
++          <p>{t("Follow the UDVASH routine: chapter-wise CQ, MCQ booster and final model tests.","উদ্ভাসের রুটিন অনুযায়ী অধ্যায়ভিত্তিক CQ, MCQ Booster ও Final Model Test।")}</p>
+         </div>
++        <span className="rk-btn rk-btn-light">{t("Open routine","রুটিন দেখো")}<ChevronRight /></span>
+       </Link>
+-      <section className="flex flex-wrap items-end justify-between gap-4">
+-        <div><p className="eyebrow mb-1">{t("YOUR PRACTICE SPACE", "তোমার অনুশীলনের জায়গা")}</p><h2 className="font-display text-2xl font-extrabold text-foreground">{t("Choose a subject", "বিষয় নির্বাচন করো")}</h2><p className="mt-1 text-sm text-muted-foreground">{t("Open any subject to see its chapters and available MCQs.", "যেকোনো বিষয় খুলে অধ্যায় ও MCQ দেখো।")}</p></div>
+-        <label className="exam-hub-search"><Search /><input value={search} onChange={e => setSearch(e.target.value)} placeholder={t("Find a subject", "বিষয় খুঁজুন")} aria-label={t("Find a subject", "বিষয় খুঁজুন")} /></label>
+-      </section>
+-      {isLoading ? <div role="status" aria-live="polite" aria-label={t("Loading practice subjects", "অনুশীলনের বিষয়গুলো লোড হচ্ছে")} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{[1,2,3,4,5,6].map(n => <div key={n} className="skeleton h-44" />)}</div>
+-      : error ? <div className="error-state" role="alert">{error.message}</div>
+-      : !filtered.length ? <div className="empty-state" role="status">{t("No subjects match your search.", "কোনো বিষয় পাওয়া যায়নি।")}</div>
+-      : <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{filtered.map((subject,index) => {
+-        const chapterCount = data?.chapters.filter(ch => ch.subject === subject.id).length ?? 0;
+-        const questionCount = data?.questions[subject.id] ?? 0;
+-        return <Link key={subject.id} to="/subjects" search={{s:subject.id}} className="exam-subject-card-link">
+-          <article className={`exam-subject-card tone-${colors[index % colors.length]}`}>
+-            <div className="flex items-start justify-between gap-3"><span className="exam-subject-emoji">{subject.icon}</span><span className="exam-subject-index">{String(index + 1).padStart(2,"0")}</span></div>
++      <section>
++        <div className="rk-section-head">
++          <div><span className="rk-eyebrow">{t("Your practice space", "তোমার অনুশীলনের জায়গা")}</span><h2 className="rk-h2">{t("Choose a subject", "বিষয় নির্বাচন করো")}</h2><p className="rk-lead">{t("Open any subject to see its chapters and available MCQs.", "যেকোনো বিষয় খুলে অধ্যায় ও MCQ দেখো।")}</p></div>
++          <label className="rk-search"><Search aria-hidden="true" /><input value={search} onChange={e => setSearch(e.target.value)} placeholder={t("Find a subject", "বিষয় খুঁজুন")} aria-label={t("Find a subject", "বিষয় খুঁজুন")} /></label>
++        </div>
++        {isLoading ? <div role="status" aria-live="polite" aria-label={t("Loading practice subjects", "অনুশীলনের বিষয়গুলো লোড হচ্ছে")} className="rk-subjects">{[1,2,3,4,5,6,7,8].map(n => <div key={n} className="rk-skeleton" />)}</div>
++        : error ? <div className="rk-empty is-error" role="alert">{error.message}</div>
++        : !filtered.length ? <div className="rk-empty" role="status">{t("No subjects match your search.", "কোনো বিষয় পাওয়া যায়নি।")}</div>
++        : <div className="rk-subjects">{filtered.map((subject,index) => {
++          const chapterCount = data?.chapters.filter(ch => ch.subject === subject.id).length ?? 0;
++          const questionCount = data?.questions[subject.id] ?? 0;
++          return <Link key={subject.id} to="/subjects" search={{s:subject.id}} className="rk-subject rk-chapter">
++            <span className="rk-subject-top"><span className="rk-subject-icon" aria-hidden="true" style={{ fontSize: 22 }}>{subject.icon}</span><span className="rk-subject-num">{String(index + 1).padStart(2,"0")}</span></span>
+             <h3>{lang === "bn" ? subject.bn : subject.en}</h3>
+-            <div className="exam-subject-meta"><span><BookOpen />{chapterCount} {t("chapters", "অধ্যায়")}</span><span><Target />{questionCount} MCQ</span></div>
+-            <span className="exam-subject-link">{t("Explore chapters", "অধ্যায় দেখো")}<ChevronRight /></span>
+-          </article>
+-        </Link>;
+-      })}</div>}
+-    </main>
++            <span className="rk-subject-meta"><span><BookOpen />{chapterCount} {t("chapters", "অধ্যায়")}</span><span><Target />{questionCount} MCQ</span></span>
++          </Link>;
++        })}</div>}
++      </section>
++    </div>
+   </>;
+ }
+diff --git a/src/routes/index.tsx b/src/routes/index.tsx
+index f9920f1..f53866d 100644
+--- a/src/routes/index.tsx
++++ b/src/routes/index.tsx
+@@ -1,6 +1,9 @@
+ import { createFileRoute, Link } from "@tanstack/react-router";
+-import { useEffect, useState } from "react";
+-import { ArrowRight, ArrowUpRight, BookOpen, BookText, Languages, Calculator, Atom, FlaskConical, Dna, Monitor, Ruler, ShieldCheck, Target, Trophy, Zap, Clock3, BarChart3, FileText } from "lucide-react";
++import { useEffect, useRef, useState } from "react";
++import {
++  ArrowRight, ArrowUpRight, Atom, Banknote, BarChart3, BookOpen, BookText, Briefcase, Calculator, Clock3, Dna, FileText, FlaskConical,
++  GraduationCap, Globe, Landmark, Languages, Map as MapIcon, Monitor, PenLine, Receipt, Ruler, Scale, Sprout, Target, TrendingUp, ChefHat,
++} from "lucide-react";
+ import { useLang } from "@/lib/i18n";
+ import { subjects } from "@/lib/data";
+ import { meta } from "@/components/site-shell";
+@@ -11,148 +14,157 @@ export const Route = createFileRoute("/")({
+   component: Home,
+ });
+ 
+-const subjectIcons: Record<string, typeof BookOpen> = { bangla: BookText, english: Languages, math: Calculator, physics: Atom, chemistry: FlaskConical, biology: Dna, ict: Monitor, hmath: Ruler };
++const subjectIcons: Record<string, typeof BookOpen> = {
++  bangla: BookText, "bangla-grammar": PenLine, english: Languages, math: Calculator, physics: Atom, chemistry: FlaskConical,
++  biology: Dna, ict: Monitor, hmath: Ruler, bgs: Globe, history: Landmark, geography: MapIcon, civics: Scale,
++  economics: TrendingUp, accounting: Receipt, business: Briefcase, finance: Banknote, agriculture: Sprout, "home-science": ChefHat,
++};
+ 
+-
+-function HomeStatCount({ value }: { value: number }) {
+-  const [count, setCount] = useState(0);
+-  useEffect(() => {
+-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setCount(value); return; }
+-    let frame = 0;
+-    const steps = 24;
+-    const timer = window.setInterval(() => {
+-      frame += 1;
+-      setCount(Math.round(value * Math.min(frame / steps, 1)));
+-      if (frame >= steps) window.clearInterval(timer);
+-    }, 28);
+-    return () => window.clearInterval(timer);
+-  }, [value]);
+-  return <span className="tabular-nums">{count.toLocaleString()}</span>;
+-}
++// Original homepage photo (hotlinked in earlier commits, credit: Moktader Billah on Pexels).
++const HERO_PHOTO = "https://images.pexels.com/photos/10109027/pexels-photo-10109027.jpeg?auto=compress&cs=tinysrgb&w=1200";
+ 
+ function Home() {
+   const { t, lang } = useLang();
+   const { user } = useAuth();
+-  const features = [
+-    { icon: BookOpen, number: "01", title: t("Chapter-wise practice", "অধ্যায়ভিত্তিক অনুশীলন"), desc: t("Build confidence one chapter at a time with focused MCQ practice.", "নির্দিষ্ট অধ্যায়ের MCQ অনুশীলনের মাধ্যমে ধাপে ধাপে আত্মবিশ্বাস বাড়াও।"), tone: "blue" },
+-    { icon: Target, number: "02", title: t("Real exam experience", "বাস্তব পরীক্ষার অভিজ্ঞতা"), desc: t("Timed tests, simple Previous/Next navigation and a focused exam environment.", "সময়-নিয়ন্ত্রিত পরীক্ষা, সহজে আগের ও পরের প্রশ্নে যাওয়ার ব্যবস্থা এবং বাস্তব পরীক্ষার পরিবেশ।"), tone: "cyan" },
+-    { icon: Trophy, number: "03", title: t("Track your progress", "নিজের অগ্রগতি দেখো"), desc: t("Review your results and discover where to improve next.", "ফলাফল বিশ্লেষণ করে কোথায় উন্নতি করতে হবে তা বুঝে নাও।"), tone: "amber" },
+-  ];
++  const [photoOk, setPhotoOk] = useState(true);
++  const photoRef = useRef<HTMLImageElement>(null);
++  // The photo can fail before React hydrates, so onError alone may never fire: re-check after mount.
++  useEffect(() => {
++    const img = photoRef.current;
++    if (img && img.complete && img.naturalWidth === 0) setPhotoOk(false);
++  }, []);
++
++  const paths = [
++    { icon: BookOpen, title: t("Subject-wise Practice", "বিষয়ভিত্তিক অনুশীলন"), desc: t("Explore your SSC subjects and build a strong foundation.", "এসএসসির বিষয়গুলো বেছে নিয়ে প্রস্তুতির ভিত্তি মজবুত করো।"), note: t("Explore all subjects", "সব বিষয় দেখো"), href: "subjects" },
++    { icon: Target, title: t("Chapter-wise MCQ", "অধ্যায়ভিত্তিক MCQ"), desc: t("Focus on one chapter, practice questions and improve step by step.", "একটি অধ্যায় ধরে MCQ অনুশীলন করো, ধাপে ধাপে উন্নতি করো।"), note: t("Start practicing", "অনুশীলন শুরু করো"), href: "subjects" },
++    { icon: Clock3, title: t("Live Examination", "লাইভ পরীক্ষা"), desc: t("Challenge yourself with timed exams and a real exam environment.", "সময় ধরে পরীক্ষা দিয়ে বাস্তব পরীক্ষার অভিজ্ঞতা নাও।"), note: t("Find an exam", "পরীক্ষা খুঁজে নাও"), href: "live" },
++    { icon: FileText, title: t("Creative Questions", "সৃজনশীল প্রশ্ন"), desc: t("Practice CQ questions and prepare structured written answers.", "সৃজনশীল প্রশ্ন অনুশীলন করে লিখিত উত্তরের প্রস্তুতি নাও।"), note: t("Explore CQ practice", "CQ অনুশীলন করো"), href: "cq" },
++  ] as const;
++
++  const pathLink = (href: (typeof paths)[number]["href"], className: string, children: React.ReactNode, key: string) => {
++    if (href === "live") return <Link key={key} to="/live-exams" className={className}>{children}</Link>;
++    if (href === "cq") return <Link key={key} to="/exam/cq" search={{ s: "physics" }} className={className}>{children}</Link>;
++    return <Link key={key} to="/subjects" search={{ s: undefined }} className={className}>{children}</Link>;
++  };
++
+   return (
+-    <div className="overflow-hidden">
+-      <section className="home-hero home-editorial-hero relative isolate overflow-hidden" lang={lang}>
+-        <div className="page-container home-editorial-grid relative mx-auto max-w-6xl py-14 sm:py-20">
+-          <div className="home-hero-copy home-editorial-copy relative z-10">
+-            <p className="home-editorial-kicker">{t("RAKIB’S EDUCATION  ·  SSC PREPARATION", "RAKIB’S EDUCATION  ·  এসএসসি প্রস্তুতি")}</p>
+-            <h1 className="home-hero-title mt-5 max-w-xl font-display font-extrabold tracking-[-.045em]">
+-              {t("A better way to prepare for SSC.", "এসএসসি প্রস্তুতি হোক আরও গোছানো।")}
+-            </h1>
+-            <p className="home-editorial-description mt-5 max-w-lg">
+-              {t("Practice chapter by chapter, take timed exams and understand your progress — all in one place.", "অধ্যায়ভিত্তিক অনুশীলন করো, সময় ধরে পরীক্ষা দাও এবং নিজের অগ্রগতি বুঝে নাও—সব এক জায়গায়।")}
+-            </p>
+-            <div className="home-hero-actions home-editorial-actions mt-7 flex flex-wrap items-center gap-3">
+-              <Link to="/subjects" search={{ s: undefined }} className="home-hero-cta home-editorial-primary group inline-flex min-h-12 items-center gap-2.5 rounded-xl px-5 py-3 text-sm font-extrabold transition">
+-                {t(user ? "Continue practicing" : "Start practicing", user ? "অনুশীলন চালিয়ে যাও" : "অনুশীলন শুরু করো")}
+-                <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+-              </Link>
+-              <Link to={user ? "/dashboard" : "/register"} className="home-editorial-secondary inline-flex min-h-12 items-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition">
+-                {user ? t("Go to dashboard", "ড্যাশবোর্ডে যাও") : t("Create free account", "ফ্রি অ্যাকাউন্ট খোলো")}
+-                <ArrowUpRight className="h-4 w-4" />
+-              </Link>
++    <div className="rk-home" lang={lang}>
++      {/* Hero */}
++      <section className="rk-hero">
++        <div className="rk-wrap rk-hero-grid">
++          <div>
++            <span className="rk-kicker">{t("SSC PREPARATION", "এসএসসি প্রস্তুতি")}</span>
++            <h1>{lang === "bn" ? <>এসএসসি প্রস্তুতি হোক <em>আরও গোছানো।</em></> : <>A better way to <em>prepare for SSC.</em></>}</h1>
++            <p className="rk-lead">{t("Practice chapter by chapter, take timed exams and understand your progress — all in one place.", "অধ্যায়ভিত্তিক অনুশীলন করো, সময় ধরে পরীক্ষা দাও এবং নিজের অগ্রগতি বুঝে নাও—সব এক জায়গায়।")}</p>
++            <div className="rk-hero-cta">
++              <Link to="/subjects" search={{ s: undefined }} className="rk-btn rk-btn-primary">{t(user ? "Continue practicing" : "Start practicing", user ? "অনুশীলন চালিয়ে যাও" : "অনুশীলন শুরু করো")}<ArrowRight /></Link>
++              {user
++                ? <Link to="/dashboard" className="rk-btn rk-btn-outline">{t("Go to dashboard", "ড্যাশবোর্ডে যাও")}<ArrowUpRight /></Link>
++                : <Link to="/register" className="rk-btn rk-btn-outline">{t("Create free account", "ফ্রি অ্যাকাউন্ট খোলো")}<ArrowUpRight /></Link>}
+             </div>
+-            <div className="home-editorial-proof mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold">
+-              <span><BookOpen className="h-4 w-4" />{t("Chapter-wise practice", "অধ্যায়ভিত্তিক অনুশীলন")}</span>
+-              <span><Clock3 className="h-4 w-4" />{t("Timed exams", "সময়-নিয়ন্ত্রিত পরীক্ষা")}</span>
+-              <span><BarChart3 className="h-4 w-4" />{t("Progress reports", "অগ্রগতির রিপোর্ট")}</span>
++            <ul className="rk-proof">
++              <li><BookOpen />{t("Chapter-wise practice", "অধ্যায়ভিত্তিক অনুশীলন")}</li>
++              <li><Clock3 />{t("Timed exams", "সময়-নিয়ন্ত্রিত পরীক্ষা")}</li>
++              <li><BarChart3 />{t("Progress reports", "অগ্রগতির রিপোর্ট")}</li>
++            </ul>
++          </div>
++          <div>
++            <div className="rk-hero-visual">
++              <GraduationCap className="rk-hero-icon" aria-hidden="true" />
++              {photoOk && <img ref={photoRef} src={HERO_PHOTO} alt={t("A smiling student in school uniform", "স্কুল ইউনিফর্ম পরা হাসিমুখ শিক্ষার্থী")} loading="eager" fetchPriority="high" onError={() => setPhotoOk(false)} />}
++              <span className="rk-chip is-b"><Clock3 />{t("Timed exams", "সময়-নিয়ন্ত্রিত পরীক্ষা")}</span>
++              <span className="rk-chip is-a"><BookOpen />{subjects.length} {t("subjects", "টি বিষয়")}</span>
+             </div>
++            {photoOk && <p className="rk-credit">{t("Photo: ", "ছবি: ")}<a href="https://www.pexels.com/@moktader-billah-3562307/" target="_blank" rel="noreferrer">Moktader Billah</a> / Pexels</p>}
+           </div>
+         </div>
+       </section>
+ 
+-      <section className="home-benefit-strip page-container" aria-label={t("Learning benefits", "শেখার সুবিধা")}>
+-        <div className="home-benefit-item"><span className="home-benefit-icon home-benefit-icon-green"><ShieldCheck className="h-4 w-4" /></span><span>{t("Student-focused learning", "শিক্ষার্থীদের জন্য তৈরি")}</span></div>
+-        <div className="home-benefit-item"><span className="home-benefit-icon home-benefit-icon-amber"><Zap className="h-4 w-4" /></span><span>{t("Instant exam feedback", "সাথে সাথে ফলাফল")}</span></div>
+-        <div className="home-benefit-item home-benefit-count"><span className="home-benefit-icon home-benefit-icon-blue"><BookOpen className="h-4 w-4" /></span><span><strong><HomeStatCount value={subjects.length} /></strong> {t("subjects to explore", "টি বিষয় অনুশীলনের জন্য")}</span></div>
+-      </section>
+-
+-
+-      <section className="learning-path-stage page-container py-16 sm:py-20">
+-        <div className="mx-auto max-w-2xl text-center">
+-          <p className="eyebrow">{t("FIND YOUR BEST WAY TO LEARN", "তোমার শেখার পথ বেছে নাও")}</p>
+-          <h2 className="mt-3 font-display text-2xl font-extrabold tracking-[-.04em] text-foreground sm:text-3xl">{t("Choose Your Learning Path", "তোমার পছন্দের শেখার পথ বেছে নাও")}</h2>
+-          <p className="mt-3 text-sm leading-7 text-muted-foreground">{t("Whether you want to practice, take an exam or track your progress — start your journey here.", "অনুশীলন, পরীক্ষা কিংবা নিজের অগ্রগতি দেখা—তোমার প্রস্তুতি শুরু হোক এখান থেকে।")}</p>
++      {/* Stats */}
++      <div className="rk-wrap">
++        <div className="rk-stats" role="list" aria-label={t("Learning benefits", "শেখার সুবিধা")}>
++          <div className="rk-stat" role="listitem"><strong>{subjects.length}</strong><span>{t("Subjects", "বিষয়")}</span></div>
++          <div className="rk-stat" role="listitem"><strong>MCQ + CQ</strong><span>{t("Practice types", "অনুশীলনের ধরন")}</span></div>
++          <div className="rk-stat" role="listitem"><strong>{t("Instant", "তাৎক্ষণিক")}</strong><span>{t("Exam feedback", "পরীক্ষার ফলাফল")}</span></div>
+         </div>
+-        <div className="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+-          {[
+-            { icon: BookOpen, number: "01", title: t("Subject-wise Practice", "বিষয়ভিত্তিক অনুশীলন"), desc: t("Explore your SSC subjects and build a strong foundation.", "এসএসসির বিষয়গুলো বেছে নিয়ে প্রস্তুতির ভিত্তি মজবুত করো।"), note: t("Explore all subjects", "সব বিষয় দেখো"), to: "/subjects" as const, search: { s: undefined }, theme: "blue" },
+-            { icon: Target, number: "02", title: t("Chapter-wise MCQ", "অধ্যায়ভিত্তিক MCQ"), desc: t("Focus on one chapter, practice questions and improve step by step.", "একটি অধ্যায় ধরে MCQ অনুশীলন করো, ধাপে ধাপে উন্নতি করো।"), note: t("Start practicing", "অনুশীলন শুরু করো"), to: "/subjects" as const, search: { s: undefined }, theme: "violet" },
+-            { icon: Clock3, number: "03", title: t("Live Examination", "লাইভ পরীক্ষা"), desc: t("Challenge yourself with timed exams and a real exam environment.", "সময় ধরে পরীক্ষা দিয়ে বাস্তব পরীক্ষার অভিজ্ঞতা নাও।"), note: t("Find an exam", "পরীক্ষা খুঁজে নাও"), to: "/live-exams" as const, search: {}, theme: "teal" },
+-            { icon: FileText, number: "04", title: t("Creative Questions", "সৃজনশীল প্রশ্ন"), desc: t("Practice CQ questions and prepare structured written answers.", "সৃজনশীল প্রশ্ন অনুশীলন করে লিখিত উত্তরের প্রস্তুতি নাও।"), note: t("Explore CQ practice", "CQ অনুশীলন করো"), to: "/exam/cq" as const, search: { s: "physics" }, theme: "amber" },
+-          ].map(({ icon: Icon, number, title, desc, note, to, search, theme }) => (
+-            <Link key={number} to={to} search={search} className={`learning-path-card learning-path-${theme} group relative flex min-h-[260px] flex-col overflow-hidden rounded-[1.6rem] border p-6 sm:p-7`}>
+-              <span className="relative flex items-center justify-between">
+-                <span className="learning-path-icon grid h-14 w-14 place-items-center rounded-2xl shadow-sm transition duration-500"><Icon className="h-6 w-6" /></span>
+-                <span className="font-display text-3xl font-extrabold tracking-tight opacity-20">{number}</span>
+-              </span>
+-              <span className="relative mt-7 block font-display text-lg font-extrabold tracking-tight">{title}</span>
+-              <span className="relative mt-2 block text-[13px] leading-6 opacity-70">{desc}</span>
+-              <span className="relative mt-auto flex items-center justify-between pt-6 text-xs font-extrabold">
+-                <span>{note}</span>
+-                <span className="learning-path-arrow grid h-9 w-9 place-items-center rounded-full transition duration-500"><ArrowUpRight className="h-4 w-4" /></span>
+-              </span>
+-            </Link>
+-          ))}
++      </div>
++
++      {/* Learning paths */}
++      <section className="rk-section">
++        <div className="rk-wrap">
++          <div className="rk-section-head is-center">
++            <span className="rk-eyebrow">{t("Find your best way to learn", "তোমার শেখার পথ বেছে নাও")}</span>
++            <h2 className="rk-h2">{t("Choose Your Learning Path", "তোমার পছন্দের শেখার পথ বেছে নাও")}</h2>
++            <p className="rk-lead">{t("Whether you want to practice, take an exam or track your progress — start your journey here.", "অনুশীলন, পরীক্ষা কিংবা নিজের অগ্রগতি দেখা—তোমার প্রস্তুতি শুরু হোক এখান থেকে।")}</p>
++          </div>
++          <div className="rk-paths">
++            {paths.map(({ icon: Icon, title, desc, note, href }, i) => pathLink(href, "rk-path", <>
++              <span className="rk-path-top"><span className="rk-path-icon"><Icon /></span><span className="rk-path-num">{String(i + 1).padStart(2, "0")}</span></span>
++              <h3>{title}</h3>
++              <p>{desc}</p>
++              <span className="rk-path-link">{note}<ArrowRight /></span>
++            </>, title))}
++          </div>
+         </div>
+       </section>
+ 
+-      <section className="subject-card-stage section-tint border-y border-border/60">
+-        <div className="page-container py-16 sm:py-20">
+-          <div className="flex flex-wrap items-end justify-between gap-5">
+-            <div><p className="eyebrow">{t("EXPLORE YOUR SUBJECTS", "বিষয় বেছে নাও")}</p><h2 className="mt-3 font-display text-2xl font-extrabold tracking-[-.035em] text-foreground sm:text-3xl">{t("Choose where to begin", "শুরু করো তোমার পছন্দের বিষয় দিয়ে")}</h2><p className="mt-2 text-sm text-muted-foreground">{t("Your next study session is just one click away.", "তোমার পরবর্তী পড়া শুরু করতে আর মাত্র এক ক্লিক।")}</p></div>
+-            <Link to="/subjects" search={{ s: undefined }} className="group inline-flex items-center gap-2 rounded-xl border border-border/70 bg-card px-4 py-2.5 text-xs font-extrabold text-foreground shadow-sm transition hover:border-primary/25 hover:text-primary">{t("View all subjects", "সব বিষয় দেখো")}<ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-1" /></Link>
++      {/* Subjects */}
++      <section className="rk-section rk-subjects-band">
++        <div className="rk-wrap">
++          <div className="rk-section-head">
++            <div>
++              <span className="rk-eyebrow">{t("Explore your subjects", "বিষয় বেছে নাও")}</span>
++              <h2 className="rk-h2">{t("Choose where to begin", "শুরু করো তোমার পছন্দের বিষয় দিয়ে")}</h2>
++              <p className="rk-lead">{t("Your next study session is just one click away.", "তোমার পরবর্তী পড়া শুরু করতে আর মাত্র এক ক্লিক।")}</p>
++            </div>
++            <Link to="/subjects" search={{ s: undefined }} className="rk-btn rk-btn-outline rk-btn-sm">{t("View all subjects", "সব বিষয় দেখো")}<ArrowRight /></Link>
+           </div>
+-          <div className="home-subject-grid mt-8 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4">
+-            {subjects.map((s, index) => { const SubjectIcon = subjectIcons[s.id] ?? BookOpen; return <Link key={s.id} to="/subjects" search={{ s: s.id }} className={`subject-mini-card subject-tone-${index % 8} interactive-card group rounded-2xl border p-4 transition duration-300 hover:-translate-y-1 hover:shadow-lg`}>
+-              <span className="subject-mini-number">{String(index + 1).padStart(2, "0")}</span>
+-              <div className="subject-mini-icon"><SubjectIcon className="h-[26px] w-[26px]" strokeWidth={1.9} /></div>
+-              <div className="subject-mini-title mt-4 text-xl font-bold leading-snug">{lang === "bn" ? s.bn : s.en}</div>
+-              <p className="subject-mini-description mt-2">{t("Explore lessons and build confidence in this subject.", "এই বিষয়ের পাঠ অন্বেষণ করো এবং আত্মবিশ্বাস বাড়াও।")}</p>
+-              <div className="subject-mini-chips mt-4 flex flex-wrap gap-2"><span>{t("Chapters", "অধ্যায়")}</span><span>{t("MCQ practice", "MCQ অনুশীলন")}</span></div>
+-              <div className="subject-mini-meta mt-auto inline-flex items-center gap-1 pt-5 text-sm font-bold transition">{t("Explore", "দেখো")}<ArrowRight className="h-4 w-4 transition group-hover:translate-x-1.5" /></div>
+-            </Link>; })}
++          <div className="rk-subjects">
++            {subjects.map((s, index) => {
++              const Icon = subjectIcons[s.id] ?? BookOpen;
++              return (
++                <Link key={s.id} to="/subjects" search={{ s: s.id }} className="rk-subject">
++                  <span className="rk-subject-top"><span className="rk-subject-icon"><Icon strokeWidth={1.9} /></span><span className="rk-subject-num">{String(index + 1).padStart(2, "0")}</span></span>
++                  <h3>{lang === "bn" ? s.bn : s.en}</h3>
++                  <span className="rk-subject-meta"><span>{t("Chapters · MCQ", "অধ্যায় · MCQ")}</span><ArrowRight /></span>
++                </Link>
++              );
++            })}
+           </div>
+         </div>
+       </section>
+ 
+-
+-      <section className="home-founder-section page-container py-14 sm:py-18">
+-        <div className="home-founder-about mx-auto max-w-4xl overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-9">
+-          <div className="py-2">
+-            <p className="eyebrow">{t("A NOTE FROM THE FOUNDER", "প্রতিষ্ঠাতার পক্ষ থেকে")}</p>
+-            <h2 className="mt-3 font-display text-2xl font-extrabold tracking-[-.035em] text-foreground sm:text-3xl">{t("Built with students in mind.", "শিক্ষার্থীদের কথা ভেবেই তৈরি।")}</h2>
+-            <p className="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground sm:text-base sm:leading-8">{t("RAKIB’S EDUCATION is created to make SSC preparation more organized, accessible and focused. The goal is simple: help students practice consistently, understand their progress and prepare with confidence.", "RAKIB’S EDUCATION তৈরি করা হয়েছে এসএসসি প্রস্তুতিকে আরও গোছানো, সহজলভ্য ও মনোযোগী করার জন্য। লক্ষ্য একটাই—নিয়মিত অনুশীলন, নিজের অগ্রগতি বোঝা এবং আত্মবিশ্বাসের সঙ্গে পরীক্ষার প্রস্তুতি নেওয়া।")}</p>
+-            <div className="mt-6 border-l-2 border-cyan-500 pl-4">
+-              <p className="font-display text-lg font-extrabold text-slate-800">RAKIB AL HASAN</p>
+-              <p className="mt-1 text-xs font-semibold uppercase tracking-[.13em] text-slate-500">{t("Founder · RAKIB’S EDUCATION", "প্রতিষ্ঠাতা · RAKIB’S EDUCATION")}</p>
+-              <p className="mt-2 text-sm font-medium leading-6 text-slate-600">Department of Information and Communication Engineering<br />পাবনা বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়</p>
+-              <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs font-semibold text-slate-600">
+-                <a className="transition hover:text-cyan-700" href="tel:+8801836351996">01836351996</a>
+-                <a className="transition hover:text-cyan-700" href="mailto:srakibulislam730@gmail.com">srakibulislam730@gmail.com</a>
++      {/* Founder */}
++      <section className="rk-section">
++        <div className="rk-wrap">
++          <div className="rk-founder">
++            <div className="rk-founder-photo"><img src="/rakib-portrait.webp" alt={t("Founder of RAKIB’S EDUCATION", "RAKIB’S EDUCATION-এর প্রতিষ্ঠাতা")} loading="lazy" /></div>
++            <div className="rk-founder-body">
++              <span className="rk-eyebrow">{t("A note from the founder", "প্রতিষ্ঠাতার পক্ষ থেকে")}</span>
++              <h2 className="rk-h2">{t("Built with students in mind.", "শিক্ষার্থীদের কথা ভেবেই তৈরি।")}</h2>
++              <p className="rk-lead">{t("RAKIB’S EDUCATION is created to make SSC preparation more organized, accessible and focused. The goal is simple: help students practice consistently, understand their progress and prepare with confidence.", "RAKIB’S EDUCATION তৈরি করা হয়েছে এসএসসি প্রস্তুতিকে আরও গোছানো, সহজলভ্য ও মনোযোগী করার জন্য। লক্ষ্য একটাই—নিয়মিত অনুশীলন, নিজের অগ্রগতি বোঝা এবং আত্মবিশ্বাসের সঙ্গে পরীক্ষার প্রস্তুতি নেওয়া।")}</p>
++              <div className="rk-sign">
++                <strong>RAKIB AL HASAN</strong>
++                <span>{t("Founder · RAKIB’S EDUCATION", "প্রতিষ্ঠাতা · RAKIB’S EDUCATION")}</span>
++                <p>Department of Information and Communication Engineering<br />পাবনা বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়</p>
++                <div className="rk-contact"><a href="tel:+8801836351996">01836351996</a><a href="mailto:srakibulislam730@gmail.com">srakibulislam730@gmail.com</a></div>
+               </div>
+             </div>
+           </div>
+         </div>
+       </section>
+-      <section className="page-container py-16 sm:py-20">
+-        <div className="relative overflow-hidden rounded-[1.75rem] bg-hero px-6 py-9 text-primary-foreground shadow-xl shadow-primary/15 sm:px-10 sm:py-11">
+-          <div className="pointer-events-none absolute -right-20 -top-32 h-80 w-80 rounded-full border border-white/10" /><div className="pointer-events-none absolute right-20 top-0 h-64 w-64 rounded-full bg-cyan-300/10 blur-3xl" />
+-          <div className="relative flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
+-            <div className="max-w-xl"><div className="inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[.16em] text-cyan-200"><BarChart3 className="h-4 w-4" />{t("YOUR JOURNEY STARTS HERE", "তোমার যাত্রা শুরু এখানেই")}</div><h2 className="mt-3 font-display text-2xl font-extrabold tracking-[-.035em] sm:text-3xl">{t("Your SSC success story starts today.", "তোমার এসএসসি সাফল্যের যাত্রা শুরু হোক আজই।")}</h2><p className="mt-2 text-sm leading-6 text-white/65">{t("Create your free account and make every practice count.", "ফ্রি অ্যাকাউন্ট খুলে প্রতিটি অনুশীলনকে কাজে লাগাও।")}</p></div>
+-            <Link to={user ? "/dashboard" : "/register"} className="group inline-flex shrink-0 items-center gap-2.5 rounded-xl bg-white px-5 py-3.5 text-sm font-extrabold text-[#12306E] shadow-lg transition hover:-translate-y-1 hover:bg-cyan-50">{user ? t("Go to dashboard", "ড্যাশবোর্ডে যাও") : t("Get started free", "ফ্রি শুরু করো")}<ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></Link>
++
++      {/* Final call to action */}
++      <section className="rk-wrap" style={{ paddingBottom: 64 }}>
++        <div className="rk-cta">
++          <div>
++            <span className="rk-eyebrow">{t("Your journey starts here", "তোমার যাত্রা শুরু এখানেই")}</span>
++            <h2>{t("Your SSC success story starts today.", "তোমার এসএসসি সাফল্যের যাত্রা শুরু হোক আজই।")}</h2>
++            <p>{t("Create your free account and make every practice count.", "ফ্রি অ্যাকাউন্ট খুলে প্রতিটি অনুশীলনকে কাজে লাগাও।")}</p>
+           </div>
++          <Link to={user ? "/dashboard" : "/register"} className="rk-btn rk-btn-light">{user ? t("Go to dashboard", "ড্যাশবোর্ডে যাও") : t("Get started free", "ফ্রি শুরু করো")}<ArrowRight /></Link>
+         </div>
+       </section>
+-
+     </div>
+   );
+ }
+diff --git a/src/routes/leaderboard.tsx b/src/routes/leaderboard.tsx
+index be73b1f..c8aec60 100644
+--- a/src/routes/leaderboard.tsx
++++ b/src/routes/leaderboard.tsx
+@@ -42,7 +42,7 @@ function CentralMeritLeaderboard() {
+   const number = (value: number) => new Intl.NumberFormat(lang === "bn" ? "bn-BD" : "en-US", { maximumFractionDigits: 2 }).format(Number(value) || 0);
+ 
+   return <section className="overflow-hidden rounded-2xl border border-indigo-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
+-    <div className="border-b border-indigo-100 bg-gradient-to-r from-[#102b52] via-[#164a70] to-[#087b7b] px-4 py-5 text-white sm:px-6">
++    <div className="rk-panel-head border-b border-indigo-100 px-4 py-5 text-white sm:px-6">
+       <div className="flex items-center gap-3">
+         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-white/20 bg-white/10"><Trophy className="h-5 w-5"/></span>
+         <div className="min-w-0"><h2 className="text-lg font-extrabold">{t("Central Merit List", "কেন্দ্রীয় মেধাতালিকা")}</h2><p className="mt-1 text-xs text-white/85">{t("Combined performance in published Model Tests and Live Exams", "প্রকাশিত মডেল টেস্ট ও লাইভ পরীক্ষার সম্মিলিত ফলাফল")}</p></div>
+diff --git a/src/routes/live-exams.tsx b/src/routes/live-exams.tsx
+index 00e83c3..da53288 100644
+--- a/src/routes/live-exams.tsx
++++ b/src/routes/live-exams.tsx
+@@ -134,7 +134,7 @@ function LiveExams() {
+   const activeCount = liveExams.filter(ex => now >= new Date(ex.starts_at).getTime() && now <= new Date(ex.ends_at).getTime()).length + routineActiveCount;
+   return <>
+     <PageTitle title={t("Live Examination Arena", "লাইভ পরীক্ষা")} sub={t("Join a scheduled exam when it opens. Your submitted results remain available in your dashboard.", "নির্ধারিত পরীক্ষা চালু হলে অংশ নাও। জমা দেওয়া ফলাফল Dashboard-এ পাবে।")} />
+-    <main className="exam-hub mx-auto max-w-7xl space-y-7 px-4 py-7 sm:px-6 lg:px-8">
++    <main className="exam-hub rk-wrap space-y-7 py-7">
+       <section className="exam-hub-overview grid grid-cols-2 gap-3 sm:gap-4">
+         <div className="exam-hub-stat"><span className="exam-hub-stat-icon"><Radio /></span><strong>{liveExams.length + routineSchedules.length}</strong><span>{t("Published exams", "প্রকাশিত পরীক্ষা")}</span></div>
+         <div className="exam-hub-stat"><span className="exam-hub-stat-icon"><CalendarClock /></span><strong>{activeCount}</strong><span>{t("Open now", "এখন চালু")}</span></div>
+diff --git a/src/routes/login.tsx b/src/routes/login.tsx
+index 1254d24..1365e23 100644
+--- a/src/routes/login.tsx
++++ b/src/routes/login.tsx
+@@ -20,16 +20,16 @@ function Login() {
+   return (
+     <div className="login-page min-h-[82vh] bg-[radial-gradient(ellipse_at_top_left,_rgba(29,78,216,0.10),_transparent_40%),var(--surface-muted)] px-4 py-10 sm:py-16">
+       <div className="mx-auto grid max-w-5xl overflow-hidden rounded-[2rem] border border-border/70 bg-card shadow-[0_28px_90px_-38px_rgba(8,27,63,0.4)] md:grid-cols-[0.9fr_1.1fr]">
+-      <aside className="relative hidden overflow-hidden bg-gradient-to-br from-[#081B3F] via-[#12306E] to-[#1D4ED8] p-9 text-white md:flex md:flex-col md:justify-between lg:p-12">
++      <aside className="rk-auth-panel relative hidden overflow-hidden bg-gradient-to-br from-[#081B3F] via-[#12306E] to-[#1D4ED8] p-9 text-white md:flex md:flex-col md:justify-between lg:p-12">
+         <div className="pointer-events-none absolute -right-20 top-20 h-80 w-80 rounded-full border border-white/10"/><div className="pointer-events-none absolute -right-5 top-36 h-52 w-52 rounded-full border border-white/10"/>
+-        <div className="relative"><div className="mb-12 inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3 py-2 text-sm font-bold"><GraduationCap className="h-5 w-5"/> SSC Exam Success</div>
++        <div className="relative"><div className="mb-12 inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3 py-2 text-sm font-bold"><GraduationCap className="h-5 w-5"/> RAKIB’S EDUCATION</div>
+         <div className="mb-5 grid h-14 w-14 place-items-center rounded-2xl border border-white/20 bg-white/10"><Sparkles className="h-7 w-7"/></div>
+-        <h2 className="font-display text-3xl font-extrabold leading-tight lg:text-4xl">Your next great result starts here.</h2>
++        <h2 className="rk-on-dark font-display text-3xl font-extrabold leading-tight lg:text-4xl">Your next great result starts here.</h2>
+         <p className="mt-4 max-w-sm text-sm leading-7 text-blue-100">Continue your preparation, review your progress and stay focused on your SSC goals.</p></div>
+         <div className="relative flex items-center gap-3 border-t border-white/15 pt-5 text-xs text-blue-100"><ShieldCheck className="h-5 w-5"/> Your learning progress, all in one place</div>
+       </aside>
+       <div className="p-5 sm:p-9 lg:p-12">
+-      <div className="mb-7 flex items-center gap-2 text-sm font-extrabold text-foreground md:hidden"><GraduationCap className="h-6 w-6"/> SSC Exam Success</div>
++      <div className="mb-7 flex items-center gap-2 text-sm font-extrabold text-foreground md:hidden"><GraduationCap className="h-6 w-6"/> RAKIB’S EDUCATION</div>
+       <form aria-busy={busy} className="mx-auto grid max-w-md gap-5" onSubmit={async (e) => {
+         e.preventDefault();
+         const f = new FormData(e.currentTarget);
+diff --git a/src/routes/model-test-2027.tsx b/src/routes/model-test-2027.tsx
+index c811f18..083617f 100644
+--- a/src/routes/model-test-2027.tsx
++++ b/src/routes/model-test-2027.tsx
+@@ -55,15 +55,15 @@ function ModelTest2027() {
+   const sequence=(e:NormalizedEvent)=>e.sequence;
+   const remoteReady=!!remoteEvents?.length;
+   return <div className="model-test-page min-h-[80vh] bg-[radial-gradient(ellipse_at_top,_rgba(29,78,216,0.08),_transparent_45%)] px-4 py-7 sm:py-10">
+-    <div className="mx-auto max-w-6xl">
+-      <section className="relative mb-7 overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#081B3F] via-[#12306E] to-[#1D4ED8] p-6 text-white shadow-[0_24px_70px_-28px_rgba(8,27,63,0.65)] sm:p-9">
++    <div className="rk-wrap" style={{ paddingInline: 0 }}>
++      <section className="rk-panel-head relative mb-7 overflow-hidden rounded-[2rem] p-6 text-white shadow-[0_24px_70px_-28px_rgba(8,27,63,0.65)] sm:p-9">
+         <div className="pointer-events-none absolute -right-14 -top-16 h-64 w-64 rounded-full border border-white/10"/><div className="pointer-events-none absolute -right-4 top-10 h-44 w-44 rounded-full border border-white/10"/>
+         <div className="relative">
+           <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[.16em] text-blue-100"><GraduationCap className="h-4 w-4"/> {t("Routine-based preparation","রুটিনভিত্তিক প্রস্তুতি")}</div>
+           <h1 className="font-display text-2xl font-extrabold tracking-tight !text-white sm:text-4xl">{t(UDVASH_PROGRAM.title,UDVASH_PROGRAM.titleBn)}</h1>
+           <p className="mt-2 max-w-2xl text-sm leading-6 !text-blue-100 sm:text-base">{t("Follow the published routine, prepare by syllabus and practise every scheduled test in one place.","রুটিন অনুযায়ী প্রস্তুতি নাও, সিলেবাস দেখো এবং প্রতিটি নির্ধারিত পরীক্ষা এক জায়গায় অনুশীলন করো।")}</p>
+           <div className="mt-6 grid grid-cols-3 gap-2 sm:max-w-xl sm:gap-3">
+-            {STAGE_META.map(s=><button key={s.stage} onClick={()=>{setStage(s.stage);setSubjectFilter("all");}} className={`rounded-2xl border p-3 text-left transition ${stage===s.stage?"border-white bg-white text-[#102B5D] shadow-lg":"border-white/20 bg-white/10 text-white hover:bg-white/15"}`}><span className="block text-[10px] font-bold opacity-75">{t("STEP","ধাপ")} {s.stage}</span><span className="mt-1 block text-xl font-extrabold">{s.count}</span><span className="block text-[10px] font-semibold leading-4 sm:text-xs">{lang==="bn"?s.titleBn:s.title}</span></button>)}
++            {STAGE_META.map(s=><button key={s.stage} onClick={()=>{setStage(s.stage);setSubjectFilter("all");}} className={`rk-step ${stage===s.stage?"is-active":""}`}><span className="block text-[10px] font-bold opacity-75">{t("STEP","ধাপ")} {s.stage}</span><span className="mt-1 block text-xl font-extrabold">{s.count}</span><span className="block text-[10px] font-semibold leading-4 sm:text-xs">{lang==="bn"?s.titleBn:s.title}</span></button>)}
+           </div>
+         </div>
+       </section>
+diff --git a/src/routes/register.tsx b/src/routes/register.tsx
+index 36496dc..27f4882 100644
+--- a/src/routes/register.tsx
++++ b/src/routes/register.tsx
+@@ -23,16 +23,16 @@ function Register() {
+   return (
+     <div className="register-page min-h-[82vh] bg-[radial-gradient(ellipse_at_top_left,_rgba(29,78,216,0.10),_transparent_40%),var(--surface-muted)] px-4 py-10 sm:py-16">
+       <div className="mx-auto grid max-w-5xl overflow-hidden rounded-[2rem] border border-border/70 bg-card shadow-[0_28px_90px_-38px_rgba(8,27,63,0.4)] md:grid-cols-[0.9fr_1.1fr]">
+-      <aside className="relative hidden overflow-hidden bg-gradient-to-br from-[#081B3F] via-[#12306E] to-[#1D4ED8] p-9 text-white md:flex md:flex-col md:justify-between lg:p-12">
++      <aside className="rk-auth-panel relative hidden overflow-hidden bg-gradient-to-br from-[#081B3F] via-[#12306E] to-[#1D4ED8] p-9 text-white md:flex md:flex-col md:justify-between lg:p-12">
+         <div className="pointer-events-none absolute -right-20 top-20 h-80 w-80 rounded-full border border-white/10"/><div className="pointer-events-none absolute -right-5 top-36 h-52 w-52 rounded-full border border-white/10"/>
+-        <div className="relative"><div className="mb-12 inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3 py-2 text-sm font-bold"><GraduationCap className="h-5 w-5"/> SSC Exam Success</div>
++        <div className="relative"><div className="mb-12 inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3 py-2 text-sm font-bold"><GraduationCap className="h-5 w-5"/> RAKIB’S EDUCATION</div>
+         <div className="mb-5 grid h-14 w-14 place-items-center rounded-2xl border border-white/20 bg-white/10"><Sparkles className="h-7 w-7"/></div>
+-        <h2 className="font-display text-3xl font-extrabold leading-tight lg:text-4xl">Build your confidence, one question at a time.</h2>
++        <h2 className="rk-on-dark font-display text-3xl font-extrabold leading-tight lg:text-4xl">Build your confidence, one question at a time.</h2>
+         <p className="mt-4 max-w-sm text-sm leading-7 text-blue-100">Create your student account and start practicing chapter-wise MCQs and creative questions.</p></div>
+         <div className="relative flex items-center gap-3 border-t border-white/15 pt-5 text-xs text-blue-100"><ShieldCheck className="h-5 w-5"/> A focused space for smarter exam preparation</div>
+       </aside>
+       <div className="p-5 sm:p-9 lg:p-12">
+-      <div className="mb-7 flex items-center gap-2 text-sm font-extrabold text-foreground md:hidden"><GraduationCap className="h-6 w-6"/> SSC Exam Success</div>
++      <div className="mb-7 flex items-center gap-2 text-sm font-extrabold text-foreground md:hidden"><GraduationCap className="h-6 w-6"/> RAKIB’S EDUCATION</div>
+       <form aria-busy={busy} className="mx-auto grid max-w-md gap-5" onSubmit={async (e) => {
+         e.preventDefault();
+         if (awaitingOtp) {
+diff --git a/src/routes/subjects.chapters.tsx b/src/routes/subjects.chapters.tsx
+index 33f1ba1..c39148f 100644
+--- a/src/routes/subjects.chapters.tsx
++++ b/src/routes/subjects.chapters.tsx
+@@ -6,7 +6,7 @@ import { useLang } from "@/lib/i18n";
+ import { subjectName, subjects } from "@/lib/data";
+ import { supabase } from "@/integrations/supabase/client";
+ import { RequireAuth, useAuth } from "@/hooks/use-auth";
+-import { PageTitle, btnLight, card, meta } from "@/components/site-shell";
++import { PageTitle, meta } from "@/components/site-shell";
+ 
+ export const Route = createFileRoute("/subjects/chapters")({
+   validateSearch: (q: Record<string, unknown>) => ({ s: typeof q["s"] === "string" ? q["s"] : "physics" }),
+@@ -15,7 +15,6 @@ export const Route = createFileRoute("/subjects/chapters")({
+ });
+ 
+ const subjectIcons: Record<string, typeof BookOpen> = { bangla: BookText, english: Languages, math: Calculator, physics: Atom, chemistry: FlaskConical, biology: Dna, ict: Monitor, hmath: Ruler };
+-const chapterTones = ["chapter-glass-blue", "chapter-glass-violet", "chapter-glass-teal", "chapter-glass-cyan"];
+ 
+ function ChapterExplorer() {
+   const { t, lang } = useLang();
+@@ -53,47 +52,41 @@ function ChapterExplorer() {
+   if (pathname !== "/subjects/chapters") return <Outlet />;
+   return (
+     <>
+-      <PageTitle title={t("Explore Chapters", "অধ্যায়গুলো দেখো")} sub={t("Choose a chapter and begin focused MCQ practice.", "একটি অধ্যায় বেছে নিয়ে MCQ অনুশীলন শুরু করো।")} />
+-      <main className="mx-auto w-full max-w-7xl space-y-7 px-4 py-7 sm:px-6 lg:px-8">
+-        <div className="flex flex-wrap items-center justify-between gap-3">
+-          <Link to="/subjects" search={{ s: undefined }} className={btnLight + " gap-2"}><ArrowLeft className="h-4 w-4"/>{t("All subjects", "সব বিষয়")}</Link>
+-          <span className="rounded-full border border-white/50 bg-white/55 px-3 py-1.5 text-xs font-bold text-slate-600 shadow-sm backdrop-blur-xl">{t("SSC 2027 · Chapter Library", "SSC ২০২৭ · অধ্যায় তালিকা")}</span>
++      <PageTitle title={t("Explore Chapters", "অধ্যায়গুলো দেখো")} sub={t("Choose a chapter and begin focused MCQ practice.", "একটি অধ্যায় বেছে নিয়ে MCQ অনুশীলন শুরু করো।")} />
++      <div className="rk-wrap rk-page">
++        <div className="rk-section-head" style={{ marginBottom: 0 }}>
++          <Link to="/subjects" search={{ s: undefined }} className="rk-btn rk-btn-outline rk-btn-sm"><ArrowLeft />{t("All subjects", "সব বিষয়")}</Link>
++          <span className="rk-pill">{t("SSC 2027 · Chapter Library", "SSC ২০২৭ · অধ্যায় তালিকা")}</span>
+         </div>
+ 
+-        <section className="relative isolate overflow-hidden rounded-[30px] border border-white/30 bg-gradient-to-br from-[#172554] via-[#3730A3] to-[#0E7490] p-5 text-white shadow-[0_24px_70px_-32px_rgba(30,41,100,.55)] sm:p-8">
+-          <div className="pointer-events-none absolute -right-14 -top-24 h-72 w-72 rounded-full border border-white/15"/>
+-          <div className="pointer-events-none absolute -bottom-36 left-1/3 h-72 w-72 rounded-full bg-cyan-300/10 blur-3xl"/>
+-          <div className="relative flex flex-wrap items-center justify-between gap-5">
+-            <div className="flex min-w-0 items-center gap-4">
+-              <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl border border-white/20 bg-white/12 shadow-inner backdrop-blur-xl sm:h-[76px] sm:w-[76px]"><SubjectIcon className="h-8 w-8 sm:h-9 sm:w-9"/></span>
+-              <div className="min-w-0"><p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-cyan-100/75">{t("SUBJECT CHAPTERS", "বিষয়ের অধ্যায়সমূহ")}</p><h1 className="mt-1 break-words font-display text-2xl font-extrabold tracking-tight sm:text-3xl">{subject ? (lang === "bn" ? subject.bn : subject.en) : subjectName(s, lang)}</h1><p className="mt-1 text-xs text-white/70 sm:text-sm">{t("Every chapter, neatly organized in one place.", "সব অধ্যায় এক জায়গায় সুন্দরভাবে সাজানো।")}</p></div>
+-            </div>
+-            <div className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-center shadow-inner backdrop-blur-xl"><div className="text-2xl font-extrabold tabular-nums">{data?.chapters.length ?? "—"}</div><div className="text-[10px] font-bold uppercase tracking-wider text-white/65">{t("Chapters", "অধ্যায়")}</div></div>
++        <section className="rk-explore">
++          <div className="rk-explore-main">
++            <div className="rk-explore-title"><span className="rk-explore-icon"><SubjectIcon /></span><div><small>{t("SUBJECT CHAPTERS", "বিষয়ের অধ্যায়সমূহ")}</small><h1>{subject ? (lang === "bn" ? subject.bn : subject.en) : subjectName(s, lang)}</h1></div></div>
++            <p>{t("Every chapter, neatly organized in one place.", "সব অধ্যায় এক জায়গায় সুন্দরভাবে সাজানো।")}</p>
+           </div>
++          <div className="rk-explore-stats is-one"><div><BookOpen /><strong>{data?.chapters.length ?? "—"}</strong><span>{t("Chapters", "অধ্যায়")}</span></div></div>
+         </section>
+ 
+         <section>
+-          <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+-            <div><p className="mb-1 text-[10px] font-extrabold tracking-[.18em] text-indigo-500">{t("YOUR LEARNING PATH", "তোমার পড়াশোনার পথ")}</p><h2 className="font-display text-xl font-extrabold tracking-tight text-primary sm:text-2xl">{t("All Chapters", "সকল অধ্যায়")}</h2><p className="mt-1 text-sm text-muted-foreground">{t("Select any chapter to choose Live Exam or Practice Exam.", "Live Exam অথবা Practice Exam বেছে নিতে একটি অধ্যায় নির্বাচন করো।")}</p></div>
+-            <div className="relative w-full sm:max-w-xs"><Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"/><input value={search} onChange={event => setSearch(event.target.value)} placeholder={t("Search chapter name or number...", "অধ্যায়ের নাম বা নম্বর খুঁজুন...")} aria-label={t("Search chapters", "অধ্যায় খুঁজুন")} className="form-control-premium w-full pl-10"/></div>
++          <div className="rk-section-head">
++            <div><span className="rk-eyebrow">{t("Your learning path", "তোমার পড়াশোনার পথ")}</span><h2 className="rk-h2">{t("All Chapters", "সকল অধ্যায়")}</h2><p className="rk-lead">{t("Select any chapter to choose Live Exam or Practice Exam.", "Live Exam অথবা Practice Exam বেছে নিতে একটি অধ্যায় নির্বাচন করো।")}</p></div>
++            <label className="rk-search"><Search aria-hidden="true" /><input value={search} onChange={event => setSearch(event.target.value)} placeholder={t("Search chapter name or number...", "অধ্যায়ের নাম বা নম্বর খুঁজুন...")} aria-label={t("Search chapters", "অধ্যায় খুঁজুন")} /></label>
+           </div>
+ 
+-          {isLoading ? <div role="status" aria-live="polite" aria-label={t("Loading chapters", "অধ্যায় লোড হচ্ছে")} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{[1,2,3,4,5,6].map(n => <div key={n} className="aspect-[3/4] h-auto animate-pulse rounded-2xl border border-white/60 bg-white/50 shadow-sm backdrop-blur-xl sm:aspect-auto sm:h-40"/>)}</div>
+-           : error ? <div role="alert" className={card + " border-destructive/30 text-sm text-destructive"}>{error.message}</div>
+-          : !data?.chapters.length ? <div role="status" className={card + " py-14 text-center"}><BookOpen className="mx-auto h-10 w-10 text-indigo-400"/><p className="mt-4 font-bold text-primary">{t("No chapters added yet.", "এখনো কোনো অধ্যায় যোগ করা হয়নি।")}</p><p className="mt-1 text-sm text-muted-foreground">{t("Chapters will appear here once they are added from the Admin Panel.", "Admin Panel থেকে অধ্যায় যোগ করলে এখানে দেখা যাবে।")}</p></div>
+-          : !filtered.length ? <div role="status" className={card + " py-10 text-center text-sm text-muted-foreground"}>{t("No chapters match your search.", "তোমার খোঁজার সঙ্গে মিলে এমন অধ্যায় নেই।")}</div>
+-          : <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
+-              {filtered.map((ch, index) => <Link key={ch.id} to="/subjects/chapters/$chapterId" params={{ chapterId: ch.id }} search={{ s: ch.subject }} className={`chapter-library-card ${chapterTones[index % chapterTones.length]} group relative isolate flex min-h-[112px] w-full flex-col overflow-hidden rounded-[17px] border p-3 text-left shadow-lg backdrop-blur-2xl transition-all duration-300 hover:-translate-y-1 hover:scale-[1.015] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 sm:min-h-[116px] sm:rounded-[18px] sm:p-3.5`}>
+-                <span className="pointer-events-none absolute -right-7 -top-9 z-0 h-28 w-28 rounded-full border border-white/60 bg-white/15 blur-[1px]"/>
+-                <span className="chapter-card-header relative z-10 flex w-full items-center justify-between gap-2"><span className="inline-flex items-center gap-1.5 rounded-lg border border-white/25 bg-white/15 px-2.5 py-1 text-[10px] font-extrabold tracking-wide text-white shadow-sm backdrop-blur-xl"><BookOpen className="h-3.5 w-3.5"/>{t("CHAPTER", "অধ্যায়")} {displayNumber(ch.chapter_no)}</span><span className="grid h-7 w-7 place-items-center rounded-full border border-white/30 bg-white/15 text-white shadow-sm backdrop-blur-xl transition group-hover:translate-x-0.5 group-hover:bg-white/25"><ChevronRight className="h-4 w-4"/></span></span>
+-                <h3 className="chapter-card-title relative z-10 m-0 min-w-0 break-words font-display text-lg font-black leading-snug tracking-[-.02em] text-white [overflow-wrap:anywhere] sm:text-xl">{lang === "bn" ? (ch.title_bn || ch.title) : ch.title}</h3>
+-                {lang === "bn" && ch.title_bn && <span className="chapter-card-subtitle relative z-10 mt-0.5 block text-[11px] font-medium leading-snug text-white/80">{ch.title}</span>}
+-                <span className="chapter-card-count relative z-10 mt-auto flex items-center gap-1.5 pt-1.5 text-[11px] font-semibold text-white/85"><Target className="h-3.5 w-3.5 text-indigo-500"/>{displayNumber(data.counts[ch.id] ?? 0)} {t("MCQ questions", "টি MCQ প্রশ্ন")}</span>
++          {isLoading ? <div role="status" aria-live="polite" aria-label={t("Loading chapters", "অধ্যায় লোড হচ্ছে")} className="rk-subjects">{[1,2,3,4,5,6,7,8].map(n => <div key={n} className="rk-skeleton"/>)}</div>
++           : error ? <div role="alert" className="rk-empty is-error">{error.message}</div>
++          : !data?.chapters.length ? <div role="status" className="rk-empty"><span className="rk-empty-icon"><BookOpen /></span><strong>{t("No chapters added yet.", "এখনো কোনো অধ্যায় যোগ করা হয়নি।")}</strong><small>{t("Chapters will appear here once they are added from the Admin Panel.", "Admin Panel থেকে অধ্যায় যোগ করলে এখানে দেখা যাবে।")}</small></div>
++          : !filtered.length ? <div role="status" className="rk-empty">{t("No chapters match your search.", "তোমার খোঁজার সঙ্গে মিলে এমন অধ্যায় নেই।")}</div>
++          : <div className="rk-subjects">
++              {filtered.map((ch) => <Link key={ch.id} to="/subjects/chapters/$chapterId" params={{ chapterId: ch.id }} search={{ s: ch.subject }} className="rk-subject rk-chapter">
++                <span className="rk-subject-top"><span className="rk-chip-sm"><BookOpen />{t("CHAPTER", "অধ্যায়")} {displayNumber(ch.chapter_no)}</span><ChevronRight className="rk-subject-check" /></span>
++                <h3>{lang === "bn" ? (ch.title_bn || ch.title) : ch.title}</h3>
++                {lang === "bn" && ch.title_bn && <small className="rk-chapter-sub">{ch.title}</small>}
++                <span className="rk-subject-meta"><span><Target />{displayNumber(data.counts[ch.id] ?? 0)} {t("MCQ questions", "টি MCQ প্রশ্ন")}</span></span>
+               </Link>)}
+             </div>}
+         </section>
+-      </main>
+-
++      </div>
+     </>
+   );
+ }
+diff --git a/src/routes/subjects.tsx b/src/routes/subjects.tsx
+index ee48064..05c3014 100644
+--- a/src/routes/subjects.tsx
++++ b/src/routes/subjects.tsx
+@@ -8,7 +8,7 @@ import { useLang } from "@/lib/i18n";
+ import { subjects } from "@/lib/data";
+ import { supabase } from "@/integrations/supabase/client";
+ import { RequireAuth, useAuth } from "@/hooks/use-auth";
+-import { PageTitle, btn, btnLight, card, meta } from "@/components/site-shell";
++import { PageTitle, meta } from "@/components/site-shell";
+ 
+ export const Route = createFileRoute("/subjects")({
+   validateSearch: (q: Record<string, unknown>) => ({ s: typeof q["s"] === "string" ? q["s"] : undefined }),
+@@ -64,67 +64,58 @@ function Subjects() {
+   return (
+     <>
+       <PageTitle title={t("Choose Your Subject", "বিষয় নির্বাচন করো")} sub={t("Learn chapter by chapter. Practice anytime or join a scheduled live exam.", "অধ্যায়ভিত্তিক প্রস্তুতি নাও। নিজের মতো Practice করো অথবা Live Exam-এ অংশ নাও।")} />
+-      <div className="subjects-page-stage mx-auto max-w-7xl space-y-9 px-4 py-8 sm:px-6 lg:px-8">
+-        <section className="subject-card-stage">
+-          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+-            <div><p className="eyebrow mb-2">{t("YOUR LEARNING PATH", "তোমার পড়াশোনার পথ")}</p><h2 className="font-display text-2xl font-extrabold tracking-tight text-primary">{t("Explore subjects", "বিষয়গুলো দেখো")}</h2><p className="mt-1 text-sm text-muted-foreground">{t("Choose a subject to unlock its chapters and exams.", "অধ্যায় ও পরীক্ষা দেখতে একটি বিষয় বেছে নাও।")}</p></div>
+-            <span className="rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-muted-foreground">SSC 2027 · {subjects.length} subjects</span>
++      <div className="rk-wrap rk-page">
++        <section>
++          <div className="rk-section-head">
++            <div><span className="rk-eyebrow">{t("Your learning path", "তোমার পড়াশোনার পথ")}</span><h2 className="rk-h2">{t("Explore subjects", "বিষয়গুলো দেখো")}</h2><p className="rk-lead">{t("Choose a subject to unlock its chapters and exams.", "অধ্যায় ও পরীক্ষা দেখতে একটি বিষয় বেছে নাও।")}</p></div>
++            <span className="rk-pill">SSC 2027 · {subjects.length} {t("subjects", "টি বিষয়")}</span>
+           </div>
+-          <div className="subject-grid grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4">
++          <div className="rk-subjects">
+             {subjects.map((s, index) => {
+               const active = sel === s.id;
+               const SubjectIcon = subjectIcons[s.id] ?? BookOpen;
+               return (
+-                <Link key={s.id} to="/subjects/chapters" search={{ s: s.id }}
+-                  className={`subject-choice-card subject-tone-${index % 8} ${active ? "subject-choice-active" : ""} group relative flex min-h-[142px] flex-col overflow-hidden rounded-2xl border p-4 text-left transition-all duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2`}>
+-                  {!active && <span className="subject-choice-number">{String(index + 1).padStart(2, "0")}</span>}
+-                  {active && <span className="subject-choice-check" aria-hidden="true"><CheckCircle2 className="h-4 w-4" /></span>}
+-                  <span className="subject-choice-icon"><SubjectIcon className="h-[26px] w-[26px]" strokeWidth={1.9} /></span>
+-                  <span className="subject-choice-title mt-4 flex items-center gap-2 text-xl font-bold leading-snug">{active && <span className="subject-choice-number-inline">{String(index + 1).padStart(2, "0")}</span>}{lang === "bn" ? s.bn : s.en}</span>
+-                  <span className="subject-choice-description mt-2">{t("Explore lessons and build confidence in this subject.", "এই বিষয়ের পাঠ অন্বেষণ করো এবং আত্মবিশ্বাস বাড়াও।")}</span>
+-                  <span className="subject-choice-chips mt-4 flex flex-wrap gap-2"><span>{t("Chapters", "অধ্যায়")}</span><span>{t("MCQ practice", "MCQ অনুশীলন")}</span></span>
+-                  <span className="subject-choice-meta mt-auto flex items-center gap-1 pt-5 text-sm font-semibold">{active ? <><CheckCircle2 className="h-4 w-4"/> {t("Selected", "নির্বাচিত")}</> : <>{t("Explore", "দেখো")} <ArrowUpRight className="h-4 w-4"/></>}</span>
++                <Link key={s.id} to="/subjects/chapters" search={{ s: s.id }} aria-current={active ? "true" : undefined} className={`rk-subject ${active ? "is-active" : ""}`}>
++                  <span className="rk-subject-top"><span className="rk-subject-icon"><SubjectIcon strokeWidth={1.9} /></span>{active ? <CheckCircle2 className="rk-subject-check" aria-hidden="true" /> : <span className="rk-subject-num">{String(index + 1).padStart(2, "0")}</span>}</span>
++                  <h3>{lang === "bn" ? s.bn : s.en}</h3>
++                  <span className="rk-subject-meta"><span>{active ? t("Selected", "নির্বাচিত") : t("Chapters · MCQ", "অধ্যায় · MCQ")}</span><ArrowUpRight /></span>
+                 </Link>
+               );
+             })}
+           </div>
+         </section>
+ 
+-        <section className="relative overflow-hidden rounded-[28px] bg-hero p-6 text-primary-foreground shadow-card sm:p-8 lg:p-9">
+-          <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full border border-white/10" />
+-          <div className="pointer-events-none absolute -right-5 -top-12 h-52 w-52 rounded-full border border-white/10" />
+-          <div className="relative grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
+-            <div>
+-              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white/90"><Sparkles className="h-3.5 w-3.5"/> Smart Learning Space</div>
+-              <div className="flex items-center gap-3"><span className="grid h-14 w-14 place-items-center rounded-2xl border border-white/15 bg-white/10"><SelectedSubjectIcon className="h-7 w-7" /></span><div><p className="text-xs font-semibold uppercase tracking-[.16em] text-white/60">Currently exploring</p><h2 className="mt-1 font-display text-2xl font-extrabold sm:text-3xl">{lang === "bn" ? selected?.bn : selected?.en}</h2></div></div>
+-              <p className="mt-4 max-w-xl text-sm leading-6 text-white/75">{t("Build confidence one chapter at a time. Practice the full question bank or prepare for a live challenge.", "একটি একটি অধ্যায় শেষ করে আত্মবিশ্বাস বাড়াও। সব MCQ অনুশীলন করো অথবা Live Exam-এর প্রস্তুতি নাও।")}</p>
+-              
+-            </div>
+-            <div className="grid grid-cols-3 gap-2 sm:gap-3 lg:w-[330px]">
+-              <div className="rounded-2xl border border-white/10 bg-white/10 p-3 text-center backdrop-blur-sm sm:p-4"><Layers3 className="mx-auto h-4 w-4 text-sky-200"/><div className="mt-2 text-2xl font-extrabold tabular-nums">{data?.chapters.length ?? "—"}</div><div className="mt-1 text-[11px] font-medium text-white/65">Chapters</div></div>
+-              <div className="rounded-2xl border border-white/10 bg-white/10 p-3 text-center backdrop-blur-sm sm:p-4"><Target className="mx-auto h-4 w-4 text-teal-200"/><div className="mt-2 text-2xl font-extrabold tabular-nums">{data ? Object.values(data.questionCounts).reduce((sum, count) => sum + count, 0) : "—"}</div><div className="mt-1 text-[11px] font-medium text-white/65">{t("MCQ Bank", "MCQ ভান্ডার")}</div></div>
+-              <div className="rounded-2xl border border-white/10 bg-white/10 p-3 text-center backdrop-blur-sm sm:p-4"><Radio className="mx-auto h-4 w-4 text-amber-200"/><div className="mt-2 text-2xl font-extrabold tabular-nums">{liveExams.length}</div><div className="mt-1 text-[11px] font-medium text-white/65">{t("Live Exams", "লাইভ পরীক্ষা")}</div></div>
+-            </div>
++        <section className="rk-explore">
++          <div className="rk-explore-main">
++            <span className="rk-explore-badge"><Sparkles />{t("Smart learning space", "স্মার্ট লার্নিং স্পেস")}</span>
++            <div className="rk-explore-title"><span className="rk-explore-icon"><SelectedSubjectIcon /></span><div><small>{t("Currently exploring", "এখন দেখছ")}</small><h2>{lang === "bn" ? selected?.bn : selected?.en}</h2></div></div>
++            <p>{t("Build confidence one chapter at a time. Practice the full question bank or prepare for a live challenge.", "একটি একটি অধ্যায় শেষ করে আত্মবিশ্বাস বাড়াও। সব MCQ অনুশীলন করো অথবা Live Exam-এর প্রস্তুতি নাও।")}</p>
++          </div>
++          <div className="rk-explore-stats">
++            <div><Layers3 /><strong>{data?.chapters.length ?? "—"}</strong><span>{t("Chapters", "অধ্যায়")}</span></div>
++            <div><Target /><strong>{data ? Object.values(data.questionCounts).reduce((sum, count) => sum + count, 0) : "—"}</strong><span>{t("MCQ Bank", "MCQ ভান্ডার")}</span></div>
++            <div><Radio /><strong>{liveExams.length}</strong><span>{t("Live Exams", "লাইভ পরীক্ষা")}</span></div>
+           </div>
+         </section>
+ 
+         <section aria-busy={isLoading}>
+-          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+-            <div><p className="eyebrow mb-2">TEST YOUR READINESS</p><h2 className="font-display text-2xl font-extrabold tracking-tight text-primary">{t("Scheduled live exams", "নির্ধারিত লাইভ পরীক্ষা")}</h2><p className="mt-1 text-sm text-muted-foreground">নির্ধারিত সময়ে সবার সঙ্গে পরীক্ষা দাও।</p></div>
+-            <span className="inline-flex items-center gap-2 rounded-full border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-600"><span className="h-2 w-2 animate-pulse rounded-full bg-rose-500"/><Radio className="h-3.5 w-3.5"/> LIVE ARENA</span>
++          <div className="rk-section-head">
++            <div><span className="rk-eyebrow">{t("Test your readiness", "নিজেকে যাচাই করো")}</span><h2 className="rk-h2">{t("Scheduled live exams", "নির্ধারিত লাইভ পরীক্ষা")}</h2><p className="rk-lead">{t("Take the exam together with everyone at the scheduled time.", "নির্ধারিত সময়ে সবার সঙ্গে পরীক্ষা দাও।")}</p></div>
++            <span className="rk-live-tag"><span className="rk-dot" /><Radio />{t("LIVE ARENA", "লাইভ অ্যারেনা")}</span>
+           </div>
+-          {isLoading ? <div role="status" aria-live="polite" className={card + " py-8 text-center text-sm text-muted-foreground"}>{t("Loading scheduled exams…", "নির্ধারিত পরীক্ষা লোড হচ্ছে…")}</div> : error ? <div role="alert" className={card + " py-4 text-sm text-destructive"}>{error.message}</div> : liveExams.length ? <div className="grid gap-4 md:grid-cols-2">{liveExams.map(ex => {
++          {isLoading ? <div role="status" aria-live="polite" className="rk-empty">{t("Loading scheduled exams…", "নির্ধারিত পরীক্ষা লোড হচ্ছে…")}</div> : error ? <div role="alert" className="rk-empty is-error">{error.message}</div> : liveExams.length ? <div className="rk-live-grid">{liveExams.map(ex => {
+             const start = new Date(ex.starts_at).getTime(), end = new Date(ex.ends_at).getTime();
+             const active = now >= start && now <= end;
+             const attempt = data?.attempts.find(a => a.exam_id === ex.id);
+-            return <article key={ex.id} className="flex flex-col justify-between gap-5 rounded-2xl border border-border bg-card p-5 shadow-sm transition-all hover:border-primary/25 hover:shadow-card sm:p-6">
+-              <div><div className="flex flex-wrap items-center justify-between gap-2"><span className={`rounded-full px-3 py-1 text-[10px] font-extrabold tracking-wide ${attempt?.submitted_at ? "bg-emerald-50 text-emerald-700" : active ? "bg-rose-50 text-rose-700" : "bg-blue-50 text-blue-700"}`}>{attempt?.submitted_at ? "COMPLETED" : active ? "LIVE NOW" : "UPCOMING"}</span><span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground"><Clock3 className="h-3.5 w-3.5"/>{ex.duration_minutes} min</span></div>
+-                <h3 className="mt-4 font-display text-lg font-bold text-primary">{ex.title}</h3>
+-                <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground"><span className="inline-flex items-center gap-1.5"><CalendarClock className="h-3.5 w-3.5"/>{new Date(ex.starts_at).toLocaleString(lang === "bn" ? "bn-BD" : "en-US")}</span><span>Negative marking: {ex.negative_mark}</span></div>
++            return <article key={ex.id} className="rk-live-card">
++              <div>
++                <div className="rk-live-top"><span className={`rk-badge ${attempt?.submitted_at ? "is-done" : active ? "is-live" : "is-soon"}`}>{attempt?.submitted_at ? "COMPLETED" : active ? "LIVE NOW" : "UPCOMING"}</span><span className="rk-live-meta"><Clock3 />{ex.duration_minutes} min</span></div>
++                <h3>{ex.title}</h3>
++                <div className="rk-live-meta-row"><span><CalendarClock />{new Date(ex.starts_at).toLocaleString(lang === "bn" ? "bn-BD" : "en-US")}</span><span>Negative marking: {ex.negative_mark}</span></div>
+               </div>
+-              {attempt?.submitted_at ? <Link to="/result" search={{ id: attempt.id, live: true, timed: false }} className={btnLight + " w-full"}>View result · {Number(attempt.score)} marks <ChevronRight className="h-4 w-4"/></Link> : active ? <Link to="/exam/mcq" search={{ s: sel, chapter: undefined, set: undefined, exam: ex.id, mode: "practice", routine: undefined, religionTrack: undefined }} className={btn + " w-full"}><Radio className="h-4 w-4"/>{attempt ? "Resume exam" : "Join live exam"} <ChevronRight className="h-4 w-4"/></Link> : <div className="rounded-xl bg-muted/70 px-4 py-3 text-center text-xs font-medium text-muted-foreground">{attempt ? "তোমার পরীক্ষা শুরু হয়েছে; Resume করে চালিয়ে যাও" : "পরীক্ষা শুরু হলে Join করতে পারবে"}</div>}
++              {attempt?.submitted_at ? <Link to="/result" search={{ id: attempt.id, live: true, timed: false }} className="rk-btn rk-btn-outline rk-btn-block">View result · {Number(attempt.score)} marks <ChevronRight /></Link> : active ? <Link to="/exam/mcq" search={{ s: sel, chapter: undefined, set: undefined, exam: ex.id, mode: "practice", routine: undefined, religionTrack: undefined }} className="rk-btn rk-btn-primary rk-btn-block"><Radio />{attempt ? "Resume exam" : "Join live exam"} <ChevronRight /></Link> : <div className="rk-note">{attempt ? "তোমার পরীক্ষা শুরু হয়েছে; Resume করে চালিয়ে যাও" : "পরীক্ষা শুরু হলে Join করতে পারবে"}</div>}
+             </article>;
+-          })}</div> : <div role="status" className={card + " py-10 text-center"}><span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-secondary text-primary"><CalendarClock className="h-6 w-6"/></span><p className="mt-3 font-semibold text-primary">এই Subject-এর জন্য বর্তমানে কোনো Scheduled Live Exam নেই।</p><p className="mt-1 text-xs text-muted-foreground">নতুন পরীক্ষা প্রকাশিত হলে এখানে দেখা যাবে।</p></div>}
++          })}</div> : <div role="status" className="rk-empty"><span className="rk-empty-icon"><CalendarClock /></span><strong>এই Subject-এর জন্য বর্তমানে কোনো Scheduled Live Exam নেই।</strong><small>নতুন পরীক্ষা প্রকাশিত হলে এখানে দেখা যাবে।</small></div>}
+         </section>
+       </div>
+ 

@@ -1,0 +1,35 @@
+You are continuing a design-only redesign of my website RAKIB'S EDUCATION (SSC exam portal).
+Stack: TanStack Start + React + Tailwind + Supabase. I attached the full source as a ZIP.
+
+FIRST: read HANDOFF.md inside the ZIP completely. It explains the root cause, the strategy and the TODO list.
+
+STRICT RULES
+- Design only (layout, colours, cards, spacing, typography). Do NOT change logic, routes, data fetching or text meaning.
+- Never touch Supabase data or schema. Never print or request secrets or .env values.
+- Never delete original assets (public/ files).
+- Do not push to main. Work on a branch. No production deploy without my approval.
+
+WHAT IS ALREADY DONE (do not redo)
+- Header, mobile drawer, footer, PageTitle (src/components/site-shell.tsx)
+- Homepage, login, register, /subjects, subject chapters list, /exams (rebuilt with rk-* classes)
+- New stylesheet src/rk-design.css (rk-* classes, no !important except the labelled "bridge" block at the end). Copy this style.
+
+WHAT TO DO NEXT, ONE PAGE AT A TIME (they are readable now, but still use legacy classes)
+1. live-exams.tsx, leaderboard.tsx, model-test-2027.tsx
+2. dashboard.tsx + src/components/student-performance.tsx
+3. subjects.chapters.$chapterId.tsx, result page, exam-taking screens (/exam/*)
+4. admin pages (admin.tsx, admin-live-exams.tsx, admin-routine.tsx)
+5. Replace the legacy card/btn/btnLight/input exports in site-shell.tsx with rk-* styled versions
+6. Fix the faint teal corner glow on the model test hero
+7. Only after every page is migrated and verified: remove the bridge block and delete the dead legacy CSS
+
+DESIGN SYSTEM
+- Palette: navy #0b1f4b / #12306e, blue #2563eb / #1d4ed8, sky #38bdf8, background #f6f8fc, text #0f172a / #5b6b82.
+- No teal, no rainbow card colours, no glass/blur effects.
+- Mobile first. Check 390px, 820px and 1366px widths: no horizontal scroll, no invisible text, tap targets at least 44px.
+- Keep both languages (English and Bengali) working.
+
+AFTER EACH PAGE
+- Run: npx tsc --noEmit  (3 known errors only in *.test.tsx are OK) and npx vite build
+- Tell me what files changed and what to look at in the preview.
+Give me complete changed files, not snippets.
