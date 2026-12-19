@@ -721,3 +721,73 @@
   .performance-page { padding-inline: 12px !important; }
   .performance-page .performance-category-hero { border-radius: 16px !important; }
 }
+
+/* Exam workspaces: clear reading surfaces, high-contrast controls, consistent accents. */
+.routine-event-page > section:first-of-type,
+.cq-practice-page > div > div:first-child {
+  background: linear-gradient(118deg, #12305B 0%, #1D4ED8 58%, #0F9D9A 100%) !important;
+}
+.routine-event-page > section,
+.routine-model-exam-page > section {
+  border-color: #D6E2EC !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 8px 24px rgba(18,48,91,.05) !important;
+}
+.routine-event-page iframe {
+  border-color: #D6E2EC !important;
+  background: #F8FAFD !important;
+}
+.routine-event-page .bg-primary\/\[\.035\] {
+  background: #F1F7FD !important;
+  border-color: #D6E2EC !important;
+}
+.routine-model-exam-page .sticky {
+  border-color: #D6E2EC !important;
+  background: rgba(255,255,255,.97) !important;
+}
+.routine-model-exam-page :is(input,select,textarea) {
+  max-width: 100%;
+}
+.cq-practice-page article {
+  border-color: #D6E2EC !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 8px 24px rgba(18,48,91,.045) !important;
+}
+.cq-practice-page article > div.whitespace-pre-line {
+  border-color: #D6E2EC !important;
+  background: #F1F7FD !important;
+}
+.mcq-exam-page .mcq-question-card {
+  border-color: #D6E2EC !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 8px 24px rgba(18,48,91,.05) !important;
+}
+.mcq-exam-page .exam-toolbar {
+  border-color: #D6E2EC !important;
+  background: rgba(255,255,255,.96) !important;
+}
+.dark .routine-event-page > section,
+.dark .routine-model-exam-page > section,
+.dark .cq-practice-page article,
+.dark .mcq-exam-page .mcq-question-card {
+  border-color: #304A65 !important;
+  background: #14283E !important;
+}
+.dark .routine-model-exam-page .sticky,
+.dark .mcq-exam-page .exam-toolbar {
+  border-color: #304A65 !important;
+  background: rgba(8,21,46,.97) !important;
+}
+.dark .routine-event-page .bg-primary\/\[\.035\],
+.dark .cq-practice-page article > div.whitespace-pre-line {
+  background: #1A3553 !important;
+  border-color: #304A65 !important;
+}
+@media (max-width: 640px) {
+  .routine-event-page,.routine-model-exam-page { min-width: 0; padding-inline: 12px !important; }
+  .routine-event-page iframe { min-height: 320px !important; height: 52vh !important; }
+  .routine-model-exam-page .sticky { top: 3.5rem !important; }
+  .cq-practice-page { padding-inline: 12px !important; }
+  .mcq-exam-page { padding-inline: 12px !important; }
+  .mcq-exam-page .exam-sticky-header { padding: 10px 12px !important; }
+}
