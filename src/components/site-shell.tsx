@@ -79,7 +79,7 @@ export function SiteHeader() {
     { to: "/", l: t("Home", "হোম"), icon: Home, active: pathname === "/" },
     { to: "/subjects", search: { s: undefined }, l: t("Subjects", "বিষয়সমূহ"), icon: Library, active: pathname.startsWith("/subjects") },
     { to: "/exams", l: t("Practice", "অনুশীলন"), icon: ClipboardList, active: pathname === "/exams" || pathname.startsWith("/exam/") },
-    { to: "/live-exams", l: t("Live Exam", "লাইভ পরীক্ষা"), icon: Radio, active: pathname === "/live-exams" },
+    { to: "/live-exams", l: t("Live Exam", "লাইভ পরীক্ষা"), icon: Radio, active: pathname === "/live-exams" || pathname.startsWith("/live-exam/") },
     { to: "/model-test-2027", l: t("Model Test", "মডেল টেস্ট"), icon: CalendarDays, active: isModelTest },
     { to: "/dashboard", l: t("Results", "ফলাফল"), icon: BarChart3, active: pathname === "/dashboard" || pathname === "/result" || pathname.startsWith("/results") },
     { to: "/leaderboard", l: t("Leaderboard", "লিডারবোর্ড"), icon: Trophy, active: pathname === "/leaderboard" },
