@@ -66,20 +66,6 @@ function Home() {
               <span><BarChart3 className="h-4 w-4" />{t("Progress reports", "অগ্রগতির রিপোর্ট")}</span>
             </div>
           </div>
-          <div className="home-editorial-visual relative mx-auto w-full max-w-[560px] lg:ml-auto">
-            <div className="home-editorial-photo-frame relative overflow-hidden rounded-[1.65rem]">
-              <img
-                src="https://images.pexels.com/photos/10109027/pexels-photo-10109027.jpeg?auto=compress&cs=tinysrgb&w=1200"
-                alt={t("A smiling schoolboy in a white shirt, ready to learn.", "সাদা শার্ট পরা হাসিমুখে একজন স্কুলছাত্র।")}
-                className="home-editorial-photo h-full w-full object-cover"
-                width={1200}
-                height={800}
-                loading="eager"
-                fetchPriority="high"
-                decoding="async"
-              />
-            </div>
-          </div>
         </div>
       </section>
 
