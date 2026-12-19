@@ -478,3 +478,33 @@
     overflow-wrap: anywhere;
   }
 }
+
+/* CQ answer upload: clear, calm drop zone and a readable mobile form. */
+.cq-upload-page > [aria-busy] {
+  border: 1px solid var(--re-border-soft);
+  border-radius: 1.25rem;
+  background: #fff;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  box-shadow: 0 12px 30px rgba(22, 53, 87, .07);
+}
+.cq-upload-page h1 { color: var(--re-brand-navy) !important; }
+.cq-upload-page label[for],
+.cq-upload-page label:has(input[type="file"]) {
+  border-color: #8fcac4 !important;
+  background: linear-gradient(145deg, #effaf8, #f7fbff) !important;
+  color: #174d63 !important;
+}
+.cq-upload-page label:has(input[type="file"]):hover {
+  border-color: #0f9d9a !important;
+  background: #e9f7f5 !important;
+}
+@media (max-width: 480px) {
+  .cq-upload-page { padding-inline: 12px !important; }
+  .cq-upload-page > [aria-busy] { border-radius: 16px; }
+  .cq-upload-page label:has(input[type="file"]) { padding: 1.25rem !important; }
+}
+.dark .cq-upload-page > [aria-busy] {
+  border-color: #304a65;
+  background: #14283e;
+}
+.dark .cq-upload-page h1 { color: #eaf4ff !important; }
