@@ -102,8 +102,8 @@ export function SiteHeader() {
         <Link to="/" className="group flex min-w-0 items-center gap-3">
           <span className="site-logo-glass"><img src="/rakibs-education-logo.svg" alt="RAKIB’S EDUCATION" className="h-10 w-auto max-w-[205px] object-contain transition duration-300 group-hover:scale-[1.02] sm:h-11 sm:max-w-[245px]" /></span>
         </Link>
-        <nav aria-label="Main navigation" className="site-primary-nav hidden items-center gap-1 rounded-2xl border border-border/60 bg-muted/45 p-1 md:flex">
-          {desktopLinks.filter(x => x.to !== "/live-exams" && x.to !== "/leaderboard").map(x => <Link key={`${x.to}-${x.l}`} to={x.to} {...("hash" in x ? { hash: x.hash } : {})} search={"search" in x ? x.search : {}} aria-current={activeDesktopLink === x ? "page" : undefined} className={`site-primary-nav-link ${activeDesktopLink === x ? "is-active" : ""}`}>{x.l}</Link>)}
+        <nav aria-label="Main navigation" className="site-primary-nav hidden items-center gap-0.5 rounded-2xl border border-border/60 bg-muted/45 p-1 xl:flex">
+          {desktopLinks.map(x => <Link key={`${x.to}-${x.l}`} to={x.to} {...("hash" in x ? { hash: x.hash } : {})} search={"search" in x ? x.search : {}} aria-current={activeDesktopLink === x ? "page" : undefined} className={`site-primary-nav-link ${activeDesktopLink === x ? "is-active" : ""}`}>{x.l}</Link>)}
         </nav>
         <div className="site-header-actions flex shrink-0 items-center gap-2">
           <button type="button" onClick={() => setLang(lang === "en" ? "bn" : "en")} className="site-language-toggle rounded-xl border border-border/70 bg-card/80 px-3 py-2 text-xs font-extrabold text-foreground shadow-sm" aria-label={lang === "en" ? "বাং — Change language" : "EN — ভাষা পরিবর্তন"}>{lang === "en" ? "বাং" : "EN"}</button>
