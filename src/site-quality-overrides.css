@@ -33,6 +33,33 @@
   --re-brand-teal: #0B8582;
 }
 
+/* Keep the dark theme intact while sharing the same semantic token names. */
+.dark {
+  color-scheme: dark;
+  --background: #08152E;
+  --foreground: #F8FAFC;
+  --card: #102448;
+  --card-foreground: #F8FAFC;
+  --popover: #102448;
+  --popover-foreground: #F8FAFC;
+  --primary: #38BDF8;
+  --primary-foreground: #081B3F;
+  --secondary: #172F55;
+  --secondary-foreground: #E0F2FE;
+  --muted: #172F55;
+  --muted-foreground: #A8B8D0;
+  --accent: #38BDF8;
+  --accent-foreground: #081B3F;
+  --border: rgba(191, 219, 254, .15);
+  --input: rgba(191, 219, 254, .2);
+  --ring: #38BDF8;
+  --chart-1: #38BDF8;
+  --chart-2: #2DD4BF;
+  --chart-3: #4ADE80;
+  --chart-4: #A78BFA;
+  --chart-5: #FBBF24;
+}
+
 /* Header: preserve the complete wordmark and prevent flex compression on phones. */
 .site-header .site-header-inner {
   min-width: 0;
