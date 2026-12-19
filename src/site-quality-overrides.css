@@ -619,3 +619,105 @@
   .exam-hub .exam-live-card { min-width: 0 !important; padding: 13px !important; }
   .mcq-option { min-width: 0 !important; align-items: flex-start !important; }
 }
+
+/* Authentication, performance reports and admin workspaces. */
+:where(.login-page,.register-page) {
+  background:
+    radial-gradient(ellipse at 10% 0%, rgba(29,78,216,.10), transparent 36rem),
+    linear-gradient(180deg, #F8FAFD, #EFF5FB) !important;
+}
+:where(.login-page,.register-page) > div {
+  border-color: #D6E2EC !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 24px 64px rgba(18,48,91,.12) !important;
+}
+:where(.login-page,.register-page) aside {
+  background: linear-gradient(145deg, #12305B 0%, #1D4ED8 62%, #0F9D9A 100%) !important;
+}
+:where(.login-page,.register-page) form input {
+  min-height: 46px;
+  border-color: #C8D5E4 !important;
+  border-radius: 12px !important;
+}
+:where(.login-page,.register-page) form input:focus {
+  border-color: #2878D0 !important;
+  box-shadow: 0 0 0 3px rgba(40,120,208,.13) !important;
+}
+.admin-page,.admin-routine-page,.admin-live-exams-page,.admin-question-builder-page {
+  color: #172033;
+}
+.admin-page .admin-hero {
+  background: linear-gradient(118deg, #12305B 0%, #1D4ED8 58%, #0F9D9A 100%) !important;
+  box-shadow: 0 18px 42px rgba(18,48,91,.15) !important;
+}
+:where(.admin-page,.admin-routine-page,.admin-live-exams-page,.admin-question-builder-page) :is(.admin-card,.admin-stat-card,.admin-tabs-shell,.rounded-2xl.border,.rounded-xl.border) {
+  border-color: #D6E2EC !important;
+}
+:where(.admin-routine-page,.admin-live-exams-page,.admin-question-builder-page) > section {
+  border-radius: 18px;
+  background-color: #FFFFFF;
+  box-shadow: 0 8px 24px rgba(18,48,91,.045);
+}
+:where(.admin-routine-page,.admin-live-exams-page,.admin-question-builder-page) :is(input,select,textarea) {
+  max-width: 100%;
+  border-color: #C8D5E4;
+}
+.admin-question-builder-page #routine-pdf-manager {
+  border-color: #A9D6D2 !important;
+  background: linear-gradient(145deg, #F0FAF8, #F4F8FD) !important;
+}
+.admin-question-builder-page #routine-pdf-manager > div:first-child > span {
+  background: linear-gradient(135deg, #1D4ED8, #0F9D9A) !important;
+}
+.performance-page {
+  color: #172033;
+}
+.performance-page .performance-page-nav a {
+  color: #17427D !important;
+}
+.performance-page .performance-category-hero {
+  border-color: rgba(255,255,255,.18) !important;
+  background: linear-gradient(118deg, #12305B 0%, #1D4ED8 58%, #0F9D9A 100%) !important;
+  box-shadow: 0 16px 38px rgba(18,48,91,.13) !important;
+}
+.performance-page :is(.performance-stat-card,.performance-panel,.performance-history-section,.performance-destination-card) {
+  border-color: #D6E2EC !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 8px 24px rgba(18,48,91,.05) !important;
+}
+.performance-page .performance-progress > span {
+  background: linear-gradient(90deg, #1D4ED8, #0F9D9A) !important;
+}
+.dark :where(.login-page,.register-page) > div {
+  border-color: #304A65 !important;
+  background: #14283E !important;
+}
+.dark :where(.login-page,.register-page) form input {
+  border-color: #3A5876 !important;
+  background: #0E2038 !important;
+  color: #EAF4FF !important;
+}
+.dark :where(.admin-routine-page,.admin-live-exams-page,.admin-question-builder-page) > section {
+  border-color: #304A65 !important;
+  background-color: #14283E !important;
+}
+.dark .admin-question-builder-page #routine-pdf-manager {
+  border-color: #356C72 !important;
+  background: linear-gradient(145deg, #142E3C, #172B45) !important;
+}
+.dark .performance-page :is(.performance-stat-card,.performance-panel,.performance-history-section,.performance-destination-card) {
+  border-color: #304A65 !important;
+  background: #14283E !important;
+}
+@media (max-width: 640px) {
+  :where(.login-page,.register-page) { padding: 18px 12px !important; }
+  :where(.login-page,.register-page) > div { border-radius: 18px !important; }
+  :where(.login-page,.register-page) > div > div:last-child { padding: 18px !important; }
+  :where(.admin-routine-page,.admin-live-exams-page,.admin-question-builder-page) {
+    width: 100%;
+    min-width: 0;
+    padding-inline: 12px !important;
+  }
+  .performance-page { padding-inline: 12px !important; }
+  .performance-page .performance-category-hero { border-radius: 16px !important; }
+}
