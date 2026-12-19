@@ -1030,3 +1030,101 @@ body {
   color:#e7f0fa;
   box-shadow:0 12px 30px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.05) !important;
 }
+
+
+/* Results Center on /dashboard — target the real rendered components.
+   Deliberately scoped to dashboard-page so the public homepage and site navigation stay untouched. */
+.dashboard-page :is(.performance-stat-card,.performance-destination-card,.performance-panel,
+  .performance-history-section,.performance-analysis-row,.performance-history-list > *,
+  .dashboard-stat-card,.dashboard-results-card,.dashboard-chart-wrap,.dashboard-history-table) {
+  border:1px solid rgba(177,202,224,.82) !important;
+  background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(235,245,253,.88)) !important;
+  box-shadow:0 10px 28px rgba(31,67,104,.075),inset 0 1px 0 rgba(255,255,255,.96) !important;
+  -webkit-backdrop-filter:blur(14px) saturate(140%);
+  backdrop-filter:blur(14px) saturate(140%);
+}
+.dashboard-page :is(.performance-stat-card,.performance-destination-card,.performance-analysis-row,
+  .performance-history-list > *, .dashboard-stat-card,.dashboard-chart-wrap) {
+  border-radius:1.15rem !important;
+  transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease;
+}
+.dashboard-page :is(.performance-stat-card,.performance-destination-card,.performance-analysis-row,
+  .performance-history-list > *, .dashboard-stat-card):hover {
+  border-color:rgba(92,164,190,.72) !important;
+  box-shadow:0 15px 34px rgba(31,67,104,.11),inset 0 1px 0 rgba(255,255,255,.98) !important;
+  transform:translateY(-2px);
+}
+.dashboard-page .performance-destination-card {
+  min-height:8.5rem;
+  padding:1.15rem;
+}
+.dashboard-page .performance-destination-card strong {
+  color:#173d62;
+  font-weight:800;
+  letter-spacing:-.015em;
+}
+.dashboard-page .performance-destination-card small {
+  color:#5c7187;
+  line-height:1.55;
+}
+.dashboard-page .performance-destination-model .dashboard-feature-icon {
+  background:linear-gradient(135deg,#e5f0ff,#dceaff);
+  color:#2863a6;
+}
+.dashboard-page .performance-destination-practice .dashboard-feature-icon {
+  background:linear-gradient(135deg,#e0f7f1,#d5f1e9);
+  color:#087f73;
+}
+.dashboard-page .performance-destination-live .dashboard-feature-icon {
+  background:linear-gradient(135deg,#fff0e5,#ffe4d2);
+  color:#b45a27;
+}
+.dashboard-page .performance-destination-overall .dashboard-feature-icon {
+  background:linear-gradient(135deg,#f0eaff,#e6defd);
+  color:#7053ad;
+}
+.dashboard-page .performance-stat-heading,
+.dashboard-page .dashboard-stat-label { color:#58728c; }
+.dashboard-page .performance-stat-value,
+.dashboard-page .dashboard-stat-value { color:#173d62; }
+.dashboard-page .dashboard-results-card { overflow:hidden; border-radius:1.35rem; }
+.dashboard-page .dashboard-results-card > div:first-child {
+  background:linear-gradient(110deg,rgba(229,241,250,.94),rgba(226,245,242,.76));
+  border-color:rgba(177,202,224,.7) !important;
+}
+.dashboard-page .dashboard-results-card h2 { color:#173d62; }
+.dashboard-page .dashboard-chart-wrap { padding:1rem; }
+.dashboard-page .dashboard-history-table { overflow:hidden; }
+.dashboard-page .dashboard-history-head { background:#eaf2f8 !important; }
+.dashboard-page .dashboard-history-head th { color:#36546b !important; }
+.dashboard-page .dashboard-history-row:nth-child(even) { background:rgba(239,246,251,.65); }
+.dashboard-page .dashboard-history-row:hover { background:#e8f3f7 !important; }
+.dark .dashboard-page :is(.performance-stat-card,.performance-destination-card,.performance-panel,
+  .performance-history-section,.performance-analysis-row,.performance-history-list > *,
+  .dashboard-stat-card,.dashboard-results-card,.dashboard-chart-wrap,.dashboard-history-table) {
+  border-color:rgba(105,143,177,.38) !important;
+  background:linear-gradient(145deg,rgba(24,49,76,.96),rgba(17,38,62,.94)) !important;
+  color:#e7f0fa !important;
+  box-shadow:0 12px 30px rgba(0,0,0,.17),inset 0 1px 0 rgba(255,255,255,.05) !important;
+}
+.dark .dashboard-page .performance-destination-card strong,
+.dark .dashboard-page .performance-stat-value,
+.dark .dashboard-page .dashboard-stat-value,
+.dark .dashboard-page .dashboard-results-card h2 { color:#eaf5ff !important; }
+.dark .dashboard-page .performance-destination-card small,
+.dark .dashboard-page .performance-stat-heading,
+.dark .dashboard-page .dashboard-stat-label { color:#a9bfd4 !important; }
+.dark .dashboard-page .dashboard-results-card > div:first-child { background:rgba(28,53,77,.92) !important; }
+.dark .dashboard-page .dashboard-history-head { background:#1c3349 !important; }
+.dark .dashboard-page .dashboard-history-head th { color:#c6d8e7 !important; }
+.dark .dashboard-page .dashboard-history-row:nth-child(even) { background:rgba(31,52,72,.48); }
+.dark .dashboard-page .dashboard-history-row:hover { background:#203d4e !important; }
+@media(max-width:767px) {
+  .dashboard-page .performance-destination-card { min-height:7.5rem; padding:.95rem; }
+  .dashboard-page .dashboard-results-card { border-radius:1rem; }
+  .dashboard-page .dashboard-chart-wrap { padding:.8rem; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .dashboard-page :is(.performance-stat-card,.performance-destination-card,.performance-analysis-row,
+    .performance-history-list > *, .dashboard-stat-card) { transition:none; }
+}
