@@ -1,0 +1,145 @@
+/* RAKIB'S EDUCATION — focused responsive quality pass.
+   Additive overrides only: no route logic, data, or exam behavior is changed. */
+
+:root {
+  --re-brand-navy: #12345b;
+  --re-brand-blue: #1d568e;
+  --re-brand-ink: #183653;
+  --re-brand-muted: #607187;
+  --re-brand-line: #dce6f0;
+  --re-brand-canvas: #f5f8fc;
+}
+
+/* Prevent accidental page-level horizontal scrolling on narrow screens. */
+html, body, #root {
+  max-width: 100%;
+}
+body {
+  overflow-x: clip;
+}
+main {
+  min-width: 0;
+}
+main > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Subjects: use one predictable card palette instead of per-card colour drift. */
+.subjects-page-stage {
+  box-sizing: border-box;
+  width: min(100%, 80rem);
+  max-width: 100%;
+  overflow-x: clip;
+  color: var(--re-brand-ink);
+}
+.subjects-page-stage .subject-card-stage {
+  min-width: 0;
+  max-width: 100%;
+}
+.subjects-page-stage .subject-grid {
+  min-width: 0;
+  width: 100%;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.subjects-page-stage .subject-choice-card,
+.subjects-page-stage .subject-choice-card:visited {
+  box-sizing: border-box;
+  min-width: 0;
+  color: var(--re-brand-ink);
+  border: 1px solid var(--re-brand-line);
+  background: linear-gradient(145deg, #fff 0%, #f5f9fe 100%);
+}
+.subjects-page-stage .subject-choice-card::before,
+.subjects-page-stage .subject-choice-card::after {
+  pointer-events: none;
+}
+.subjects-page-stage .subject-choice-card .subject-choice-title {
+  color: #183653;
+}
+.subjects-page-stage .subject-choice-card .subject-choice-description {
+  color: #607187;
+}
+.subjects-page-stage .subject-choice-card .subject-choice-chips > span {
+  color: #52677e;
+  border-color: #dbe6f1;
+  background: #f3f7fb;
+}
+.subjects-page-stage .subject-choice-card .subject-choice-meta {
+  color: #1d568e;
+}
+.subjects-page-stage .subject-choice-card .subject-choice-icon {
+  color: #1d568e;
+  background: #e8f1fb;
+}
+.subjects-page-stage .subject-choice-card .subject-choice-number {
+  color: #8192a7;
+}
+.subjects-page-stage .subject-choice-card.subject-choice-active {
+  border-color: #6e9bc8;
+  background: linear-gradient(145deg, #edf5ff 0%, #fff 100%);
+  box-shadow: 0 0 0 2px rgba(29, 86, 142, .08), 0 8px 22px rgba(21, 48, 83, .07);
+}
+.subjects-page-stage .subject-choice-card.subject-choice-active .subject-choice-icon {
+  color: #fff;
+  background: var(--re-brand-navy);
+}
+.subjects-page-stage .subject-choice-card.subject-choice-active .subject-choice-title,
+.subjects-page-stage .subject-choice-card.subject-choice-active .subject-choice-meta {
+  color: var(--re-brand-navy);
+}
+
+/* Keep the subject overview panel's content inside its grid on all widths. */
+.subjects-page-stage > section {
+  min-width: 0;
+}
+.subjects-page-stage > section > div,
+.subjects-page-stage > section > div > div {
+  min-width: 0;
+}
+.subjects-page-stage .subject-choice-card :is(span, p) {
+  overflow-wrap: anywhere;
+}
+
+/* Shared readable controls and stable surfaces across the main student pages. */
+:where(.subjects-page-stage, .exam-hub, .dashboard-page, .result-page, .model-test-page, .leaderboard-page, .admin-page) {
+  color: var(--re-brand-ink);
+}
+:where(.subjects-page-stage, .exam-hub, .dashboard-page, .result-page, .model-test-page, .leaderboard-page, .admin-page) :is(input, select, textarea) {
+  max-width: 100%;
+  border-color: var(--re-brand-line);
+}
+:where(.subjects-page-stage, .exam-hub, .dashboard-page, .result-page, .model-test-page, .leaderboard-page, .admin-page) :is(button, a) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The brand primary action stays navy-blue rather than green/teal. */
+:where(.home-editorial-primary, .site-login-link, .dashboard-primary-button, .admin-tab-active) {
+  background-color: var(--re-brand-navy);
+}
+.home-editorial-primary:hover {
+  background-color: #0d2747;
+  border-color: #0d2747;
+}
+
+@media (max-width: 1023px) {
+  .subjects-page-stage .subject-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 419px) {
+  .subjects-page-stage {
+    padding-inline: .75rem;
+  }
+  .subjects-page-stage .subject-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .subjects-page-stage .subject-choice-card {
+    min-height: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .subjects-page-stage .subject-choice-card {
+    transition: none;
+  }
+}
