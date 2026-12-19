@@ -791,3 +791,34 @@
   .mcq-exam-page { padding-inline: 12px !important; }
   .mcq-exam-page .exam-sticky-header { padding: 10px 12px !important; }
 }
+
+/* Admin tables and builder controls must remain usable at 360px. */
+:where(.admin-page,.admin-routine-page,.admin-live-exams-page,.admin-question-builder-page) {
+  min-width: 0;
+  max-width: 100%;
+}
+:where(.admin-page,.admin-routine-page,.admin-live-exams-page,.admin-question-builder-page) :is(input,select,textarea,button) {
+  min-width: 0;
+  max-width: 100%;
+}
+:where(.admin-page,.admin-routine-page,.admin-live-exams-page,.admin-question-builder-page) :is(table,[role="table"]) {
+  max-width: 100%;
+}
+@media (max-width: 767px) {
+  :where(.admin-page,.admin-routine-page,.admin-live-exams-page,.admin-question-builder-page) :is(table,[role="table"]) {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+  }
+  :where(.admin-page,.admin-routine-page,.admin-live-exams-page,.admin-question-builder-page) :is(th,td) {
+    overflow-wrap: anywhere;
+  }
+  .admin-question-builder-page > div:first-child {
+    align-items: flex-start;
+  }
+  .admin-question-builder-page > div:first-child > div:first-child {
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+}
