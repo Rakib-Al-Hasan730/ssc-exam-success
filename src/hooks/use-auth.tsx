@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
@@ -10,18 +10,69 @@ const Ctx = createContext<Auth>({ user: null, isAdmin: false, loading: true });
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<Auth>({ user: null, isAdmin: false, loading: true });
+  const requestVersion = useRef(0);
+
   useEffect(() => {
+    let active = true;
+
     const load = async (user: User | null) => {
-      if (!user) return setState({ user: null, isAdmin: false, loading: false });
-      const { data } = await supabase.from("user_roles").select("role").eq("user_id", user.id);
-      setState({ user, isAdmin: !!data?.some((r) => r.role === "admin"), loading: false });
+      const version = ++requestVersion.current;
+      if (!user) {
+        if (active && version === requestVersion.current) {
+          setState({ user: null, isAdmin: false, loading: false });
+        }
+        return;
+      }
+
+      try {
+        const { data, error } = await supabase
+          .from("user_roles")
+          .select("role")
+          .eq("user_id", user.id);
+
+        // A late role lookup for an earlier session must never overwrite a newer
+        // sign-in/sign-out event. Missing/error role data fails closed for admin.
+        if (!active || version !== requestVersion.current) return;
+        setState({
+          user,
+          isAdmin: !error && !!data?.some((row) => row.role === "admin"),
+          loading: false,
+        });
+      } catch {
+        if (!active || version !== requestVersion.current) return;
+        setState({ user, isAdmin: false, loading: false });
+      }
     };
-    supabase.auth.getUser().then(({ data }) => load(data.user));
-    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") void load(session?.user ?? null);
+
+    void supabase.auth.getUser().then(({ data, error }) => {
+      if (error) {
+        if (active && requestVersion.current === 0) {
+          setState({ user: null, isAdmin: false, loading: false });
+        }
+        return;
+      }
+      if (active && requestVersion.current === 0) void load(data.user);
+    }).catch(() => {
+      if (active && requestVersion.current === 0) {
+        setState({ user: null, isAdmin: false, loading: false });
+      }
     });
-    return () => sub.subscription.unsubscribe();
+
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      // Defer Supabase role queries until the auth callback has returned; this
+      // avoids re-entering the Supabase client from inside its auth event handler.
+      void Promise.resolve().then(() => {
+        if (active) void load(session?.user ?? null);
+      });
+    });
+
+    return () => {
+      active = false;
+      requestVersion.current += 1;
+      sub.subscription.unsubscribe();
+    };
   }, []);
+
   return <Ctx.Provider value={state}>{children}</Ctx.Provider>;
 }
 
