@@ -2511,3 +2511,17 @@ input[type="file"]::file-selector-button {
 .dark .home-editorial-copy .home-hero-title { color:#edf6ff !important; }
 .dark .home-editorial-description { color:#bdcddd !important; }
 .dark .home-editorial-secondary { background:rgba(255,255,255,.08) !important;color:#e5f1ff !important;border-color:#46627c !important; }
+
+
+/* Homepage mobile subject grid: keep two balanced columns on regular phones. */
+@media (min-width: 381px) and (max-width: 767px) {
+  .home-subject-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: .7rem !important;
+  }
+}
+@media (max-width: 380px) {
+  .home-subject-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
