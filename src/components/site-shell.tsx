@@ -57,7 +57,7 @@ export function SiteHeader() {
   const isSubjectsActive = pathname.startsWith("/subjects");
   const isExamsActive = pathname === "/exams";
   const isModelTestActive = pathname === "/model-test-2027" || pathname.startsWith("/model-test-event/") || pathname.startsWith("/model-test-exam/");
-  const isProgressActive = pathname === "/dashboard" || pathname === "/result";
+  const isProgressActive = pathname === "/dashboard" || pathname === "/result" || pathname.startsWith("/results/");
   const nav = useNavigate();
   const qc = useQueryClient();
   const logout = async () => { await qc.cancelQueries(); qc.clear(); await supabase.auth.signOut(); setAccountOpen(false); nav({ to: "/login", replace: true }); };
@@ -78,7 +78,7 @@ export function SiteHeader() {
   ];
   const activeDesktopLink = desktopLinks.find(item => {
     if (item.to === "/subjects") return pathname.startsWith("/subjects");
-    if (item.to === "/dashboard") return pathname === "/dashboard" || pathname === "/result";
+    if (item.to === "/dashboard") return pathname === "/dashboard" || pathname === "/result" || pathname.startsWith("/results/");
     if (item.to === "/model-test-2027") return isModelTestActive;
     return pathname === item.to;
   });
