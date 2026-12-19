@@ -131,6 +131,15 @@ export function SiteHeader() {
       </div>
     </div>
 
+
+    {!pathname.startsWith("/exam/") && !pathname.startsWith("/live-exam/") && !pathname.startsWith("/model-test-exam/") && !pathname.startsWith("/model-test-event/") && <nav className="rk-mobile-bottom" aria-label={t("Quick navigation", "দ্রুত নেভিগেশন")}>
+      <Link to="/" aria-current={pathname === "/" ? "page" : undefined}><Home /><span>{t("Home", "হোম")}</span></Link>
+      <Link to="/subjects" search={{ s: undefined }} aria-current={pathname.startsWith("/subjects") ? "page" : undefined}><Library /><span>{t("Subjects", "বিষয়")}</span></Link>
+      <Link to="/exams" aria-current={pathname === "/exams" ? "page" : undefined}><ClipboardList /><span>{t("Practice", "অনুশীলন")}</span></Link>
+      <Link to="/dashboard" aria-current={pathname === "/dashboard" || pathname.startsWith("/results") ? "page" : undefined}><BarChart3 /><span>{t("Results", "ফলাফল")}</span></Link>
+      <button type="button" onClick={() => setDrawerOpen(true)} aria-label={t("More navigation", "আরও নেভিগেশন")}><Menu /><span>{t("More", "আরও")}</span></button>
+    </nav>}
+
     {drawerOpen && <>
       <button type="button" className="rk-backdrop" aria-label={t("Close menu", "মেনু বন্ধ করুন")} onClick={() => setDrawerOpen(false)} />
       <aside id="rk-drawer" ref={drawerRef} className="rk-drawer" role="dialog" aria-modal="true" aria-label={t("Menu", "মেনু")}>

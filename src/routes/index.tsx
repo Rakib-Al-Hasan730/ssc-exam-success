@@ -20,20 +20,9 @@ const subjectIcons: Record<string, typeof BookOpen> = {
   economics: TrendingUp, accounting: Receipt, business: Briefcase, finance: Banknote, agriculture: Sprout, "home-science": ChefHat,
 };
 
-// Original homepage photo (hotlinked in earlier commits, credit: Moktader Billah on Pexels).
-const HERO_PHOTO = "https://images.pexels.com/photos/10109027/pexels-photo-10109027.jpeg?auto=compress&cs=tinysrgb&w=1200";
-
 function Home() {
   const { t, lang } = useLang();
   const { user } = useAuth();
-  const [photoOk, setPhotoOk] = useState(true);
-  const photoRef = useRef<HTMLImageElement>(null);
-  // The photo can fail before React hydrates, so onError alone may never fire: re-check after mount.
-  useEffect(() => {
-    const img = photoRef.current;
-    if (img && img.complete && img.naturalWidth === 0) setPhotoOk(false);
-  }, []);
-
   const paths = [
     { icon: BookOpen, title: t("Subject-wise Practice", "বিষয়ভিত্তিক অনুশীলন"), desc: t("Explore your SSC subjects and build a strong foundation.", "এসএসসির বিষয়গুলো বেছে নিয়ে প্রস্তুতির ভিত্তি মজবুত করো।"), note: t("Explore all subjects", "সব বিষয় দেখো"), href: "subjects" },
     { icon: Target, title: t("Chapter-wise MCQ", "অধ্যায়ভিত্তিক MCQ"), desc: t("Focus on one chapter, practice questions and improve step by step.", "একটি অধ্যায় ধরে MCQ অনুশীলন করো, ধাপে ধাপে উন্নতি করো।"), note: t("Start practicing", "অনুশীলন শুরু করো"), href: "subjects" },
@@ -71,11 +60,9 @@ function Home() {
           <div>
             <div className="rk-hero-visual">
               <GraduationCap className="rk-hero-icon" aria-hidden="true" />
-              {photoOk && <img ref={photoRef} src={HERO_PHOTO} alt={t("A smiling student in school uniform", "স্কুল ইউনিফর্ম পরা হাসিমুখ শিক্ষার্থী")} loading="eager" fetchPriority="high" onError={() => setPhotoOk(false)} />}
               <span className="rk-chip is-b"><Clock3 />{t("Timed exams", "সময়-নিয়ন্ত্রিত পরীক্ষা")}</span>
               <span className="rk-chip is-a"><BookOpen />{subjects.length} {t("subjects", "টি বিষয়")}</span>
             </div>
-            {photoOk && <p className="rk-credit">{t("Photo: ", "ছবি: ")}<a href="https://www.pexels.com/@moktader-billah-3562307/" target="_blank" rel="noreferrer">Moktader Billah</a> / Pexels</p>}
           </div>
         </div>
       </section>
