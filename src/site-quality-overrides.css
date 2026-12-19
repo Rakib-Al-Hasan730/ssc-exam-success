@@ -1252,4 +1252,62 @@
 .dark .performance-page .performance-data-note,
 .dark .performance-page .performance-inline-empty { border-color:#356A68 !important; background:linear-gradient(110deg,#173D43,#1A354D) !important; color:#C6EAE5 !important; }
 .dark .performance-page .performance-section-heading > svg { background:linear-gradient(145deg,#244B69,#1C5555) !important; color:#9BE3D8 !important; }
-
+/* Navigation breakpoint repair: keep a usable menu on every screen below desktop. */
+@media (max-width: 1279px) {
+  .site-header .site-primary-nav { display: none !important; }
+  .site-header .mobile-overflow-trigger { display: inline-flex !important; }
+  .mobile-bottom-nav {
+    display: grid !important;
+    position: fixed !important;
+    z-index: 100 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    align-items: center !important;
+    gap: 2px !important;
+    min-height: calc(68px + env(safe-area-inset-bottom)) !important;
+    padding: 6px max(6px, env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-right)) !important;
+    border-top: 1px solid var(--border) !important;
+    background: var(--card) !important;
+    box-shadow: 0 -8px 24px rgba(15, 35, 70, .12) !important;
+  }
+  .mobile-bottom-nav-item {
+    display: flex !important;
+    min-width: 0 !important;
+    min-height: 54px !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 3px !important;
+    padding: 4px 2px !important;
+    border-radius: 12px !important;
+    color: var(--muted-foreground) !important;
+    font-size: 11px !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+  }
+  .mobile-bottom-nav-item > span:last-child {
+    display: block !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    font-size: 11px !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+  }
+  .mobile-bottom-nav-item.is-active,
+  .mobile-bottom-nav-item[aria-current="page"] {
+    color: var(--primary) !important;
+    background: color-mix(in srgb, var(--primary) 9%, var(--card)) !important;
+  }
+  body:has(.mobile-bottom-nav) main { padding-bottom: calc(88px + env(safe-area-inset-bottom)) !important; }
+  body:has(.mobile-bottom-nav) .site-footer { margin-bottom: calc(68px + env(safe-area-inset-bottom)) !important; }
+}
+@media (min-width: 1280px) {
+  .site-header .site-primary-nav { display: flex !important; }
+  .site-header .mobile-overflow-trigger,
+  .mobile-overflow-menu,
+  .mobile-overflow-backdrop,
+  .mobile-bottom-nav { display: none !important; }
+}
