@@ -1131,3 +1131,125 @@
   .mobile-bottom-nav-item { transition: none !important; }
 }
 
+/* Results Center: restore the premium layered card language instead of flat white panels. */
+.performance-page .performance-stat-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(151,183,215,.58) !important;
+  background: linear-gradient(145deg,#FFFFFF 0%,#F0F6FF 58%,#EAF7F5 100%) !important;
+  box-shadow: 0 10px 26px rgba(18,48,91,.075), inset 0 1px 0 rgba(255,255,255,.92) !important;
+}
+.performance-page .performance-stat-blue { background:linear-gradient(145deg,#FFFFFF 0%,#EAF2FF 100%) !important; }
+.performance-page .performance-stat-teal { background:linear-gradient(145deg,#FFFFFF 0%,#E5F7F3 100%) !important; }
+.performance-page .performance-stat-green { background:linear-gradient(145deg,#FFFFFF 0%,#EAF7EE 100%) !important; }
+.performance-page .performance-stat-violet { background:linear-gradient(145deg,#FFFFFF 0%,#F0EEFC 100%) !important; }
+.performance-page .performance-stat-amber { background:linear-gradient(145deg,#FFFFFF 0%,#FFF5E5 100%) !important; }
+.performance-page .performance-stat-merit { background:linear-gradient(145deg,#FFFFFF 0%,#FFF0E5 100%) !important; }
+.performance-page .performance-panel,
+.performance-page .performance-history-section {
+  border: 1px solid rgba(151,183,215,.55) !important;
+  background: linear-gradient(145deg,#FFFFFF 0%,#F2F7FD 62%,#EDF7F5 100%) !important;
+  box-shadow: 0 10px 28px rgba(18,48,91,.065), inset 0 1px 0 rgba(255,255,255,.88) !important;
+}
+.performance-page .performance-chart-panel {
+  background:linear-gradient(145deg,#F5F8FF 0%,#EAF2FF 58%,#EAF7F5 100%) !important;
+}
+.performance-page .performance-analysis-columns > div {
+  border:1px solid #D5E3F0 !important;
+  background:linear-gradient(145deg,#EDF4FF 0%,#E8F5F4 100%) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.88) !important;
+}
+.performance-page .performance-analysis-columns > div:nth-child(2) {
+  background:linear-gradient(145deg,#F2F0FC 0%,#EDF5FB 100%) !important;
+  border-color:#DDD9EF !important;
+}
+.performance-page .performance-analysis-row {
+  border:1px solid rgba(190,208,226,.72) !important;
+  background:rgba(255,255,255,.78) !important;
+  box-shadow:0 3px 10px rgba(18,48,91,.035) !important;
+}
+.performance-page .performance-type-card {
+  border:1px solid rgba(151,183,215,.55) !important;
+  box-shadow:0 6px 18px rgba(18,48,91,.055),inset 0 1px 0 rgba(255,255,255,.85) !important;
+}
+.performance-page .performance-type-model {
+  background:linear-gradient(145deg,#F8FAFF 0%,#E8EEFF 100%) !important;
+  border-color:#D2DCF3 !important;
+}
+.performance-page .performance-type-practice {
+  background:linear-gradient(145deg,#F7FFFD 0%,#E0F5EF 100%) !important;
+  border-color:#C7E7DF !important;
+}
+.performance-page .performance-type-live {
+  background:linear-gradient(145deg,#FFFCF7 0%,#FFF0DF 100%) !important;
+  border-color:#F0DCC5 !important;
+}
+.performance-page .performance-history-card {
+  border:1px solid #D9E5F0 !important;
+  background:linear-gradient(120deg,#FFFFFF 0%,#F1F6FC 100%) !important;
+  box-shadow:0 4px 14px rgba(18,48,91,.045) !important;
+}
+.performance-page .performance-history-model { border-left:3px solid #4776CF !important; }
+.performance-page .performance-history-practice { border-left:3px solid #15978D !important; }
+.performance-page .performance-history-live { border-left:3px solid #D58A3D !important; }
+.performance-page .performance-range-filter {
+  border-color:#D3E1EE !important;
+  background:linear-gradient(100deg,#E8F0FC,#E6F5F2) !important;
+}
+.performance-page .performance-range-filter a[aria-current="page"] {
+  color:#12305B !important;
+  background:#FFFFFF !important;
+  box-shadow:0 3px 10px rgba(18,48,91,.12) !important;
+}
+.performance-page .performance-data-note,
+.performance-page .performance-inline-empty {
+  border:1px solid #CDE3E1 !important;
+  background:linear-gradient(110deg,#E8F6F3,#EEF4FC) !important;
+  color:#31586B !important;
+}
+.performance-page .performance-section-heading > svg {
+  background:linear-gradient(145deg,#DDEBFC,#DDF3ED) !important;
+  color:#176A86 !important;
+}
+.dark .performance-page .performance-stat-card {
+  border-color:#385774 !important;
+  background:linear-gradient(145deg,#142B48 0%,#173754 100%) !important;
+  box-shadow:0 10px 26px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.035) !important;
+}
+.dark .performance-page .performance-stat-blue { background:linear-gradient(145deg,#142B48,#1A3C63) !important; }
+.dark .performance-page .performance-stat-teal { background:linear-gradient(145deg,#142F45,#164B4C) !important; }
+.dark .performance-page .performance-stat-green { background:linear-gradient(145deg,#142F3F,#1A493D) !important; }
+.dark .performance-page .performance-stat-violet { background:linear-gradient(145deg,#192B49,#34365D) !important; }
+.dark .performance-page .performance-stat-amber { background:linear-gradient(145deg,#332E37,#51402D) !important; }
+.dark .performance-page .performance-stat-merit { background:linear-gradient(145deg,#342B39,#543B36) !important; }
+.dark .performance-page .performance-panel,
+.dark .performance-page .performance-history-section {
+  border-color:#385774 !important;
+  background:linear-gradient(145deg,#122741 0%,#17354B 100%) !important;
+}
+.dark .performance-page .performance-chart-panel { background:linear-gradient(145deg,#142B49,#173E4D) !important; }
+.dark .performance-page .performance-analysis-columns > div {
+  border-color:#385774 !important;
+  background:linear-gradient(145deg,#193653,#17434A) !important;
+}
+.dark .performance-page .performance-analysis-columns > div:nth-child(2) {
+  border-color:#4B4A70 !important;
+  background:linear-gradient(145deg,#242E50,#1B3C4B) !important;
+}
+.dark .performance-page .performance-analysis-row {
+  border-color:#3A5872 !important;
+  background:rgba(14,34,56,.72) !important;
+}
+.dark .performance-page .performance-type-model { background:linear-gradient(145deg,#1B2D4D,#26385D) !important; border-color:#42577D !important; }
+.dark .performance-page .performance-type-practice { background:linear-gradient(145deg,#153A43,#18504D) !important; border-color:#356A68 !important; }
+.dark .performance-page .performance-type-live { background:linear-gradient(145deg,#3B3040,#57402F) !important; border-color:#75573C !important; }
+.dark .performance-page .performance-history-card {
+  border-color:#385774 !important;
+  background:linear-gradient(120deg,#172D49,#183A4A) !important;
+}
+.dark .performance-page .performance-range-filter { border-color:#385774 !important; background:linear-gradient(100deg,#1A3150,#174044) !important; }
+.dark .performance-page .performance-range-filter a[aria-current="page"] { color:#E7F7FF !important; background:#294A66 !important; }
+.dark .performance-page .performance-data-note,
+.dark .performance-page .performance-inline-empty { border-color:#356A68 !important; background:linear-gradient(110deg,#173D43,#1A354D) !important; color:#C6EAE5 !important; }
+.dark .performance-page .performance-section-heading > svg { background:linear-gradient(145deg,#244B69,#1C5555) !important; color:#9BE3D8 !important; }
+
