@@ -595,3 +595,34 @@ body { background: #0b1533; color: #f4f7ff; }
   body:has(.rk-mobile-bottom) main { padding-bottom:calc(84px + env(safe-area-inset-bottom,0px)); }
 }
 @media (prefers-reduced-motion:reduce) { .rk-mobile-bottom * { transition:none!important; } }
+
+
+/* Semantic tokens used by migrated and legacy shared components. */
+:root {
+  color-scheme: dark;
+  --background: #0b1533;
+  --foreground: #f4f7ff;
+  --card: rgba(27, 46, 91, .88);
+  --card-foreground: #f4f7ff;
+  --popover: #142650;
+  --popover-foreground: #f4f7ff;
+  --primary: #4263eb;
+  --primary-foreground: #ffffff;
+  --secondary: rgba(64,196,224,.14);
+  --secondary-foreground: #dffaff;
+  --muted: rgba(148,163,220,.12);
+  --muted-foreground: #a9b9dc;
+  --accent: #40c4e0;
+  --accent-foreground: #071433;
+  --border: rgba(129,170,255,.24);
+  --input: rgba(129,170,255,.3);
+  --ring: #40c4e0;
+}
+.surface-card, .bg-card {
+  background: linear-gradient(145deg,rgba(38,63,134,.78),rgba(20,36,81,.84)) !important;
+  border-color: rgba(129,170,255,.24) !important;
+  color: #f4f7ff;
+  box-shadow: 0 16px 38px rgba(2,8,28,.3), inset 0 1px 0 rgba(255,255,255,.07);
+  backdrop-filter: blur(16px) saturate(145%);
+  -webkit-backdrop-filter: blur(16px) saturate(145%);
+}

@@ -1,5 +1,4 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight, ArrowUpRight, Atom, Banknote, BarChart3, BookOpen, BookText, Briefcase, Calculator, Clock3, Dna, FileText, FlaskConical,
   GraduationCap, Globe, Landmark, Languages, Map as MapIcon, Monitor, PenLine, Receipt, Ruler, Scale, Sprout, Target, TrendingUp, ChefHat,
