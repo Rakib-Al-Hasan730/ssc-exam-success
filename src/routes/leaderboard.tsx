@@ -41,8 +41,8 @@ function CentralMeritLeaderboard() {
   });
   const number = (value: number) => new Intl.NumberFormat(lang === "bn" ? "bn-BD" : "en-US", { maximumFractionDigits: 2 }).format(Number(value) || 0);
 
-  return <section className="overflow-hidden rounded-2xl border border-indigo-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
-    <div className="border-b border-indigo-100 bg-gradient-to-r from-[#102b52] via-[#164a70] to-[#087b7b] px-4 py-5 text-white sm:px-6">
+  return <section className="overflow-hidden rounded-2xl border border-[#D6E2EC] bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
+    <div className="border-b border-[#D6E2EC] bg-gradient-to-r from-[#12305B] via-[#1D4ED8] to-[#0F9D9A] px-4 py-5 text-white sm:px-6">
       <div className="flex items-center gap-3">
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-white/20 bg-white/10"><Trophy className="h-5 w-5"/></span>
         <div className="min-w-0"><h2 className="text-lg font-extrabold">{t("Central Merit List", "কেন্দ্রীয় মেধাতালিকা")}</h2><p className="mt-1 text-xs text-white/85">{t("Combined performance in published Model Tests and Live Exams", "প্রকাশিত মডেল টেস্ট ও লাইভ পরীক্ষার সম্মিলিত ফলাফল")}</p></div>
@@ -130,10 +130,10 @@ function LeaderboardPage() {
     <PageTitle title={t("Student Leaderboard", "শিক্ষার্থী লিডারবোর্ড")} sub={t("Published rankings from completed live exams and routine model tests.", "সম্পন্ন Live Exam ও Routine Model Test-এর প্রকাশিত ফলাফল ও মেধাতালিকা।")} />
     <main className="leaderboard-page mx-auto max-w-5xl space-y-5 px-4 py-7 sm:px-6 lg:px-8">
       <CentralMeritLeaderboard/>
-      <section className="flex flex-wrap items-center gap-3 rounded-2xl border border-indigo-100 bg-gradient-to-r from-indigo-50 via-white to-sky-50 p-4 dark:border-slate-700 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800">
-        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-indigo-100 text-indigo-700"><Trophy className="h-6 w-6" /></span>
+      <section className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#D6E2EC] bg-gradient-to-r from-[#EAF1FB] via-white to-[#E8F7F5] p-4 dark:border-slate-700 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800">
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#DCEBFA] text-[#17427D]"><Trophy className="h-6 w-6" /></span>
         <div className="min-w-0 flex-1"><h2 className="text-lg font-extrabold text-slate-900 dark:text-slate-100">প্রকাশিত পরীক্ষার ফলাফল</h2><p className="text-sm text-slate-600 dark:text-slate-300">Live Exam এবং Model Test—দুই ধরনের ফলাফল এখানেই পাওয়া যাবে।</p></div>
-        <span className="rounded-full border border-indigo-100 bg-white px-3 py-1.5 text-xs font-bold text-indigo-700 dark:border-slate-600 dark:bg-slate-800 dark:text-indigo-200">{number(exams.length + routineEvents.length)}টি ফলাফল</span>
+        <span className="rounded-full border border-[#D6E2EC] bg-white px-3 py-1.5 text-xs font-bold text-[#17427D] dark:border-slate-600 dark:bg-slate-800 dark:text-sky-200">{number(exams.length + routineEvents.length)}টি ফলাফল</span>
       </section>
       {examsLoading || routineLoading ? <div role="status" className="skeleton h-36 rounded-2xl"/> : examsError || routineError ? <div role="alert" className="error-state">{(examsError ?? routineError)?.message}</div> : hasResults ? <>
         <section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
