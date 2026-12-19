@@ -1984,3 +1984,49 @@ button, [role="button"] { touch-action:manipulation; }
 .rk-home .rk-founder-photo::after { content:""; position:absolute; inset:42% 0 0; background:linear-gradient(180deg,transparent 18%,rgba(7,16,42,.62)); pointer-events:none; }
 .rk-home .rk-founder-photo-badge { position:absolute; z-index:1; left:16px; bottom:16px; padding:8px 12px; border:1px solid rgba(190,225,255,.34); border-radius:999px; background:rgba(8,19,48,.68); color:#e5faff; font-size:10px; font-weight:850; letter-spacing:.16em; backdrop-filter:blur(12px); box-shadow:0 8px 20px rgba(0,0,0,.2); }
 @media (max-width:760px) { .rk-home .rk-founder-photo,.rk-home .rk-founder-photo img { min-height:220px; max-height:300px; } }
+
+
+/* Compact, button-style navigation: preserve every destination without wasting header space. */
+.rk-header-inner { height:60px; min-height:60px !important; gap:8px; }
+.rk-logo img { height:35px; max-width:174px; }
+.rk-nav { gap:3px; }
+.rk-nav a {
+  min-height:34px; padding:0 9px; border:1px solid rgba(129,170,255,.16);
+  border-radius:9px; font-size:12px; font-weight:650; letter-spacing:-.01em;
+  background:rgba(31,51,105,.28);
+}
+.rk-nav a:hover { border-color:rgba(64,196,224,.34) !important; }
+.rk-nav a[aria-current="page"] {
+  border-color:rgba(64,196,224,.32) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 4px 12px rgba(2,8,28,.14);
+}
+.rk-nav a[aria-current="page"]::after { left:9px; right:9px; bottom:2px; height:2px; }
+.rk-actions-desktop { gap:6px; }
+.rk-actions-desktop .rk-btn-sm { min-height:34px; padding:0 11px; font-size:12px; }
+.rk-account-trigger { height:36px; gap:6px; padding:3px 8px 3px 3px; }
+.rk-avatar { width:29px; height:29px; }
+.rk-account-name { max-width:82px; font-size:12px; }
+.rk-lang { padding:2px; }
+.rk-lang button { height:27px; min-width:30px; padding-inline:6px; }
+.rk-burger { width:40px; height:40px; }
+.rk-drawer-link { min-height:44px; padding-inline:10px; font-size:14px; }
+@media (max-width:1199px) {
+  .rk-header-inner { height:58px; min-height:58px !important; }
+  .rk-logo img { height:33px; max-width:158px; }
+  .rk-mobile-bottom {
+    left:8px; right:8px; bottom:calc(6px + env(safe-area-inset-bottom,0px));
+    gap:3px; padding:5px; border-radius:16px;
+  }
+  .rk-mobile-bottom a,.rk-mobile-bottom button {
+    min-height:46px; gap:2px; border-radius:11px; font-size:9px;
+  }
+  .rk-mobile-bottom svg { width:17px; height:17px; }
+  body:has(.rk-mobile-bottom) main { padding-bottom:calc(70px + env(safe-area-inset-bottom,0px)); }
+}
+@media (min-width:1200px) and (max-width:1370px) {
+  .rk-header-inner { gap:6px; }
+  .rk-logo img { max-width:148px; }
+  .rk-nav { gap:2px; }
+  .rk-nav a { padding-inline:7px; font-size:11px; }
+  .rk-actions-desktop { gap:4px; }
+}
