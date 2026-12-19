@@ -18,6 +18,7 @@ import { DebugErrorReporter } from "@/components/debug-error-reporter";
 import appCss from "../styles.css?url";
 import visualRedesignCss from "../visual-redesign.css?url";
 import premiumExperienceCss from "../premium-experience.css?url";
+import siteQualityOverridesCss from "../site-quality-overrides.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
@@ -110,6 +111,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         rel: "stylesheet",
         href: premiumExperienceCss,
+      },
+      {
+        rel: "stylesheet",
+        href: siteQualityOverridesCss,
       },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
