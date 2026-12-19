@@ -11,9 +11,10 @@ import { useLang } from "@/lib/i18n";
  * Site chrome (header, drawer, footer).
  * Styled only by the isolated `rk-*` classes in src/rk-design.css so legacy
  * stylesheet rules (header nav {...!important} etc.) can no longer affect it.
- * One navigation model for every screen size:
- *   - >= 1100px: horizontal links + language switch + account/login
- *   - <  1100px: logo + language switch + one menu button that opens a drawer
+ * Responsive navigation:
+ *   - >= 1100px: sticky horizontal links + language switch + account/login
+ *   - <  1100px: compact header + menu drawer + fixed five-item bottom navigation
+ *   - active exam workspaces hide the bottom navigation to protect screen space
  */
 export function SiteHeader() {
   const { t, lang, setLang } = useLang();
@@ -136,7 +137,7 @@ export function SiteHeader() {
       <Link to="/" aria-current={pathname === "/" ? "page" : undefined}><Home /><span>{t("Home", "হোম")}</span></Link>
       <Link to="/subjects" search={{ s: undefined }} aria-current={pathname.startsWith("/subjects") ? "page" : undefined}><Library /><span>{t("Subjects", "বিষয়")}</span></Link>
       <Link to="/exams" aria-current={pathname === "/exams" ? "page" : undefined}><ClipboardList /><span>{t("Practice", "অনুশীলন")}</span></Link>
-      <Link to="/dashboard" aria-current={pathname === "/dashboard" || pathname.startsWith("/results") ? "page" : undefined}><BarChart3 /><span>{t("Results", "ফলাফল")}</span></Link>
+      <Link to="/dashboard" aria-current={pathname === "/dashboard" || pathname === "/result" || pathname.startsWith("/results") ? "page" : undefined}><BarChart3 /><span>{t("Results", "ফলাফল")}</span></Link>
       <button type="button" onClick={() => setDrawerOpen(true)} aria-label={t("More navigation", "আরও নেভিগেশন")}><Menu /><span>{t("More", "আরও")}</span></button>
     </nav>}
 

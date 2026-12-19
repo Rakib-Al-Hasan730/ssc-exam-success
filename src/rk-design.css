@@ -1117,3 +1117,17 @@ button, [role="button"] { touch-action:manipulation; }
 .admin-live-exams-page .text-emerald-800 { color:#b8f6db !important; }
 .admin-live-exams-page .bg-rose-50 { background:rgba(244,63,94,.1) !important; color:#ffd9e2 !important; }
 .admin-live-exams-page .text-rose-950, .admin-live-exams-page .text-rose-700 { color:#ffd9e2 !important; }
+
+@media (max-width:1099px) {
+  body:has(.rk-mobile-bottom) .result-page,
+  body:has(.rk-mobile-bottom) .dashboard-page,
+  body:has(.rk-mobile-bottom) .leaderboard-page,
+  body:has(.rk-mobile-bottom) .model-test-page,
+  body:has(.rk-mobile-bottom) .admin-page,
+  body:has(.rk-mobile-bottom) .admin-routine-page,
+  body:has(.rk-mobile-bottom) .admin-live-exams-page,
+  body:has(.rk-mobile-bottom) .admin-question-builder-page,
+  body:has(.rk-mobile-bottom) .cq-upload-page {
+    padding-bottom:calc(88px + env(safe-area-inset-bottom,0px));
+  }
+}
