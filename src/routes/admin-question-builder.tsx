@@ -36,7 +36,7 @@ function parseMcq(source:string):MCQ[] {
   const alphaLabels=["A","B","C","D","E","F"];const banglaLabels=["ক","খ","গ","ঘ","ঙ","চ"];
   const sourceLabels=Array.from(opts.keys());const labels=sourceLabels.every(k=>alphaLabels.includes(k))?alphaLabels.filter(k=>opts.has(k)):sourceLabels.every(k=>banglaLabels.includes(k))?banglaLabels.filter(k=>opts.has(k)):[];
   const options=labels.map(k=>opts.get(k)??"");const numeric=Number(answer);const answerLabel=labels.includes(answer)?answer:(Number.isInteger(numeric)&&numeric>=1?(labels[numeric-1]??""):"");const correct=labels.indexOf(answerLabel);const question=q.join(" ").trim();
-  const error=!question?"প্রশ্ন নেই":labels.length<2?"কমপক্ষে ২টি Option দিতে হবে":options.some(x=>!x)?"Option ফাঁকা রাখা যাবে না":correct<0?"Answer অবশ্যই দেওয়া Option-এর Label-এর সঙ্গে মিলতে হবে":!explanation.trim()?"ব্যাখ্যা নেই":undefined;
+  const error=!question?"প্রশ্ন নেই":labels.length<2?"কমপক্ষে ২টি Option দিতে হবে":options.some(x=>!x)?"Option ফাঁকা রাখা যাবে না":correct<0?"Answer অবশ্যই দেওয়া Option-এর Label-এর সঙ্গে মিলতে হবে":undefined;
   return {question,options,option_labels:labels,correct,explanation,...(error?{error}:{})};
  });
 }
