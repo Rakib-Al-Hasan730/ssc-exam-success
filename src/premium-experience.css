@@ -2036,3 +2036,72 @@ input[type="file"]::file-selector-button {
   .site-auth-button svg { display:none; }
   .site-header-actions { gap:.28rem !important; }
 }
+
+
+/* Mobile navigation refresh: solid deep-blue header + compact bottom quick links. */
+.site-header {
+  background:rgba(15,45,69,.98) !important;
+  border-bottom:1px solid rgba(255,255,255,.14) !important;
+  box-shadow:0 7px 24px rgba(9,34,54,.19) !important;
+}
+.mobile-bottom-nav { display:none; }
+@media(max-width:767px) {
+  body:has(.mobile-bottom-nav) main { padding-bottom:calc(5.7rem + env(safe-area-inset-bottom)) !important; }
+  .mobile-bottom-nav {
+    position:fixed;
+    z-index:48;
+    inset:auto 0 0;
+    display:grid;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    align-items:center;
+    gap:2px;
+    min-height:64px;
+    padding:7px max(9px,env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left));
+    border-top:1px solid rgba(176,198,214,.62);
+    background:rgba(250,253,255,.94);
+    box-shadow:0 -8px 28px rgba(18,48,72,.11);
+    -webkit-backdrop-filter:blur(22px) saturate(1.35);
+    backdrop-filter:blur(22px) saturate(1.35);
+  }
+  .mobile-bottom-nav-item {
+    display:flex;
+    min-width:0;
+    min-height:48px;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:4px;
+    border-radius:12px;
+    color:#62798b;
+    font-size:10px;
+    font-weight:750;
+    line-height:1.1;
+    text-decoration:none;
+    transition:background .18s ease,color .18s ease;
+  }
+  .mobile-bottom-nav-item span {
+    display:block;
+    max-width:100%;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .mobile-bottom-nav-item.is-active {
+    color:#087b7b;
+    background:linear-gradient(145deg,#e5f4f2,#edf5fa);
+  }
+  .mobile-bottom-nav-item:focus-visible {
+    outline:2px solid #159b9a;
+    outline-offset:2px;
+  }
+  .dark .mobile-bottom-nav {
+    border-top-color:rgba(91,124,146,.48);
+    background:rgba(16,36,53,.96);
+    box-shadow:0 -8px 28px rgba(0,0,0,.22);
+  }
+  .dark .mobile-bottom-nav-item { color:#b4c7d4; }
+  .dark .mobile-bottom-nav-item.is-active {
+    color:#b9eee4;
+    background:linear-gradient(145deg,#214d59,#1d4355);
+  }
+}
