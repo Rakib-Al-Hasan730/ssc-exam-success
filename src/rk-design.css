@@ -1877,7 +1877,7 @@ button, [role="button"] { touch-action:manipulation; }
 
 /* Result report: preserve the live conic score ring and semantic feedback colours */
 .result-page .result-score-ring {
-  background:conic-gradient(var(--score-color,#40c4e0) var(--score-progress,0deg),rgba(145,170,220,.16) 0) !important;
+  /* Keep the per-result inline conic-gradient; do not override its score value. */
   border:1px solid rgba(145,190,255,.2);
   box-shadow:0 12px 34px rgba(2,8,28,.3),0 0 24px rgba(64,196,224,.1),inset 0 1px 0 rgba(255,255,255,.08);
 }
