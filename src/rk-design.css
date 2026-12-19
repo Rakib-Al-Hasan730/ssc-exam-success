@@ -1977,20 +1977,10 @@ button, [role="button"] { touch-action:manipulation; }
 .admin-live-exams-page .text-indigo-800 { color:#b9c9e9 !important; }
 .admin-live-exams-page .text-indigo-700 { color:#a9efff !important; }
 
-/* Homepage founder panel: branded editorial visual, intentionally no portrait/photo. */
-.rk-founder-visual {
-  position:relative; isolation:isolate; display:grid; place-items:center; min-height:260px; overflow:hidden;
-  background:radial-gradient(circle at 50% 45%,rgba(64,196,224,.22),transparent 34%),radial-gradient(circle at 18% 84%,rgba(139,124,255,.24),transparent 36%),linear-gradient(145deg,#101b3d 0%,#1b3474 56%,#263f86 100%);
-}
-.rk-founder-visual::before,.rk-founder-visual::after { content:""; position:absolute; width:270px; height:270px; border:1px solid rgba(174,207,255,.2); border-radius:50%; box-shadow:0 0 0 28px rgba(145,190,255,.035),0 0 0 58px rgba(145,190,255,.025); }
-.rk-founder-visual::after { width:190px; height:190px; border-color:rgba(64,196,224,.24); box-shadow:0 0 42px rgba(64,196,224,.12); }
-.rk-founder-orbit { position:absolute; width:320px; height:110px; border:1px solid rgba(145,190,255,.22); border-radius:50%; transform:rotate(-28deg); }
-.rk-founder-orbit-two { transform:rotate(48deg); border-color:rgba(139,124,255,.25); }
-.rk-founder-emblem { position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; width:132px; height:132px; border:1px solid rgba(190,220,255,.4); border-radius:34px; background:linear-gradient(145deg,rgba(66,99,235,.52),rgba(64,196,224,.18)); box-shadow:0 22px 54px rgba(2,8,28,.4),inset 0 1px 0 rgba(255,255,255,.2),0 0 34px rgba(64,196,224,.14); transform:rotate(-7deg); backdrop-filter:blur(14px); }
-.rk-founder-emblem svg { width:48px; height:48px; color:#dffaff; stroke-width:1.35; }
-.rk-founder-emblem span { color:#fff; font-size:25px; font-weight:900; letter-spacing:.12em; }
-.rk-founder-visual-label { position:absolute; z-index:1; bottom:22px; display:flex; align-items:center; gap:8px; padding:9px 13px; border:1px solid rgba(145,190,255,.25); border-radius:999px; background:rgba(8,19,48,.58); color:#dffaff; font-size:10px; font-weight:800; letter-spacing:.13em; backdrop-filter:blur(12px); }
-.rk-founder-visual-label svg { width:15px; height:15px; color:#40c4e0; }
-.rk-founder-glint { position:absolute; top:22%; right:24%; color:#a9efff; font-size:25px; text-shadow:0 0 18px rgba(64,196,224,.9); }
-@media (min-width:800px) { .rk-founder { grid-template-columns:.85fr 1.15fr; } .rk-founder-visual { min-height:100%; } }
-@media (max-width:520px) { .rk-founder-visual { min-height:220px; } .rk-founder-visual-label { bottom:16px; font-size:9px; } }
+
+/* Founder portrait: retain the real founder photo in a refined branded frame. */
+.rk-home .rk-founder-photo { position:relative; isolation:isolate; min-height:280px; overflow:hidden; border-radius:20px; border:1px solid rgba(145,190,255,.32); background:linear-gradient(145deg,#263f86,#101b3d); box-shadow:0 16px 38px rgba(2,8,28,.28),inset 0 1px 0 rgba(255,255,255,.16); }
+.rk-home .rk-founder-photo img { display:block; width:100%; height:100%; min-height:280px; object-fit:cover; object-position:center 28%; filter:saturate(.96) contrast(1.02); }
+.rk-home .rk-founder-photo::after { content:""; position:absolute; inset:42% 0 0; background:linear-gradient(180deg,transparent 18%,rgba(7,16,42,.62)); pointer-events:none; }
+.rk-home .rk-founder-photo-badge { position:absolute; z-index:1; left:16px; bottom:16px; padding:8px 12px; border:1px solid rgba(190,225,255,.34); border-radius:999px; background:rgba(8,19,48,.68); color:#e5faff; font-size:10px; font-weight:850; letter-spacing:.16em; backdrop-filter:blur(12px); box-shadow:0 8px 20px rgba(0,0,0,.2); }
+@media (max-width:760px) { .rk-home .rk-founder-photo,.rk-home .rk-founder-photo img { min-height:220px; max-height:300px; } }

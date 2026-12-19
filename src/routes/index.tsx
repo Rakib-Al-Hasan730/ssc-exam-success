@@ -124,12 +124,14 @@ function Home() {
       <section className="rk-section">
         <div className="rk-wrap">
           <div className="rk-founder">
-            <div className="rk-founder-visual" aria-hidden="true">
-              <div className="rk-founder-orbit rk-founder-orbit-one" />
-              <div className="rk-founder-orbit rk-founder-orbit-two" />
-              <div className="rk-founder-emblem"><GraduationCap /><span>RE</span></div>
-              <div className="rk-founder-visual-label"><BookOpen /><span>LEARN · PRACTICE · PROGRESS</span></div>
-              <span className="rk-founder-glint">✦</span>
+            <div className="rk-founder-photo">
+              <img
+                src="/rakib-portrait.webp"
+                alt={t("Rakib Al Hasan, founder of RAKIB’S EDUCATION", "RAKIB’S EDUCATION-এর প্রতিষ্ঠাতা রাকিব আল হাসান")}
+                loading="lazy"
+                decoding="async"
+              />
+              <span className="rk-founder-photo-badge">{t("FOUNDER", "প্রতিষ্ঠাতা")}</span>
             </div>
             <div className="rk-founder-body">
               <span className="rk-eyebrow">{t("A note from the founder", "প্রতিষ্ঠাতার পক্ষ থেকে")}</span>
