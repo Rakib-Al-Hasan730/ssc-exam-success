@@ -37,9 +37,9 @@ export function Leaderboard({ examId }: { examId: string }) {
   const number = (value: number) => new Intl.NumberFormat(lang === "bn" ? "bn-BD" : "en-US").format(value);
 
   return (
-    <section id="leaderboard" className="live-leaderboard mt-4 overflow-hidden rounded-2xl border border-amber-200/70 bg-gradient-to-br from-amber-50 via-white to-blue-50">
-      <div className="flex items-center gap-3 border-b border-amber-100 px-4 py-3">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-100 text-amber-700"><Trophy className="h-5 w-5" /></span>
+    <section id="leaderboard" className="live-leaderboard mt-4 overflow-hidden rounded-2xl border border-[#D6E2EC] bg-gradient-to-br from-[#EAF1FB] via-white to-[#E8F7F5]">
+      <div className="flex items-center gap-3 border-b border-[#D6E2EC] px-4 py-3">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#DCEBFA] text-[#17427D]"><Trophy className="h-5 w-5" /></span>
         <div className="min-w-0">
           <h4 className="font-extrabold text-slate-900">{t("Exam Leaderboard", "পরীক্ষার লিডারবোর্ড")}</h4>
           <p className="text-xs text-slate-600">{t("Published student names and scores", "প্রকাশিত শিক্ষার্থীদের নাম ও প্রাপ্ত নম্বর")}</p>
