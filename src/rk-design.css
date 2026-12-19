@@ -626,3 +626,251 @@ body { background: #0b1533; color: #f4f7ff; }
   backdrop-filter: blur(16px) saturate(145%);
   -webkit-backdrop-filter: blur(16px) saturate(145%);
 }
+
+
+/* ============================================================
+   Page-by-page premium glass refinement — shared visual language
+   ============================================================ */
+html { background:#0b1533; }
+body {
+  background:
+    radial-gradient(ellipse at 12% 2%,rgba(66,99,235,.11),transparent 32rem),
+    radial-gradient(ellipse at 92% 18%,rgba(64,196,224,.075),transparent 30rem),
+    #0b1533;
+  color:#f4f7ff;
+}
+main { color:#e6edff; }
+h1,h2,h3,h4 { color:inherit; }
+p { text-wrap:pretty; }
+a { -webkit-tap-highlight-color:transparent; }
+:focus-visible { outline:2px solid #40c4e0; outline-offset:3px; }
+::selection { background:rgba(64,196,224,.3); color:#fff; }
+
+/* Common page headings and content panels */
+.rk-page, .exam-hub, .leaderboard-page, .model-test-page, .admin-page {
+  color:#eaf0ff;
+}
+.rk-page .rk-section-head, .exam-hub .rk-section-head { margin-bottom:1.4rem; }
+.rk-eyebrow, .eyebrow { color:#83e7f6; letter-spacing:.14em; }
+.rk-h2, .rk-page h1, .rk-page h2 { color:#f5f8ff; }
+.rk-lead, .rk-page .text-muted-foreground { color:#b9c9e9; }
+.rk-pill, .rk-note, .rk-explore-badge {
+  background:linear-gradient(120deg,rgba(66,99,235,.2),rgba(64,196,224,.12));
+  color:#dffaff; border:1px solid rgba(129,170,255,.24);
+}
+.rk-explore, .rk-live-card, .exam-live-card, .exam-hub-stat,
+.admin-stat-card, .dashboard-stat-card, .dashboard-results-card,
+.leaderboard-page section, .leaderboard-page article,
+.model-test-page article, .model-test-page .bg-card,
+.admin-tab-panel, .admin-student-card, .admin-submission-item {
+  background:linear-gradient(145deg,rgba(38,63,134,.78),rgba(17,31,72,.88)) !important;
+  border:1px solid rgba(129,170,255,.24) !important;
+  color:#eef4ff;
+  box-shadow:0 16px 38px rgba(2,8,28,.28),inset 0 1px 0 rgba(255,255,255,.07);
+  backdrop-filter:blur(16px) saturate(145%);
+  -webkit-backdrop-filter:blur(16px) saturate(145%);
+}
+.rk-explore:hover, .rk-live-card:hover, .exam-live-card:hover,
+.admin-stat-card:hover, .dashboard-stat-card:hover {
+  border-color:rgba(64,196,224,.5) !important;
+  box-shadow:0 20px 44px rgba(2,8,28,.36),0 0 22px rgba(64,196,224,.09);
+  transform:translateY(-2px);
+}
+.rk-explore-title, .rk-live-card h3, .exam-live-card h3 { color:#f6f8ff; }
+.rk-explore-stats, .rk-live-meta, .exam-live-details { color:#b9c9e9; }
+.rk-empty, .empty-state, .empty-state-icon {
+  background:linear-gradient(145deg,rgba(38,63,134,.42),rgba(17,31,72,.55));
+  border:1px dashed rgba(129,170,255,.3);
+  color:#d7e4ff;
+}
+.rk-empty-icon, .empty-state-icon { color:#83e7f6; }
+
+/* Subjects and chapter explorer */
+.rk-subjects .rk-subject, .rk-subjects .rk-explore {
+  min-height:154px;
+  border-radius:22px;
+  background:linear-gradient(145deg,rgba(48,75,157,.88),rgba(22,39,91,.92));
+  border:1px solid rgba(145,190,255,.25);
+  box-shadow:0 14px 32px rgba(2,8,28,.28),inset 0 1px 0 rgba(255,255,255,.1);
+}
+.rk-subjects .rk-subject:nth-child(4n+2) { background:linear-gradient(145deg,rgba(73,64,151,.9),rgba(30,37,91,.94)); }
+.rk-subjects .rk-subject:nth-child(4n+3) { background:linear-gradient(145deg,rgba(20,105,139,.86),rgba(20,47,101,.94)); }
+.rk-subjects .rk-subject:nth-child(4n+4) { background:linear-gradient(145deg,rgba(49,78,139,.9),rgba(22,35,78,.94)); }
+.rk-subject h3, .rk-subject-meta, .rk-subject-num { color:#f4f8ff; }
+.rk-subject-icon { background:linear-gradient(135deg,rgba(64,196,224,.28),rgba(139,124,255,.3)); border:1px solid rgba(174,207,255,.24); color:#e3fbff; }
+.chapter-card-header { color:#fff; }
+a:has(.chapter-card-header) {
+  background:linear-gradient(145deg,rgba(46,72,150,.92),rgba(20,38,91,.96)) !important;
+  border:1px solid rgba(145,190,255,.28) !important;
+  box-shadow:0 16px 34px rgba(2,8,28,.3),inset 0 1px 0 rgba(255,255,255,.12);
+  transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;
+}
+a:has(.chapter-card-header):nth-child(4n+2) { background:linear-gradient(145deg,rgba(76,62,151,.92),rgba(31,36,91,.96)) !important; }
+a:has(.chapter-card-header):nth-child(4n+3) { background:linear-gradient(145deg,rgba(18,103,137,.9),rgba(19,45,98,.96)) !important; }
+a:has(.chapter-card-header):hover { transform:translateY(-3px); border-color:rgba(64,196,224,.58) !important; box-shadow:0 22px 44px rgba(2,8,28,.38),0 0 20px rgba(64,196,224,.1); }
+.chapter-card-count svg { color:#83e7f6 !important; }
+.form-control-premium, .rk-search input, input, select, textarea {
+  color:#f4f7ff;
+}
+.form-control-premium, .rk-search input {
+  background:rgba(20,38,83,.78) !important;
+  border-color:rgba(129,170,255,.3) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+}
+.form-control-premium::placeholder, input::placeholder, textarea::placeholder { color:#91a5cd; }
+.form-control-premium:focus, .rk-search input:focus { border-color:#40c4e0 !important; box-shadow:0 0 0 3px rgba(64,196,224,.13); }
+
+/* Practice and live exam hubs */
+.exam-hub-overview { gap:14px; }
+.exam-hub-stat { border-radius:20px; padding:18px; }
+.exam-hub-stat-icon { background:linear-gradient(135deg,rgba(66,99,235,.34),rgba(64,196,224,.16)); color:#9deeff; border:1px solid rgba(129,170,255,.24); }
+.exam-live-card { border-radius:22px; padding:20px; }
+.exam-live-duration, .exam-live-subject { color:#c7d8ff; }
+.exam-live-indicator { color:#8df4d1; }
+.live-leaderboard { background:linear-gradient(145deg,#1d326b,#10234f) !important; border-color:rgba(129,170,255,.24) !important; color:#f4f7ff; }
+.live-leaderboard .text-slate-900, .live-leaderboard .text-slate-600, .live-leaderboard .text-slate-500 { color:#c4d3f1 !important; }
+.leaderboard-student-list { background:rgba(255,255,255,.045); border:1px solid rgba(129,170,255,.16); border-radius:14px; }
+.leaderboard-student-name { color:#f4f7ff; }
+.leaderboard-score { color:#a9e9ff; }
+
+/* Model Test: editorial hero + routine cards */
+.model-test-page { background:radial-gradient(ellipse at 88% 0%,rgba(64,196,224,.1),transparent 34rem); }
+.model-test-page .rk-panel-head {
+  background:
+    radial-gradient(circle at 88% 18%,rgba(64,196,224,.2),transparent 25%),
+    radial-gradient(circle at 12% 100%,rgba(139,124,255,.2),transparent 34%),
+    linear-gradient(125deg,#091432,#1b326f 58%,#3454c8);
+  border:1px solid rgba(145,190,255,.25);
+  box-shadow:0 24px 60px rgba(2,8,28,.38),inset 0 1px 0 rgba(255,255,255,.12);
+}
+.model-test-page .bg-white, .model-test-page .bg-card,
+.model-test-page .bg-muted\/50 {
+  background:linear-gradient(145deg,rgba(38,63,134,.76),rgba(18,34,77,.88)) !important;
+  color:#eaf0ff;
+}
+.model-test-page .text-foreground { color:#f4f7ff !important; }
+.model-test-page .text-muted-foreground { color:#b9c9e9 !important; }
+.model-test-page .border-border { border-color:rgba(129,170,255,.24) !important; }
+.model-test-page .bg-primary\/\[\.035\] { background:rgba(64,196,224,.08) !important; }
+
+/* Student dashboard / performance centre */
+.dashboard-page {
+  background:
+    radial-gradient(ellipse at 82% 8%,rgba(64,196,224,.1),transparent 28rem),
+    radial-gradient(ellipse at 8% 48%,rgba(139,124,255,.09),transparent 26rem),
+    transparent;
+}
+.dashboard-hero {
+  background:
+    radial-gradient(circle at 85% 18%,rgba(64,196,224,.2),transparent 25%),
+    linear-gradient(125deg,#0a1432,#1b326f 58%,#263f86);
+  border:1px solid rgba(145,190,255,.24);
+  border-radius:28px;
+  box-shadow:0 24px 60px rgba(2,8,28,.4),inset 0 1px 0 rgba(255,255,255,.12);
+}
+.dashboard-continue { background:linear-gradient(145deg,rgba(64,196,224,.18),rgba(66,99,235,.22)); border:1px solid rgba(145,190,255,.24); }
+.dashboard-continue .bg-white, .dashboard-continue a { background:linear-gradient(120deg,#4263eb,#40c4e0) !important; color:#fff !important; }
+.dashboard-stat-card { border-radius:20px; }
+.dashboard-stat-value { color:#f5f8ff; }
+.dashboard-stat-label, .dashboard-stat-caption { color:#b9c9e9; }
+.dashboard-results-card { border-radius:20px; }
+.dashboard-results-card .border-slate-200, .dashboard-history-row { border-color:rgba(129,170,255,.16) !important; }
+.dashboard-history-table { border:1px solid rgba(129,170,255,.2); border-radius:18px; background:rgba(14,27,65,.58); }
+.dashboard-history-head { background:rgba(64,196,224,.1) !important; color:#dffaff; }
+.dashboard-history-row { color:#dce7ff; }
+.dashboard-history-row:hover { background:rgba(66,99,235,.14) !important; }
+.dashboard-chart-wrap { background:linear-gradient(145deg,rgba(38,63,134,.54),rgba(17,31,72,.72)); border:1px solid rgba(129,170,255,.2); border-radius:20px; padding:16px; }
+.dashboard-page .bg-slate-100 { background:rgba(145,170,220,.18) !important; }
+.dashboard-page .text-slate-900, .dashboard-page .text-slate-800, .dashboard-page .text-slate-700 { color:#eaf0ff !important; }
+.dashboard-page .text-slate-600, .dashboard-page .text-slate-500 { color:#a9b9dc !important; }
+
+/* Leaderboard: premium podium and ranked rows */
+.leaderboard-page > section, .leaderboard-page section.rounded-2xl {
+  overflow:hidden; border-radius:22px;
+}
+.leaderboard-page .bg-white, .leaderboard-page .dark\:bg-slate-900 {
+  background:linear-gradient(145deg,rgba(38,63,134,.82),rgba(17,31,72,.92)) !important;
+  color:#edf3ff;
+}
+.leaderboard-page .from-\[\#12305B\] { background:linear-gradient(115deg,#101b3d,#3454c8 60%,#176b8a) !important; }
+.leaderboard-page .text-slate-900, .leaderboard-page .dark\:text-slate-100 { color:#f4f7ff !important; }
+.leaderboard-page .text-slate-500, .leaderboard-page .text-slate-600 { color:#b4c6e8 !important; }
+.leaderboard-page .divide-slate-100 > * + * { border-color:rgba(129,170,255,.17) !important; }
+
+/* Login and registration */
+.login-page, .register-page {
+  background:
+    radial-gradient(ellipse at 15% 12%,rgba(64,196,224,.12),transparent 30rem),
+    radial-gradient(ellipse at 90% 75%,rgba(139,124,255,.13),transparent 28rem),
+    #0b1533 !important;
+}
+.login-page > div, .register-page > div {
+  background:linear-gradient(145deg,rgba(25,45,96,.96),rgba(13,27,64,.98)) !important;
+  border:1px solid rgba(145,190,255,.25) !important;
+  box-shadow:0 28px 80px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.08) !important;
+}
+.login-page .bg-card, .register-page .bg-card { background:transparent !important; }
+.login-page .text-foreground, .register-page .text-foreground { color:#f4f7ff !important; }
+.login-page .text-muted-foreground, .register-page .text-muted-foreground { color:#aebfe2 !important; }
+.login-page input, .register-page input, .login-page select, .register-page select {
+  background:rgba(7,17,44,.55) !important; color:#f5f8ff !important; border-color:rgba(145,190,255,.28) !important;
+}
+.login-page input:focus, .register-page input:focus { border-color:#40c4e0 !important; box-shadow:0 0 0 3px rgba(64,196,224,.13); }
+
+/* Admin control centre: dense but elegant, with distinct action tones */
+.admin-page { background:radial-gradient(ellipse at 90% 0%,rgba(64,196,224,.08),transparent 30rem); }
+.admin-hero {
+  background:radial-gradient(circle at 85% 18%,rgba(64,196,224,.2),transparent 26%),linear-gradient(125deg,#091432,#1b326f 58%,#263f86);
+  border:1px solid rgba(145,190,255,.24);
+  box-shadow:0 24px 60px rgba(2,8,28,.38),inset 0 1px 0 rgba(255,255,255,.12);
+}
+.admin-stat-card { border-radius:20px; }
+.admin-stat-value { color:#f5f8ff; }
+.admin-stat-label, .admin-stat-caption { color:#b9c9e9; }
+.admin-tabs-shell { background:rgba(17,31,72,.8); border:1px solid rgba(129,170,255,.22); border-radius:20px; box-shadow:0 12px 28px rgba(2,8,28,.2); }
+.admin-tabs { gap:6px; }
+.admin-tabs button, .admin-tabs a { color:#b9c9e9; border-radius:12px; }
+.admin-tabs button[aria-selected="true"], .admin-tabs a[aria-current="page"] { background:linear-gradient(120deg,rgba(66,99,235,.34),rgba(64,196,224,.14)); color:#fff; box-shadow:inset 0 1px 0 rgba(255,255,255,.1); }
+.admin-tab-panel { border-radius:22px; padding:clamp(14px,2.5vw,24px); }
+.admin-page .text-foreground { color:#f2f6ff !important; }
+.admin-page .text-muted-foreground { color:#aebfe2 !important; }
+.admin-page .bg-background { background:rgba(9,20,50,.72) !important; }
+.admin-page input, .admin-page select, .admin-page textarea { background:rgba(9,20,50,.7) !important; color:#f4f7ff !important; border-color:rgba(129,170,255,.26) !important; }
+.admin-page input::placeholder, .admin-page textarea::placeholder { color:#8fa4cf; }
+.admin-page table { color:#e6edff; }
+.admin-page th { color:#a9c8ff; background:rgba(64,196,224,.08); }
+.admin-page td, .admin-page th { border-color:rgba(129,170,255,.16) !important; }
+.admin-secondary-button { background:rgba(64,196,224,.1); border:1px solid rgba(129,170,255,.25); color:#eaf7ff; }
+.admin-danger-button { background:linear-gradient(120deg,#b83259,#7f2448); color:#fff; border:1px solid rgba(251,113,133,.35); }
+
+/* Global buttons, cards and readable status chips */
+button, [role="button"] { touch-action:manipulation; }
+.rk-btn, .rk-btn-light, .admin-secondary-button, .dashboard-review-link,
+.performance-report-link {
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease,background .2s ease;
+}
+.rk-btn-primary, .dashboard-primary-button, .admin-page .bg-primary {
+  background:linear-gradient(115deg,#3454c8,#4263eb 52%,#40c4e0) !important;
+  color:#fff !important; border:1px solid rgba(145,190,255,.28);
+  box-shadow:0 10px 24px rgba(48,91,220,.3),inset 0 1px 0 rgba(255,255,255,.22);
+}
+.rk-btn-primary:hover, .dashboard-primary-button:hover { filter:brightness(1.08); transform:translateY(-1px); }
+.rk-btn-light, .rk-btn-outline {
+  background:rgba(42,65,119,.55) !important; border:1px solid rgba(145,190,255,.28) !important; color:#edf5ff !important;
+}
+.rk-btn-light:hover, .rk-btn-outline:hover { background:rgba(66,99,235,.28) !important; border-color:rgba(64,196,224,.48) !important; }
+.badge, [data-slot="badge"] { border:1px solid rgba(145,190,255,.2); }
+@media (max-width:640px) {
+  .rk-wrap { padding-left:16px; padding-right:16px; }
+  .rk-page, .exam-hub, .leaderboard-page, .model-test-page, .admin-page { overflow-x:clip; }
+  .dashboard-page { overflow-x:clip; }
+  .dashboard-history-table { -webkit-overflow-scrolling:touch; }
+  .dashboard-history-table table { min-width:640px; }
+  .rk-subjects .rk-subject { min-height:136px; }
+  .admin-tabs { overflow-x:auto; scrollbar-width:thin; }
+  .admin-tabs button, .admin-tabs a { white-space:nowrap; flex:0 0 auto; }
+  .login-page, .register-page { padding-top:22px !important; padding-bottom:28px !important; }
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+}
