@@ -1599,3 +1599,158 @@ button, [role="button"] { touch-action:manipulation; }
 }
 .rk-drawer-cta .rk-btn-outline { color:#eaf6ff !important; }
 .rk-backdrop { background:rgba(3,8,25,.72) !important; backdrop-filter:blur(4px); }
+
+
+/* Dashboard: remove leftover light utility surfaces and strengthen chart/table contrast */
+.dashboard-page { color:#edf3ff !important; }
+.dashboard-page .text-slate-900, .dashboard-page .text-slate-800,
+.dashboard-page .text-slate-700 { color:#f1f5ff !important; }
+.dashboard-page .text-slate-600, .dashboard-page .text-slate-500,
+.dashboard-page .text-slate-400 { color:#aebfe2 !important; }
+.dashboard-page .border-slate-200, .dashboard-page .border-slate-100,
+.dashboard-page .divide-slate-100 { border-color:rgba(129,170,255,.2) !important; }
+.dashboard-page .bg-white, .dashboard-page .bg-blue-50,
+.dashboard-page .bg-blue-100 {
+  background:linear-gradient(145deg,rgba(38,63,134,.78),rgba(17,31,72,.92)) !important;
+  border-color:rgba(129,170,255,.22) !important; color:#edf3ff !important;
+}
+.dashboard-page .dashboard-results-card,
+.dashboard-page .dashboard-chart-wrap,
+.dashboard-page .dashboard-history-table {
+  border:1px solid rgba(129,170,255,.22);
+  border-radius:22px; overflow:hidden;
+  background:linear-gradient(145deg,rgba(38,63,134,.8),rgba(17,31,72,.94));
+  box-shadow:0 16px 38px rgba(2,8,28,.25),inset 0 1px 0 rgba(255,255,255,.07);
+}
+.dashboard-page .dashboard-history-head {
+  background:rgba(64,196,224,.1); color:#dffaff !important;
+  border-color:rgba(129,170,255,.2) !important;
+}
+.dashboard-page .dashboard-history-row { color:#eaf1ff !important; border-color:rgba(129,170,255,.16) !important; }
+.dashboard-page .dashboard-history-row:hover { background:rgba(64,196,224,.07) !important; }
+.dashboard-page .dashboard-subject-badge { background:rgba(64,196,224,.12) !important; color:#c8f6ff !important; border:1px solid rgba(64,196,224,.2); }
+.dashboard-page .dashboard-primary-button, .dashboard-page .dashboard-retry-button,
+.dashboard-page .dashboard-explore-button {
+  color:#fff !important; background:linear-gradient(120deg,#4263eb,#176b8a) !important;
+  border:1px solid rgba(145,190,255,.28); box-shadow:0 10px 24px rgba(2,8,28,.22);
+}
+.dashboard-page .dashboard-stat-card {
+  background:linear-gradient(145deg,rgba(46,72,150,.82),rgba(17,31,72,.94)) !important;
+  border:1px solid rgba(145,190,255,.22); border-radius:19px;
+  box-shadow:0 14px 30px rgba(2,8,28,.24),inset 0 1px 0 rgba(255,255,255,.08);
+}
+.dashboard-page .dashboard-stat-label { color:#c3d4f4 !important; }
+.dashboard-page .dashboard-stat-value { color:#fff !important; }
+.dashboard-page .dashboard-stat-caption { color:#9eb4dc !important; }
+.dashboard-page .dashboard-error-state {
+  background:rgba(244,63,94,.1); border:1px solid rgba(251,113,133,.24);
+  color:#ffe0e7;
+}
+.dashboard-page .dashboard-empty-state { background:rgba(64,196,224,.07); border:1px dashed rgba(129,170,255,.25); color:#dce8ff; }
+.dashboard-page svg text { fill:#b8c9e8; }
+.dashboard-page .dashboard-score-chart { max-width:100%; overflow:visible; }
+@media (max-width:640px) {
+  .dashboard-page .dashboard-hero { border-radius:22px; }
+  .dashboard-page .dashboard-results-card,
+  .dashboard-page .dashboard-chart-wrap,
+  .dashboard-page .dashboard-history-table { border-radius:17px; }
+  .dashboard-page .dashboard-history-table { overflow-x:auto; }
+}
+
+/* Leaderboard: premium podium and readable ranking rows */
+.leaderboard-page { color:#edf3ff !important; }
+.leaderboard-page .bg-white, .leaderboard-page .bg-card,
+.leaderboard-page .bg-background {
+  background:linear-gradient(145deg,rgba(38,63,134,.8),rgba(17,31,72,.94)) !important;
+  color:#edf3ff !important; border-color:rgba(129,170,255,.22) !important;
+}
+.leaderboard-page .text-slate-900, .leaderboard-page .text-slate-800,
+.leaderboard-page .text-slate-700 { color:#f3f7ff !important; }
+.leaderboard-page .text-slate-600, .leaderboard-page .text-slate-500,
+.leaderboard-page .text-muted-foreground { color:#aebfe2 !important; }
+.leaderboard-page .divide-slate-100, .leaderboard-page .border-slate-100,
+.leaderboard-page .border-border { border-color:rgba(129,170,255,.18) !important; }
+.leaderboard-page .bg-gradient-to-r {
+  background:radial-gradient(circle at 90% 5%,rgba(64,196,224,.2),transparent 30%),linear-gradient(125deg,#091432,#1b326f 58%,#3454c8) !important;
+}
+.leaderboard-page .skeleton {
+  background:linear-gradient(90deg,rgba(66,99,235,.16),rgba(64,196,224,.22),rgba(66,99,235,.16)) !important;
+}
+.leaderboard-page .bg-blue-700, .leaderboard-page .bg-primary {
+  background:linear-gradient(120deg,#4263eb,#176b8a) !important; color:#fff !important;
+}
+.leaderboard-page .text-emerald-700 { color:#9ef0cf !important; }
+.leaderboard-page .divide-y > * { border-color:rgba(129,170,255,.16) !important; }
+.leaderboard-page .rounded-xl, .leaderboard-page .rounded-2xl {
+  box-shadow:0 12px 28px rgba(2,8,28,.2),inset 0 1px 0 rgba(255,255,255,.06);
+}
+@media (max-width:640px) {
+  .leaderboard-page .max-w-5xl { padding-inline:13px; }
+  .leaderboard-page .overflow-hidden { min-width:0; }
+}
+
+/* MCQ/CQ workspace: consistent controls, question surfaces and progress */
+.mcq-exam-page .bg-muted, .mcq-exam-page .bg-blue-50,
+.cq-practice-page .bg-secondary, .routine-model-exam-page .bg-secondary {
+  background:rgba(64,196,224,.09) !important;
+  color:#eaf6ff !important; border-color:rgba(129,170,255,.2) !important;
+}
+.mcq-exam-page .text-blue-700, .mcq-exam-page .text-blue-600,
+.cq-practice-page .text-primary, .routine-model-exam-page .text-primary { color:#8feaff !important; }
+.mcq-exam-page .text-muted-foreground, .cq-practice-page .text-muted-foreground,
+.routine-model-exam-page .text-muted-foreground { color:#aebfe2 !important; }
+.mcq-exam-page .border-border, .cq-practice-page .border-border,
+.routine-model-exam-page .border-border { border-color:rgba(129,170,255,.2) !important; }
+.mcq-exam-page .mcq-question-card, .cq-practice-page .group,
+.routine-model-exam-page .bg-card {
+  background:linear-gradient(145deg,rgba(38,63,134,.82),rgba(17,31,72,.95)) !important;
+  border:1px solid rgba(129,170,255,.24) !important;
+  box-shadow:0 15px 34px rgba(2,8,28,.25),inset 0 1px 0 rgba(255,255,255,.07);
+}
+.mcq-exam-page input, .mcq-exam-page button,
+.cq-practice-page input, .cq-practice-page button,
+.routine-model-exam-page input, .routine-model-exam-page button { -webkit-tap-highlight-color:transparent; }
+.mcq-exam-page button:focus-visible, .cq-practice-page button:focus-visible,
+.routine-model-exam-page button:focus-visible {
+  outline:2px solid #40c4e0; outline-offset:3px;
+}
+.mcq-exam-page .exam-action-bar {
+  background:rgba(9,19,47,.96) !important;
+  border-color:rgba(129,170,255,.24) !important;
+  box-shadow:0 -12px 32px rgba(2,8,28,.28);
+}
+.mcq-exam-page .exam-question { color:#f3f7ff !important; }
+.mcq-exam-page .exam-question p, .cq-practice-page p,
+.routine-model-exam-page p { overflow-wrap:anywhere; }
+.cq-practice-page .bg-card { background:linear-gradient(145deg,rgba(38,63,134,.82),rgba(17,31,72,.95)) !important; border-color:rgba(129,170,255,.22) !important; }
+@media (max-width:640px) {
+  .mcq-exam-page { padding-bottom:calc(92px + env(safe-area-inset-bottom)); }
+  .mcq-exam-page .exam-header-row { align-items:flex-start; gap:10px; }
+  .mcq-exam-page .mcq-question-card { padding:14px; border-radius:17px; }
+  .cq-practice-page .group { padding:15px; border-radius:17px; }
+  .routine-model-exam-page .bg-card { padding:14px; }
+}
+
+/* Model-test event: distinguish exam info, uploaded question paper and CTA */
+.routine-event-page .bg-white, .routine-model-exam-page .bg-white {
+  background:#fff !important; color:#172033 !important;
+}
+.routine-event-page .bg-card, .routine-model-exam-page .bg-card {
+  background:linear-gradient(145deg,rgba(38,63,134,.8),rgba(17,31,72,.94)) !important;
+  color:#edf3ff !important; border-color:rgba(129,170,255,.22) !important;
+}
+.routine-event-page .text-foreground, .routine-model-exam-page .text-foreground { color:#f4f7ff !important; }
+.routine-event-page .text-muted-foreground, .routine-model-exam-page .text-muted-foreground { color:#aebfe2 !important; }
+.routine-event-page .border-border, .routine-model-exam-page .border-border { border-color:rgba(129,170,255,.2) !important; }
+.routine-event-page .bg-emerald-50, .routine-model-exam-page .bg-emerald-50 {
+  background:rgba(16,185,129,.12) !important; border-color:rgba(52,211,153,.24) !important;
+}
+.routine-event-page .text-emerald-800, .routine-model-exam-page .text-emerald-800 { color:#b8f6db !important; }
+.routine-event-page .bg-amber-50, .routine-model-exam-page .bg-amber-50 { background:rgba(245,158,11,.1) !important; border-color:rgba(245,158,11,.22) !important; }
+.routine-event-page .text-amber-800 { color:#ffdda0 !important; }
+
+/* CQ upload panel */
+.cq-upload-page .border-accent { border-color:rgba(64,196,224,.42) !important; }
+.cq-upload-page .bg-secondary { background:rgba(64,196,224,.1) !important; color:#eaf6ff !important; }
+.cq-upload-page .text-muted-foreground { color:#aebfe2 !important; }
+.cq-upload-page label { color:#eaf1ff !important; }
