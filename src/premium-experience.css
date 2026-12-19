@@ -880,8 +880,6 @@ body {
 }
 :where(main) .performance-progress { background: #e7eef3; }
 :where(main) .performance-progress > * { background: linear-gradient(90deg,#287b98,#15978b); }
-:where(main) .mobile-bottom-nav { display: none !important; }
-:where(main) .mobile-bottom-nav-spacer { display: none !important; }
 .dark :where(main) :is(.text-slate-500,.text-gray-500,.text-zinc-500) { color: #a8bbcc !important; }
 .dark :where(main) :is(.text-slate-600,.text-gray-600,.text-zinc-600) { color: #b6c8d7 !important; }
 .dark :where(main) :is(.text-slate-700,.text-gray-700,.text-zinc-700) { color: #d1dfeb !important; }
@@ -997,4 +995,38 @@ body {
 }
 @media(prefers-reduced-motion:reduce) {
   :where(.result-page,.performance-page) :is(.performance-stat-card,.performance-destination-card,.performance-analysis-row,.performance-history-list > *, .answer-review-item) { transition:none; }
+}
+
+
+/* Results-only card system: preserve all existing functionality and navigation. */
+:where(.result-page,.performance-page) :is(
+  .rounded-xl.border,.rounded-2xl.border,.rounded-3xl.border,
+  [class*="stat-card"],[class*="result-card"],[class*="analysis-card"],
+  [class*="subject-card"],[class*="history-card"],[class*="summary-card"],
+  [class*="chart-card"],[class*="breakdown-card"],[class*="metric-card"]
+):not(.performance-page-nav):not(button):not(a) {
+  border-color:rgba(177,202,224,.78) !important;
+  background:linear-gradient(145deg,rgba(255,255,255,.91),rgba(235,245,253,.83)) !important;
+  box-shadow:0 10px 26px rgba(31,67,104,.075),inset 0 1px 0 rgba(255,255,255,.94) !important;
+  -webkit-backdrop-filter:blur(14px) saturate(138%);
+  backdrop-filter:blur(14px) saturate(138%);
+}
+:where(.result-page,.performance-page) :is(
+  .rounded-xl.border,.rounded-2xl.border,.rounded-3xl.border,
+  [class*="stat-card"],[class*="result-card"],[class*="analysis-card"],
+  [class*="subject-card"],[class*="history-card"],[class*="summary-card"],
+  [class*="chart-card"],[class*="breakdown-card"],[class*="metric-card"]
+):not(.performance-page-nav):not(button):not(a) {
+  border-radius:1.15rem;
+}
+.dark :where(.result-page,.performance-page) :is(
+  .rounded-xl.border,.rounded-2xl.border,.rounded-3xl.border,
+  [class*="stat-card"],[class*="result-card"],[class*="analysis-card"],
+  [class*="subject-card"],[class*="history-card"],[class*="summary-card"],
+  [class*="chart-card"],[class*="breakdown-card"],[class*="metric-card"]
+):not(.performance-page-nav):not(button):not(a) {
+  border-color:rgba(105,143,177,.36) !important;
+  background:linear-gradient(145deg,rgba(24,49,76,.95),rgba(17,38,62,.93)) !important;
+  color:#e7f0fa;
+  box-shadow:0 12px 30px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.05) !important;
 }
