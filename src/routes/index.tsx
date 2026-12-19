@@ -69,8 +69,8 @@ function Home() {
           <div className="home-editorial-visual relative mx-auto w-full max-w-[560px] lg:ml-auto">
             <div className="home-editorial-photo-frame relative overflow-hidden rounded-[1.65rem]">
               <img
-                src="https://images.pexels.com/photos/20754865/pexels-photo-20754865.jpeg?auto=compress&cs=tinysrgb&w=1200"
-                alt={t("A Bangladeshi schoolboy concentrating on his writing in a classroom. Photo by Moktader Billah.", "শ্রেণিকক্ষে মনোযোগ দিয়ে লিখছে বাংলাদেশের এক স্কুলছাত্র। ছবি: মোকতাদির বিল্লাহ।")}
+                src="https://images.pexels.com/photos/10109027/pexels-photo-10109027.jpeg?auto=compress&cs=tinysrgb&w=1200"
+                alt={t("A smiling schoolboy in a white shirt, ready to learn.", "সাদা শার্ট পরা হাসিমুখে একজন স্কুলছাত্র।")}
                 className="home-editorial-photo h-full w-full object-cover"
                 width={1200}
                 height={800}
@@ -79,11 +79,6 @@ function Home() {
                 decoding="async"
               />
             </div>
-            <p className="mt-2 text-right text-xs font-medium text-muted-foreground">
-              {t("Photo by", "ছবি")}{" "}
-              <a href="https://www.pexels.com/@moktader-billah-3562307/" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-primary">Moktader Billah</a>
-              {" · Pexels"}
-            </p>
           </div>
         </div>
       </section>
