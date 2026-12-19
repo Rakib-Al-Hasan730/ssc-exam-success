@@ -3208,3 +3208,121 @@ input[type="file"]::file-selector-button {
 @media (prefers-reduced-motion:reduce) {
   .home-page :where(.home-button,.home-path-card,.home-subject-card,.home-card-link svg,.home-cta-button) { transition: none !important; }
 }
+
+
+/* Brand/header refinement: keep the original navy-teal logo crisp on a light glass surface. */
+.site-header {
+  background: linear-gradient(112deg, rgba(250,253,255,.96), rgba(239,247,252,.93) 58%, rgba(232,246,245,.94)) !important;
+  border-bottom: 1px solid rgba(126,157,181,.28) !important;
+  box-shadow: 0 8px 26px rgba(20,49,76,.075);
+  -webkit-backdrop-filter: blur(22px) saturate(155%);
+  backdrop-filter: blur(22px) saturate(155%);
+}
+.site-header-inner {
+  min-width: 0;
+  gap: clamp(.4rem, 1.2vw, 1rem);
+}
+.site-brand-link {
+  display: inline-flex;
+  flex: 0 1 auto;
+  min-width: 0;
+  align-items: center;
+  text-decoration: none;
+}
+.site-logo-glass {
+  display: inline-flex;
+  width: auto !important;
+  height: auto !important;
+  max-width: min(100%, 12.5rem);
+  align-items: center;
+  justify-content: center;
+  padding: 4px 9px;
+  overflow: visible;
+  border: 1px solid rgba(173,196,213,.58);
+  border-radius: 12px;
+  background: rgba(255,255,255,.96);
+  box-shadow: 0 3px 12px rgba(18,48,91,.08), inset 0 1px 0 rgba(255,255,255,.95);
+}
+.site-logo-image {
+  display: block;
+  width: clamp(118px, 17vw, 184px);
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+.site-primary-nav {
+  background: rgba(255,255,255,.72) !important;
+  border: 1px solid rgba(159,184,202,.48) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.92), 0 4px 14px rgba(23,55,83,.055);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  backdrop-filter: blur(16px) saturate(150%);
+}
+.site-primary-nav-link {
+  color: #425b73 !important;
+  font-weight: 700;
+}
+.site-primary-nav-link:hover {
+  color: #12305b !important;
+  background: rgba(225,239,248,.78);
+}
+.site-primary-nav-link.is-active {
+  color: #fff !important;
+  background: linear-gradient(135deg,#173d65,#087f83) !important;
+  box-shadow: 0 3px 10px rgba(15,65,91,.18), inset 0 1px 0 rgba(255,255,255,.18);
+}
+.site-header .site-language-toggle,
+.site-header .site-auth-button,
+.site-header .mobile-overflow-trigger,
+.site-header .site-mobile-account-trigger {
+  color: #173652 !important;
+  border: 1px solid rgba(151,178,198,.55) !important;
+  background: rgba(255,255,255,.82) !important;
+  box-shadow: 0 3px 10px rgba(20,49,76,.06);
+}
+.site-header .site-auth-register {
+  color: #fff !important;
+  border-color: rgba(8,111,116,.25) !important;
+  background: linear-gradient(135deg,#173d65,#087f83) !important;
+}
+.site-header .site-account-trigger {
+  color: #173652 !important;
+  border-color: rgba(151,178,198,.55) !important;
+  background: rgba(255,255,255,.82) !important;
+}
+.site-header .site-account-trigger :is(.site-avatar,.site-account-name) {
+  color: #173652 !important;
+}
+.site-header .site-account-trigger svg { color: #557087 !important; }
+@media (max-width: 767px) {
+  .site-header-inner { gap: .35rem; }
+  .site-header .site-logo-glass { padding: 3px 6px; border-radius: 10px; }
+  .site-header .site-logo-image { width: clamp(112px, 34vw, 138px); }
+  .site-header .site-header-actions { gap: .35rem !important; }
+  .site-header .site-language-toggle { min-width: 38px; padding-inline: .55rem !important; }
+  .site-header .site-auth-actions { gap: .3rem; }
+  .site-header .site-auth-button { min-height: 36px; padding-inline: .55rem; font-size: 11px; }
+}
+.dark .site-header {
+  background: linear-gradient(112deg,rgba(10,25,45,.96),rgba(13,43,65,.95) 58%,rgba(8,57,60,.94)) !important;
+  border-bottom-color: rgba(160,190,210,.2) !important;
+}
+.dark .site-logo-glass {
+  background: #f8fbff;
+  border-color: rgba(208,225,238,.8);
+}
+.dark .site-primary-nav {
+  background: rgba(10,27,48,.72) !important;
+  border-color: rgba(160,190,210,.25) !important;
+}
+.dark .site-primary-nav-link { color: #d5e5f1 !important; }
+.dark .site-primary-nav-link:hover { background: rgba(255,255,255,.1); color: #fff !important; }
+.dark .site-header .site-language-toggle,
+.dark .site-header .site-auth-button:not(.site-auth-register),
+.dark .site-header .mobile-overflow-trigger,
+.dark .site-header .site-account-trigger {
+  color: #e5f1f8 !important;
+  border-color: rgba(160,190,210,.28) !important;
+  background: rgba(255,255,255,.08) !important;
+}
+.dark .site-header .site-account-trigger :is(.site-avatar,.site-account-name),
+.dark .site-header .site-account-trigger svg { color: #e5f1f8 !important; }
