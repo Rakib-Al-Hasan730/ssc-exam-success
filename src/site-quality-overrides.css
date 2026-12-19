@@ -876,3 +876,19 @@
   background:linear-gradient(145deg,#14283E,#172F4B) !important;
   color:#EAF4FF !important;
 }
+
+.admin-page .admin-stat-icon {
+  background:linear-gradient(135deg,#EAF1FB,#E8F7F5) !important;
+  color:#17427D !important;
+  border:1px solid #D6E2EC !important;
+}
+.admin-page .admin-tab-active {
+  background:linear-gradient(110deg,#12305B,#1D4ED8) !important;
+  color:#FFFFFF !important;
+  border-color:#1D4ED8 !important;
+}
+.dark .admin-page .admin-stat-icon {
+  background:linear-gradient(135deg,#1A3555,#174A4B) !important;
+  color:#C8E9FF !important;
+  border-color:#365A76 !important;
+}
