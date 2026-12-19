@@ -55,7 +55,7 @@ function CqUpload() {
     }
   };
   if (done) return (
-    <div role="status" aria-live="polite" className="mx-auto max-w-md px-4 py-16 text-center">
+    <div role="status" aria-live="polite" className="cq-upload-page mx-auto max-w-md px-4 py-16 text-center">
       <CheckCircle2 className="mx-auto h-14 w-14 text-success" />
       <h1 className="mt-4 font-display text-2xl font-bold text-primary">{t("Answers submitted!", "উত্তর জমা হয়েছে!")}</h1>
       <p className="mt-2 text-sm text-muted-foreground">{t("Your teacher will check and publish marks soon.", "শিক্ষক শীঘ্রই মূল্যায়ন করে নম্বর প্রকাশ করবেন।")}</p>
@@ -63,7 +63,7 @@ function CqUpload() {
     </div>
   );
   return (
-    <div className="mx-auto max-w-2xl px-4 py-10">
+    <div className="cq-upload-page mx-auto max-w-2xl px-4 py-10">
       <div className={card} aria-busy={busy}>
         <h1 className="font-display text-2xl font-bold text-primary">{t("Upload CQ Answer Sheets", "সিকিউ উত্তরপত্র আপলোড")}</h1>
         <p id="cq-upload-file-help" className="mt-1 text-sm text-muted-foreground">{subjectName(s, lang)} · {t("JPG, PNG, WEBP or PDF · Max 10 files, 10 MB each", "JPG, PNG, WEBP বা PDF · সর্বোচ্চ ১০টি ফাইল, প্রতিটি ১০ MB")}</p>
