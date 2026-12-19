@@ -134,7 +134,7 @@ function LiveExams() {
   const activeCount = liveExams.filter(ex => now >= new Date(ex.starts_at).getTime() && now <= new Date(ex.ends_at).getTime()).length + routineActiveCount;
   return <>
     <PageTitle title={t("Live Examination Arena", "লাইভ পরীক্ষা")} sub={t("Join a scheduled exam when it opens. Your submitted results remain available in your dashboard.", "নির্ধারিত পরীক্ষা চালু হলে অংশ নাও। জমা দেওয়া ফলাফল Dashboard-এ পাবে।")} />
-    <main className="exam-hub mx-auto max-w-7xl space-y-7 px-4 py-7 sm:px-6 lg:px-8">
+    <main className="exam-hub rk-wrap space-y-7 py-7">
       <section className="exam-hub-overview grid grid-cols-2 gap-3 sm:gap-4">
         <div className="exam-hub-stat"><span className="exam-hub-stat-icon"><Radio /></span><strong>{liveExams.length + routineSchedules.length}</strong><span>{t("Published exams", "প্রকাশিত পরীক্ষা")}</span></div>
         <div className="exam-hub-stat"><span className="exam-hub-stat-icon"><CalendarClock /></span><strong>{activeCount}</strong><span>{t("Open now", "এখন চালু")}</span></div>

@@ -8,7 +8,7 @@ import { useLang } from "@/lib/i18n";
 import { subjects } from "@/lib/data";
 import { supabase } from "@/integrations/supabase/client";
 import { RequireAuth, useAuth } from "@/hooks/use-auth";
-import { PageTitle, btn, btnLight, card, meta } from "@/components/site-shell";
+import { PageTitle, meta } from "@/components/site-shell";
 
 export const Route = createFileRoute("/subjects")({
   validateSearch: (q: Record<string, unknown>) => ({ s: typeof q["s"] === "string" ? q["s"] : undefined }),
@@ -64,67 +64,58 @@ function Subjects() {
   return (
     <>
       <PageTitle title={t("Choose Your Subject", "বিষয় নির্বাচন করো")} sub={t("Learn chapter by chapter. Practice anytime or join a scheduled live exam.", "অধ্যায়ভিত্তিক প্রস্তুতি নাও। নিজের মতো Practice করো অথবা Live Exam-এ অংশ নাও।")} />
-      <div className="subjects-page-stage mx-auto max-w-7xl space-y-9 px-4 py-8 sm:px-6 lg:px-8">
-        <section className="subject-card-stage">
-          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-            <div><p className="eyebrow mb-2">{t("YOUR LEARNING PATH", "তোমার পড়াশোনার পথ")}</p><h2 className="font-display text-2xl font-extrabold tracking-tight text-primary">{t("Explore subjects", "বিষয়গুলো দেখো")}</h2><p className="mt-1 text-sm text-muted-foreground">{t("Choose a subject to unlock its chapters and exams.", "অধ্যায় ও পরীক্ষা দেখতে একটি বিষয় বেছে নাও।")}</p></div>
-            <span className="rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-muted-foreground">SSC 2027 · {subjects.length} subjects</span>
+      <div className="rk-wrap rk-page">
+        <section>
+          <div className="rk-section-head">
+            <div><span className="rk-eyebrow">{t("Your learning path", "তোমার পড়াশোনার পথ")}</span><h2 className="rk-h2">{t("Explore subjects", "বিষয়গুলো দেখো")}</h2><p className="rk-lead">{t("Choose a subject to unlock its chapters and exams.", "অধ্যায় ও পরীক্ষা দেখতে একটি বিষয় বেছে নাও।")}</p></div>
+            <span className="rk-pill">SSC 2027 · {subjects.length} {t("subjects", "টি বিষয়")}</span>
           </div>
-          <div className="subject-grid grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4">
+          <div className="rk-subjects">
             {subjects.map((s, index) => {
               const active = sel === s.id;
               const SubjectIcon = subjectIcons[s.id] ?? BookOpen;
               return (
-                <Link key={s.id} to="/subjects/chapters" search={{ s: s.id }}
-                  className={`subject-choice-card subject-tone-${index % 8} ${active ? "subject-choice-active" : ""} group relative flex min-h-[142px] flex-col overflow-hidden rounded-2xl border p-4 text-left transition-all duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2`}>
-                  {!active && <span className="subject-choice-number">{String(index + 1).padStart(2, "0")}</span>}
-                  {active && <span className="subject-choice-check" aria-hidden="true"><CheckCircle2 className="h-4 w-4" /></span>}
-                  <span className="subject-choice-icon"><SubjectIcon className="h-[26px] w-[26px]" strokeWidth={1.9} /></span>
-                  <span className="subject-choice-title mt-4 flex items-center gap-2 text-xl font-bold leading-snug">{active && <span className="subject-choice-number-inline">{String(index + 1).padStart(2, "0")}</span>}{lang === "bn" ? s.bn : s.en}</span>
-                  <span className="subject-choice-description mt-2">{t("Explore lessons and build confidence in this subject.", "এই বিষয়ের পাঠ অন্বেষণ করো এবং আত্মবিশ্বাস বাড়াও।")}</span>
-                  <span className="subject-choice-chips mt-4 flex flex-wrap gap-2"><span>{t("Chapters", "অধ্যায়")}</span><span>{t("MCQ practice", "MCQ অনুশীলন")}</span></span>
-                  <span className="subject-choice-meta mt-auto flex items-center gap-1 pt-5 text-sm font-semibold">{active ? <><CheckCircle2 className="h-4 w-4"/> {t("Selected", "নির্বাচিত")}</> : <>{t("Explore", "দেখো")} <ArrowUpRight className="h-4 w-4"/></>}</span>
+                <Link key={s.id} to="/subjects/chapters" search={{ s: s.id }} aria-current={active ? "true" : undefined} className={`rk-subject ${active ? "is-active" : ""}`}>
+                  <span className="rk-subject-top"><span className="rk-subject-icon"><SubjectIcon strokeWidth={1.9} /></span>{active ? <CheckCircle2 className="rk-subject-check" aria-hidden="true" /> : <span className="rk-subject-num">{String(index + 1).padStart(2, "0")}</span>}</span>
+                  <h3>{lang === "bn" ? s.bn : s.en}</h3>
+                  <span className="rk-subject-meta"><span>{active ? t("Selected", "নির্বাচিত") : t("Chapters · MCQ", "অধ্যায় · MCQ")}</span><ArrowUpRight /></span>
                 </Link>
               );
             })}
           </div>
         </section>
 
-        <section className="relative overflow-hidden rounded-[28px] bg-hero p-6 text-primary-foreground shadow-card sm:p-8 lg:p-9">
-          <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full border border-white/10" />
-          <div className="pointer-events-none absolute -right-5 -top-12 h-52 w-52 rounded-full border border-white/10" />
-          <div className="relative grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
-            <div>
-              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white/90"><Sparkles className="h-3.5 w-3.5"/> Smart Learning Space</div>
-              <div className="flex items-center gap-3"><span className="grid h-14 w-14 place-items-center rounded-2xl border border-white/15 bg-white/10"><SelectedSubjectIcon className="h-7 w-7" /></span><div><p className="text-xs font-semibold uppercase tracking-[.16em] text-white/60">Currently exploring</p><h2 className="mt-1 font-display text-2xl font-extrabold sm:text-3xl">{lang === "bn" ? selected?.bn : selected?.en}</h2></div></div>
-              <p className="mt-4 max-w-xl text-sm leading-6 text-white/75">{t("Build confidence one chapter at a time. Practice the full question bank or prepare for a live challenge.", "একটি একটি অধ্যায় শেষ করে আত্মবিশ্বাস বাড়াও। সব MCQ অনুশীলন করো অথবা Live Exam-এর প্রস্তুতি নাও।")}</p>
-              
-            </div>
-            <div className="grid grid-cols-3 gap-2 sm:gap-3 lg:w-[330px]">
-              <div className="rounded-2xl border border-white/10 bg-white/10 p-3 text-center backdrop-blur-sm sm:p-4"><Layers3 className="mx-auto h-4 w-4 text-sky-200"/><div className="mt-2 text-2xl font-extrabold tabular-nums">{data?.chapters.length ?? "—"}</div><div className="mt-1 text-[11px] font-medium text-white/65">Chapters</div></div>
-              <div className="rounded-2xl border border-white/10 bg-white/10 p-3 text-center backdrop-blur-sm sm:p-4"><Target className="mx-auto h-4 w-4 text-teal-200"/><div className="mt-2 text-2xl font-extrabold tabular-nums">{data ? Object.values(data.questionCounts).reduce((sum, count) => sum + count, 0) : "—"}</div><div className="mt-1 text-[11px] font-medium text-white/65">{t("MCQ Bank", "MCQ ভান্ডার")}</div></div>
-              <div className="rounded-2xl border border-white/10 bg-white/10 p-3 text-center backdrop-blur-sm sm:p-4"><Radio className="mx-auto h-4 w-4 text-amber-200"/><div className="mt-2 text-2xl font-extrabold tabular-nums">{liveExams.length}</div><div className="mt-1 text-[11px] font-medium text-white/65">{t("Live Exams", "লাইভ পরীক্ষা")}</div></div>
-            </div>
+        <section className="rk-explore">
+          <div className="rk-explore-main">
+            <span className="rk-explore-badge"><Sparkles />{t("Smart learning space", "স্মার্ট লার্নিং স্পেস")}</span>
+            <div className="rk-explore-title"><span className="rk-explore-icon"><SelectedSubjectIcon /></span><div><small>{t("Currently exploring", "এখন দেখছ")}</small><h2>{lang === "bn" ? selected?.bn : selected?.en}</h2></div></div>
+            <p>{t("Build confidence one chapter at a time. Practice the full question bank or prepare for a live challenge.", "একটি একটি অধ্যায় শেষ করে আত্মবিশ্বাস বাড়াও। সব MCQ অনুশীলন করো অথবা Live Exam-এর প্রস্তুতি নাও।")}</p>
+          </div>
+          <div className="rk-explore-stats">
+            <div><Layers3 /><strong>{data?.chapters.length ?? "—"}</strong><span>{t("Chapters", "অধ্যায়")}</span></div>
+            <div><Target /><strong>{data ? Object.values(data.questionCounts).reduce((sum, count) => sum + count, 0) : "—"}</strong><span>{t("MCQ Bank", "MCQ ভান্ডার")}</span></div>
+            <div><Radio /><strong>{liveExams.length}</strong><span>{t("Live Exams", "লাইভ পরীক্ষা")}</span></div>
           </div>
         </section>
 
         <section aria-busy={isLoading}>
-          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-            <div><p className="eyebrow mb-2">TEST YOUR READINESS</p><h2 className="font-display text-2xl font-extrabold tracking-tight text-primary">{t("Scheduled live exams", "নির্ধারিত লাইভ পরীক্ষা")}</h2><p className="mt-1 text-sm text-muted-foreground">নির্ধারিত সময়ে সবার সঙ্গে পরীক্ষা দাও।</p></div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-600"><span className="h-2 w-2 animate-pulse rounded-full bg-rose-500"/><Radio className="h-3.5 w-3.5"/> LIVE ARENA</span>
+          <div className="rk-section-head">
+            <div><span className="rk-eyebrow">{t("Test your readiness", "নিজেকে যাচাই করো")}</span><h2 className="rk-h2">{t("Scheduled live exams", "নির্ধারিত লাইভ পরীক্ষা")}</h2><p className="rk-lead">{t("Take the exam together with everyone at the scheduled time.", "নির্ধারিত সময়ে সবার সঙ্গে পরীক্ষা দাও।")}</p></div>
+            <span className="rk-live-tag"><span className="rk-dot" /><Radio />{t("LIVE ARENA", "লাইভ অ্যারেনা")}</span>
           </div>
-          {isLoading ? <div role="status" aria-live="polite" className={card + " py-8 text-center text-sm text-muted-foreground"}>{t("Loading scheduled exams…", "নির্ধারিত পরীক্ষা লোড হচ্ছে…")}</div> : error ? <div role="alert" className={card + " py-4 text-sm text-destructive"}>{error.message}</div> : liveExams.length ? <div className="grid gap-4 md:grid-cols-2">{liveExams.map(ex => {
+          {isLoading ? <div role="status" aria-live="polite" className="rk-empty">{t("Loading scheduled exams…", "নির্ধারিত পরীক্ষা লোড হচ্ছে…")}</div> : error ? <div role="alert" className="rk-empty is-error">{error.message}</div> : liveExams.length ? <div className="rk-live-grid">{liveExams.map(ex => {
             const start = new Date(ex.starts_at).getTime(), end = new Date(ex.ends_at).getTime();
             const active = now >= start && now <= end;
             const attempt = data?.attempts.find(a => a.exam_id === ex.id);
-            return <article key={ex.id} className="flex flex-col justify-between gap-5 rounded-2xl border border-border bg-card p-5 shadow-sm transition-all hover:border-primary/25 hover:shadow-card sm:p-6">
-              <div><div className="flex flex-wrap items-center justify-between gap-2"><span className={`rounded-full px-3 py-1 text-[10px] font-extrabold tracking-wide ${attempt?.submitted_at ? "bg-emerald-50 text-emerald-700" : active ? "bg-rose-50 text-rose-700" : "bg-blue-50 text-blue-700"}`}>{attempt?.submitted_at ? "COMPLETED" : active ? "LIVE NOW" : "UPCOMING"}</span><span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground"><Clock3 className="h-3.5 w-3.5"/>{ex.duration_minutes} min</span></div>
-                <h3 className="mt-4 font-display text-lg font-bold text-primary">{ex.title}</h3>
-                <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground"><span className="inline-flex items-center gap-1.5"><CalendarClock className="h-3.5 w-3.5"/>{new Date(ex.starts_at).toLocaleString(lang === "bn" ? "bn-BD" : "en-US")}</span><span>Negative marking: {ex.negative_mark}</span></div>
+            return <article key={ex.id} className="rk-live-card">
+              <div>
+                <div className="rk-live-top"><span className={`rk-badge ${attempt?.submitted_at ? "is-done" : active ? "is-live" : "is-soon"}`}>{attempt?.submitted_at ? "COMPLETED" : active ? "LIVE NOW" : "UPCOMING"}</span><span className="rk-live-meta"><Clock3 />{ex.duration_minutes} min</span></div>
+                <h3>{ex.title}</h3>
+                <div className="rk-live-meta-row"><span><CalendarClock />{new Date(ex.starts_at).toLocaleString(lang === "bn" ? "bn-BD" : "en-US")}</span><span>Negative marking: {ex.negative_mark}</span></div>
               </div>
-              {attempt?.submitted_at ? <Link to="/result" search={{ id: attempt.id, live: true, timed: false }} className={btnLight + " w-full"}>View result · {Number(attempt.score)} marks <ChevronRight className="h-4 w-4"/></Link> : active ? <Link to="/exam/mcq" search={{ s: sel, chapter: undefined, set: undefined, exam: ex.id, mode: "practice", routine: undefined, religionTrack: undefined }} className={btn + " w-full"}><Radio className="h-4 w-4"/>{attempt ? "Resume exam" : "Join live exam"} <ChevronRight className="h-4 w-4"/></Link> : <div className="rounded-xl bg-muted/70 px-4 py-3 text-center text-xs font-medium text-muted-foreground">{attempt ? "তোমার পরীক্ষা শুরু হয়েছে; Resume করে চালিয়ে যাও" : "পরীক্ষা শুরু হলে Join করতে পারবে"}</div>}
+              {attempt?.submitted_at ? <Link to="/result" search={{ id: attempt.id, live: true, timed: false }} className="rk-btn rk-btn-outline rk-btn-block">View result · {Number(attempt.score)} marks <ChevronRight /></Link> : active ? <Link to="/exam/mcq" search={{ s: sel, chapter: undefined, set: undefined, exam: ex.id, mode: "practice", routine: undefined, religionTrack: undefined }} className="rk-btn rk-btn-primary rk-btn-block"><Radio />{attempt ? "Resume exam" : "Join live exam"} <ChevronRight /></Link> : <div className="rk-note">{attempt ? "তোমার পরীক্ষা শুরু হয়েছে; Resume করে চালিয়ে যাও" : "পরীক্ষা শুরু হলে Join করতে পারবে"}</div>}
             </article>;
-          })}</div> : <div role="status" className={card + " py-10 text-center"}><span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-secondary text-primary"><CalendarClock className="h-6 w-6"/></span><p className="mt-3 font-semibold text-primary">এই Subject-এর জন্য বর্তমানে কোনো Scheduled Live Exam নেই।</p><p className="mt-1 text-xs text-muted-foreground">নতুন পরীক্ষা প্রকাশিত হলে এখানে দেখা যাবে।</p></div>}
+          })}</div> : <div role="status" className="rk-empty"><span className="rk-empty-icon"><CalendarClock /></span><strong>এই Subject-এর জন্য বর্তমানে কোনো Scheduled Live Exam নেই।</strong><small>নতুন পরীক্ষা প্রকাশিত হলে এখানে দেখা যাবে।</small></div>}
         </section>
       </div>
 

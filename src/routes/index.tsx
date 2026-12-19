@@ -1,6 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { ArrowRight, ArrowUpRight, BookOpen, BookText, Languages, Calculator, Atom, FlaskConical, Dna, Monitor, Ruler, ShieldCheck, Target, Trophy, Zap, Clock3, BarChart3, FileText } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import {
+  ArrowRight, ArrowUpRight, Atom, Banknote, BarChart3, BookOpen, BookText, Briefcase, Calculator, Clock3, Dna, FileText, FlaskConical,
+  GraduationCap, Globe, Landmark, Languages, Map as MapIcon, Monitor, PenLine, Receipt, Ruler, Scale, Sprout, Target, TrendingUp, ChefHat,
+} from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { subjects } from "@/lib/data";
 import { meta } from "@/components/site-shell";
@@ -11,167 +14,157 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-const subjectIcons: Record<string, typeof BookOpen> = { bangla: BookText, english: Languages, math: Calculator, physics: Atom, chemistry: FlaskConical, biology: Dna, ict: Monitor, hmath: Ruler };
+const subjectIcons: Record<string, typeof BookOpen> = {
+  bangla: BookText, "bangla-grammar": PenLine, english: Languages, math: Calculator, physics: Atom, chemistry: FlaskConical,
+  biology: Dna, ict: Monitor, hmath: Ruler, bgs: Globe, history: Landmark, geography: MapIcon, civics: Scale,
+  economics: TrendingUp, accounting: Receipt, business: Briefcase, finance: Banknote, agriculture: Sprout, "home-science": ChefHat,
+};
 
-
-function HomeStatCount({ value }: { value: number }) {
-  const [count, setCount] = useState(0);
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setCount(value); return; }
-    let frame = 0;
-    const steps = 24;
-    const timer = window.setInterval(() => {
-      frame += 1;
-      setCount(Math.round(value * Math.min(frame / steps, 1)));
-      if (frame >= steps) window.clearInterval(timer);
-    }, 28);
-    return () => window.clearInterval(timer);
-  }, [value]);
-  return <span className="tabular-nums">{count.toLocaleString()}</span>;
-}
+// Original homepage photo (hotlinked in earlier commits, credit: Moktader Billah on Pexels).
+const HERO_PHOTO = "https://images.pexels.com/photos/10109027/pexels-photo-10109027.jpeg?auto=compress&cs=tinysrgb&w=1200";
 
 function Home() {
   const { t, lang } = useLang();
   const { user } = useAuth();
-  const features = [
-    { icon: BookOpen, number: "01", title: t("Chapter-wise practice", "অধ্যায়ভিত্তিক অনুশীলন"), desc: t("Build confidence one chapter at a time with focused MCQ practice.", "নির্দিষ্ট অধ্যায়ের MCQ অনুশীলনের মাধ্যমে ধাপে ধাপে আত্মবিশ্বাস বাড়াও।"), tone: "blue" },
-    { icon: Target, number: "02", title: t("Real exam experience", "বাস্তব পরীক্ষার অভিজ্ঞতা"), desc: t("Timed tests, simple Previous/Next navigation and a focused exam environment.", "সময়-নিয়ন্ত্রিত পরীক্ষা, সহজে আগের ও পরের প্রশ্নে যাওয়ার ব্যবস্থা এবং বাস্তব পরীক্ষার পরিবেশ।"), tone: "cyan" },
-    { icon: Trophy, number: "03", title: t("Track your progress", "নিজের অগ্রগতি দেখো"), desc: t("Review your results and discover where to improve next.", "ফলাফল বিশ্লেষণ করে কোথায় উন্নতি করতে হবে তা বুঝে নাও।"), tone: "amber" },
-  ];
+  const [photoOk, setPhotoOk] = useState(true);
+  const photoRef = useRef<HTMLImageElement>(null);
+  // The photo can fail before React hydrates, so onError alone may never fire: re-check after mount.
+  useEffect(() => {
+    const img = photoRef.current;
+    if (img && img.complete && img.naturalWidth === 0) setPhotoOk(false);
+  }, []);
+
+  const paths = [
+    { icon: BookOpen, title: t("Subject-wise Practice", "বিষয়ভিত্তিক অনুশীলন"), desc: t("Explore your SSC subjects and build a strong foundation.", "এসএসসির বিষয়গুলো বেছে নিয়ে প্রস্তুতির ভিত্তি মজবুত করো।"), note: t("Explore all subjects", "সব বিষয় দেখো"), href: "subjects" },
+    { icon: Target, title: t("Chapter-wise MCQ", "অধ্যায়ভিত্তিক MCQ"), desc: t("Focus on one chapter, practice questions and improve step by step.", "একটি অধ্যায় ধরে MCQ অনুশীলন করো, ধাপে ধাপে উন্নতি করো।"), note: t("Start practicing", "অনুশীলন শুরু করো"), href: "subjects" },
+    { icon: Clock3, title: t("Live Examination", "লাইভ পরীক্ষা"), desc: t("Challenge yourself with timed exams and a real exam environment.", "সময় ধরে পরীক্ষা দিয়ে বাস্তব পরীক্ষার অভিজ্ঞতা নাও।"), note: t("Find an exam", "পরীক্ষা খুঁজে নাও"), href: "live" },
+    { icon: FileText, title: t("Creative Questions", "সৃজনশীল প্রশ্ন"), desc: t("Practice CQ questions and prepare structured written answers.", "সৃজনশীল প্রশ্ন অনুশীলন করে লিখিত উত্তরের প্রস্তুতি নাও।"), note: t("Explore CQ practice", "CQ অনুশীলন করো"), href: "cq" },
+  ] as const;
+
+  const pathLink = (href: (typeof paths)[number]["href"], className: string, children: React.ReactNode, key: string) => {
+    if (href === "live") return <Link key={key} to="/live-exams" className={className}>{children}</Link>;
+    if (href === "cq") return <Link key={key} to="/exam/cq" search={{ s: "physics" }} className={className}>{children}</Link>;
+    return <Link key={key} to="/subjects" search={{ s: undefined }} className={className}>{children}</Link>;
+  };
+
   return (
-    <div className="overflow-hidden">
-      <section className="home-hero home-editorial-hero relative isolate overflow-hidden" lang={lang}>
-        <div className="page-container home-editorial-grid relative mx-auto max-w-6xl py-14 sm:py-20">
-          <div className="home-hero-copy home-editorial-copy relative z-10">
-            <p className="home-editorial-kicker">{t("RAKIB’S EDUCATION  ·  SSC PREPARATION", "RAKIB’S EDUCATION  ·  এসএসসি প্রস্তুতি")}</p>
-            <h1 className="home-hero-title mt-5 max-w-xl font-display font-extrabold tracking-[-.045em]">
-              {t("A better way to prepare for SSC.", "এসএসসি প্রস্তুতি হোক আরও গোছানো।")}
-            </h1>
-            <p className="home-editorial-description mt-5 max-w-lg">
-              {t("Practice chapter by chapter, take timed exams and understand your progress — all in one place.", "অধ্যায়ভিত্তিক অনুশীলন করো, সময় ধরে পরীক্ষা দাও এবং নিজের অগ্রগতি বুঝে নাও—সব এক জায়গায়।")}
-            </p>
-            <div className="home-hero-actions home-editorial-actions mt-7 flex flex-wrap items-center gap-3">
-              <Link to="/subjects" search={{ s: undefined }} className="home-hero-cta home-editorial-primary group inline-flex min-h-12 items-center gap-2.5 rounded-xl px-5 py-3 text-sm font-extrabold transition">
-                {t(user ? "Continue practicing" : "Start practicing", user ? "অনুশীলন চালিয়ে যাও" : "অনুশীলন শুরু করো")}
-                <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
-              </Link>
-              <Link to={user ? "/dashboard" : "/register"} className="home-editorial-secondary inline-flex min-h-12 items-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition">
-                {user ? t("Go to dashboard", "ড্যাশবোর্ডে যাও") : t("Create free account", "ফ্রি অ্যাকাউন্ট খোলো")}
-                <ArrowUpRight className="h-4 w-4" />
-              </Link>
+    <div className="rk-home" lang={lang}>
+      {/* Hero */}
+      <section className="rk-hero">
+        <div className="rk-wrap rk-hero-grid">
+          <div>
+            <span className="rk-kicker">{t("SSC PREPARATION", "এসএসসি প্রস্তুতি")}</span>
+            <h1>{lang === "bn" ? <>এসএসসি প্রস্তুতি হোক <em>আরও গোছানো।</em></> : <>A better way to <em>prepare for SSC.</em></>}</h1>
+            <p className="rk-lead">{t("Practice chapter by chapter, take timed exams and understand your progress — all in one place.", "অধ্যায়ভিত্তিক অনুশীলন করো, সময় ধরে পরীক্ষা দাও এবং নিজের অগ্রগতি বুঝে নাও—সব এক জায়গায়।")}</p>
+            <div className="rk-hero-cta">
+              <Link to="/subjects" search={{ s: undefined }} className="rk-btn rk-btn-primary">{t(user ? "Continue practicing" : "Start practicing", user ? "অনুশীলন চালিয়ে যাও" : "অনুশীলন শুরু করো")}<ArrowRight /></Link>
+              {user
+                ? <Link to="/dashboard" className="rk-btn rk-btn-outline">{t("Go to dashboard", "ড্যাশবোর্ডে যাও")}<ArrowUpRight /></Link>
+                : <Link to="/register" className="rk-btn rk-btn-outline">{t("Create free account", "ফ্রি অ্যাকাউন্ট খোলো")}<ArrowUpRight /></Link>}
             </div>
-            <div className="home-editorial-proof mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold">
-              <span><BookOpen className="h-4 w-4" />{t("Chapter-wise practice", "অধ্যায়ভিত্তিক অনুশীলন")}</span>
-              <span><Clock3 className="h-4 w-4" />{t("Timed exams", "সময়-নিয়ন্ত্রিত পরীক্ষা")}</span>
-              <span><BarChart3 className="h-4 w-4" />{t("Progress reports", "অগ্রগতির রিপোর্ট")}</span>
+            <ul className="rk-proof">
+              <li><BookOpen />{t("Chapter-wise practice", "অধ্যায়ভিত্তিক অনুশীলন")}</li>
+              <li><Clock3 />{t("Timed exams", "সময়-নিয়ন্ত্রিত পরীক্ষা")}</li>
+              <li><BarChart3 />{t("Progress reports", "অগ্রগতির রিপোর্ট")}</li>
+            </ul>
+          </div>
+          <div>
+            <div className="rk-hero-visual">
+              <GraduationCap className="rk-hero-icon" aria-hidden="true" />
+              {photoOk && <img ref={photoRef} src={HERO_PHOTO} alt={t("A smiling student in school uniform", "স্কুল ইউনিফর্ম পরা হাসিমুখ শিক্ষার্থী")} loading="eager" fetchPriority="high" onError={() => setPhotoOk(false)} />}
+              <span className="rk-chip is-b"><Clock3 />{t("Timed exams", "সময়-নিয়ন্ত্রিত পরীক্ষা")}</span>
+              <span className="rk-chip is-a"><BookOpen />{subjects.length} {t("subjects", "টি বিষয়")}</span>
             </div>
+            {photoOk && <p className="rk-credit">{t("Photo: ", "ছবি: ")}<a href="https://www.pexels.com/@moktader-billah-3562307/" target="_blank" rel="noreferrer">Moktader Billah</a> / Pexels</p>}
           </div>
-          <div className="home-editorial-visual relative mx-auto w-full max-w-[560px] lg:ml-auto">
-            <div className="home-editorial-photo-frame relative overflow-hidden rounded-[1.65rem]">
-              <img
-                src="https://images.pexels.com/photos/20754865/pexels-photo-20754865.jpeg?auto=compress&cs=tinysrgb&w=1200"
-                alt={t("A Bangladeshi schoolboy concentrating on his writing in a classroom. Photo by Moktader Billah.", "শ্রেণিকক্ষে মনোযোগ দিয়ে লিখছে বাংলাদেশের এক স্কুলছাত্র। ছবি: মোকতাদির বিল্লাহ।")}
-                className="home-editorial-photo h-full w-full object-cover"
-                width={1200}
-                height={800}
-                loading="eager"
-                fetchPriority="high"
-                decoding="async"
-              />
+        </div>
+      </section>
+
+      {/* Stats */}
+      <div className="rk-wrap">
+        <div className="rk-stats" role="list" aria-label={t("Learning benefits", "শেখার সুবিধা")}>
+          <div className="rk-stat" role="listitem"><strong>{subjects.length}</strong><span>{t("Subjects", "বিষয়")}</span></div>
+          <div className="rk-stat" role="listitem"><strong>MCQ + CQ</strong><span>{t("Practice types", "অনুশীলনের ধরন")}</span></div>
+          <div className="rk-stat" role="listitem"><strong>{t("Instant", "তাৎক্ষণিক")}</strong><span>{t("Exam feedback", "পরীক্ষার ফলাফল")}</span></div>
+        </div>
+      </div>
+
+      {/* Learning paths */}
+      <section className="rk-section">
+        <div className="rk-wrap">
+          <div className="rk-section-head is-center">
+            <span className="rk-eyebrow">{t("Find your best way to learn", "তোমার শেখার পথ বেছে নাও")}</span>
+            <h2 className="rk-h2">{t("Choose Your Learning Path", "তোমার পছন্দের শেখার পথ বেছে নাও")}</h2>
+            <p className="rk-lead">{t("Whether you want to practice, take an exam or track your progress — start your journey here.", "অনুশীলন, পরীক্ষা কিংবা নিজের অগ্রগতি দেখা—তোমার প্রস্তুতি শুরু হোক এখান থেকে।")}</p>
+          </div>
+          <div className="rk-paths">
+            {paths.map(({ icon: Icon, title, desc, note, href }, i) => pathLink(href, "rk-path", <>
+              <span className="rk-path-top"><span className="rk-path-icon"><Icon /></span><span className="rk-path-num">{String(i + 1).padStart(2, "0")}</span></span>
+              <h3>{title}</h3>
+              <p>{desc}</p>
+              <span className="rk-path-link">{note}<ArrowRight /></span>
+            </>, title))}
+          </div>
+        </div>
+      </section>
+
+      {/* Subjects */}
+      <section className="rk-section rk-subjects-band">
+        <div className="rk-wrap">
+          <div className="rk-section-head">
+            <div>
+              <span className="rk-eyebrow">{t("Explore your subjects", "বিষয় বেছে নাও")}</span>
+              <h2 className="rk-h2">{t("Choose where to begin", "শুরু করো তোমার পছন্দের বিষয় দিয়ে")}</h2>
+              <p className="rk-lead">{t("Your next study session is just one click away.", "তোমার পরবর্তী পড়া শুরু করতে আর মাত্র এক ক্লিক।")}</p>
             </div>
-            <p className="mt-2 text-right text-xs font-medium text-muted-foreground">
-              {t("Photo by", "ছবি")}{" "}
-              <a href="https://www.pexels.com/@moktader-billah-3562307/" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-primary">Moktader Billah</a>
-              {" · Pexels"}
-            </p>
+            <Link to="/subjects" search={{ s: undefined }} className="rk-btn rk-btn-outline rk-btn-sm">{t("View all subjects", "সব বিষয় দেখো")}<ArrowRight /></Link>
+          </div>
+          <div className="rk-subjects">
+            {subjects.map((s, index) => {
+              const Icon = subjectIcons[s.id] ?? BookOpen;
+              return (
+                <Link key={s.id} to="/subjects" search={{ s: s.id }} className="rk-subject">
+                  <span className="rk-subject-top"><span className="rk-subject-icon"><Icon strokeWidth={1.9} /></span><span className="rk-subject-num">{String(index + 1).padStart(2, "0")}</span></span>
+                  <h3>{lang === "bn" ? s.bn : s.en}</h3>
+                  <span className="rk-subject-meta"><span>{t("Chapters · MCQ", "অধ্যায় · MCQ")}</span><ArrowRight /></span>
+                </Link>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      <section className="home-benefit-strip page-container" aria-label={t("Learning benefits", "শেখার সুবিধা")}>
-        <div className="home-benefit-item"><span className="home-benefit-icon home-benefit-icon-green"><ShieldCheck className="h-4 w-4" /></span><span>{t("Student-focused learning", "শিক্ষার্থীদের জন্য তৈরি")}</span></div>
-        <div className="home-benefit-item"><span className="home-benefit-icon home-benefit-icon-amber"><Zap className="h-4 w-4" /></span><span>{t("Instant exam feedback", "সাথে সাথে ফলাফল")}</span></div>
-        <div className="home-benefit-item home-benefit-count"><span className="home-benefit-icon home-benefit-icon-blue"><BookOpen className="h-4 w-4" /></span><span><strong><HomeStatCount value={subjects.length} /></strong> {t("subjects to explore", "টি বিষয় অনুশীলনের জন্য")}</span></div>
-      </section>
-
-
-      <section className="learning-path-stage page-container py-16 sm:py-20">
-        <div className="mx-auto max-w-2xl text-center">
-          <p className="eyebrow">{t("FIND YOUR BEST WAY TO LEARN", "তোমার শেখার পথ বেছে নাও")}</p>
-          <h2 className="mt-3 font-display text-2xl font-extrabold tracking-[-.04em] text-foreground sm:text-3xl">{t("Choose Your Learning Path", "তোমার পছন্দের শেখার পথ বেছে নাও")}</h2>
-          <p className="mt-3 text-sm leading-7 text-muted-foreground">{t("Whether you want to practice, take an exam or track your progress — start your journey here.", "অনুশীলন, পরীক্ষা কিংবা নিজের অগ্রগতি দেখা—তোমার প্রস্তুতি শুরু হোক এখান থেকে।")}</p>
-        </div>
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-          {[
-            { icon: BookOpen, number: "01", title: t("Subject-wise Practice", "বিষয়ভিত্তিক অনুশীলন"), desc: t("Explore your SSC subjects and build a strong foundation.", "এসএসসির বিষয়গুলো বেছে নিয়ে প্রস্তুতির ভিত্তি মজবুত করো।"), note: t("Explore all subjects", "সব বিষয় দেখো"), to: "/subjects" as const, search: { s: undefined }, theme: "blue" },
-            { icon: Target, number: "02", title: t("Chapter-wise MCQ", "অধ্যায়ভিত্তিক MCQ"), desc: t("Focus on one chapter, practice questions and improve step by step.", "একটি অধ্যায় ধরে MCQ অনুশীলন করো, ধাপে ধাপে উন্নতি করো।"), note: t("Start practicing", "অনুশীলন শুরু করো"), to: "/subjects" as const, search: { s: undefined }, theme: "violet" },
-            { icon: Clock3, number: "03", title: t("Live Examination", "লাইভ পরীক্ষা"), desc: t("Challenge yourself with timed exams and a real exam environment.", "সময় ধরে পরীক্ষা দিয়ে বাস্তব পরীক্ষার অভিজ্ঞতা নাও।"), note: t("Find an exam", "পরীক্ষা খুঁজে নাও"), to: "/live-exams" as const, search: {}, theme: "teal" },
-            { icon: FileText, number: "04", title: t("Creative Questions", "সৃজনশীল প্রশ্ন"), desc: t("Practice CQ questions and prepare structured written answers.", "সৃজনশীল প্রশ্ন অনুশীলন করে লিখিত উত্তরের প্রস্তুতি নাও।"), note: t("Explore CQ practice", "CQ অনুশীলন করো"), to: "/exam/cq" as const, search: { s: "physics" }, theme: "amber" },
-          ].map(({ icon: Icon, number, title, desc, note, to, search, theme }) => (
-            <Link key={number} to={to} search={search} className={`learning-path-card learning-path-${theme} group relative flex min-h-[260px] flex-col overflow-hidden rounded-[1.6rem] border p-6 sm:p-7`}>
-              <span className="relative flex items-center justify-between">
-                <span className="learning-path-icon grid h-14 w-14 place-items-center rounded-2xl shadow-sm transition duration-500"><Icon className="h-6 w-6" /></span>
-                <span className="font-display text-3xl font-extrabold tracking-tight opacity-20">{number}</span>
-              </span>
-              <span className="relative mt-7 block font-display text-lg font-extrabold tracking-tight">{title}</span>
-              <span className="relative mt-2 block text-[13px] leading-6 opacity-70">{desc}</span>
-              <span className="relative mt-auto flex items-center justify-between pt-6 text-xs font-extrabold">
-                <span>{note}</span>
-                <span className="learning-path-arrow grid h-9 w-9 place-items-center rounded-full transition duration-500"><ArrowUpRight className="h-4 w-4" /></span>
-              </span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className="subject-card-stage section-tint border-y border-border/60">
-        <div className="page-container py-16 sm:py-20">
-          <div className="flex flex-wrap items-end justify-between gap-5">
-            <div><p className="eyebrow">{t("EXPLORE YOUR SUBJECTS", "বিষয় বেছে নাও")}</p><h2 className="mt-3 font-display text-2xl font-extrabold tracking-[-.035em] text-foreground sm:text-3xl">{t("Choose where to begin", "শুরু করো তোমার পছন্দের বিষয় দিয়ে")}</h2><p className="mt-2 text-sm text-muted-foreground">{t("Your next study session is just one click away.", "তোমার পরবর্তী পড়া শুরু করতে আর মাত্র এক ক্লিক।")}</p></div>
-            <Link to="/subjects" search={{ s: undefined }} className="group inline-flex items-center gap-2 rounded-xl border border-border/70 bg-card px-4 py-2.5 text-xs font-extrabold text-foreground shadow-sm transition hover:border-primary/25 hover:text-primary">{t("View all subjects", "সব বিষয় দেখো")}<ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-1" /></Link>
-          </div>
-          <div className="home-subject-grid mt-8 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4">
-            {subjects.map((s, index) => { const SubjectIcon = subjectIcons[s.id] ?? BookOpen; return <Link key={s.id} to="/subjects" search={{ s: s.id }} className={`subject-mini-card subject-tone-${index % 8} interactive-card group rounded-2xl border p-4 transition duration-300 hover:-translate-y-1 hover:shadow-lg`}>
-              <span className="subject-mini-number">{String(index + 1).padStart(2, "0")}</span>
-              <div className="subject-mini-icon"><SubjectIcon className="h-[26px] w-[26px]" strokeWidth={1.9} /></div>
-              <div className="subject-mini-title mt-4 text-xl font-bold leading-snug">{lang === "bn" ? s.bn : s.en}</div>
-              <p className="subject-mini-description mt-2">{t("Explore lessons and build confidence in this subject.", "এই বিষয়ের পাঠ অন্বেষণ করো এবং আত্মবিশ্বাস বাড়াও।")}</p>
-              <div className="subject-mini-chips mt-4 flex flex-wrap gap-2"><span>{t("Chapters", "অধ্যায়")}</span><span>{t("MCQ practice", "MCQ অনুশীলন")}</span></div>
-              <div className="subject-mini-meta mt-auto inline-flex items-center gap-1 pt-5 text-sm font-bold transition">{t("Explore", "দেখো")}<ArrowRight className="h-4 w-4 transition group-hover:translate-x-1.5" /></div>
-            </Link>; })}
-          </div>
-        </div>
-      </section>
-
-
-      <section className="home-founder-section page-container py-14 sm:py-18">
-        <div className="home-founder-about mx-auto max-w-4xl overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-9">
-          <div className="py-2">
-            <p className="eyebrow">{t("A NOTE FROM THE FOUNDER", "প্রতিষ্ঠাতার পক্ষ থেকে")}</p>
-            <h2 className="mt-3 font-display text-2xl font-extrabold tracking-[-.035em] text-foreground sm:text-3xl">{t("Built with students in mind.", "শিক্ষার্থীদের কথা ভেবেই তৈরি।")}</h2>
-            <p className="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground sm:text-base sm:leading-8">{t("RAKIB’S EDUCATION is created to make SSC preparation more organized, accessible and focused. The goal is simple: help students practice consistently, understand their progress and prepare with confidence.", "RAKIB’S EDUCATION তৈরি করা হয়েছে এসএসসি প্রস্তুতিকে আরও গোছানো, সহজলভ্য ও মনোযোগী করার জন্য। লক্ষ্য একটাই—নিয়মিত অনুশীলন, নিজের অগ্রগতি বোঝা এবং আত্মবিশ্বাসের সঙ্গে পরীক্ষার প্রস্তুতি নেওয়া।")}</p>
-            <div className="mt-6 border-l-2 border-cyan-500 pl-4">
-              <p className="font-display text-lg font-extrabold text-slate-800">RAKIB AL HASAN</p>
-              <p className="mt-1 text-xs font-semibold uppercase tracking-[.13em] text-slate-500">{t("Founder · RAKIB’S EDUCATION", "প্রতিষ্ঠাতা · RAKIB’S EDUCATION")}</p>
-              <p className="mt-2 text-sm font-medium leading-6 text-slate-600">Department of Information and Communication Engineering<br />পাবনা বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়</p>
-              <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs font-semibold text-slate-600">
-                <a className="transition hover:text-cyan-700" href="tel:+8801836351996">01836351996</a>
-                <a className="transition hover:text-cyan-700" href="mailto:srakibulislam730@gmail.com">srakibulislam730@gmail.com</a>
+      {/* Founder */}
+      <section className="rk-section">
+        <div className="rk-wrap">
+          <div className="rk-founder">
+            <div className="rk-founder-photo"><img src="/rakib-portrait.webp" alt={t("Founder of RAKIB’S EDUCATION", "RAKIB’S EDUCATION-এর প্রতিষ্ঠাতা")} loading="lazy" /></div>
+            <div className="rk-founder-body">
+              <span className="rk-eyebrow">{t("A note from the founder", "প্রতিষ্ঠাতার পক্ষ থেকে")}</span>
+              <h2 className="rk-h2">{t("Built with students in mind.", "শিক্ষার্থীদের কথা ভেবেই তৈরি।")}</h2>
+              <p className="rk-lead">{t("RAKIB’S EDUCATION is created to make SSC preparation more organized, accessible and focused. The goal is simple: help students practice consistently, understand their progress and prepare with confidence.", "RAKIB’S EDUCATION তৈরি করা হয়েছে এসএসসি প্রস্তুতিকে আরও গোছানো, সহজলভ্য ও মনোযোগী করার জন্য। লক্ষ্য একটাই—নিয়মিত অনুশীলন, নিজের অগ্রগতি বোঝা এবং আত্মবিশ্বাসের সঙ্গে পরীক্ষার প্রস্তুতি নেওয়া।")}</p>
+              <div className="rk-sign">
+                <strong>RAKIB AL HASAN</strong>
+                <span>{t("Founder · RAKIB’S EDUCATION", "প্রতিষ্ঠাতা · RAKIB’S EDUCATION")}</span>
+                <p>Department of Information and Communication Engineering<br />পাবনা বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়</p>
+                <div className="rk-contact"><a href="tel:+8801836351996">01836351996</a><a href="mailto:srakibulislam730@gmail.com">srakibulislam730@gmail.com</a></div>
               </div>
             </div>
           </div>
         </div>
       </section>
-      <section className="page-container py-16 sm:py-20">
-        <div className="relative overflow-hidden rounded-[1.75rem] bg-hero px-6 py-9 text-primary-foreground shadow-xl shadow-primary/15 sm:px-10 sm:py-11">
-          <div className="pointer-events-none absolute -right-20 -top-32 h-80 w-80 rounded-full border border-white/10" /><div className="pointer-events-none absolute right-20 top-0 h-64 w-64 rounded-full bg-cyan-300/10 blur-3xl" />
-          <div className="relative flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
-            <div className="max-w-xl"><div className="inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[.16em] text-cyan-200"><BarChart3 className="h-4 w-4" />{t("YOUR JOURNEY STARTS HERE", "তোমার যাত্রা শুরু এখানেই")}</div><h2 className="mt-3 font-display text-2xl font-extrabold tracking-[-.035em] sm:text-3xl">{t("Your SSC success story starts today.", "তোমার এসএসসি সাফল্যের যাত্রা শুরু হোক আজই।")}</h2><p className="mt-2 text-sm leading-6 text-white/65">{t("Create your free account and make every practice count.", "ফ্রি অ্যাকাউন্ট খুলে প্রতিটি অনুশীলনকে কাজে লাগাও।")}</p></div>
-            <Link to={user ? "/dashboard" : "/register"} className="group inline-flex shrink-0 items-center gap-2.5 rounded-xl bg-white px-5 py-3.5 text-sm font-extrabold text-[#12306E] shadow-lg transition hover:-translate-y-1 hover:bg-cyan-50">{user ? t("Go to dashboard", "ড্যাশবোর্ডে যাও") : t("Get started free", "ফ্রি শুরু করো")}<ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></Link>
+
+      {/* Final call to action */}
+      <section className="rk-wrap" style={{ paddingBottom: 64 }}>
+        <div className="rk-cta">
+          <div>
+            <span className="rk-eyebrow">{t("Your journey starts here", "তোমার যাত্রা শুরু এখানেই")}</span>
+            <h2>{t("Your SSC success story starts today.", "তোমার এসএসসি সাফল্যের যাত্রা শুরু হোক আজই।")}</h2>
+            <p>{t("Create your free account and make every practice count.", "ফ্রি অ্যাকাউন্ট খুলে প্রতিটি অনুশীলনকে কাজে লাগাও।")}</p>
           </div>
+          <Link to={user ? "/dashboard" : "/register"} className="rk-btn rk-btn-light">{user ? t("Go to dashboard", "ড্যাশবোর্ডে যাও") : t("Get started free", "ফ্রি শুরু করো")}<ArrowRight /></Link>
         </div>
       </section>
-
     </div>
   );
 }

@@ -316,7 +316,7 @@ function Admin() {
   const stats=[{label:t("Students","শিক্ষার্থী"),value:data?.students,caption:t("Registered learners","নিবন্ধিত শিক্ষার্থী"),icon:Users,tone:"blue"},{label:t("MCQ Questions","MCQ প্রশ্ন"),value:data?.mcq,caption:t("In the question bank","প্রশ্নভান্ডারে সংরক্ষিত"),icon:BookOpenText,tone:"violet"},{label:t("CQ Questions","CQ প্রশ্ন"),value:data?.cq,caption:t("Creative questions","সৃজনশীল প্রশ্ন"),icon:FileText,tone:"amber"},{label:t("Exam Attempts","পরীক্ষা"),value:data?.attempts,caption:t("Total submissions","মোট পরীক্ষার চেষ্টা"),icon:ClipboardList,tone:"green"}] as const;
   return <>
     <div className="admin-page min-h-screen">
-    <div className="admin-content mx-auto max-w-7xl space-y-7 px-4 py-7 sm:px-6 lg:px-8">
+    <div className="admin-content rk-wrap space-y-7 py-7">
       <header className="admin-hero relative isolate overflow-hidden rounded-[2rem] px-6 py-8 text-white shadow-xl sm:px-9 sm:py-10">
         <div className="pointer-events-none absolute -right-16 -top-28 -z-10 h-80 w-80 rounded-full border-[36px] border-white/5" />
         <div className="pointer-events-none absolute -bottom-32 right-1/3 -z-10 h-64 w-64 rounded-full border-[28px] border-white/5" /><div className="admin-hero-dots pointer-events-none absolute inset-0" />
