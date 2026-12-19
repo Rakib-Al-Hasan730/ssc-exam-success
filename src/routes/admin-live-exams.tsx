@@ -496,7 +496,7 @@ function AdminLiveExams() {
   const dateLabel = (value: string) => new Date(value).toLocaleString("bn-BD", { timeZone: "Asia/Dhaka" });
 
   return (
-    <main className="mx-auto max-w-6xl space-y-6 px-4 py-7 sm:px-6">
+    <main className="admin-live-exams-page mx-auto max-w-6xl space-y-6 px-4 py-7 sm:px-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div><p className="eyebrow">ADMIN · LIVE CONTROL</p><h1 className="font-display text-2xl font-extrabold text-foreground sm:text-3xl">Live Exam Manager</h1><p className="mt-1 text-sm text-muted-foreground">Routine অনুযায়ী প্রশ্নসহ MCQ + CQ + Short পরীক্ষা Live করো।</p></div>
         <div className="flex flex-wrap gap-2"><Link to="/admin-question-builder" className={btn}>Question & Answer Bank</Link><Link to="/admin-routine" className={btnLight}>Routine & Questions</Link></div>

@@ -104,8 +104,8 @@ function Dashboard() {
   const firstName = studentName.split(/\s+/)[0] || "";
   const number = (value: number) => new Intl.NumberFormat(lang === "bn" ? "bn-BD" : "en-US").format(value);
   const subjectColors: Record<string, string> = {
-    bangla: "#F97316", english: "#1D4ED8", math: "#7C3AED", physics: "#4F46E5",
-    chemistry: "#16A34A", biology: "#DB2777", ict: "#0284C7", hmath: "#334155",
+    bangla: "#0F9D9A", english: "#1D4ED8", math: "#12305B", physics: "#2563EB",
+    chemistry: "#0D9488", biology: "#3B82F6", ict: "#17427D", hmath: "#64748B",
   };
   const subjectStats = Object.entries(attempts.reduce<Record<string, { total: number; score: number; count: number }>>((acc, a) => {
     const key = String(a.subject || "").toLowerCase();
