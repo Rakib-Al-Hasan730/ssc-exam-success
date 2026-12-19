@@ -2271,3 +2271,168 @@ h1, h2, h3, h4 { color: #1c2c4b; }
 
 /* Keep uploaded question PDFs, scanned scripts and answer-sheet canvases white. */
 iframe, .pdf-viewer, .answer-sheet-preview, .handwriting-preview { background:#fff; }
+
+
+/* ============================================================
+   Global readability pass — all routes, including legacy .dark
+   wrappers. Preserve semantic success/error and paper previews.
+   ============================================================ */
+html, html.dark, body, body.dark, #root, #app {
+  color-scheme: light !important;
+  background-color: #f3f6fc !important;
+  color: #263653 !important;
+}
+body, body.dark {
+  background:
+    radial-gradient(ellipse at 8% 0%,rgba(116,151,225,.12),transparent 34rem),
+    radial-gradient(ellipse at 94% 8%,rgba(116,198,214,.11),transparent 32rem),
+    linear-gradient(180deg,#f8faff 0%,#f1f5fb 52%,#f7f9fd 100%) !important;
+}
+.dark {
+  --background: 222 43% 98% !important;
+  --foreground: 221 42% 15% !important;
+  --card: 0 0% 100% !important;
+  --card-foreground: 221 42% 15% !important;
+  --popover: 0 0% 100% !important;
+  --popover-foreground: 221 42% 15% !important;
+  --primary: 224 62% 53% !important;
+  --primary-foreground: 0 0% 100% !important;
+  --secondary: 218 45% 95% !important;
+  --secondary-foreground: 221 42% 22% !important;
+  --muted: 218 35% 94% !important;
+  --muted-foreground: 218 17% 43% !important;
+  --accent: 194 52% 91% !important;
+  --accent-foreground: 221 42% 22% !important;
+  --border: 218 27% 88% !important;
+  --input: 218 27% 84% !important;
+  --ring: 224 62% 53% !important;
+}
+.dark body, .dark .admin-page, .dark .dashboard-page,
+.dark .result-page, .dark .rk-page, .dark main,
+.dark [class*="min-h-screen"] {
+  background-color: #f3f6fc !important;
+  color: #263653 !important;
+}
+.dark .admin-page, .dark .dashboard-page {
+  background:linear-gradient(180deg,#f8faff,#f1f5fb 58%,#f7f9fd) !important;
+}
+.dark .admin-card, .dark .admin-stat-card, .dark .admin-tabs-shell,
+.dark .dashboard-stat-card, .dark .dashboard-results-card,
+.dark .dashboard-chart-wrap, .dark .live-leaderboard,
+.dark .admin-delete-dialog, .dark .mobile-account-sheet,
+.dark .admin-student-card, .dark .admin-submission-item {
+  background:linear-gradient(145deg,#fff,#f4f7fc) !important;
+  color:#263653 !important;
+  border-color:#dce5f1 !important;
+  box-shadow:0 9px 26px rgba(39,61,101,.075) !important;
+}
+.dark .admin-page h1, .dark .admin-page h2, .dark .admin-page h3,
+.dark .dashboard-page h1, .dark .dashboard-page h2, .dark .dashboard-page h3,
+.dark .result-page h1, .dark .result-page h2, .dark .result-page h3,
+.dark .live-leaderboard h4, .dark .admin-delete-content h2,
+.dark .admin-student-card h3 {
+  color:#1d2d4b !important;
+}
+.dark .admin-page p, .dark .admin-page label, .dark .admin-page span,
+.dark .dashboard-page p, .dark .dashboard-page label,
+.dark .dashboard-page span, .dark .result-page p,
+.dark .result-page label, .dark .result-page span,
+.dark .live-leaderboard p, .dark .admin-delete-content p {
+  color:#536581 !important;
+}
+.dark .admin-stat-value, .dark .dashboard-stat-value,
+.dark .dashboard-page .text-slate-900, .dark .dashboard-page .text-slate-800,
+.dark .admin-page .text-slate-900, .dark .admin-page .text-slate-800,
+.dark .result-page .text-slate-900, .dark .result-page .text-slate-800 {
+  color:#1d2d4b !important;
+}
+.dark .admin-stat-label, .dark .admin-stat-caption,
+.dark .dashboard-stat-label, .dark .dashboard-stat-caption,
+.dark .dashboard-page .text-slate-500, .dark .admin-page .text-slate-500,
+.dark .result-page .text-slate-500 {
+  color:#687893 !important;
+}
+.dark .admin-page input:not([type="checkbox"]):not([type="radio"]),
+.dark .admin-page textarea, .dark .admin-page select,
+.dark .admin-tab-panel input, .dark .admin-tab-panel textarea,
+.dark .admin-tab-panel select, .dark .dashboard-page input,
+.dark .dashboard-page select, .dark .dashboard-page textarea {
+  background:#fff !important;
+  color:#263653 !important;
+  border-color:#cbd7e8 !important;
+}
+.dark input::placeholder, .dark textarea::placeholder {
+  color:#8794a9 !important;
+}
+.dark .admin-tab, .dark .admin-secondary-button,
+.dark .mobile-account-sheet > a, .dark .mobile-account-sheet > button {
+  color:#40516f !important;
+  background:#f5f8fd !important;
+  border-color:#dce5f1 !important;
+}
+.dark .admin-tab-active {
+  color:#fff !important;
+  background:linear-gradient(120deg,#3459bd,#5278df) !important;
+}
+.dark .dashboard-history-head { background:#eaf0fa !important; color:#405987 !important; }
+.dark .dashboard-history-row { border-color:#e0e7f1 !important; color:#344563 !important; }
+.dark .dashboard-history-row:hover { background:#f0f5fc !important; }
+.dark .dashboard-page .bg-slate-50, .dark .admin-page .bg-slate-50 { background:#f5f8fd !important; }
+.dark .dashboard-page .bg-slate-100, .dark .admin-page .bg-slate-100 { background:#edf2f9 !important; }
+.dark .dashboard-page .text-slate-700, .dark .dashboard-page .text-slate-600,
+.dark .admin-page .text-slate-700, .dark .admin-page .text-slate-600 {
+  color:#465875 !important;
+}
+.dark .mobile-account-sheet h2 { color:#1d2d4b !important; }
+.dark .mobile-sheet-handle { background:#b7c4d8 !important; }
+
+/* Common cards and panels used by subject, chapter, practice and exam pages. */
+.rk-page [class*="rounded-"], .exam-hub [class*="rounded-"],
+.leaderboard-page [class*="rounded-"], .model-test-page [class*="rounded-"],
+.admin-page [class*="rounded-"], .dashboard-page [class*="rounded-"] {
+  scroll-margin-top: 5rem;
+}
+.rk-page .bg-card, .exam-hub .bg-card, .leaderboard-page .bg-card,
+.model-test-page .bg-card, .admin-page .bg-card, .dashboard-page .bg-card,
+.rk-page .surface-card, .exam-hub .surface-card,
+.leaderboard-page .surface-card, .model-test-page .surface-card {
+  background:rgba(255,255,255,.92) !important;
+  color:#293b5b !important;
+  border-color:#dce5f1 !important;
+  box-shadow:0 8px 24px rgba(39,61,101,.065) !important;
+}
+.rk-page .text-foreground, .exam-hub .text-foreground,
+.leaderboard-page .text-foreground, .model-test-page .text-foreground,
+.admin-page .text-foreground, .dashboard-page .text-foreground {
+  color:#1d2d4b !important;
+}
+.rk-page .text-muted-foreground, .exam-hub .text-muted-foreground,
+.leaderboard-page .text-muted-foreground, .model-test-page .text-muted-foreground,
+.admin-page .text-muted-foreground, .dashboard-page .text-muted-foreground {
+  color:#687893 !important;
+}
+.rk-page input, .rk-page select, .rk-page textarea,
+.exam-hub input, .exam-hub select, .exam-hub textarea,
+.model-test-page input, .model-test-page select, .model-test-page textarea {
+  color:#263653;
+}
+.rk-page input::placeholder, .rk-page textarea::placeholder,
+.exam-hub input::placeholder, .exam-hub textarea::placeholder,
+.model-test-page input::placeholder, .model-test-page textarea::placeholder {
+  color:#8794a9;
+}
+
+/* Exam workspace: readable UI while preserving white question/answer paper. */
+.exam-workspace, .exam-page, .live-exam-page, .model-test-exam-page {
+  color:#263653 !important;
+}
+.exam-workspace .bg-slate-900, .exam-page .bg-slate-900,
+.live-exam-page .bg-slate-900, .model-test-exam-page .bg-slate-900 {
+  background:#fff !important;
+  color:#263653 !important;
+}
+iframe, .pdf-viewer, .answer-sheet-preview, .handwriting-preview,
+.question-paper-preview, .print-sheet {
+  background:#fff !important;
+  color:#172033 !important;
+}
