@@ -363,3 +363,91 @@
   .subjects-page-stage .subject-choice-card,
   .admin-page .admin-stat-card { transition: none !important; }
 }
+
+/* Cross-route layout consistency: keep dense desktop layouts usable on phones. */
+:where(
+  .subjects-page-stage,
+  .exam-hub,
+  .model-test-page,
+  .live-exams-page,
+  .leaderboard-page,
+  .dashboard-page,
+  .result-page,
+  .performance-page,
+  .admin-page,
+  .login-page,
+  .register-page,
+  .cq-upload-page
+) {
+  min-width: 0;
+}
+
+:where(
+  .subjects-page-stage,
+  .exam-hub,
+  .model-test-page,
+  .live-exams-page,
+  .leaderboard-page,
+  .dashboard-page,
+  .result-page,
+  .performance-page,
+  .admin-page,
+  .login-page,
+  .register-page,
+  .cq-upload-page
+) :is(input, select, textarea) {
+  max-width: 100%;
+}
+
+:where(.admin-page, .performance-page, .result-page) :is(table, [role="table"]) {
+  max-width: 100%;
+}
+
+@media (max-width: 767px) {
+  :where(
+    .subjects-page-stage,
+    .exam-hub,
+    .model-test-page,
+    .live-exams-page,
+    .leaderboard-page,
+    .dashboard-page,
+    .result-page,
+    .performance-page,
+    .admin-page,
+    .login-page,
+    .register-page,
+    .cq-upload-page
+  ) {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  :where(
+    .subjects-page-stage,
+    .exam-hub,
+    .model-test-page,
+    .live-exams-page,
+    .leaderboard-page,
+    .dashboard-page,
+    .result-page,
+    .performance-page,
+    .admin-page,
+    .login-page,
+    .register-page,
+    .cq-upload-page
+  ) :is(.grid, [class*="grid-cols-"]) > * {
+    min-width: 0;
+  }
+
+  :where(.admin-page, .performance-page, .result-page) :is(table, [role="table"]) {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+  }
+
+  :where(.admin-page, .performance-page, .result-page) :is(th, td) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
