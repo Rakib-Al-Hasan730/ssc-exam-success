@@ -2436,3 +2436,42 @@ iframe, .pdf-viewer, .answer-sheet-preview, .handwriting-preview,
   background:#fff !important;
   color:#172033 !important;
 }
+
+
+/* Performance refinement: preserve the premium visual system with cheaper paints. */
+html { scroll-behavior: auto !important; }
+.rk-header {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background: rgba(255,255,255,.97) !important;
+}
+.rk-menu, .rk-drawer, .rk-backdrop, .mobile-overflow-menu,
+.site-header, .site-primary-nav, .home-study-panel,
+.dashboard-continue {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.rk-path, .rk-subject, .rk-btn, .rk-nav a,
+.subject-choice-card, .exam-subject-card, .exam-live-card,
+.performance-destination-card, .dashboard-feature-card {
+  transition-duration: .16s !important;
+}
+.rk-path:hover, .rk-subject:hover,
+.subject-choice-card:hover, .exam-subject-card:hover,
+.exam-live-card:hover, .performance-destination-card:hover,
+.dashboard-feature-card:hover {
+  transform: translateY(-1px) !important;
+}
+@media (max-width: 767px) {
+  .rk-path:hover, .rk-subject:hover,
+  .subject-choice-card:hover, .exam-subject-card:hover,
+  .exam-live-card:hover, .performance-destination-card:hover,
+  .dashboard-feature-card:hover { transform: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
