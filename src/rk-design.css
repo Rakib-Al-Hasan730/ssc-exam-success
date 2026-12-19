@@ -2685,3 +2685,265 @@ iframe, .pdf-viewer, .answer-sheet-preview, .handwriting-preview,
   main :is(.surface-card,.admin-card,.admin-stat-card,.performance-panel,
     .performance-stat-card,.performance-destination-card) { border-radius: 15px; }
 }
+
+
+/* ============================================================
+   FINAL LIGHT-THEME REPAIR — Dec 2026
+   Remove conflicting legacy dark-card typography on light routes.
+   Scoped overrides only; no component behavior or exam logic changed.
+   ============================================================ */
+
+/* Homepage section headings and descriptions: readable ink on porcelain. */
+.rk-home .rk-section-head .rk-eyebrow { color:#4568b8 !important; }
+.rk-home .rk-section-head .rk-h2,
+.rk-home .rk-section-head h2 { color:#1d2d4b !important; }
+.rk-home .rk-section-head .rk-lead { color:#687893 !important; }
+
+/* All learning-path cards use one consistent light-glass treatment. */
+.rk-home .rk-path,
+.rk-home .rk-path:nth-child(4n+2),
+.rk-home .rk-path:nth-child(4n+3),
+.rk-home .rk-path:nth-child(4n+4) {
+  color:#293b5b !important;
+  background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(240,246,253,.96)) !important;
+  border:1px solid #dce5f1 !important;
+  box-shadow:0 10px 28px rgba(39,61,101,.075),inset 0 1px 0 #fff !important;
+  -webkit-backdrop-filter:none !important;
+  backdrop-filter:none !important;
+}
+.rk-home .rk-path::before {
+  background:radial-gradient(circle at 100% 0%,rgba(92,153,210,.10),transparent 42%),linear-gradient(135deg,rgba(255,255,255,.55),transparent 55%) !important;
+}
+.rk-home .rk-path h3 { color:#1d2d4b !important; }
+.rk-home .rk-path p { color:#61718c !important; }
+.rk-home .rk-path .rk-path-num { color:#8190a8 !important; }
+.rk-home .rk-path .rk-path-link { color:#3156b8 !important; }
+.rk-home .rk-path .rk-path-icon {
+  color:#4165bd !important;
+  background:linear-gradient(135deg,#e8efff,#e8f5f8) !important;
+  border:1px solid #dce6f4 !important;
+}
+.rk-home .rk-path:hover {
+  border-color:#b9c9e7 !important;
+  box-shadow:0 16px 34px rgba(39,61,101,.13) !important;
+}
+.rk-home .rk-path:hover .rk-path-icon {
+  color:#fff !important;
+  background:linear-gradient(135deg,#4268d5,#5a91c8) !important;
+}
+
+/* Homepage subject cards and founder panel follow the same readable hierarchy. */
+.rk-home .rk-subjects-band {
+  background:linear-gradient(180deg,#eff4fb,#f7f9fd) !important;
+  border-color:#e1e8f2 !important;
+}
+.rk-home .rk-subject,
+.rk-home .rk-subject:nth-child(4n+2),
+.rk-home .rk-subject:nth-child(4n+3),
+.rk-home .rk-subject:nth-child(4n+4) {
+  color:#263a5c !important;
+  background:linear-gradient(145deg,#fff,#edf3fb) !important;
+  border:1px solid #dce5f1 !important;
+  box-shadow:0 10px 24px rgba(39,61,101,.075),inset 0 1px 0 #fff !important;
+}
+.rk-home .rk-subject h3,
+.rk-home .rk-subject .rk-subject-meta { color:#31466d !important; }
+.rk-home .rk-subject-num { color:#8190a8 !important; }
+.rk-home .rk-subject-icon {
+  color:#4165bd !important;
+  background:linear-gradient(135deg,#e6edff,#e4f3f7) !important;
+  border:1px solid #d8e4f3 !important;
+}
+.rk-home .rk-founder {
+  background:linear-gradient(145deg,#fff,#f2f6fc) !important;
+  border-color:#dce5f1 !important;
+  box-shadow:0 14px 34px rgba(39,61,101,.09) !important;
+}
+.rk-home .rk-founder-body .rk-eyebrow { color:#4568b8 !important; }
+.rk-home .rk-founder-body .rk-h2 { color:#1d2d4b !important; }
+.rk-home .rk-founder-body .rk-lead { color:#61718c !important; }
+.rk-home .rk-sign { border-color:#dce5f1 !important; }
+.rk-home .rk-sign strong { color:#1d2d4b !important; }
+.rk-home .rk-sign > span, .rk-home .rk-contact a { color:#3156b8 !important; }
+.rk-home .rk-sign p { color:#687893 !important; }
+
+/* Shared light application pages: prevent old dark page skins from leaking through. */
+.rk-page, .exam-hub, .leaderboard-page, .model-test-page,
+.admin-page, .dashboard-page, .result-page, .performance-page {
+  color:#344563 !important;
+}
+.rk-page h1, .rk-page h2, .rk-page h3,
+.exam-hub h1, .exam-hub h2, .exam-hub h3,
+.leaderboard-page h1, .leaderboard-page h2, .leaderboard-page h3,
+.model-test-page h1, .model-test-page h2, .model-test-page h3,
+.admin-page h1, .admin-page h2, .admin-page h3,
+.dashboard-page h1, .dashboard-page h2, .dashboard-page h3,
+.result-page h1, .result-page h2, .result-page h3,
+.performance-page h1, .performance-page h2, .performance-page h3 {
+  color:#1d2d4b !important;
+}
+.rk-page p, .rk-page li, .rk-page label,
+.exam-hub p, .exam-hub li, .exam-hub label,
+.leaderboard-page p, .leaderboard-page li, .leaderboard-page label,
+.model-test-page p, .model-test-page li, .model-test-page label,
+.admin-page p, .admin-page li, .admin-page label,
+.dashboard-page p, .dashboard-page li, .dashboard-page label,
+.result-page p, .result-page li, .result-page label,
+.performance-page p, .performance-page li, .performance-page label {
+  color:#536581;
+}
+
+/* Light exam workspaces; uploaded question/answer paper stays pure white. */
+.mcq-exam-page, .exam-page, .cq-practice-page, .routine-model-exam-page,
+.exam-workspace, .live-exam-page, .model-test-exam-page {
+  color:#344563 !important;
+  background:linear-gradient(180deg,#f8faff,#f1f5fb 60%,#f8faff) !important;
+}
+.exam-sticky-header, .exam-toolbar, .exam-action-bar {
+  color:#263653 !important;
+  background:rgba(255,255,255,.98) !important;
+  border-color:#dce5f1 !important;
+  box-shadow:0 8px 24px rgba(39,61,101,.09) !important;
+  -webkit-backdrop-filter:none !important;
+  backdrop-filter:none !important;
+}
+.exam-header-copy, .exam-header-row h1, .exam-header-row h2 { color:#1d2d4b !important; }
+.mcq-question-card, .cq-practice-page .group,
+.routine-model-exam-page .bg-card, .exam-page .bg-white,
+.mcq-exam-page .bg-white, .exam-workspace .bg-card {
+  color:#293b5b !important;
+  background:linear-gradient(145deg,#fff,#f5f8fd) !important;
+  border:1px solid #dce5f1 !important;
+  box-shadow:0 9px 25px rgba(39,61,101,.07) !important;
+}
+.mcq-question-card .text-foreground, .cq-practice-page .text-foreground,
+.routine-model-exam-page .text-foreground, .exam-page .text-foreground,
+.mcq-exam-page .text-foreground { color:#1d2d4b !important; }
+.mcq-question-card .text-muted-foreground, .cq-practice-page .text-muted-foreground,
+.routine-model-exam-page .text-muted-foreground, .exam-page .text-muted-foreground,
+.mcq-exam-page .text-muted-foreground { color:#687893 !important; }
+.mcq-exam-page .bg-muted, .exam-page .bg-muted,
+.cq-practice-page .bg-muted, .routine-model-exam-page .bg-muted {
+  background:#edf3fb !important;
+  color:#40516f !important;
+}
+.exam-page input, .mcq-exam-page input, .cq-practice-page input,
+.exam-page textarea, .mcq-exam-page textarea, .cq-practice-page textarea {
+  background:#fff !important; color:#263653 !important; border-color:#cbd7e7 !important;
+}
+.exam-page input::placeholder, .mcq-exam-page input::placeholder,
+.cq-practice-page input::placeholder, .exam-page textarea::placeholder,
+.mcq-exam-page textarea::placeholder, .cq-practice-page textarea::placeholder {
+  color:#8794a9 !important;
+}
+
+/* Admin tools: pale panels, dark readable labels, white form controls. */
+.admin-routine-page, .admin-live-exams-page, .admin-question-builder-page,
+.cq-upload-page { color:#344563 !important; background:transparent !important; }
+.admin-routine-page .bg-card, .admin-live-exams-page .bg-card,
+.admin-question-builder-page .bg-card, .cq-upload-page .bg-card,
+.admin-routine-page section:not(:first-child),
+.admin-question-builder-page > section,
+.admin-question-builder-page .question-import-panel,
+.admin-live-exams-page article.bg-white,
+.admin-question-builder-page article.bg-white,
+.admin-routine-page article.bg-white,
+.cq-upload-page article.bg-white {
+  color:#293b5b !important;
+  background:linear-gradient(145deg,#fff,#f4f7fc) !important;
+  border-color:#dce5f1 !important;
+  box-shadow:0 9px 25px rgba(39,61,101,.07) !important;
+}
+.admin-routine-page h1, .admin-routine-page h2, .admin-routine-page h3,
+.admin-live-exams-page h1, .admin-live-exams-page h2, .admin-live-exams-page h3,
+.admin-question-builder-page h1, .admin-question-builder-page h2, .admin-question-builder-page h3,
+.cq-upload-page h1, .cq-upload-page h2, .cq-upload-page h3 { color:#1d2d4b !important; }
+.admin-routine-page p, .admin-routine-page label,
+.admin-live-exams-page p, .admin-live-exams-page label,
+.admin-question-builder-page p, .admin-question-builder-page label,
+.cq-upload-page p, .cq-upload-page label { color:#536581 !important; }
+.admin-routine-page .text-foreground, .admin-live-exams-page .text-foreground,
+.admin-question-builder-page .text-foreground, .cq-upload-page .text-foreground { color:#1d2d4b !important; }
+.admin-routine-page .text-muted-foreground, .admin-live-exams-page .text-muted-foreground,
+.admin-question-builder-page .text-muted-foreground, .cq-upload-page .text-muted-foreground { color:#687893 !important; }
+.admin-routine-page input, .admin-routine-page textarea, .admin-routine-page select,
+.admin-live-exams-page input, .admin-live-exams-page textarea, .admin-live-exams-page select,
+.admin-question-builder-page input, .admin-question-builder-page textarea, .admin-question-builder-page select,
+.cq-upload-page input, .cq-upload-page textarea, .cq-upload-page select {
+  background:#fff !important; color:#263653 !important; border-color:#cbd7e7 !important;
+}
+.admin-routine-page input::placeholder, .admin-live-exams-page input::placeholder,
+.admin-question-builder-page input::placeholder, .cq-upload-page input::placeholder,
+.admin-routine-page textarea::placeholder, .admin-live-exams-page textarea::placeholder,
+.admin-question-builder-page textarea::placeholder, .cq-upload-page textarea::placeholder { color:#8794a9 !important; }
+
+/* Dashboard, results, performance and leaderboard cards use readable light surfaces. */
+.dashboard-page, .result-page, .performance-page, .leaderboard-page, .model-test-page {
+  background:linear-gradient(180deg,#fbfcff,#f2f6fc 58%,#f8faff) !important;
+}
+.dashboard-page .dashboard-stat-card, .dashboard-page .dashboard-results-card,
+.dashboard-page .dashboard-chart-wrap, .dashboard-page .dashboard-history-table,
+.result-page .answer-review-item, .result-page .result-stat-grid > div,
+.performance-panel, .performance-history-section, .performance-stat-card,
+.performance-chart-panel, .performance-history-card, .performance-type-card,
+.leaderboard-page .bg-white, .leaderboard-page .bg-card,
+.model-test-page .bg-card, .model-test-page .rounded-xl.border,
+.model-test-page .rounded-2xl.border {
+  color:#293b5b !important;
+  background:linear-gradient(145deg,#fff,#f4f7fc) !important;
+  border-color:#dce5f1 !important;
+  box-shadow:0 9px 25px rgba(39,61,101,.07) !important;
+}
+.dashboard-page .dashboard-stat-label, .dashboard-page .dashboard-stat-caption,
+.performance-stat-heading, .performance-history-meta,
+.performance-history-title-row p, .performance-section-heading p,
+.performance-data-note, .performance-type-card p,
+.performance-type-card > span, .performance-history-score small {
+  color:#687893 !important;
+}
+.dashboard-page .dashboard-stat-value, .dashboard-page .dashboard-stat-card strong,
+.performance-stat-value, .performance-history-title-row h3,
+.performance-section-heading h2, .performance-type-card h3,
+.performance-type-card > strong, .performance-analysis-row > div:first-child,
+.performance-analysis-row strong, .performance-history-score {
+  color:#1d2d4b !important;
+}
+.performance-analysis-row {
+  background:#f7f9fd !important; border-color:#e1e8f2 !important;
+}
+.performance-score-chart text, .dashboard-page svg text { fill:#687893 !important; }
+.performance-chart-grid { stroke:rgba(104,133,190,.22) !important; }
+.performance-progress { background:#e5ebf5 !important; }
+.performance-history-score > span { color:#687893 !important; }
+
+/* Preserve intentionally branded dark CTA/hero panels and white paper previews. */
+.rk-home .rk-cta, .rk-home .rk-cta :is(h2,p,.rk-eyebrow),
+.dashboard-hero, .dashboard-hero :is(h1,h2,p),
+.result-page .result-hero, .result-page .result-hero :is(h1,h2,h3,p),
+.admin-routine-page > section:first-child,
+.admin-live-exams-page > .relative, .admin-routine-page > .relative {
+  color:#fff !important;
+}
+iframe, .pdf-viewer, .answer-sheet-preview, .handwriting-preview,
+.question-paper-preview, .print-sheet,
+.admin-live-exams-page img, .admin-live-exams-page iframe {
+  background:#fff !important; color:#172033 !important;
+}
+
+/* Give the fixed five-item mobile navigation enough breathing room. */
+@media (max-width:1199px) {
+  body:has(.rk-mobile-bottom) main {
+    padding-bottom:calc(112px + env(safe-area-inset-bottom,0px)) !important;
+  }
+}
+@media (max-width:640px) {
+  .rk-home .rk-section { padding-block:38px; }
+  .rk-home .rk-section-head { margin-bottom:22px; }
+  .rk-home .rk-path { min-height:0; padding:17px; }
+  .rk-home .rk-path h3 { margin-top:14px; font-size:17px; }
+  .rk-home .rk-path p { font-size:13px; line-height:1.6; }
+  .rk-home .rk-path-link { padding-top:14px; }
+  .rk-home .rk-founder { padding:16px; }
+  .admin-routine-page, .admin-live-exams-page,
+  .admin-question-builder-page, .cq-upload-page { overflow-x:clip; }
+}
