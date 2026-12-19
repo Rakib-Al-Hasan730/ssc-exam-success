@@ -3,7 +3,7 @@ name: Verify application
 on:
   workflow_dispatch:
   push:
-    branches: [main, feature/mobile-nav-refinement, feature/udvash-routine-system, feature/student-teacher-friendly-review, feature/review-audit-2026-12-02, design/full-site-premium-implementation]
+    branches: [main, feature/mobile-nav-refinement, feature/udvash-routine-system, feature/student-teacher-friendly-review, feature/review-audit-2026-12-02, design/full-site-premium-implementation, fix/full-site-page-consistency]
   pull_request:
     branches: [main]
 
