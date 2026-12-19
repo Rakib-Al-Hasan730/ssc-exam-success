@@ -12,8 +12,8 @@ import { useLang } from "@/lib/i18n";
  * Styled only by the isolated `rk-*` classes in src/rk-design.css so legacy
  * stylesheet rules (header nav {...!important} etc.) can no longer affect it.
  * Responsive navigation:
- *   - >= 1100px: sticky horizontal links + language switch + account/login
- *   - <  1100px: compact header + menu drawer + fixed five-item bottom navigation
+ *   - >= 1200px: sticky horizontal links + language switch + account/login
+ *   - < 1200px: compact header + menu drawer + fixed five-item bottom navigation
  *   - active exam workspaces hide the bottom navigation to protect screen space
  */
 export function SiteHeader() {
