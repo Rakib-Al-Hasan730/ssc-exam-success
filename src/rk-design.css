@@ -2475,3 +2475,213 @@ html { scroll-behavior: auto !important; }
     scroll-behavior: auto !important;
   }
 }
+
+
+/* ============================================================
+   Final porcelain-light consistency pass — all application routes.
+   Keep the shared navigation clean white and preserve exam-paper
+   previews and semantic status colours.
+   ============================================================ */
+:root,
+.dark {
+  color-scheme: light !important;
+  --background: #f6f8fc !important;
+  --foreground: #182642 !important;
+  --card: #ffffff !important;
+  --card-foreground: #182642 !important;
+  --popover: #ffffff !important;
+  --popover-foreground: #182642 !important;
+  --primary: #4268d5 !important;
+  --primary-foreground: #ffffff !important;
+  --secondary: #edf2fb !important;
+  --secondary-foreground: #304f91 !important;
+  --muted: #f0f4fa !important;
+  --muted-foreground: #65758f !important;
+  --accent: #e9f0ff !important;
+  --accent-foreground: #304f91 !important;
+  --border: #dfe7f1 !important;
+  --input: #cbd7e7 !important;
+  --ring: #4268d5 !important;
+  --sidebar: #ffffff !important;
+  --sidebar-foreground: #182642 !important;
+  --sidebar-primary: #4268d5 !important;
+  --sidebar-primary-foreground: #ffffff !important;
+  --sidebar-accent: #edf2fb !important;
+  --sidebar-accent-foreground: #304f91 !important;
+  --sidebar-border: #dfe7f1 !important;
+  --rk-bg: #f6f8fc;
+  --rk-card: rgba(255,255,255,.96);
+  --rk-line: rgba(105,132,180,.2);
+}
+html, body, #root {
+  color-scheme: light !important;
+  background-color: #f6f8fc !important;
+  color: #263653 !important;
+}
+body {
+  background:
+    radial-gradient(ellipse at 7% 0%, rgba(126,153,224,.10), transparent 34rem),
+    radial-gradient(ellipse at 94% 7%, rgba(111,190,202,.09), transparent 32rem),
+    linear-gradient(180deg,#fbfcff 0%,#f4f7fc 54%,#f8faff 100%) !important;
+}
+main {
+  color: #344563 !important;
+}
+.rk-home {
+  background:
+    radial-gradient(ellipse at 88% 4%,rgba(110,177,218,.11),transparent 34rem),
+    radial-gradient(ellipse at 6% 42%,rgba(150,157,226,.08),transparent 30rem),
+    linear-gradient(180deg,#fbfcff 0%,#f3f6fc 55%,#fbfcff 100%) !important;
+  color: #263653 !important;
+}
+
+/* Clean white desktop header; no dark-filled inactive navigation pills. */
+.rk-header {
+  background: rgba(255,255,255,.98) !important;
+  border-bottom: 1px solid #e1e8f2 !important;
+  box-shadow: 0 4px 18px rgba(31,52,91,.055) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.rk-nav a {
+  color: #40516f !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+}
+.rk-nav a:hover {
+  color: #294caa !important;
+  background: #f2f6ff !important;
+  border-color: #e2eafa !important;
+}
+.rk-nav a[aria-current="page"] {
+  color: #294caa !important;
+  background: linear-gradient(135deg,#edf2ff,#edf7fa) !important;
+  border-color: #e0e8f7 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95) !important;
+}
+.rk-nav a[aria-current="page"]::after { background: #4268d5 !important; }
+.rk-lang {
+  background: #f4f6fb !important;
+  border-color: #e1e7f0 !important;
+}
+.rk-lang button { color: #65748f !important; }
+.rk-lang button[aria-pressed="true"] {
+  background: #fff !important;
+  color: #294caa !important;
+  box-shadow: 0 2px 7px rgba(31,52,91,.10) !important;
+}
+.rk-btn-outline, .rk-account-trigger, .rk-burger {
+  background: #fff !important;
+  color: #29436f !important;
+  border-color: #dce5f1 !important;
+}
+.rk-menu, .rk-drawer {
+  background: #fff !important;
+  color: #263653 !important;
+  border-color: #e0e7f1 !important;
+  box-shadow: 0 20px 48px rgba(31,52,91,.15) !important;
+}
+.rk-mobile-bottom {
+  background: rgba(255,255,255,.99) !important;
+  border: 1px solid #e0e7f1 !important;
+  box-shadow: 0 10px 28px rgba(31,52,91,.13) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.rk-mobile-bottom a, .rk-mobile-bottom button { color: #65748f !important; }
+.rk-mobile-bottom a[aria-current="page"] {
+  color: #294caa !important;
+  background: linear-gradient(135deg,#edf2ff,#edf7fa) !important;
+  box-shadow: inset 0 0 0 1px rgba(66,104,213,.10) !important;
+}
+
+/* Route canvases share the same soft cool-white base. */
+.rk-page, .exam-hub, .leaderboard-page, .model-test-page,
+.admin-page, .dashboard-page, .result-page, .performance-page,
+.exam-workspace, .exam-page, .live-exam-page, .model-test-exam-page {
+  background-color: transparent !important;
+  color: #344563 !important;
+}
+.dashboard-page, .result-page, .admin-page, .performance-page,
+.rk-page, .exam-hub, .leaderboard-page, .model-test-page {
+  background:
+    radial-gradient(ellipse at 8% 0%,rgba(126,153,224,.075),transparent 30rem),
+    linear-gradient(180deg,#fbfcff 0%,#f3f6fb 100%) !important;
+}
+.rk-page h1, .rk-page h2, .rk-page h3,
+.exam-hub h1, .exam-hub h2, .exam-hub h3,
+.leaderboard-page h1, .leaderboard-page h2, .leaderboard-page h3,
+.model-test-page h1, .model-test-page h2, .model-test-page h3,
+.admin-page h1, .admin-page h2, .admin-page h3,
+.dashboard-page h1, .dashboard-page h2, .dashboard-page h3,
+.result-page h1, .result-page h2, .result-page h3 {
+  color: #1d2d4b !important;
+}
+.rk-page :is(p,li,label), .exam-hub :is(p,li,label),
+.leaderboard-page :is(p,li,label), .model-test-page :is(p,li,label),
+.admin-page :is(p,li,label), .dashboard-page :is(p,li,label),
+.result-page :is(p,li,label) {
+  color: #536581;
+}
+.rk-page .text-muted-foreground, .exam-hub .text-muted-foreground,
+.leaderboard-page .text-muted-foreground, .model-test-page .text-muted-foreground,
+.admin-page .text-muted-foreground, .dashboard-page .text-muted-foreground,
+.result-page .text-muted-foreground {
+  color: #687893 !important;
+}
+
+/* Consistent pale-glass cards, readable content and form controls. */
+main :is(.surface-card,.admin-card,.admin-stat-card,.admin-tabs-shell,
+  .dashboard-stat-card,.dashboard-results-card,.dashboard-chart-wrap,
+  .dashboard-history-table,.performance-stat-card,.performance-panel,
+  .performance-history-section,.performance-destination-card,
+  .performance-analysis-row,.answer-review-item,.live-leaderboard,
+  .admin-student-card,.admin-submission-item,.routine-event-card) {
+  background: linear-gradient(145deg,rgba(255,255,255,.98),rgba(245,248,253,.96)) !important;
+  color: #293b5b !important;
+  border-color: #dce5f1 !important;
+  box-shadow: 0 8px 24px rgba(39,61,101,.065), inset 0 1px 0 rgba(255,255,255,.95) !important;
+}
+main :is(.text-foreground,.text-slate-900,.text-slate-800,.text-gray-900,.text-gray-800) {
+  color: #1d2d4b !important;
+}
+main :is(.text-muted-foreground,.text-slate-600,.text-slate-500,.text-gray-600,.text-gray-500) {
+  color: #687893 !important;
+}
+main :is(input,select,textarea) {
+  background-color: #fff !important;
+  color: #263653 !important;
+  border-color: #cbd7e7 !important;
+}
+main :is(input,select,textarea)::placeholder { color: #8794a9 !important; opacity: 1; }
+main :is(input,select,textarea):focus {
+  border-color: #7895dc !important;
+  box-shadow: 0 0 0 3px rgba(66,104,213,.13) !important;
+  outline: none;
+}
+main :is(.bg-slate-50,.bg-gray-50,.bg-zinc-50) { background-color: #f6f8fc !important; }
+main :is(.bg-slate-100,.bg-gray-100,.bg-zinc-100) { background-color: #edf2f9 !important; }
+main :is(.border-slate-200,.border-gray-200,.border-zinc-200) { border-color: #dfe7f1 !important; }
+
+/* Preserve branded contrast for primary hero/CTA areas and semantic status chips. */
+.rk-cta, .dashboard-hero, .result-page .result-hero,
+.admin-tab-active, .rk-auth-panel {
+  color: #fff !important;
+}
+.rk-cta :is(h1,h2,h3,p,span), .dashboard-hero :is(h1,h2,h3,p),
+.result-page .result-hero :is(h1,h2,h3,p) { color: #fff !important; }
+iframe, .pdf-viewer, .answer-sheet-preview, .handwriting-preview,
+.question-paper-preview, .print-sheet {
+  background: #fff !important;
+  color: #172033 !important;
+}
+.admin-live-exams-page .answer-sheet-preview,
+.admin-live-exams-page iframe { background: #fff !important; color: #172033 !important; }
+
+@media (max-width: 767px) {
+  .rk-header { box-shadow: 0 3px 14px rgba(31,52,91,.05) !important; }
+  .rk-mobile-bottom { left: 8px; right: 8px; }
+  main :is(.surface-card,.admin-card,.admin-stat-card,.performance-panel,
+    .performance-stat-card,.performance-destination-card) { border-radius: 15px; }
+}
