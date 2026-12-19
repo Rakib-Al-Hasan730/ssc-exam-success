@@ -60,7 +60,7 @@ function ChapterExplorer() {
           <span className="rounded-full border border-white/50 bg-white/55 px-3 py-1.5 text-xs font-bold text-slate-600 shadow-sm backdrop-blur-xl">{t("SSC 2027 · Chapter Library", "SSC ২০২৭ · অধ্যায় তালিকা")}</span>
         </div>
 
-        <section className="relative isolate overflow-hidden rounded-[30px] border border-white/30 bg-gradient-to-br from-[#172554] via-[#3730A3] to-[#0E7490] p-5 text-white shadow-[0_24px_70px_-32px_rgba(30,41,100,.55)] sm:p-8">
+        <section className="relative isolate overflow-hidden rounded-[30px] border border-white/30 bg-gradient-to-br from-[#12305B] via-[#1D4ED8] to-[#0F9D9A] p-5 text-white shadow-[0_24px_70px_-32px_rgba(18,48,91,.42)] sm:p-8">
           <div className="pointer-events-none absolute -right-14 -top-24 h-72 w-72 rounded-full border border-white/15"/>
           <div className="pointer-events-none absolute -bottom-36 left-1/3 h-72 w-72 rounded-full bg-cyan-300/10 blur-3xl"/>
           <div className="relative flex flex-wrap items-center justify-between gap-5">
