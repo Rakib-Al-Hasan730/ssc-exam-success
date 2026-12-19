@@ -1955,3 +1955,24 @@ button, [role="button"] { touch-action:manipulation; }
   .admin-routine-page > section:nth-child(2) > div.mt-4 > button { min-height:42px; }
   .admin-live-exams-page .sticky { top:6px; }
 }
+
+
+/* Keep uploaded evidence and scanned answer sheets pure white in admin review */
+.admin-live-exams-page img,
+.admin-live-exams-page iframe,
+.admin-live-exams-page img.bg-white,
+.admin-live-exams-page .answer-sheet-preview {
+  background:#fff !important;
+  color:#172033 !important;
+}
+.admin-live-exams-page img {
+  object-fit:contain;
+}
+.admin-live-exams-page .answer-sheet-preview {
+  border:1px solid rgba(15,23,42,.14);
+  border-radius:12px;
+  box-shadow:0 8px 22px rgba(0,0,0,.18);
+}
+.admin-live-exams-page .text-indigo-950 { color:#dce8ff !important; }
+.admin-live-exams-page .text-indigo-800 { color:#b9c9e9 !important; }
+.admin-live-exams-page .text-indigo-700 { color:#a9efff !important; }
