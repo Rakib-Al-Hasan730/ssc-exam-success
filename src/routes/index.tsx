@@ -126,7 +126,10 @@ function Home() {
 
 
       <section className="home-founder-section page-container py-14 sm:py-18">
-        <div className="home-founder-about mx-auto max-w-4xl overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-9">
+        <div className="home-founder-about mx-auto grid max-w-5xl overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:grid-cols-[220px_minmax(0,1fr)] sm:gap-8 sm:p-8 lg:grid-cols-[260px_minmax(0,1fr)]">
+          <div className="home-founder-photo overflow-hidden rounded-xl bg-slate-100">
+            <img src="/rakib-portrait.webp" alt="Rakib Al Hasan, founder of RAKIB’S EDUCATION" className="h-full min-h-[250px] w-full object-cover object-center sm:min-h-[340px]" loading="lazy" />
+          </div>
           <div className="py-2">
             <p className="eyebrow">{t("A NOTE FROM THE FOUNDER", "প্রতিষ্ঠাতার পক্ষ থেকে")}</p>
             <h2 className="mt-3 font-display text-2xl font-extrabold tracking-[-.035em] text-foreground sm:text-3xl">{t("Built with students in mind.", "শিক্ষার্থীদের কথা ভেবেই তৈরি।")}</h2>
