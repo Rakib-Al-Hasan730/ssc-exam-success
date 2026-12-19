@@ -15,7 +15,7 @@ export const Route = createFileRoute("/subjects/chapters")({
 });
 
 const subjectIcons: Record<string, typeof BookOpen> = { bangla: BookText, english: Languages, math: Calculator, physics: Atom, chemistry: FlaskConical, biology: Dna, ict: Monitor, hmath: Ruler };
-const chapterTones = ["chapter-glass-blue", "chapter-glass-violet", "chapter-glass-teal", "chapter-glass-cyan"];
+const chapterTones = ["chapter-glass-blue", "chapter-glass-teal", "chapter-glass-cyan", "chapter-glass-blue"];
 
 function ChapterExplorer() {
   const { t, lang } = useLang();
@@ -74,7 +74,7 @@ function ChapterExplorer() {
 
         <section>
           <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-            <div><p className="mb-1 text-[10px] font-extrabold tracking-[.18em] text-indigo-500">{t("YOUR LEARNING PATH", "তোমার পড়াশোনার পথ")}</p><h2 className="font-display text-xl font-extrabold tracking-tight text-primary sm:text-2xl">{t("All Chapters", "সকল অধ্যায়")}</h2><p className="mt-1 text-sm text-muted-foreground">{t("Select any chapter to choose Live Exam or Practice Exam.", "Live Exam অথবা Practice Exam বেছে নিতে একটি অধ্যায় নির্বাচন করো।")}</p></div>
+            <div><p className="mb-1 text-[10px] font-extrabold tracking-[.18em] text-cyan-100">{t("YOUR LEARNING PATH", "তোমার পড়াশোনার পথ")}</p><h2 className="font-display text-xl font-extrabold tracking-tight text-primary sm:text-2xl">{t("All Chapters", "সকল অধ্যায়")}</h2><p className="mt-1 text-sm text-muted-foreground">{t("Select any chapter to choose Live Exam or Practice Exam.", "Live Exam অথবা Practice Exam বেছে নিতে একটি অধ্যায় নির্বাচন করো।")}</p></div>
             <div className="relative w-full sm:max-w-xs"><Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"/><input value={search} onChange={event => setSearch(event.target.value)} placeholder={t("Search chapter name or number...", "অধ্যায়ের নাম বা নম্বর খুঁজুন...")} aria-label={t("Search chapters", "অধ্যায় খুঁজুন")} className="form-control-premium w-full pl-10"/></div>
           </div>
 
