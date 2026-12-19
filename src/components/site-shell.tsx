@@ -97,10 +97,10 @@ export function SiteHeader() {
 
   return (<>
     <div role="region" aria-label={t("Page reading progress", "পেজে পড়ার অগ্রগতি")}><div className="site-scroll-progress" role="progressbar" aria-label={t("Page scroll progress", "পেজে পড়ার অগ্রগতি")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(scrollProgress)}><span style={{ width: `${scrollProgress}%` }} /></div></div>
-    <header className="site-header sticky top-0 z-50 border-b border-white/60 bg-background/85 shadow-[0_8px_30px_-24px_rgba(8,27,63,.35)] backdrop-blur-2xl">
-      <div className="page-container flex h-[3.5rem] items-center justify-between gap-3">
-        <Link to="/" className="group flex min-w-0 items-center gap-3">
-          <span className="site-logo-glass"><img src="/rakibs-education-logo.svg" alt="RAKIB’S EDUCATION" className="h-10 w-auto max-w-[205px] object-contain transition duration-300 group-hover:scale-[1.02] sm:h-11 sm:max-w-[245px]" /></span>
+    <header className="site-header sticky top-0 z-50">
+      <div className="page-container site-header-inner flex items-center justify-between">
+        <Link to="/" className="site-brand-link" aria-label="RAKIB’S EDUCATION — Home">
+          <span className="site-logo-glass"><img src="/rakibs-education-logo.svg" alt="RAKIB’S EDUCATION" className="site-logo-image" /></span>
         </Link>
         <nav aria-label="Main navigation" className="site-primary-nav hidden items-center gap-0.5 rounded-2xl border border-border/60 bg-muted/45 p-1 xl:flex">
           {desktopLinks.map(x => <Link key={`${x.to}-${x.l}`} to={x.to} {...("hash" in x ? { hash: x.hash } : {})} search={"search" in x ? x.search : {}} aria-current={activeDesktopLink === x ? "page" : undefined} className={`site-primary-nav-link ${activeDesktopLink === x ? "is-active" : ""}`}>{x.l}</Link>)}
@@ -151,17 +151,24 @@ export function SiteHeader() {
 
 export function SiteFooter() {
   const { t } = useLang();
-  return <footer id="help" className="site-footer relative mt-16 overflow-hidden border-t border-border/70 bg-card">
-    <div className="pointer-events-none absolute -right-24 -top-28 h-72 w-72 rounded-full bg-sky-400/10 blur-3xl" />
-    <div className="page-container relative grid gap-10 py-10 sm:grid-cols-[1.5fr_1fr_1fr] sm:py-12">
-      <div><Link to="/" className="inline-flex items-center gap-3"><img src="/rakibs-education-footer.svg" alt="RAKIB’S EDUCATION" className="h-11 w-auto max-w-[245px] object-contain" /></Link>
-        <p className="mt-4 max-w-sm text-sm leading-6 text-muted-foreground">{t("Learn with purpose. Practice with confidence. Make every exam count.", "লক্ষ্য নিয়ে শেখো, আত্মবিশ্বাসের সঙ্গে অনুশীলন করো, প্রতিটি পরীক্ষায় এগিয়ে যাও।")}</p>
-        <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-emerald-500/15 bg-emerald-500/5 px-3 py-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />{t("Made for SSC learners", "এসএসসি শিক্ষার্থীদের জন্য")}</div>
+  return <footer id="help" className="site-footer">
+    <div className="page-container site-footer-grid">
+      <div className="site-footer-brand">
+        <Link to="/" className="site-footer-logo" aria-label="RAKIB’S EDUCATION — Home"><img src="/rakibs-education-footer.svg" alt="RAKIB’S EDUCATION" /></Link>
+        <p className="site-footer-tagline">{t("Learn with purpose. Practice with confidence. Make every exam count.", "লক্ষ্য নিয়ে শেখো, আত্মবিশ্বাসের সঙ্গে অনুশীলন করো, প্রতিটি পরীক্ষায় এগিয়ে যাও।")}</p>
+        <p className="site-footer-badge"><span aria-hidden="true" />{t("Made for SSC learners", "এসএসসি শিক্ষার্থীদের জন্য")}</p>
       </div>
-      <div><h2 className="text-xs font-extrabold uppercase tracking-[.16em] text-foreground">{t("Explore", "এক্সপ্লোর")}</h2><div className="footer-link-list mt-4 grid gap-3 text-sm font-medium text-muted-foreground"><Link to="/">{t("Home", "হোম")}</Link><Link to="/subjects" search={{ s: undefined }}>{t("Subjects & Chapters", "বিষয় ও অধ্যায়")}</Link><Link to="/exams">{t("Examinations", "পরীক্ষাসমূহ")}</Link><Link to="/dashboard">{t("Results & Progress", "ফলাফল ও অগ্রগতি")}</Link><Link to="/login">{t("Student Login", "শিক্ষার্থী লগইন")}</Link></div></div>
-      <div><h2 className="text-xs font-extrabold uppercase tracking-[.16em] text-foreground">{t("Your next step", "পরবর্তী ধাপ")}</h2><p className="mt-4 text-sm leading-6 text-muted-foreground">{t("Build a daily practice habit and track your progress as you prepare for the SSC exam.", "এসএসসি পরীক্ষার প্রস্তুতিতে প্রতিদিন অনুশীলন করো এবং নিজের অগ্রগতি দেখো।")}</p><Link to="/subjects" search={{ s: undefined }} className="mt-4 inline-flex items-center gap-2 text-xs font-extrabold text-primary transition hover:gap-3">{t("Start learning", "শেখা শুরু করো")}<ArrowRight className="h-3.5 w-3.5" /></Link></div>
+      <div>
+        <h2 className="site-footer-heading">{t("Explore", "এক্সপ্লোর")}</h2>
+        <div className="footer-link-list"><Link to="/">{t("Home", "হোম")}</Link><Link to="/subjects" search={{ s: undefined }}>{t("Subjects & Chapters", "বিষয় ও অধ্যায়")}</Link><Link to="/exams">{t("Examinations", "পরীক্ষাসমূহ")}</Link><Link to="/dashboard">{t("Results & Progress", "ফলাফল ও অগ্রগতি")}</Link><Link to="/login">{t("Student Login", "শিক্ষার্থী লগইন")}</Link></div>
+      </div>
+      <div className="site-footer-next">
+        <h2 className="site-footer-heading">{t("Your next step", "পরবর্তী ধাপ")}</h2>
+        <p>{t("Build a daily practice habit and track your progress as you prepare for the SSC exam.", "এসএসসি পরীক্ষার প্রস্তুতিতে প্রতিদিন অনুশীলন করো এবং নিজের অগ্রগতি দেখো।")}</p>
+        <Link to="/subjects" search={{ s: undefined }} className="site-footer-start">{t("Start learning", "শেখা শুরু করো")}<ArrowRight aria-hidden="true" /></Link>
+      </div>
     </div>
-    <div className="border-t border-border/70"><div className="page-container flex flex-col items-center justify-between gap-2 py-4 text-center text-xs text-muted-foreground sm:flex-row sm:text-left"><span>© {new Date().getFullYear()} RAKIB’S EDUCATION. {t("All rights reserved.", "সর্বস্বত্ব সংরক্ষিত।")}</span><span>{t("Made for focused learning.", "মনোযোগী শিক্ষার্থীদের জন্য তৈরি।")}</span></div></div>
+    <div className="site-footer-bottom"><div className="page-container"><span>© {new Date().getFullYear()} RAKIB’S EDUCATION. {t("All rights reserved.", "সর্বস্বত্ব সংরক্ষিত।")}</span><span>{t("Made for focused learning.", "মনোযোগী শিক্ষার্থীদের জন্য তৈরি।")}</span></div></div>
   </footer>;
 }
 
