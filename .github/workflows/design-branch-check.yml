@@ -1,4 +1,4 @@
-name: Design branch verification
+name: Design branch verification # no deployment; typecheck and build only
 
 on:
   push:
