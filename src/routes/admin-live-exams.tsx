@@ -56,6 +56,7 @@ export function AdminLiveExams({ mode = "manager" }: { mode?: "manager" | "gradi
 
   const eventsQuery = useQuery({
     queryKey: ["admin-live-routine-events"],
+    enabled: mode === "manager",
     queryFn: async () => {
       const { data: program, error: programError } = await (db as any)
         .from("exam_programs").select("id,is_published").eq("slug", UDVASH_PROGRAM.slug).maybeSingle();
@@ -71,6 +72,7 @@ export function AdminLiveExams({ mode = "manager" }: { mode?: "manager" | "gradi
 
   const schedulesQuery = useQuery({
     queryKey: ["admin-live-schedules"],
+    enabled: mode === "manager",
     queryFn: async () => {
       const { data, error } = await db.from("live_exams")
         .select("id,routine_event_id,batch,title,starts_at,ends_at,status,duration_minutes,subject,mcq_duration_minutes,written_duration_minutes,submission_grace_minutes")
@@ -82,7 +84,7 @@ export function AdminLiveExams({ mode = "manager" }: { mode?: "manager" | "gradi
 
   const questionCountsQuery = useQuery({
     queryKey: ["admin-live-question-counts", eventId],
-    enabled: !!eventId,
+    enabled: mode === "manager" && !!eventId,
     queryFn: async () => {
       const [mcqs, cqs, shorts] = await Promise.all([
         db.from("routine_event_mcqs").select("id", { count: "exact", head: true }).eq("routine_event_id", eventId),
@@ -97,6 +99,7 @@ export function AdminLiveExams({ mode = "manager" }: { mode?: "manager" | "gradi
 
   const submissionsQuery = useQuery({
     queryKey: ["admin-routine-live-submissions"],
+    enabled: mode === "grading",
     staleTime: 10_000,
     queryFn: async () => {
       const { data: attempts, error: attemptError } = await db.from("routine_exam_attempts")
