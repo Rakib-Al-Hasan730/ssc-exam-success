@@ -62,6 +62,7 @@ as $$
     r.graded_exams,
     r.user_id = auth.uid()
   from ranked r
+  where auth.uid() is not null
   order by r.merit_rank, r.display_name
   limit greatest(1, least(coalesce(_limit, 10000), 10000));
 $$;
