@@ -15,7 +15,7 @@ type GeminiEvaluation = {
   unreadable?: boolean;
 };
 type EvaluationInput = {
-  section: "cq" | "short";
+  section: "cq" | "short" | "topic";
   questionText: string;
   modelAnswer: string;
   maxMarks: number;
@@ -50,7 +50,7 @@ export const Route = createFileRoute("/api/ai-evaluate")({
           if (roleError || !roleRows?.some((row) => row.role === "admin")) return json({ error: "শুধু Admin এই AI মূল্যায়ন চালাতে পারবেন।" }, 403);
 
           const body = await request.json() as EvaluationInput;
-          if (!body || !["cq", "short"].includes(body.section) || typeof body.questionText !== "string" ||
+          if (!body || !["cq", "short", "topic"].includes(body.section) || typeof body.questionText !== "string" ||
               typeof body.modelAnswer !== "string" || !Number.isFinite(body.maxMarks) || body.maxMarks <= 0 ||
               !Array.isArray(body.files) || body.files.length < 1 || body.files.length > 8) {
             return json({ error: "প্রশ্ন, আদর্শ উত্তর, পূর্ণমান ও ১–৮টি খাতা ফাইল প্রয়োজন।" }, 400);
