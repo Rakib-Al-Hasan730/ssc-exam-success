@@ -8621,3 +8621,78 @@ button, a, [role="button"] {
 }
 .dark .home-focus-panel > div:nth-child(2) { color: #F3F6FC !important; }
 .dark .home-study-panel .text-white { color: #EEF3FB !important; }
+
+
+/* Admin operations: separate live control and smart grading workspaces */
+.admin-operations-page .admin-live-hero {
+  position: relative; overflow: hidden;
+  background:
+    radial-gradient(circle at 88% 10%,rgba(191,184,255,.42),transparent 32%),
+    radial-gradient(circle at 12% 100%,rgba(169,225,218,.35),transparent 34%),
+    linear-gradient(125deg,#F5F1FF 0%,#EEF5FF 52%,#EAF8F3 100%);
+  border-color:rgba(151,166,196,.35);
+  box-shadow:0 20px 55px -34px rgba(77,96,143,.34);
+}
+.admin-operations-page .admin-live-form,
+.admin-operations-page .admin-schedule-list {
+  border-color:rgba(151,166,196,.32);
+  background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(246,249,255,.92));
+  box-shadow:0 12px 34px -28px rgba(62,83,130,.34);
+}
+.admin-operations-page .admin-live-form h2 { color:#344B68; }
+.admin-operations-page .admin-live-form label { color:#526780; }
+.admin-operations-page .admin-schedule-list article {
+  border-color:rgba(149,168,199,.3);
+  background:linear-gradient(120deg,#F5F3FF,#F0F7FF 58%,#EFF9F5);
+  transition:transform .18s ease,box-shadow .18s ease;
+}
+.admin-operations-page .admin-schedule-list article:hover {
+  transform:translateY(-2px); box-shadow:0 12px 25px -20px rgba(65,85,130,.45);
+}
+.admin-grading-workspace {
+  background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(247,249,255,.96));
+  border-color:rgba(151,166,196,.32);
+  box-shadow:0 20px 55px -36px rgba(77,96,143,.3);
+}
+.admin-grading-hero {
+  background:
+    radial-gradient(circle at 92% 8%,rgba(203,192,255,.34),transparent 30%),
+    radial-gradient(circle at 5% 100%,rgba(179,229,220,.32),transparent 32%),
+    linear-gradient(125deg,#F4F0FF,#EDF5FF 55%,#ECF8F4);
+  border-color:rgba(151,166,196,.3);
+}
+.admin-stat-card {
+  min-width:0; display:flex; flex-direction:column; gap:7px;
+  padding:13px 14px; border:1px solid rgba(148,164,195,.24);
+  border-radius:16px; box-shadow:0 8px 22px -18px rgba(59,78,124,.32);
+}
+.admin-stat-card span {font-size:11px;font-weight:700;color:#61758D}
+.admin-stat-card strong {font-size:24px;line-height:1.1;font-weight:900;color:#2E405D;font-variant-numeric:tabular-nums}
+.admin-stat-card.stat-lavender {background:linear-gradient(135deg,#F0ECFF,#FAF8FF)}
+.admin-stat-card.stat-amber {background:linear-gradient(135deg,#FFF4DF,#FFFAF0)}
+.admin-stat-card.stat-mint {background:linear-gradient(135deg,#E5F7F0,#F6FCF9)}
+.admin-stat-card.stat-sky {background:linear-gradient(135deg,#E8F3FF,#F6FAFF)}
+.admin-review-toolbar {padding:12px;border:1px solid rgba(148,164,195,.22);border-radius:16px;background:rgba(240,245,253,.72)}
+.is-grading-page .admin-grading-workspace {padding:clamp(12px,2.5vw,24px)}
+@media (prefers-reduced-motion:reduce) {
+ .admin-operations-page .admin-schedule-list article {transition:none}
+ .admin-operations-page .admin-schedule-list article:hover {transform:none}
+}
+.dark .admin-operations-page .admin-live-hero,
+.dark .admin-operations-page .admin-grading-hero {background:linear-gradient(125deg,#25283D,#26394B 58%,#23413D);border-color:rgba(180,194,218,.18)}
+.dark .admin-operations-page .admin-live-hero h1,
+.dark .admin-operations-page .admin-grading-hero h1 {color:#F2F5FC}
+.dark .admin-operations-page .admin-live-hero p,
+.dark .admin-operations-page .admin-grading-hero p {color:#C2CDDE}
+.dark .admin-operations-page .admin-live-form,
+.dark .admin-operations-page .admin-schedule-list,
+.dark .admin-operations-page .admin-grading-workspace {background:#202B3C;border-color:rgba(180,194,218,.15)}
+.dark .admin-operations-page .admin-schedule-list article {background:linear-gradient(120deg,#2B3048,#26384B 58%,#25413E);border-color:rgba(180,194,218,.14)}
+.dark .admin-stat-card {border-color:rgba(180,194,218,.14)}
+.dark .admin-stat-card span {color:#C2CDDE}
+.dark .admin-stat-card strong {color:#F2F5FC}
+.dark .admin-stat-card.stat-lavender,
+.dark .admin-stat-card.stat-amber,
+.dark .admin-stat-card.stat-mint,
+.dark .admin-stat-card.stat-sky {background:#29364A}
+.dark .admin-review-toolbar {background:#263448;border-color:rgba(180,194,218,.14)}
