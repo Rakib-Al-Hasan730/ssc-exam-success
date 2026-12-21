@@ -48,6 +48,7 @@ function AdminLiveExams() {
   const [graceMinutes, setGraceMinutes] = useState(10);
   const [busy, setBusy] = useState(false);
   const [gradeDrafts, setGradeDrafts] = useState<Record<string, { marks: Record<string,string>; feedback: string }>>({});
+  const [topicGuideDrafts, setTopicGuideDrafts] = useState<Record<string, { questionText: string; modelAnswer: string; maxMarks: string }>>({});
   const [editingFileId, setEditingFileId] = useState<string | null>(null);
   const [savingReviewFileId, setSavingReviewFileId] = useState<string | null>(null);
   const [selectedReviewId, setSelectedReviewId] = useState<string | null>(null);
@@ -120,7 +121,7 @@ function AdminLiveExams() {
         db.from("routine_event_cqs").select("routine_event_id,cq_question_id,position").in("routine_event_id", eventIds),
         db.from("routine_event_short_questions").select("routine_event_id,short_question_id,position").in("routine_event_id", eventIds),
         shortIds.length ? db.from("short_question_answers").select("question_id,answer").in("question_id", shortIds) : Promise.resolve({ data: [], error: null }),
-        db.from("routine_event_topics").select("id,title,routine_event_id").in("routine_event_id", eventIds),
+        db.from("routine_event_topics").select("id,title,routine_event_id,question_text,model_answer,max_marks").in("routine_event_id", eventIds),
       ]);
       const allMcqIds = [...new Set([...mcqIds, ...(eventMcqRows.data ?? []).map((item: any) => item.question_id)])];
       const [mcqQuestionRows, answerRows] = await Promise.all([
@@ -170,6 +171,7 @@ function AdminLiveExams() {
           }).filter(Boolean),
           cqs: (row.selected_cq_ids ?? []).map((id: string) => ({ question: cqMap.get(id), position: cqPositionMap.get(row.routine_event_id + ":" + id) ?? Number.MAX_SAFE_INTEGER })).filter((x: any) => x.question).sort((x: any, y: any) => x.position - y.position).map((x: any) => x.question),
           shorts: (row.selected_short_ids ?? []).map((id: string) => ({ question: shortMap.get(id), position: shortPositionMap.get(row.routine_event_id + ":" + id) ?? Number.MAX_SAFE_INTEGER })).filter((x: any) => x.question).sort((x: any, y: any) => x.position - y.position).map((x: any) => x.question),
+          topics: (topicRows.data ?? []).filter((topic: any) => topic.routine_event_id === row.routine_event_id),
           files: signedFiles.filter((file: any) => file.attempt_id === row.id),
         };
       });
@@ -234,12 +236,12 @@ function AdminLiveExams() {
   };
 
   const evaluateWrittenQuestion = async (
-    row: any, questionId: string, section: "cq" | "short", maxMarks: number,
+    row: any, questionId: string, section: "cq" | "short" | "topic", maxMarks: number,
     questionText: string, modelAnswer: string, answerFiles: any[],
   ) => {
     if (!answerFiles.length) return void toast.error("এই প্রশ্নের শিক্ষার্থীর খাতা পাওয়া যায়নি।");
     if (!modelAnswer.trim()) return void toast.error("আগে এই প্রশ্নের আদর্শ উত্তর যুক্ত করো; AI মূল্যায়নে সেটি প্রয়োজন।");
-    if (answerFiles.length > 8) return void toast.error("একবারে সর্বোচ্চ ৮টি ফাইল মূল্যায়ন করা যাবে।");
+    if (answerFiles.length > 8) return void toast.error("একবারে সর্বোচ্চ ৮টি ফাইল মূল্যায়ন করা যাবে। এই Topic-এর উত্তর ৮টির বেশি হলে পৃষ্ঠা একত্র করে PDF বানিয়ে আপলোড করো।");
     setAiBusyQuestionId(questionId);
     try {
       const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
@@ -310,6 +312,24 @@ function AdminLiveExams() {
     }
   };
 
+  const topicGuideFor = (topic: any) => topicGuideDrafts[topic.id] ?? {
+    questionText: topic.question_text ?? "", modelAnswer: topic.model_answer ?? "", maxMarks: topic.max_marks == null ? "" : String(topic.max_marks),
+  };
+
+  const saveTopicGuide = async (topic: any) => {
+    const guide = topicGuideFor(topic);
+    const max = Number(guide.maxMarks);
+    if (!guide.questionText.trim()) return void toast.error("এই Topic-এর প্রশ্ন/নির্দেশনা লিখো।");
+    if (!guide.modelAnswer.trim()) return void toast.error("এই Topic-এর আদর্শ উত্তর লিখো।");
+    if (!Number.isFinite(max) || max <= 0 || max > 100) return void toast.error("পূর্ণমান ০-এর বেশি এবং ১০০-এর মধ্যে দাও।");
+    setBusy(true);
+    const { error } = await db.from("routine_event_topics").update({ question_text: guide.questionText.trim(), model_answer: guide.modelAnswer.trim(), max_marks: max }).eq("id", topic.id);
+    setBusy(false);
+    if (error) return void toast.error("Topic marking guide Save হয়নি: " + error.message);
+    toast.success(topic.title + " marking guide Save হয়েছে।");
+    await qc.invalidateQueries({ queryKey: ["admin-routine-live-submissions"] });
+  };
+
   const gradeDraftFor = (row: any) => gradeDrafts[row.id] ?? {
     marks: Object.fromEntries(Object.entries(row.written_question_marks ?? {}).map(([id, value]: [string, any]) => [id, String(value.marks ?? "")])),
     feedback: row.feedback ?? "",
@@ -317,7 +337,7 @@ function AdminLiveExams() {
 
   const saveWrittenGradeDraft = async (row: NonNullable<typeof submissionsQuery.data>[number]) => {
     const draft = gradeDraftFor(row);
-    const questionMarks: Record<string, { marks: number; max: number; section: "cq" | "short" }> = {};
+    const questionMarks: Record<string, { marks: number; max: number; section: "cq" | "short" | "topic" }> = {};
     const maxCqEach = Number(row.event?.cq_marks ?? 0) > 0 ? Number(row.event.cq_marks) / Math.max(1, Number(row.event?.cq_attempt ?? row.cqs.length)) : 10;
     const maxShortEach = (question: any) => Number(question.marks ?? 0) > 0 ? Number(question.marks) : (Number(row.event?.short_marks ?? 0) > 0 ? Number(row.event.short_marks) / Math.max(1, Number(row.event?.short_attempt ?? row.shorts.length)) : 2);
     for (const question of row.cqs) {
@@ -335,6 +355,14 @@ function AdminLiveExams() {
       if (!Number.isFinite(marks) || marks < 0 || marks > max) return void toast.error("Short Question-এর নম্বর ০ থেকে " + max + "-এর মধ্যে দাও।");
       questionMarks[question.id] = { marks, max, section: "short" };
     }
+    for (const topic of row.topics ?? []) {
+      const raw = draft.marks[topic.id] ?? "";
+      if (!raw.trim()) continue;
+      const max = Number(topic.max_marks);
+      const marks = Number(raw);
+      if (!Number.isFinite(max) || max <= 0 || !Number.isFinite(marks) || marks < 0 || marks > max) return void toast.error(topic.title + " নম্বর ০ থেকে " + max + "-এর মধ্যে দাও; আগে পূর্ণমান Save করো।");
+      questionMarks[topic.id] = { marks, max, section: "topic" };
+    }
     setBusy(true);
     const { error } = await db.from("routine_exam_attempts").update({
       status: "submitted", written_score: null, total_score: null, graded_at: null,
@@ -348,11 +376,12 @@ function AdminLiveExams() {
 
   const saveWrittenGrade = async (row: NonNullable<typeof submissionsQuery.data>[number]) => {
     const draft = gradeDraftFor(row);
-    const questionMarks: Record<string, { marks: number; max: number; section: "cq" | "short" }> = {};
+    const questionMarks: Record<string, { marks: number; max: number; section: "cq" | "short" | "topic" }> = {};
     const maxCqEach = Number(row.event?.cq_marks ?? 0) > 0 ? Number(row.event.cq_marks) / Math.max(1, Number(row.event?.cq_attempt ?? row.cqs.length)) : 10;
     const maxShortEach = (question: any) => Number(question.marks ?? 0) > 0 ? Number(question.marks) : (Number(row.event?.short_marks ?? 0) > 0 ? Number(row.event.short_marks) / Math.max(1, Number(row.event?.short_attempt ?? row.shorts.length)) : 2);
     let cqTotal = 0;
     let shortTotal = 0;
+    let topicTotal = 0;
     for (const question of row.cqs) {
       const raw = draft.marks[question.id] ?? "";
       const marks = Number(raw);
@@ -368,7 +397,17 @@ function AdminLiveExams() {
       questionMarks[question.id] = { marks, max, section: "short" };
       shortTotal += marks;
     }
-    const written = Math.round((cqTotal + shortTotal) * 100) / 100;
+    for (const topic of row.topics ?? []) {
+      const answerFiles = row.files.filter((file: any) => file.section === "topic" && file.topic_id === topic.id);
+      if (!answerFiles.length) continue;
+      const raw = draft.marks[topic.id] ?? "";
+      const max = Number(topic.max_marks);
+      const marks = Number(raw);
+      if (!raw.trim() || !Number.isFinite(max) || max <= 0 || !Number.isFinite(marks) || marks < 0 || marks > max) return void toast.error(topic.title + " উত্তরপত্রের নম্বর ০ থেকে " + max + "-এর মধ্যে দিতে হবে। আগে marking guide ও পূর্ণমান Save করো।");
+      questionMarks[topic.id] = { marks, max, section: "topic" };
+      topicTotal += marks;
+    }
+    const written = Math.round((cqTotal + shortTotal + topicTotal) * 100) / 100;
     const total = Math.round((row.mcqScore + written) * 100) / 100;
     setBusy(true);
     const { error } = await db.from("routine_exam_attempts").update({
@@ -701,7 +740,48 @@ function AdminLiveExams() {
                 </section>;
               })}
 
-              {row.files.some((file: any) => file.section === "topic" || (file.section === "short" && !file.question_id) || (file.section === "cq" && !row.cqs.some((q: any) => q.id === file.question_id)) || (file.section === "short" && !row.shorts.some((q: any) => q.id === file.question_id))) && <section className="rounded-xl border border-amber-300 bg-amber-50/60 p-3"><p className="font-extrabold text-amber-900">অন্যান্য / পুরোনো উত্তরপত্র</p><p className="mt-1 text-xs text-amber-800">এগুলো বর্তমানে নির্বাচিত প্রশ্নের সঙ্গে যুক্ত নয়; কোনো ফাইল মুছে ফেলা হয়নি।</p>{row.files.filter((file: any) => file.section === "topic" || (file.section === "short" && !file.question_id) || (file.section === "cq" && !row.cqs.some((q: any) => q.id === file.question_id)) || (file.section === "short" && !row.shorts.some((q: any) => q.id === file.question_id))).map((file: any) => <div key={file.id} className="mt-2 rounded-lg border border-amber-200 bg-white p-2"><p className="text-xs font-bold">{file.section === "topic" ? (file.topicTitle ?? "Topic") : getRoutineExamFileLabel(file.section, -1, file.question_id)} · {file.file_name}</p>{file.content_type?.startsWith("image/") ? <img src={file.url} alt="Preserved answer sheet" className="mt-2 max-h-72 w-full rounded-lg object-contain"/> : <a href={file.url} target="_blank" rel="noreferrer" className="mt-2 inline-block text-xs font-bold text-primary underline">PDF খুলুন</a>}</div>)}</section>}
+              {row.topics?.map((topic: any, index: number) => {
+                const answerFiles = row.files.filter((file: any) => file.section === "topic" && file.topic_id === topic.id);
+                const guide = topicGuideFor(topic);
+                const rawMark = draft.marks[topic.id] ?? "";
+                const max = Number(guide.maxMarks);
+                return <section id={"review-topic-" + topic.id} key={topic.id} className="scroll-mt-36 overflow-hidden rounded-2xl border border-violet-500/20 bg-card shadow-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-violet-500/5 p-3">
+                    <div><p className="text-xs font-extrabold text-violet-700">TOPIC · {index + 1}</p><h4 className="font-extrabold">{topic.title}</h4><p className="text-[11px] text-muted-foreground">{answerFiles.length}টি উত্তর ফাইল</p></div>
+                    <button type="button" disabled={!!aiBusyQuestionId || busy || !answerFiles.length || !guide.modelAnswer.trim() || !Number.isFinite(max) || max <= 0} onClick={() => void evaluateWrittenQuestion(row, topic.id, "topic", max, guide.questionText.trim() || topic.title, guide.modelAnswer, answerFiles)} className={btnLight + " inline-flex items-center gap-1.5"}><Sparkles className="h-4 w-4"/>{aiBusyQuestionId === topic.id ? "মূল্যায়ন হচ্ছে…" : "Gemini মূল্যায়ন"}</button>
+                    <label className="flex items-center gap-2 text-sm font-bold">প্রাপ্ত নম্বর
+                      <input type="number" min={0} max={Number.isFinite(max) ? max : 100} step="0.5" value={rawMark} onChange={e => setGradeDrafts(p => ({ ...p, [row.id]: { ...draft, marks: { ...draft.marks, [topic.id]: e.target.value } } }))} className={input + " w-24 text-center text-lg font-extrabold"}/>
+                      <span className="text-xs text-muted-foreground">/ {Number.isFinite(max) && max > 0 ? max : "—"}</span>
+                    </label>
+                  </div>
+                  <div className="grid gap-3 p-3 lg:grid-cols-2">
+                    <div className="space-y-2">
+                      <label className="block text-xs font-bold">প্রশ্ন / নির্দেশনা
+                        <textarea rows={3} value={guide.questionText} onChange={e => setTopicGuideDrafts(p => ({ ...p, [topic.id]: { ...guide, questionText: e.target.value } }))} className={input + " mt-1 w-full"} placeholder="এই Topic-এর task, question বা instruction লিখো"/>
+                      </label>
+                      <label className="block text-xs font-bold">আদর্শ উত্তর / Marking Guide
+                        <textarea rows={5} value={guide.modelAnswer} onChange={e => setTopicGuideDrafts(p => ({ ...p, [topic.id]: { ...guide, modelAnswer: e.target.value } }))} className={input + " mt-1 w-full"} placeholder="গ্রহণযোগ্য উত্তর, key points ও marking criteria লিখো"/>
+                      </label>
+                      <div className="flex flex-wrap items-end gap-2">
+                        <label className="block text-xs font-bold">পূর্ণমান
+                          <input type="number" min={0.5} max={100} step="0.5" value={guide.maxMarks} onChange={e => setTopicGuideDrafts(p => ({ ...p, [topic.id]: { ...guide, maxMarks: e.target.value } }))} className={input + " mt-1 w-28"}/>
+                        </label>
+                        <button type="button" disabled={busy} onClick={() => void saveTopicGuide(topic)} className={btnLight}>Marking Guide Save</button>
+                      </div>
+                      <p className="text-[11px] text-muted-foreground">Guide Save করার পর Gemini মূল্যায়ন চালাও। AI নম্বর কেবল প্রস্তাব করবে; শিক্ষক যাচাই করবেন।</p>
+                    </div>
+                    <div className="min-w-0 space-y-2">
+                      <p className="text-sm font-extrabold">শিক্ষার্থীর Topic উত্তরপত্র</p>
+                      {answerFiles.length ? answerFiles.map((file: any, fileIndex: number) => <div key={file.id} className="rounded-xl border border-border bg-muted/20 p-2">
+                        <p className="mb-2 break-all text-xs font-bold">{file.file_name} · {fileIndex + 1}/{answerFiles.length}</p>
+                        {file.content_type?.startsWith("image/") ? <a href={file.url} target="_blank" rel="noreferrer" className="block"><img src={file.url} loading="lazy" alt={topic.title + " answer " + (fileIndex + 1)} className="max-h-[68vh] w-full rounded-lg bg-white object-contain"/></a> : <a href={file.url} target="_blank" rel="noreferrer" className="inline-flex rounded-lg bg-background px-3 py-2 text-xs font-bold text-primary underline">PDF খুলে দেখুন · {file.file_name}</a>}
+                      </div>) : <p className="rounded-xl border border-dashed border-border p-5 text-center text-xs text-muted-foreground">এই Topic-এর কোনো উত্তরপত্র পাওয়া যায়নি।</p>}
+                    </div>
+                  </div>
+                </section>;
+              })}
+
+              {row.files.some((file: any) => (file.section === "short" && !file.question_id) || (file.section === "cq" && !row.cqs.some((q: any) => q.id === file.question_id)) || (file.section === "short" && !row.shorts.some((q: any) => q.id === file.question_id))) && <section className="rounded-xl border border-amber-300 bg-amber-50/60 p-3"><p className="font-extrabold text-amber-900">অন্যান্য / পুরোনো উত্তরপত্র</p><p className="mt-1 text-xs text-amber-800">এগুলো বর্তমানে নির্বাচিত প্রশ্নের সঙ্গে যুক্ত নয়; কোনো ফাইল মুছে ফেলা হয়নি।</p>{row.files.filter((file: any) => file.section === "topic" || (file.section === "short" && !file.question_id) || (file.section === "cq" && !row.cqs.some((q: any) => q.id === file.question_id)) || (file.section === "short" && !row.shorts.some((q: any) => q.id === file.question_id))).map((file: any) => <div key={file.id} className="mt-2 rounded-lg border border-amber-200 bg-white p-2"><p className="text-xs font-bold">{file.section === "topic" ? (file.topicTitle ?? "Topic") : getRoutineExamFileLabel(file.section, -1, file.question_id)} · {file.file_name}</p>{file.content_type?.startsWith("image/") ? <img src={file.url} alt="Preserved answer sheet" className="mt-2 max-h-72 w-full rounded-lg object-contain"/> : <a href={file.url} target="_blank" rel="noreferrer" className="mt-2 inline-block text-xs font-bold text-primary underline">PDF খুলুন</a>}</div>)}</section>}
 
               <section className="rounded-2xl border border-border bg-card p-3 sm:p-4">
                 <h4 className="font-extrabold">সামগ্রিক Feedback</h4>
@@ -709,7 +789,7 @@ function AdminLiveExams() {
                   <textarea rows={3} value={draft.feedback} onChange={e => setGradeDrafts(p => ({ ...p, [row.id]: { ...draft, feedback: e.target.value } }))} className={input + " mt-1"}/>
                 </label>
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-xs text-muted-foreground">প্রতিটি CQ ও SQ-এর নম্বর প্রশ্নের কার্ড থেকেই দেওয়া যাবে। Draft Save করলে ফলাফল প্রকাশ হবে না।</p>
+                  <p className="text-xs text-muted-foreground">CQ, SQ ও Topic-এর নম্বর আলাদা কার্ড থেকে দেওয়া যাবে। Draft Save করলে ফলাফল প্রকাশ হবে না।</p>
                   <div className="flex flex-wrap gap-2">
                     <button type="button" disabled={busy} onClick={() => void saveWrittenGradeDraft(row)} className={btnLight}>Save Draft</button>
                     <button type="button" disabled={busy} onClick={() => void saveWrittenGrade(row)} className={btn}>Save & Publish Result</button>
