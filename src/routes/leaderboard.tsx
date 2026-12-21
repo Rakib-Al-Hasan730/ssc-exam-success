@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarCheck, Trophy, Medal } from "lucide-react";
+import { CalendarCheck, Trophy, Medal, Users } from "lucide-react";
 import { useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { RequireAuth, useAuth } from "@/hooks/use-auth";
@@ -45,6 +45,15 @@ function LeaderboardPage() {
   const { t, lang } = useLang();
   const { user } = useAuth();
   const [selectedResult, setSelectedResult] = useState("");
+  const { data: centralMerit = [], isLoading: meritLoading, error: meritError } = useQuery({
+    queryKey: ["central-student-merit"],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("get_central_student_merit", { _limit: 10000 });
+      if (error) throw error;
+      return (data ?? []) as { rank:number; student_name:string; average_percentage:number|string; graded_exams:number; is_me:boolean }[];
+    },
+    staleTime: 30_000,
+  });
   const { data: exams = [], isLoading: examsLoading, error: examsError } = useQuery({
     queryKey: ["published-leaderboard-exams"],
     queryFn: async () => {
@@ -84,6 +93,22 @@ function LeaderboardPage() {
   return <>
     <PageTitle title={t("Student Leaderboard", "শিক্ষার্থী লিডারবোর্ড")} sub={t("Published rankings from completed live exams and routine model tests.", "সম্পন্ন Live Exam ও Routine Model Test-এর প্রকাশিত ফলাফল ও মেধাতালিকা।")} />
     <main className="leaderboard-page mx-auto max-w-5xl space-y-5 px-4 py-7 sm:px-6 lg:px-8">
+      <section className="overflow-hidden rounded-[1.75rem] border border-amber-200/70 bg-gradient-to-br from-amber-50 via-white to-violet-50 shadow-[0_18px_45px_-30px_rgba(99,72,28,.35)] dark:border-slate-700 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-amber-100/80 p-4 sm:p-5 dark:border-slate-700">
+          <div className="flex min-w-0 items-center gap-3"><span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-amber-200 to-yellow-100 text-amber-800 shadow-sm"><Trophy className="h-6 w-6"/></span><div><p className="text-[10px] font-extrabold tracking-[.16em] text-amber-700 dark:text-amber-300">RAKIB’S EDUCATION · CENTRAL MERIT</p><h2 className="mt-1 text-lg font-extrabold text-slate-900 dark:text-white">কেন্দ্রীয় মেধাতালিকা</h2><p className="text-xs text-slate-600 dark:text-slate-300">প্রকাশিত Model Test ও Live Exam-এর গড় পারফরম্যান্স অনুযায়ী সামগ্রিক অবস্থান।</p></div></div>
+          <span className="rounded-full border border-amber-200 bg-white/80 px-3 py-1.5 text-xs font-extrabold text-amber-800 dark:border-slate-600 dark:bg-slate-800 dark:text-amber-200">{number(centralMerit.length)} জন শিক্ষার্থী</span>
+        </div>
+        {meritLoading ? <p role="status" className="p-5 text-sm text-muted-foreground">কেন্দ্রীয় মেধাতালিকা লোড হচ্ছে…</p>
+        : meritError ? <p role="alert" className="p-5 text-sm text-destructive">কেন্দ্রীয় মেধাতালিকা লোড করা যায়নি: {meritError.message}</p>
+        : centralMerit.length ? <div className="max-h-[620px] space-y-2 overflow-y-auto p-3 sm:p-4">
+          {centralMerit.map(entry => <article key={entry.rank+"-"+entry.student_name} className={"flex min-w-0 items-center gap-3 rounded-xl border p-3 transition "+(entry.rank===1?"border-amber-200 bg-gradient-to-r from-amber-100/90 to-yellow-50 dark:border-amber-900 dark:from-amber-950/60 dark:to-slate-900":entry.is_me?"border-primary/40 bg-primary/5":"border-white/80 bg-white/75 dark:border-slate-700 dark:bg-slate-800/75")}>
+            <span className={"grid h-10 w-10 shrink-0 place-items-center rounded-full text-sm font-black "+(entry.rank===1?"bg-amber-300 text-amber-950":entry.rank===2?"bg-slate-200 text-slate-800":entry.rank===3?"bg-orange-200 text-orange-900":"bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-100")}>{entry.rank<=3?<Medal className="h-5 w-5"/>:"#"+number(entry.rank)}</span>
+            <div className="min-w-0 flex-1"><p className="truncate text-sm font-extrabold text-slate-900 dark:text-slate-100">{entry.student_name}{entry.is_me&&<span className="ml-2 rounded-full bg-primary px-2 py-0.5 text-[10px] text-primary-foreground">তুমি</span>}</p><p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">{number(Number(entry.graded_exams))}টি প্রকাশিত পরীক্ষা · {entry.rank===1?"শীর্ষ অবস্থান": "মেধাস্থান #"+number(entry.rank)}</p></div>
+            <div className="shrink-0 text-right"><p className="font-display text-lg font-black tabular-nums text-slate-900 dark:text-white">{number(Number(entry.average_percentage))}%</p><p className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">গড় পারফরম্যান্স</p></div>
+          </article>)}
+        </div> : <p role="status" className="p-6 text-center text-sm text-muted-foreground">এখনো কোনো প্রকাশিত ও মূল্যায়িত পরীক্ষা নেই। ফল প্রকাশ হলে সব শিক্ষার্থীর কেন্দ্রীয় অবস্থান এখানে দেখা যাবে।</p>}
+        <div className="flex items-center gap-2 border-t border-amber-100/80 px-4 py-3 text-[11px] leading-5 text-slate-500 dark:border-slate-700 dark:text-slate-400"><Users className="h-4 w-4 shrink-0"/>শুধু প্রকাশিত ও মূল্যায়িত পরীক্ষার ফল গণনা করা হয়। ব্যক্তিগত ইমেইল/ফোন দেখানো হয় না; সমান গড় হলে বেশি পরীক্ষায় অংশ নেওয়া শিক্ষার্থী আগে থাকবে।</div>
+      </section>
       <section className="flex flex-wrap items-center gap-3 rounded-2xl border border-indigo-100 bg-gradient-to-r from-indigo-50 via-white to-sky-50 p-4 dark:border-slate-700 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800">
         <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-indigo-100 text-indigo-700"><Trophy className="h-6 w-6" /></span>
         <div className="min-w-0 flex-1"><h2 className="text-lg font-extrabold text-slate-900 dark:text-slate-100">প্রকাশিত পরীক্ষার ফলাফল</h2><p className="text-sm text-slate-600 dark:text-slate-300">Live Exam এবং Model Test—দুই ধরনের ফলাফল এখানেই পাওয়া যাবে।</p></div>
