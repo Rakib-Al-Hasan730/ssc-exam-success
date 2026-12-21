@@ -63,7 +63,7 @@ as $$
     r.user_id = auth.uid()
   from ranked r
   order by r.merit_rank, r.display_name
-  limit greatest(1, least(coalesce(_limit, 200), 500));
+  limit greatest(1, least(coalesce(_limit, 10000), 10000));
 $$;
 
 revoke all on function public.get_central_student_merit(integer) from public;
