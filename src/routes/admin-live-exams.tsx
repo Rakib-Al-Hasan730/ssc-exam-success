@@ -45,7 +45,7 @@ function AdminLiveExams() {
   const [deadlineTime, setDeadlineTime] = useState("22:00");
   const [mcqMinutes, setMcqMinutes] = useState(30);
   const [writtenMinutes, setWrittenMinutes] = useState(60);
-  const [graceMinutes, setGraceMinutes] = useState(7);
+  const [graceMinutes, setGraceMinutes] = useState(10);
   const [busy, setBusy] = useState(false);
   const [gradeDrafts, setGradeDrafts] = useState<Record<string, { marks: Record<string,string>; feedback: string }>>({});
   const [editingFileId, setEditingFileId] = useState<string | null>(null);
@@ -109,9 +109,9 @@ function AdminLiveExams() {
       const shortIds = [...new Set(rows.flatMap(row => row.selected_short_ids ?? []))];
       const mcqIds = [...new Set(rows.flatMap(row => Object.keys(row.mcq_answers ?? {})))];
       const userIds = [...new Set(rows.map(row => row.user_id))];
-      const [eventRows, fileRows, cqRows, cqAnswerRows, shortRows, eventMcqRows, profileRows, cqOrderRows, shortOrderRows, shortAnswerRows] = await Promise.all([
+      const [eventRows, fileRows, cqRows, cqAnswerRows, shortRows, eventMcqRows, profileRows, cqOrderRows, shortOrderRows, shortAnswerRows, topicRows] = await Promise.all([
         db.from("routine_events").select("id,subject_bn,stage,sequence_no,total_marks,mcq_required,cq_attempt,short_attempt,mcq_marks,cq_marks,short_marks,short_attempt").in("id", eventIds),
-        db.from("routine_exam_written_files").select("id,attempt_id,section,question_id,bucket_id,object_path,file_name,content_type,review_object_path,review_file_name,review_content_type,reviewed_at,review_annotations").in("attempt_id", rows.map(row => row.id)),
+        db.from("routine_exam_written_files").select("id,attempt_id,section,question_id,topic_id,bucket_id,object_path,file_name,content_type,review_object_path,review_file_name,review_content_type,reviewed_at,review_annotations").in("attempt_id", rows.map(row => row.id)),
         cqIds.length ? db.from("cq_questions").select("id,stem,parts,part_labels").in("id", cqIds) : Promise.resolve({ data: [], error: null }),
         cqIds.length ? db.from("cq_question_answers").select("question_id,answer").in("question_id", cqIds) : Promise.resolve({ data: [], error: null }),
         shortIds.length ? db.from("short_questions").select("id,question,marks").in("id", shortIds) : Promise.resolve({ data: [], error: null }),
@@ -120,13 +120,14 @@ function AdminLiveExams() {
         db.from("routine_event_cqs").select("routine_event_id,cq_question_id,position").in("routine_event_id", eventIds),
         db.from("routine_event_short_questions").select("routine_event_id,short_question_id,position").in("routine_event_id", eventIds),
         shortIds.length ? db.from("short_question_answers").select("question_id,answer").in("question_id", shortIds) : Promise.resolve({ data: [], error: null }),
+        db.from("routine_event_topics").select("id,title,routine_event_id").in("routine_event_id", eventIds),
       ]);
       const allMcqIds = [...new Set([...mcqIds, ...(eventMcqRows.data ?? []).map((item: any) => item.question_id)])];
       const [mcqQuestionRows, answerRows] = await Promise.all([
         allMcqIds.length ? db.from("mcq_questions").select("id,question,options,option_labels,explanation").in("id", allMcqIds) : Promise.resolve({ data: [], error: null }),
         allMcqIds.length ? db.from("mcq_answers").select("question_id,correct").in("question_id", allMcqIds) : Promise.resolve({ data: [], error: null }),
       ]);
-      const failure = eventRows.error ?? fileRows.error ?? cqRows.error ?? cqAnswerRows.error ?? shortRows.error ?? eventMcqRows.error ?? mcqQuestionRows.error ?? answerRows.error ?? profileRows.error ?? cqOrderRows.error ?? shortOrderRows.error ?? shortAnswerRows.error;
+      const failure = eventRows.error ?? fileRows.error ?? cqRows.error ?? cqAnswerRows.error ?? shortRows.error ?? eventMcqRows.error ?? mcqQuestionRows.error ?? answerRows.error ?? profileRows.error ?? cqOrderRows.error ?? shortOrderRows.error ?? shortAnswerRows.error ?? topicRows.error;
       if (failure) throw failure;
       const eventMap = new Map<string, any>((eventRows.data ?? []).map((row: any) => [row.id, row]));
       const cqAnswerMap = new Map<string, string>((cqAnswerRows.data ?? []).map((row: any) => [row.question_id, row.answer]));
@@ -145,6 +146,7 @@ function AdminLiveExams() {
       const cqPositionMap = new Map<string, number>((cqOrderRows.data ?? []).map((row: any) => [row.routine_event_id + ":" + row.cq_question_id, row.position]));
       const shortPositionMap = new Map<string, number>((shortOrderRows.data ?? []).map((row: any) => [row.routine_event_id + ":" + row.short_question_id, row.position]));
       const fileRowsList = fileRows.data ?? [];
+      const topicTitleMap = new Map<string, string>((topicRows.data ?? []).map((topic: any) => [topic.id, topic.title]));
       const signedPaths = fileRowsList.flatMap((file: any) => [file.object_path, ...(file.review_object_path ? [file.review_object_path] : [])]);
       const signedFilesMap = new Map<string, string>();
       if (signedPaths.length) {
@@ -152,7 +154,7 @@ function AdminLiveExams() {
         if (signedError) throw signedError;
         for (const item of signedRows ?? []) if (item.path && item.signedUrl) signedFilesMap.set(item.path, item.signedUrl);
       }
-      const signedFiles = fileRowsList.map((file: any) => ({ ...file, url: signedFilesMap.get(file.object_path) ?? "", reviewUrl: file.review_object_path ? signedFilesMap.get(file.review_object_path) ?? null : null })).filter((file: any) => file.url);
+      const signedFiles = fileRowsList.map((file: any) => ({ ...file, topicTitle: file.topic_id ? topicTitleMap.get(file.topic_id) ?? "Topic" : null, url: signedFilesMap.get(file.object_path) ?? "", reviewUrl: file.review_object_path ? signedFilesMap.get(file.review_object_path) ?? null : null })).filter((file: any) => file.url);
       return rows.map((row: any) => {
         const correct = Object.entries(row.mcq_answers ?? {}).filter(([id, value]) => keyMap.get(id) === Number(value)).length;
         const answered = Object.keys(row.mcq_answers ?? {}).length;
@@ -394,7 +396,7 @@ function AdminLiveExams() {
     const current = schedulesQuery.data?.find(row => row.routine_event_id === selectedEvent.id && row.batch === batch);
     setMcqMinutes(current?.mcq_duration_minutes ?? 30);
     setWrittenMinutes(current?.written_duration_minutes ?? 60);
-    setGraceMinutes(current?.submission_grace_minutes ?? 7);
+    setGraceMinutes(10);
     const parts = (value?: string) => value ? new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(value)).replace(",", "").split(" ") : [];
     if (current?.starts_at) { const p = parts(current.starts_at); if (p[0]) setStartDate(p[0]); if (p[1]) setStartTime(p[1]); } else setStartDate(todayInDhaka());
     const today = todayInDhaka();
@@ -422,7 +424,7 @@ function AdminLiveExams() {
       return void toast.error("আগে Program এবং Routine Test Publish করো।");
     }
     if (!startDate) return void toast.error("পরীক্ষা শুরুর তারিখ নির্বাচন করো।");
-    if (mcqMinutes < 1 || writtenMinutes < 1 || mcqMinutes > 240 || writtenMinutes > 360 || graceMinutes < 0 || graceMinutes > 60) return void toast.error("MCQ ১–২৪০, Written ১–৩৬০ এবং Upload Grace ০–৬০ মিনিটের মধ্যে রাখো।");
+    if (mcqMinutes < 1 || writtenMinutes < 1 || mcqMinutes > 240 || writtenMinutes > 360 || graceMinutes !== 10) return void toast.error("MCQ ১–২৪০, Written ১–৩৬০ এবং Upload Grace ০–৬০ মিনিটের মধ্যে রাখো।");
     const counts = questionCountsQuery.data;
     if (!counts) return void toast.error("Question count যাচাই হচ্ছে; একটু পরে আবার চেষ্টা করো।");
     if (counts.mcq !== selectedEvent.mcq_required || counts.cq !== selectedEvent.cq_total || counts.short !== selectedEvent.short_total) {
@@ -496,7 +498,7 @@ function AdminLiveExams() {
   const dateLabel = (value: string) => new Date(value).toLocaleString("bn-BD", { timeZone: "Asia/Dhaka" });
 
   return (
-    <main className="admin-live-exams-page mx-auto max-w-6xl space-y-6 px-4 py-7 sm:px-6">
+    <main className="mx-auto max-w-6xl space-y-6 px-4 py-7 sm:px-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div><p className="eyebrow">ADMIN · LIVE CONTROL</p><h1 className="font-display text-2xl font-extrabold text-foreground sm:text-3xl">Live Exam Manager</h1><p className="mt-1 text-sm text-muted-foreground">Routine অনুযায়ী প্রশ্নসহ MCQ + CQ + Short পরীক্ষা Live করো।</p></div>
         <div className="flex flex-wrap gap-2"><Link to="/admin-question-builder" className={btn}>Question & Answer Bank</Link><Link to="/admin-routine" className={btnLight}>Routine & Questions</Link></div>
@@ -527,7 +529,7 @@ function AdminLiveExams() {
               <input type="number" min={1} max={360} className={input + " mt-2"} value={writtenMinutes} onChange={event => setWrittenMinutes(Number(event.target.value))}/>
             </label>
             <label className="block text-sm font-bold">Upload Grace (মিনিট)
-              <input type="number" min={0} max={60} className={input + " mt-2"} value={graceMinutes} onChange={event => setGraceMinutes(Number(event.target.value))}/>
+              <input type="number" min={10} max={10} readOnly className={input + " mt-2"} value={10}/>
             </label>
           </div>
           {selectedEvent && <div className="rounded-xl border border-border bg-muted/40 p-3 text-sm">
@@ -699,7 +701,7 @@ function AdminLiveExams() {
                 </section>;
               })}
 
-              {row.files.some((file: any) => (file.section === "short" && !file.question_id) || (file.section === "cq" && !row.cqs.some((q: any) => q.id === file.question_id)) || (file.section === "short" && !row.shorts.some((q: any) => q.id === file.question_id))) && <section className="rounded-xl border border-amber-300 bg-amber-50/60 p-3"><p className="font-extrabold text-amber-900">অন্যান্য / পুরোনো উত্তরপত্র</p><p className="mt-1 text-xs text-amber-800">এগুলো বর্তমানে নির্বাচিত প্রশ্নের সঙ্গে যুক্ত নয়; কোনো ফাইল মুছে ফেলা হয়নি।</p>{row.files.filter((file: any) => (file.section === "short" && !file.question_id) || (file.section === "cq" && !row.cqs.some((q: any) => q.id === file.question_id)) || (file.section === "short" && !row.shorts.some((q: any) => q.id === file.question_id))).map((file: any) => <div key={file.id} className="mt-2 rounded-lg border border-amber-200 bg-white p-2"><p className="text-xs font-bold">{getRoutineExamFileLabel(file.section, -1, file.question_id)} · {file.file_name}</p>{file.content_type?.startsWith("image/") ? <img src={file.url} alt="Preserved answer sheet" className="mt-2 max-h-72 w-full rounded-lg object-contain"/> : <a href={file.url} target="_blank" rel="noreferrer" className="mt-2 inline-block text-xs font-bold text-primary underline">PDF খুলুন</a>}</div>)}</section>}
+              {row.files.some((file: any) => file.section === "topic" || (file.section === "short" && !file.question_id) || (file.section === "cq" && !row.cqs.some((q: any) => q.id === file.question_id)) || (file.section === "short" && !row.shorts.some((q: any) => q.id === file.question_id))) && <section className="rounded-xl border border-amber-300 bg-amber-50/60 p-3"><p className="font-extrabold text-amber-900">অন্যান্য / পুরোনো উত্তরপত্র</p><p className="mt-1 text-xs text-amber-800">এগুলো বর্তমানে নির্বাচিত প্রশ্নের সঙ্গে যুক্ত নয়; কোনো ফাইল মুছে ফেলা হয়নি।</p>{row.files.filter((file: any) => file.section === "topic" || (file.section === "short" && !file.question_id) || (file.section === "cq" && !row.cqs.some((q: any) => q.id === file.question_id)) || (file.section === "short" && !row.shorts.some((q: any) => q.id === file.question_id))).map((file: any) => <div key={file.id} className="mt-2 rounded-lg border border-amber-200 bg-white p-2"><p className="text-xs font-bold">{file.section === "topic" ? (file.topicTitle ?? "Topic") : getRoutineExamFileLabel(file.section, -1, file.question_id)} · {file.file_name}</p>{file.content_type?.startsWith("image/") ? <img src={file.url} alt="Preserved answer sheet" className="mt-2 max-h-72 w-full rounded-lg object-contain"/> : <a href={file.url} target="_blank" rel="noreferrer" className="mt-2 inline-block text-xs font-bold text-primary underline">PDF খুলুন</a>}</div>)}</section>}
 
               <section className="rounded-2xl border border-border bg-card p-3 sm:p-4">
                 <h4 className="font-extrabold">সামগ্রিক Feedback</h4>
