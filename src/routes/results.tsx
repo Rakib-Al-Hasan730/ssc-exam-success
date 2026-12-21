@@ -173,9 +173,10 @@ function ResultsCenter() {
   }).join(" ");
 
   const categories = [
-    { id: "model" as const, title: t("Model Test Analysis","মডেল টেস্ট বিশ্লেষণ"), desc: t("Scheduled routine model tests","রুটিন অনুযায়ী মডেল টেস্ট"), icon: GraduationCap, count: count("model"), tone: "violet" },
-    { id: "practice" as const, title: t("Practice Exam","প্র্যাকটিস পরীক্ষা"), desc: t("Subject and chapter practice","বিষয় ও অধ্যায়ভিত্তিক অনুশীলন"), icon: BookOpen, count: count("practice"), tone: "blue" },
-    { id: "live" as const, title: t("Live Exam Analysis","লাইভ পরীক্ষা বিশ্লেষণ"), desc: t("Daily live exam results","প্রতিদিনের লাইভ পরীক্ষার ফলাফল"), icon: Radio, count: count("live"), tone: "teal" },
+    { id: "model", title: t("Model Test Analysis","মডেল টেস্ট বিশ্লেষণ"), desc: t("Routine tests, stage-wise progress and merit position","রুটিন পরীক্ষা, ধাপভিত্তিক অগ্রগতি ও মেধাস্থান"), icon: GraduationCap, count: count("model"), tone: "violet", surface: "from-violet-100 via-white to-indigo-50", ink: "text-violet-700", iconBg: "bg-violet-200/80" },
+    { id: "practice", title: t("Practice Exam","প্র্যাকটিস পরীক্ষা"), desc: t("Subject, chapter accuracy and attempt history","বিষয়, অধ্যায়ের নির্ভুলতা ও অনুশীলনের ইতিহাস"), icon: BookOpen, count: count("practice"), tone: "blue", surface: "from-sky-100 via-white to-cyan-50", ink: "text-sky-700", iconBg: "bg-sky-200/80" },
+    { id: "live", title: t("Live Exam Analysis","লাইভ পরীক্ষা বিশ্লেষণ"), desc: t("Published live scores, ranks and reports","প্রকাশিত লাইভ ফলাফল, অবস্থান ও রিপোর্ট"), icon: Radio, count: count("live"), tone: "teal", surface: "from-teal-100 via-white to-emerald-50", ink: "text-teal-700", iconBg: "bg-teal-200/80" },
+    { id: "overall", title: t("Overall Performance","সামগ্রিক পারফরম্যান্স"), desc: t("Combined progress, average, strengths and focus areas","সমন্বিত অগ্রগতি, গড়, ভালো দিক ও উন্নতির জায়গা"), icon: Trophy, count: inPeriod.length, tone: "amber", surface: "from-amber-100 via-white to-orange-50", ink: "text-amber-700", iconBg: "bg-amber-200/80" },
   ];
 
   return (
@@ -223,11 +224,13 @@ function ResultsCenter() {
           </article>
         </section>
 
-        <section className="grid gap-3 md:grid-cols-3">
-          {categories.map(item => <button key={item.id} type="button" onClick={() => setKind(item.id)} className={"group rounded-2xl border bg-card p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg sm:p-5 "+(kind===item.id?"border-primary ring-2 ring-primary/10":"border-border/70")}>
-            <div className="flex items-center justify-between gap-3"><span className={"grid h-11 w-11 place-items-center rounded-2xl "+(item.tone==="violet"?"bg-violet-500/10 text-violet-600":item.tone==="teal"?"bg-teal-500/10 text-teal-600":"bg-blue-500/10 text-blue-600")}><item.icon className="h-5 w-5"/></span><span className="rounded-full bg-muted px-3 py-1 text-xs font-bold tabular-nums">{number(item.count)} {t("records","টি")}</span></div>
-            <h2 className="mt-4 font-display text-base font-extrabold text-foreground">{item.title}</h2><p className="mt-1 text-xs leading-5 text-muted-foreground">{item.desc}</p><span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-primary">{t("View analysis","বিশ্লেষণ দেখো")}<ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1"/></span>
-          </button>)}
+        <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {categories.map(item => <Link key={item.id} to="/results/$category" params={{ category: item.id }} className={"group relative isolate min-w-0 overflow-hidden rounded-[1.5rem] border border-white/90 bg-gradient-to-br "+item.surface+" p-4 text-left shadow-[0_12px_32px_-22px_rgba(44,65,100,.38)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_20px_42px_-22px_rgba(44,65,100,.35)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/20 sm:p-5"}>
+            <span className="pointer-events-none absolute -right-8 -top-9 h-28 w-28 rounded-full border border-white/70 transition-transform duration-300 group-hover:scale-125"/>
+            <div className="relative flex items-center justify-between gap-3"><span className={"grid h-12 w-12 place-items-center rounded-2xl border border-white/80 shadow-sm "+item.iconBg+" "+item.ink}><item.icon className="h-5 w-5"/></span><span className="rounded-full border border-white/90 bg-white/75 px-3 py-1.5 text-xs font-extrabold tabular-nums text-slate-700">{number(item.count)} {t("records","টি রেকর্ড")}</span></div>
+            <h2 className="relative mt-4 font-display text-base font-extrabold text-slate-800">{item.title}</h2><p className="relative mt-1 min-h-10 text-xs leading-5 text-slate-600">{item.desc}</p>
+            <span className={"relative mt-4 inline-flex items-center gap-1.5 text-xs font-extrabold "+item.ink}>{t("Open detailed page","বিস্তারিত পেজ দেখো")}<ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1"/></span>
+          </Link>)}
         </section>
 
         <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
