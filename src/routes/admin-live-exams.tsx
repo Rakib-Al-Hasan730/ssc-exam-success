@@ -545,7 +545,8 @@ export function AdminLiveExams({ mode = "manager" }: { mode?: "manager" | "gradi
 
   return (
     <main className={"admin-operations-page mx-auto max-w-6xl space-y-6 px-4 py-7 sm:px-6 " + (mode === "grading" ? "is-grading-page" : "is-live-manager-page")}>
-      {mode !== "grading" && <>\n      <header className="admin-live-hero flex flex-wrap items-center justify-between gap-4 rounded-[2rem] border p-5 sm:p-7">
+      {mode !== "grading" && <>
+      <header className="admin-live-hero flex flex-wrap items-center justify-between gap-4 rounded-[2rem] border p-5 sm:p-7">
         <div className="relative z-10 max-w-2xl"><p className="text-xs font-extrabold tracking-[.18em] text-[#6476B8]">ADMIN WORKSPACE · LIVE CONTROL</p><h1 className="mt-2 font-display text-2xl font-extrabold text-[#26364D] sm:text-3xl">Live Exam Manager</h1><p className="mt-2 text-sm leading-6 text-[#61758D]">Routine থেকে পরীক্ষা নির্বাচন, schedule, publish এবং live status পরিচালনা করো—খাতা মূল্যায়ন আলাদা workspace-এ থাকবে।</p></div>
         <div className="relative z-10 flex flex-wrap gap-2"><Link to="/admin-khata-mulayon" className={btnLight}>খাতা মূল্যায়ন Workspace</Link><Link to="/admin-question-builder" className={btn}>Question Bank</Link><Link to="/admin-routine" className={btnLight}>Routine</Link></div>
       </header>
@@ -591,8 +592,8 @@ export function AdminLiveExams({ mode = "manager" }: { mode?: "manager" | "gradi
         </>}
       </section>
 
-      <section className={card + " rounded-2xl border border-border/70 p-4 sm:p-6"}>
-        <h2 className="mb-4 font-display text-lg font-extrabold">প্রকাশিত / Scheduled Live Exams</h2>
+      <section className={card + " admin-schedule-list rounded-2xl border border-border/70 p-4 sm:p-6"}>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2"><div><p className="text-xs font-bold tracking-[.14em] text-[#7484A4]">SCHEDULE OVERVIEW</p><h2 className="mt-1 font-display text-lg font-extrabold">প্রকাশিত / Scheduled Live Exams</h2></div><span className="rounded-full bg-[#E8EDFF] px-3 py-1.5 text-xs font-extrabold text-[#586CC1]">{schedulesQuery.data?.length ?? 0}টি Schedule</span></div>
         {schedulesQuery.isLoading ? <p role="status">Schedule লোড হচ্ছে…</p> : schedulesQuery.error ? <p role="alert" className="text-sm text-destructive">{schedulesQuery.error.message}</p> : schedulesQuery.data?.length ? <div className="grid gap-3">
           {schedulesQuery.data.map(schedule => <article key={schedule.id} className="rounded-xl border border-border p-3 sm:p-4">
             <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="font-bold">{schedule.title}</h3><p className="mt-1 text-xs text-muted-foreground">{schedule.batch === "boys" ? "Boys' Batch" : "Girls' Batch"} · {schedule.duration_minutes} মিনিট</p></div><span className="rounded-full bg-secondary px-3 py-1 text-xs font-bold">{schedule.status}</span></div>
@@ -822,6 +823,7 @@ export function AdminLiveExams({ mode = "manager" }: { mode?: "manager" | "gradi
       </section>
       <div className="flex items-start gap-2 rounded-xl border border-primary/20 bg-primary/5 p-3 text-xs leading-5 text-muted-foreground"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary"/> Students only see published schedules. The database also checks the published schedule before allowing a new attempt. Existing Routine Question Bank and question links are not copied or deleted.</div>
       <Link to="/admin" className="inline-flex items-center gap-2 text-sm font-bold text-primary"><CheckCircle2 className="h-4 w-4"/> Admin Dashboard</Link>
+      </>}
     </main>
   );
 }
