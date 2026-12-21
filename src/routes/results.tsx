@@ -181,15 +181,15 @@ function ResultsCenter() {
   return (
     <div className="min-h-[85vh] bg-[radial-gradient(ellipse_at_top_left,rgba(59,130,246,.10),transparent_38%),radial-gradient(ellipse_at_top_right,rgba(139,92,246,.08),transparent_34%),var(--surface-muted)] px-4 py-7 sm:py-10">
       <div className="mx-auto max-w-6xl space-y-6">
-        <section className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#071B3B] via-[#12346A] to-[#2856A6] p-6 text-white shadow-[0_24px_70px_-35px_rgba(8,27,63,.65)] sm:p-8">
-          <div className="pointer-events-none absolute -right-12 -top-20 h-64 w-64 rounded-full border border-white/10"/><div className="pointer-events-none absolute -bottom-24 right-1/3 h-64 w-64 rounded-full bg-violet-400/10 blur-3xl"/>
+        <section className="performance-center-hero relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#F1EEFF] via-[#EAF4FF] to-[#E7F7F2] p-6 text-[#26364D] shadow-[0_20px_55px_-32px_rgba(87,105,145,.28)] sm:p-8">
+          <div className="pointer-events-none absolute -right-12 -top-20 h-64 w-64 rounded-full border border-[#8298B8]/15"/><div className="pointer-events-none absolute -bottom-24 right-1/3 h-64 w-64 rounded-full bg-violet-300/25 blur-3xl"/>
           <div className="relative flex flex-wrap items-start justify-between gap-5">
             <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[.16em] text-blue-100"><Sparkles className="h-3.5 w-3.5"/> RAKIB’S EDUCATION · PERFORMANCE CENTER</div>
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/65 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[.16em] text-[#526A85] shadow-sm backdrop-blur"><Sparkles className="h-3.5 w-3.5"/> RAKIB’S EDUCATION · PERFORMANCE CENTER</div>
               <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{t("Your progress, clearly measured.","তোমার অগ্রগতি—এবার এক জায়গায়।")}</h1>
-              <p className="mt-2 max-w-xl text-sm leading-6 text-blue-100 sm:text-base">{t("Explore your model tests, practice exams and live exam results with a clear view of your progress.","মডেল টেস্ট, প্র্যাকটিস ও লাইভ পরীক্ষার ফলাফল এবং অগ্রগতি এক জায়গায় দেখো।")}</p>
+              <p className="mt-2 max-w-xl text-sm leading-6 text-[#60758F] sm:text-base">{t("Explore your model tests, practice exams and live exam results with a clear view of your progress.","মডেল টেস্ট, প্র্যাকটিস ও লাইভ পরীক্ষার ফলাফল এবং অগ্রগতি এক জায়গায় দেখো।")}</p>
             </div>
-            <div className="flex flex-wrap gap-2"><Link to="/leaderboard" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-sm font-bold text-white backdrop-blur transition hover:bg-white/15"><Trophy className="h-4 w-4"/>{t("View leaderboard","মেধাতালিকা দেখো")}</Link><Link to="/subjects" search={{s:undefined}} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-blue-900 shadow-lg transition hover:-translate-y-0.5"><Target className="h-4 w-4"/>{t("Take an exam","পরীক্ষা দাও")}<ArrowRight className="h-4 w-4"/></Link></div>
+            <div className="flex flex-wrap gap-2"><Link to="/leaderboard" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/80 bg-white/70 px-4 py-2.5 text-sm font-bold text-[#344B68] shadow-sm backdrop-blur transition hover:bg-white"><Trophy className="h-4 w-4"/>{t("View leaderboard","মেধাতালিকা দেখো")}</Link><Link to="/subjects" search={{s:undefined}} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-gradient-to-r from-[#667EEA] to-[#65B7C8] px-4 py-2.5 text-sm font-bold text-white shadow-md transition hover:-translate-y-0.5"><Target className="h-4 w-4"/>{t("Take an exam","পরীক্ষা দাও")}<ArrowRight className="h-4 w-4"/></Link></div>
           </div>
         </section>
 
