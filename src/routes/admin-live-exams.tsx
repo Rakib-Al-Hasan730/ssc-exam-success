@@ -17,7 +17,7 @@ const db = supabase as unknown as SupabaseClient;
 
 export const Route = createFileRoute("/admin-live-exams")({
   head: () => meta("Live Exam Manager", "Schedule routine-based live examinations."),
-  component: () => <RequireAuth admin><AdminLiveExams /></RequireAuth>,
+  component: () => <RequireAuth admin><AdminLiveExams mode="manager" /></RequireAuth>,
 });
 
 type RoutineEvent = {
@@ -34,7 +34,7 @@ type LiveSchedule = {
 };
 const todayInDhaka = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(new Date());
 
-function AdminLiveExams() {
+export function AdminLiveExams({ mode = "manager" }: { mode?: "manager" | "grading" }) {
   const { user } = useAuth();
   const qc = useQueryClient();
   const [eventId, setEventId] = useState("");
@@ -52,7 +52,7 @@ function AdminLiveExams() {
   const [editingFileId, setEditingFileId] = useState<string | null>(null);
   const [savingReviewFileId, setSavingReviewFileId] = useState<string | null>(null);
   const [selectedReviewId, setSelectedReviewId] = useState<string | null>(null);
-  const [aiBusyQuestionId, setAiBusyQuestionId] = useState<string | null>(null);
+  const [aiBusyQuestionId, setAiBusyQuestionId] = useState<string | null>(null);\n  const [reviewSearch, setReviewSearch] = useState("");\n  const [reviewStatus, setReviewStatus] = useState<"all" | "pending" | "graded">("all");
 
   const eventsQuery = useQuery({
     queryKey: ["admin-live-routine-events"],
@@ -177,6 +177,13 @@ function AdminLiveExams() {
       });
     },
   });
+
+  const filteredSubmissions = useMemo(() => (submissionsQuery.data ?? []).filter((row: any) => {
+    const query = reviewSearch.trim().toLocaleLowerCase();
+    const matchesSearch = !query || [row.studentName, row.event?.subject_bn, row.event?.subject, row.user_id].some(value => String(value ?? "").toLocaleLowerCase().includes(query));
+    const matchesStatus = reviewStatus === "all" || (reviewStatus === "graded" ? row.status === "graded" : row.status !== "graded");
+    return matchesSearch && matchesStatus;
+  }), [submissionsQuery.data, reviewSearch, reviewStatus]);
 
   const finalizeExpiredAttempts = async () => {
     setBusy(true);
@@ -539,8 +546,8 @@ function AdminLiveExams() {
   return (
     <main className="mx-auto max-w-6xl space-y-6 px-4 py-7 sm:px-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <div><p className="eyebrow">ADMIN · LIVE CONTROL</p><h1 className="font-display text-2xl font-extrabold text-foreground sm:text-3xl">Live Exam Manager</h1><p className="mt-1 text-sm text-muted-foreground">Routine অনুযায়ী প্রশ্নসহ MCQ + CQ + Short পরীক্ষা Live করো।</p></div>
-        <div className="flex flex-wrap gap-2"><Link to="/admin-question-builder" className={btn}>Question & Answer Bank</Link><Link to="/admin-routine" className={btnLight}>Routine & Questions</Link></div>
+        <div className="relative z-10 max-w-2xl"><p className="text-xs font-extrabold tracking-[.18em] text-[#6476B8]">ADMIN WORKSPACE · LIVE CONTROL</p><h1 className="mt-2 font-display text-2xl font-extrabold text-[#26364D] sm:text-3xl">Live Exam Manager</h1><p className="mt-2 text-sm leading-6 text-[#61758D]">Routine থেকে পরীক্ষা নির্বাচন, schedule, publish এবং live status পরিচালনা করো—খাতা মূল্যায়ন আলাদা workspace-এ থাকবে।</p></div>
+        <div className="relative z-10 flex flex-wrap gap-2"><Link to="/admin-khata-mulayon" className={btnLight}>খাতা মূল্যায়ন Workspace</Link><Link to="/admin-question-builder" className={btn}>Question Bank</Link><Link to="/admin-routine" className={btnLight}>Routine</Link></div>
       </header>
 
       <section className={card + " space-y-4 rounded-2xl border border-border/70 p-4 sm:p-6"}>
@@ -594,10 +601,20 @@ function AdminLiveExams() {
           </article>)}
         </div> : <p className="text-sm text-muted-foreground">এখনো কোনো Live Exam Schedule করা হয়নি।</p>}
       </section>
-      <section id="answer-review" className={card + " scroll-mt-24 rounded-2xl border border-border/70 p-4 sm:p-6"}>
+      </>}\n      {mode !== "manager" && <section id="answer-review" className={card + " admin-grading-workspace scroll-mt-24 rounded-[1.75rem] border border-border/70 p-4 sm:p-6"}>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div><h2 className="font-display text-lg font-extrabold">খাতা মূল্যায়ন · Student Answer Sheets</h2><p className="mt-1 text-xs text-muted-foreground">MCQ auto-marking + handwritten CQ/Short answer sheets · পরীক্ষাভিত্তিক সব শিক্ষার্থী</p><p className="mt-1 text-xs text-amber-700">Gemini-তে পাঠানোর আগে ছবির পরিচয়-তথ্য ঢেকে দাও। AI নম্বর শুধু প্রস্তাব করবে—শিক্ষক যাচাই ছাড়া ফল প্রকাশ হবে না।</p></div>
-          <div className="flex items-center gap-2"><span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">{submissionsQuery.data?.length ?? 0}</span><button type="button" disabled={busy} onClick={() => void finalizeExpiredAttempts()} className={btnLight}>Finalize expired attempts</button></div>
+          <div className="admin-grading-hero w-full rounded-[1.5rem] border p-5 sm:p-6"><p className="text-[11px] font-extrabold tracking-[.18em] text-[#6E68B5]">SMART EXAMINER · AI ASSISTED</p><div className="mt-2 flex flex-wrap items-start justify-between gap-3"><div><h1 className="font-display text-2xl font-extrabold text-[#26364D] sm:text-3xl">খাতা মূল্যায়ন কেন্দ্র</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-[#61758D]">শিক্ষার্থীর জমা দেওয়া CQ, SQ ও Topic উত্তরপত্র যাচাই, Gemini-এর সহায়ক মূল্যায়ন, নম্বর সম্পাদনা এবং ফল প্রকাশ—সব এক জায়গায়।</p></div><Link to="/admin-live-exams" className="rounded-xl border border-white/80 bg-white/75 px-4 py-2.5 text-sm font-bold text-[#465A79] shadow-sm">← Live Exam Manager</Link></div><p className="mt-4 rounded-xl border border-amber-200/80 bg-amber-50/80 px-3 py-2.5 text-xs leading-5 text-amber-900">নিরাপত্তা: Gemini নম্বরের খসড়া প্রস্তাব করে মাত্র। শিক্ষক যাচাই ছাড়া কোনো ফল প্রকাশ হবে না। AI-তে পাঠানোর আগে খাতার পরিচয়-তথ্য ঢেকে রাখো।</p></div>
+          <div className="flex flex-wrap items-center gap-2"><span className="rounded-full bg-[#E8EDFF] px-3 py-1.5 text-xs font-extrabold text-[#586CC1]">{submissionsQuery.data?.length ?? 0} জমা</span><button type="button" disabled={busy} onClick={() => void finalizeExpiredAttempts()} className={btnLight}>Expired Finalize</button><button type="button" disabled={submissionsQuery.isFetching} onClick={() => void qc.invalidateQueries({queryKey:["admin-routine-live-submissions"]})} className={btnLight}>↻ Refresh</button></div>
+        </div>
+        <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <div className="admin-stat-card stat-lavender"><span>মোট জমা</span><strong>{submissionsQuery.data?.length ?? 0}</strong></div>
+          <div className="admin-stat-card stat-amber"><span>মূল্যায়ন বাকি</span><strong>{(submissionsQuery.data ?? []).filter((row: any) => row.status !== "graded").length}</strong></div>
+          <div className="admin-stat-card stat-mint"><span>মূল্যায়ন সম্পন্ন</span><strong>{(submissionsQuery.data ?? []).filter((row: any) => row.status === "graded").length}</strong></div>
+          <div className="admin-stat-card stat-sky"><span>বর্তমান Filter</span><strong>{filteredSubmissions.length}</strong></div>
+        </div>
+        <div className="admin-review-toolbar mt-4 grid gap-2 sm:grid-cols-[minmax(0,1fr)_190px]">
+          <input value={reviewSearch} onChange={event => setReviewSearch(event.target.value)} className={input + " min-w-0"} placeholder="শিক্ষার্থী, বিষয় বা User ID দিয়ে খুঁজুন…"/>
+          <select value={reviewStatus} onChange={event => setReviewStatus(event.target.value as "all" | "pending" | "graded")} className={input}><option value="all">সব Submission</option><option value="pending">মূল্যায়ন বাকি</option><option value="graded">মূল্যায়ন সম্পন্ন</option></select>
         </div>
         {submissionsQuery.isLoading ? <p className="py-5 text-sm text-muted-foreground">Submission লোড হচ্ছে…</p>
         : submissionsQuery.error ? <p role="alert" className="py-5 text-sm text-destructive">{submissionsQuery.error.message}</p>
@@ -801,7 +818,7 @@ function AdminLiveExams() {
                 <div className="flex flex-wrap gap-2"><button type="button" onClick={() => setSelectedReviewId(null)} className={btnLight + " flex-1"}>← শিক্ষার্থীদের তালিকায় ফিরে যান</button><button type="button" disabled={busy} onClick={() => void saveWrittenGradeDraft(row)} className={btnLight}>Draft Save</button><button type="button" disabled={busy} onClick={() => void saveWrittenGrade(row)} className={btn}>Publish</button></div>
               </div>
             </article>;
-          })}</div> : <div className="mt-4 space-y-5">{Array.from(new Map(submissionsQuery.data.map(row => [row.routine_event_id, submissionsQuery.data.filter(item => item.routine_event_id === row.routine_event_id)])).entries()).map(([groupId, rows]: [string, any[]]) => { const ranked = [...rows].filter(row => row.status === "graded").sort((a,b) => Number(b.total_score ?? 0) - Number(a.total_score ?? 0)); return <section key={groupId} className="rounded-xl border border-border/70 p-3"><h3 className="mb-3 font-bold">{rows[0]?.event?.subject_bn ?? "Routine Exam"} · Step {rows[0]?.event?.stage ?? "—"} · Test {rows[0]?.event?.sequence_no ?? "—"}</h3><div className="space-y-2">{rows.map((row,index) => { const rank = row.status === "graded" ? [...new Set(ranked.map(item => Number(item.total_score ?? 0)))].sort((a,b) => b-a).indexOf(Number(row.total_score ?? 0)) + 1 : null; return <button key={row.id} type="button" onClick={() => setSelectedReviewId(row.id)} className="flex w-full flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-3 text-left transition hover:border-primary/50 hover:bg-primary/5"><span className="flex min-w-0 items-center gap-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-muted text-sm font-black">{index + 1}</span><span className="min-w-0"><strong className="block truncate">{row.studentName || row.user_id}</strong><span className="text-xs text-muted-foreground">{row.status === "graded" ? "মূল্যায়ন সম্পন্ন" : "মূল্যায়ন বাকি"} · {row.submitted_at ? dateLabel(row.submitted_at) : "—"}</span></span></span><span className="text-right text-xs font-bold">{rank ? "মেধাস্থান #" + rank + " · " + row.total_score + "/" + (row.event?.total_marks ?? "—") : "খাতা দেখুন →"}</span></button>; })}</div></section>; })}</div>}
+          })}</div> : <div className="mt-4 space-y-5">{Array.from(new Map(filteredSubmissions.map(row => [row.routine_event_id, filteredSubmissions.filter(item => item.routine_event_id === row.routine_event_id)])).entries()).map(([groupId, rows]: [string, any[]]) => { const ranked = [...rows].filter(row => row.status === "graded").sort((a,b) => Number(b.total_score ?? 0) - Number(a.total_score ?? 0)); return <section key={groupId} className="rounded-xl border border-border/70 p-3"><h3 className="mb-3 font-bold">{rows[0]?.event?.subject_bn ?? "Routine Exam"} · Step {rows[0]?.event?.stage ?? "—"} · Test {rows[0]?.event?.sequence_no ?? "—"}</h3><div className="space-y-2">{rows.map((row,index) => { const rank = row.status === "graded" ? [...new Set(ranked.map(item => Number(item.total_score ?? 0)))].sort((a,b) => b-a).indexOf(Number(row.total_score ?? 0)) + 1 : null; return <button key={row.id} type="button" onClick={() => setSelectedReviewId(row.id)} className="flex w-full flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-3 text-left transition hover:border-primary/50 hover:bg-primary/5"><span className="flex min-w-0 items-center gap-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-muted text-sm font-black">{index + 1}</span><span className="min-w-0"><strong className="block truncate">{row.studentName || row.user_id}</strong><span className="text-xs text-muted-foreground">{row.status === "graded" ? "মূল্যায়ন সম্পন্ন" : "মূল্যায়ন বাকি"} · {row.submitted_at ? dateLabel(row.submitted_at) : "—"}</span></span></span><span className="text-right text-xs font-bold">{rank ? "মেধাস্থান #" + rank + " · " + row.total_score + "/" + (row.event?.total_marks ?? "—") : "খাতা দেখুন →"}</span></button>; })}</div></section>; })}</div>}
       </section>
       <div className="flex items-start gap-2 rounded-xl border border-primary/20 bg-primary/5 p-3 text-xs leading-5 text-muted-foreground"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary"/> Students only see published schedules. The database also checks the published schedule before allowing a new attempt. Existing Routine Question Bank and question links are not copied or deleted.</div>
       <Link to="/admin" className="inline-flex items-center gap-2 text-sm font-bold text-primary"><CheckCircle2 className="h-4 w-4"/> Admin Dashboard</Link>
