@@ -1683,3 +1683,120 @@ body {
 @media (prefers-reduced-motion:reduce) {
   .home-hero-cta-primary,.home-hero-cta-secondary { transition:none !important; }
 }
+
+
+/* ===== Ultra-premium hero color direction (home, results, model-test) =====
+   Jewel-tone indigo + electric cobalt + royal violet + restrained teal/gold.
+   This intentionally overrides earlier washed/pastel hero treatments only. */
+:root {
+  --gradient-hero: linear-gradient(118deg,#101A4E 0%,#183D91 42%,#2459B8 72%,#087D83 100%);
+}
+.bg-hero,
+section.bg-hero {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  color:#fff !important;
+  background-color:#101A4E !important;
+  background-image:
+    radial-gradient(ellipse 58% 95% at 94% 5%,rgba(24,214,208,.34) 0%,rgba(24,214,208,0) 68%),
+    radial-gradient(ellipse 55% 100% at 3% 100%,rgba(122,76,255,.42) 0%,rgba(122,76,255,0) 70%),
+    radial-gradient(ellipse 40% 65% at 48% -20%,rgba(63,112,255,.32) 0%,rgba(63,112,255,0) 72%),
+    linear-gradient(116deg,#111A4B 0%,#1B3682 40%,#214F9F 70%,#086F78 100%) !important;
+  box-shadow:inset 0 -1px 0 rgba(255,255,255,.10),0 24px 70px -48px rgba(10,26,76,.55);
+}
+.bg-hero::before,
+section.bg-hero::before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:-1px;
+  pointer-events:none;
+  background:
+    radial-gradient(circle at 76% 26%,rgba(255,255,255,.13) 0 1px,transparent 2px),
+    radial-gradient(circle at 22% 72%,rgba(255,255,255,.10) 0 1px,transparent 2px),
+    linear-gradient(135deg,rgba(255,255,255,.075),transparent 38%,rgba(255,255,255,.035));
+  background-size:34px 34px,46px 46px,100% 100%;
+  opacity:.55;
+}
+.bg-hero::after,
+section.bg-hero::after {
+  opacity:.20 !important;
+  background-image:
+    radial-gradient(ellipse at 50% 100%,rgba(7,15,53,.34),transparent 68%),
+    linear-gradient(115deg,transparent 20%,rgba(255,255,255,.08) 48%,transparent 72%) !important;
+  background-size:100% 100%;
+}
+.bg-hero :is(h1,h2,h3,h4,h5,h6),
+.bg-hero .font-display,
+section.bg-hero :is(h1,h2,h3,h4,h5,h6) {
+  color:#fff !important;
+  text-shadow:0 2px 22px rgba(5,14,49,.22);
+}
+.bg-hero p,
+.bg-hero .text-muted-foreground,
+section.bg-hero p {
+  color:rgba(245,249,255,.86) !important;
+}
+.bg-hero [class*="badge"],
+.bg-hero .eyebrow {
+  color:#DCEBFF !important;
+}
+.bg-hero .home-hero-copy h1 span,
+.home-hero-copy h1 span {
+  background-image:linear-gradient(100deg,#FFE49A 0%,#9AF1E2 48%,#C6D5FF 100%) !important;
+  -webkit-background-clip:text !important;
+  background-clip:text !important;
+  -webkit-text-fill-color:transparent !important;
+}
+.home-hero {
+  background:
+    radial-gradient(ellipse 60% 100% at 94% 8%,rgba(16,220,204,.35),transparent 66%),
+    radial-gradient(ellipse 54% 110% at 0% 100%,rgba(126,76,255,.46),transparent 68%),
+    radial-gradient(ellipse 42% 70% at 48% -24%,rgba(71,117,255,.34),transparent 72%),
+    linear-gradient(116deg,#101747 0%,#1A347F 40%,#234FA5 70%,#08747B 100%) !important;
+}
+.home-hero .home-hero-copy > div:first-child {
+  background:linear-gradient(110deg,rgba(255,255,255,.18),rgba(255,255,255,.075)) !important;
+  border-color:rgba(206,226,255,.32) !important;
+  color:#F8FAFF !important;
+}
+.home-study-panel {
+  background:linear-gradient(145deg,rgba(13,27,68,.97),rgba(20,53,104,.94) 58%,rgba(12,79,91,.92)) !important;
+  border-color:rgba(178,211,255,.28) !important;
+  box-shadow:0 32px 76px -34px rgba(3,10,40,.72),inset 0 1px 0 rgba(255,255,255,.16) !important;
+}
+.home-study-panel .home-focus-panel {
+  background:linear-gradient(125deg,rgba(49,91,170,.76),rgba(12,124,126,.58)) !important;
+  border-color:rgba(157,226,232,.30) !important;
+}
+.home-hero-cta-primary {
+  background:linear-gradient(115deg,#F2C35C 0%,#E7A52F 52%,#D98A22 100%) !important;
+  border-color:rgba(255,239,190,.65) !important;
+  color:#17264A !important;
+  box-shadow:0 13px 30px rgba(4,14,45,.30),inset 0 1px 0 rgba(255,255,255,.42) !important;
+}
+.home-hero-cta-primary:hover {
+  background:linear-gradient(115deg,#FFDA7B,#F1B844 55%,#E99B2D) !important;
+}
+.home-hero-cta-secondary {
+  background:linear-gradient(120deg,rgba(255,255,255,.13),rgba(255,255,255,.065)) !important;
+  border-color:rgba(226,237,255,.34) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10) !important;
+}
+.home-hero-cta-secondary:hover {
+  background:rgba(255,255,255,.20) !important;
+  border-color:rgba(255,255,255,.52) !important;
+}
+@media (max-width:767px) {
+  .bg-hero,section.bg-hero,.home-hero {
+    background-position:center,center,center,center !important;
+    box-shadow:inset 0 -1px 0 rgba(255,255,255,.10),0 16px 42px -34px rgba(10,26,76,.55);
+  }
+  .home-study-panel {
+    background:linear-gradient(145deg,rgba(13,27,68,.98),rgba(20,53,104,.96) 58%,rgba(12,79,91,.94)) !important;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .bg-hero::before,.bg-hero::after { animation:none !important; }
+}
