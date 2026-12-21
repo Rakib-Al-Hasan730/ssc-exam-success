@@ -29,10 +29,6 @@ import { Route as ExamCqRouteImport } from './routes/exam/cq'
 import { Route as ExamMcqRouteImport } from './routes/exam/mcq'
 import { Route as ModelTestEventEventIdRouteImport } from './routes/model-test-event.$eventId'
 import { Route as ModelTestExamEventIdRouteImport } from './routes/model-test-exam.$eventId'
-import { Route as ResultsLiveRouteImport } from './routes/results.live'
-import { Route as ResultsModelTestRouteImport } from './routes/results.model-test'
-import { Route as ResultsOverallRouteImport } from './routes/results.overall'
-import { Route as ResultsPracticeRouteImport } from './routes/results.practice'
 import { Route as SubjectsChaptersRouteImport } from './routes/subjects.chapters'
 import { Route as SubjectsChaptersChapterIdRouteImport } from './routes/subjects.chapters.$chapterId'
 
@@ -136,26 +132,6 @@ const ModelTestExamEventIdRoute = ModelTestExamEventIdRouteImport.update({
   path: '/model-test-exam/$eventId',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ResultsLiveRoute = ResultsLiveRouteImport.update({
-  id: '/results/live',
-  path: '/results/live',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ResultsModelTestRoute = ResultsModelTestRouteImport.update({
-  id: '/results/model-test',
-  path: '/results/model-test',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ResultsOverallRoute = ResultsOverallRouteImport.update({
-  id: '/results/overall',
-  path: '/results/overall',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ResultsPracticeRoute = ResultsPracticeRouteImport.update({
-  id: '/results/practice',
-  path: '/results/practice',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const SubjectsChaptersRoute = SubjectsChaptersRouteImport.update({
   id: '/chapters',
   path: '/chapters',
@@ -189,10 +165,6 @@ export interface FileRoutesByFullPath {
   '/exam/mcq': typeof ExamMcqRoute
   '/model-test-event/$eventId': typeof ModelTestEventEventIdRoute
   '/model-test-exam/$eventId': typeof ModelTestExamEventIdRoute
-  '/results/live': typeof ResultsLiveRoute
-  '/results/model-test': typeof ResultsModelTestRoute
-  '/results/overall': typeof ResultsOverallRoute
-  '/results/practice': typeof ResultsPracticeRoute
   '/subjects/chapters': typeof SubjectsChaptersRouteWithChildren
   '/subjects/chapters/$chapterId': typeof SubjectsChaptersChapterIdRoute
 }
@@ -217,10 +189,6 @@ export interface FileRoutesByTo {
   '/exam/mcq': typeof ExamMcqRoute
   '/model-test-event/$eventId': typeof ModelTestEventEventIdRoute
   '/model-test-exam/$eventId': typeof ModelTestExamEventIdRoute
-  '/results/live': typeof ResultsLiveRoute
-  '/results/model-test': typeof ResultsModelTestRoute
-  '/results/overall': typeof ResultsOverallRoute
-  '/results/practice': typeof ResultsPracticeRoute
   '/subjects/chapters': typeof SubjectsChaptersRouteWithChildren
   '/subjects/chapters/$chapterId': typeof SubjectsChaptersChapterIdRoute
 }
@@ -246,10 +214,6 @@ export interface FileRoutesById {
   '/exam/mcq': typeof ExamMcqRoute
   '/model-test-event/$eventId': typeof ModelTestEventEventIdRoute
   '/model-test-exam/$eventId': typeof ModelTestExamEventIdRoute
-  '/results/live': typeof ResultsLiveRoute
-  '/results/model-test': typeof ResultsModelTestRoute
-  '/results/overall': typeof ResultsOverallRoute
-  '/results/practice': typeof ResultsPracticeRoute
   '/subjects/chapters': typeof SubjectsChaptersRouteWithChildren
   '/subjects/chapters/$chapterId': typeof SubjectsChaptersChapterIdRoute
 }
@@ -276,10 +240,6 @@ export interface FileRouteTypes {
     | '/exam/mcq'
     | '/model-test-event/$eventId'
     | '/model-test-exam/$eventId'
-    | '/results/live'
-    | '/results/model-test'
-    | '/results/overall'
-    | '/results/practice'
     | '/subjects/chapters'
     | '/subjects/chapters/$chapterId'
   fileRoutesByTo: FileRoutesByTo
@@ -304,10 +264,6 @@ export interface FileRouteTypes {
     | '/exam/mcq'
     | '/model-test-event/$eventId'
     | '/model-test-exam/$eventId'
-    | '/results/live'
-    | '/results/model-test'
-    | '/results/overall'
-    | '/results/practice'
     | '/subjects/chapters'
     | '/subjects/chapters/$chapterId'
   id:
@@ -332,10 +288,6 @@ export interface FileRouteTypes {
     | '/exam/mcq'
     | '/model-test-event/$eventId'
     | '/model-test-exam/$eventId'
-    | '/results/live'
-    | '/results/model-test'
-    | '/results/overall'
-    | '/results/practice'
     | '/subjects/chapters'
     | '/subjects/chapters/$chapterId'
   fileRoutesById: FileRoutesById
@@ -361,10 +313,6 @@ export interface RootRouteChildren {
   ExamMcqRoute: typeof ExamMcqRoute
   ModelTestEventEventIdRoute: typeof ModelTestEventEventIdRoute
   ModelTestExamEventIdRoute: typeof ModelTestExamEventIdRoute
-  ResultsLiveRoute: typeof ResultsLiveRoute
-  ResultsModelTestRoute: typeof ResultsModelTestRoute
-  ResultsOverallRoute: typeof ResultsOverallRoute
-  ResultsPracticeRoute: typeof ResultsPracticeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -509,34 +457,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ModelTestExamEventIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/results/live': {
-      id: '/results/live'
-      path: '/results/live'
-      fullPath: '/results/live'
-      preLoaderRoute: typeof ResultsLiveRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/results/model-test': {
-      id: '/results/model-test'
-      path: '/results/model-test'
-      fullPath: '/results/model-test'
-      preLoaderRoute: typeof ResultsModelTestRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/results/overall': {
-      id: '/results/overall'
-      path: '/results/overall'
-      fullPath: '/results/overall'
-      preLoaderRoute: typeof ResultsOverallRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/results/practice': {
-      id: '/results/practice'
-      path: '/results/practice'
-      fullPath: '/results/practice'
-      preLoaderRoute: typeof ResultsPracticeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/subjects/chapters': {
       id: '/subjects/chapters'
       path: '/chapters'
@@ -598,10 +518,6 @@ const rootRouteChildren: RootRouteChildren = {
   ExamMcqRoute: ExamMcqRoute,
   ModelTestEventEventIdRoute: ModelTestEventEventIdRoute,
   ModelTestExamEventIdRoute: ModelTestExamEventIdRoute,
-  ResultsLiveRoute: ResultsLiveRoute,
-  ResultsModelTestRoute: ResultsModelTestRoute,
-  ResultsOverallRoute: ResultsOverallRoute,
-  ResultsPracticeRoute: ResultsPracticeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

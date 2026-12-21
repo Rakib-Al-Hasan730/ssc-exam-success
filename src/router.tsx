@@ -31,23 +31,15 @@ function RouteError({ error, reset }: { error: unknown; reset: () => void }) {
 
 export const getRouter = () => {
   // One client per request: a module-level QueryClient leaks cached data between SSR requests.
-  const queryClient = new QueryClient({
-    defaultOptions: {
-      queries: {
-        staleTime: 10_000,
-        gcTime: 5 * 60_000,
-        retry: 1,
-      },
-    },
-  });
+  const queryClient = new QueryClient();
 
   const router = createRouter({
     routeTree,
     context: { queryClient },
     scrollRestoration: true,
-    defaultPreloadStaleTime: 30_000,
+    defaultPreloadStaleTime: 0,
     defaultPendingComponent: RoutePending,
-    defaultPendingMinMs: 100,
+    defaultPendingMinMs: 150,
     defaultErrorComponent: RouteError,
   });
 

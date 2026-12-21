@@ -127,7 +127,7 @@ function TimedChapterExam({ subject, chapterId, paper, onDone }: { subject: stri
   const formatTime = (seconds: number) => `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
   const answered = Object.keys(answers).length;
   return (
-    <main className="mcq-exam-page min-h-screen bg-[radial-gradient(ellipse_at_top,_rgba(29,78,216,0.10),_transparent_42%),var(--surface-muted)] px-4 pb-12">
+    <main className="min-h-screen bg-[radial-gradient(ellipse_at_top,_rgba(29,78,216,0.10),_transparent_42%),var(--surface-muted)] px-4 pb-12">
       <header className="exam-sticky-header sticky top-0 z-30 -mx-4 border-b border-border/70 bg-background/95 px-4 py-4 shadow-sm backdrop-blur-xl">
         <div className="exam-header-row mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">
           <div className="exam-header-copy"><p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-blue-600">{paper.durationSeconds ? "MCQ BOOSTER TEST" : "CHAPTER LIVE EXAM"}</p><h1 className="break-words font-display text-lg font-extrabold text-primary">{paper.chapterTitle}</h1><p className="text-xs text-muted-foreground">{subjectName(subject, lang)} · {questions.length} questions · {answered} answered</p></div>
@@ -315,7 +315,7 @@ function McqPaper({ subject, chapterId, paper, onDone }: { subject: string; chap
 
   if (live && paper.mode === "live") {
     return (
-      <main className="mcq-exam-page min-h-screen bg-[radial-gradient(ellipse_at_top,_rgba(29,78,216,0.08),_transparent_42%),var(--surface-muted)] pb-12">
+      <main className="min-h-screen bg-[radial-gradient(ellipse_at_top,_rgba(29,78,216,0.08),_transparent_42%),var(--surface-muted)] pb-12">
         <header className="exam-sticky-header sticky top-0 z-30 border-b border-border/70 bg-background/95 px-4 py-4 shadow-sm backdrop-blur-xl">
           <div className="exam-header-row mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3">
             <div className="exam-header-copy"><p className="text-[10px] font-extrabold uppercase tracking-wider text-blue-600">LIVE EXAM</p><h1 className="break-words font-display text-lg font-extrabold text-primary">{paper.title}</h1><p className="text-xs text-muted-foreground">{questions.length}টি প্রশ্ন · {answered}টি উত্তর দেওয়া হয়েছে</p></div>

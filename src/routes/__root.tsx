@@ -16,9 +16,6 @@ import { Toaster } from "@/components/ui/sonner";
 import { SiteHeader, SiteFooter } from "@/components/site-shell";
 import { DebugErrorReporter } from "@/components/debug-error-reporter";
 import appCss from "../styles.css?url";
-import visualRedesignCss from "../visual-redesign.css?url";
-import premiumExperienceCss from "../premium-experience.css?url";
-import rkDesignCss from "../rk-design.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
@@ -104,21 +101,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      {
-        rel: "stylesheet",
-        href: visualRedesignCss,
-      },
-      {
-        rel: "stylesheet",
-        href: premiumExperienceCss,
-      },
-      {
-        rel: "stylesheet",
-        href: rkDesignCss,
-      },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" },
       { rel: "icon", href: "/rakibs-education-mark.svg", type: "image/svg+xml" },
     ],
   }),

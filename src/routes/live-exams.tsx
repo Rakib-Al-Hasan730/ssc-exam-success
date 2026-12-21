@@ -37,9 +37,9 @@ export function Leaderboard({ examId }: { examId: string }) {
   const number = (value: number) => new Intl.NumberFormat(lang === "bn" ? "bn-BD" : "en-US").format(value);
 
   return (
-    <section id="leaderboard" className="live-leaderboard mt-4 overflow-hidden rounded-2xl border border-[#D6E2EC] bg-gradient-to-br from-[#EAF1FB] via-white to-[#E8F7F5]">
-      <div className="flex items-center gap-3 border-b border-[#D6E2EC] px-4 py-3">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#DCEBFA] text-[#17427D]"><Trophy className="h-5 w-5" /></span>
+    <section id="leaderboard" className="live-leaderboard mt-4 overflow-hidden rounded-2xl border border-amber-200/70 bg-gradient-to-br from-amber-50 via-white to-blue-50">
+      <div className="flex items-center gap-3 border-b border-amber-100 px-4 py-3">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-100 text-amber-700"><Trophy className="h-5 w-5" /></span>
         <div className="min-w-0">
           <h4 className="font-extrabold text-slate-900">{t("Exam Leaderboard", "পরীক্ষার লিডারবোর্ড")}</h4>
           <p className="text-xs text-slate-600">{t("Published student names and scores", "প্রকাশিত শিক্ষার্থীদের নাম ও প্রাপ্ত নম্বর")}</p>
@@ -134,7 +134,7 @@ function LiveExams() {
   const activeCount = liveExams.filter(ex => now >= new Date(ex.starts_at).getTime() && now <= new Date(ex.ends_at).getTime()).length + routineActiveCount;
   return <>
     <PageTitle title={t("Live Examination Arena", "লাইভ পরীক্ষা")} sub={t("Join a scheduled exam when it opens. Your submitted results remain available in your dashboard.", "নির্ধারিত পরীক্ষা চালু হলে অংশ নাও। জমা দেওয়া ফলাফল Dashboard-এ পাবে।")} />
-    <main className="exam-hub rk-wrap space-y-7 py-7">
+    <main className="exam-hub mx-auto max-w-7xl space-y-7 px-4 py-7 sm:px-6 lg:px-8">
       <section className="exam-hub-overview grid grid-cols-2 gap-3 sm:gap-4">
         <div className="exam-hub-stat"><span className="exam-hub-stat-icon"><Radio /></span><strong>{liveExams.length + routineSchedules.length}</strong><span>{t("Published exams", "প্রকাশিত পরীক্ষা")}</span></div>
         <div className="exam-hub-stat"><span className="exam-hub-stat-icon"><CalendarClock /></span><strong>{activeCount}</strong><span>{t("Open now", "এখন চালু")}</span></div>

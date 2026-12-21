@@ -12,10 +12,7 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit",
-    "preview:cloudflare": "bun run build && bunx wrangler@4 dev --name rakibs-education-staging",
-    "dry-run:cloudflare": "bun run build && bunx wrangler@4 deploy --dry-run --name rakibs-education-staging",
-    "deploy:cloudflare:staging": "bun run build && bunx wrangler@4 deploy --name rakibs-education-staging"
+    "typecheck": "tsc --noEmit"
   },
   "overrides": {
     "rolldown": "1.2.1",
