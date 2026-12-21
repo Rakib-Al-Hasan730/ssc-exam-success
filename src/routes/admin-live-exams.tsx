@@ -52,7 +52,8 @@ export function AdminLiveExams({ mode = "manager" }: { mode?: "manager" | "gradi
   const [editingFileId, setEditingFileId] = useState<string | null>(null);
   const [savingReviewFileId, setSavingReviewFileId] = useState<string | null>(null);
   const [selectedReviewId, setSelectedReviewId] = useState<string | null>(null);
-  const [aiBusyQuestionId, setAiBusyQuestionId] = useState<string | null>(null);\n  const [reviewSearch, setReviewSearch] = useState("");\n  const [reviewStatus, setReviewStatus] = useState<"all" | "pending" | "graded">("all");
+  const [aiBusyQuestionId, setAiBusyQuestionId] = useState<string | null>(null);
+  const [reviewSearch, setReviewSearch] = useState("");\n  const [reviewStatus, setReviewStatus] = useState<"all" | "pending" | "graded">("all");
 
   const eventsQuery = useQuery({
     queryKey: ["admin-live-routine-events"],
