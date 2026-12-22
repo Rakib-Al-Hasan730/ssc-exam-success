@@ -56,7 +56,7 @@ function ChapterExamMode() {
     <>
       <PageTitle title={t("Choose Exam Mode", "পরীক্ষার ধরন বেছে নাও")} sub={t("Choose a question set, then select Live Exam or Practice.", "প্রথমে প্রশ্নের Set বেছে নাও, তারপর Live Exam অথবা Practice নির্বাচন করো।")} />
       <main className="mx-auto max-w-5xl px-4 pb-12">
-        <main className="mx-auto max-w-5xl px-4 pb-12 sm:px-6"><div className="mb-4 flex flex-wrap items-center justify-between gap-2"><Link to="/subjects/chapters" search={{ s: chapter.subject }} className={btnLight + " gap-2"}>← {t("Back to chapters", "অধ্যায় তালিকায় ফিরে যাও")}</Link><span className="rounded-full border border-white/40 bg-white/60 px-3 py-1.5 text-xs font-bold text-slate-600">{t("SSC 2027 · Practice Centre", "SSC ২০২৭ · অনুশীলন কেন্দ্র")}</span></div><div className="chapter-summary-glass mb-6 rounded-2xl border p-4 sm:p-5">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2"><Link to="/subjects/chapters" search={{ s: chapter.subject }} className={btnLight + " gap-2"}>← {t("Back to chapters", "অধ্যায় তালিকায় ফিরে যাও")}</Link><span className="rounded-full border border-white/40 bg-white/60 px-3 py-1.5 text-xs font-bold text-slate-600">{t("SSC 2027 · Practice Centre", "SSC ২০২৭ · অনুশীলন কেন্দ্র")}</span></div><div className="chapter-summary-glass mb-6 rounded-2xl border p-4 sm:p-5">
           <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Chapter {number}</div>
           <h1 className="mt-1 break-words text-2xl font-extrabold text-primary [overflow-wrap:anywhere]">{title}</h1>
           <div className="mt-3 grid grid-cols-2 gap-2 sm:max-w-sm"><div className="rounded-xl border border-white/30 bg-white/35 px-3 py-2"><p className="text-lg font-extrabold tabular-nums text-primary">{chapter.questionCount.toLocaleString(lang === "bn" ? "bn-BD" : "en-US")}</p><p className="text-[11px] font-semibold text-muted-foreground">{t("MCQ questions", "MCQ প্রশ্ন")}</p></div><div className="rounded-xl border border-white/30 bg-white/35 px-3 py-2"><p className="text-lg font-extrabold tabular-nums text-primary">{chapter.sets.length.toLocaleString(lang === "bn" ? "bn-BD" : "en-US")}</p><p className="text-[11px] font-semibold text-muted-foreground">{t("Question sets", "প্রশ্ন সেট")}</p></div></div>
@@ -70,7 +70,7 @@ function ChapterExamMode() {
             </div>
           </section>)}
         </div> : <div role="status" className={card+" p-6 text-center text-sm text-muted-foreground"}>এই অধ্যায়ে এখনো কোনো MCQ নেই।</div>}
-      </main></main>
+      </main>
     </>
   );
 }
