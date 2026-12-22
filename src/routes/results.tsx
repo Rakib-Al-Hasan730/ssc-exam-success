@@ -143,6 +143,7 @@ function ResultsCenter() {
   const strongestSubject = subjectStats[0] ?? null;
   const focusSubject = subjectStats.length > 1 ? subjectStats[subjectStats.length - 1] : null;
   const nextMilestone = analysisRows.length < 5 ? 5 : analysisRows.length < 10 ? 10 : analysisRows.length < 25 ? 25 : 50;
+  const milestoneProgress = Math.min(100, Math.round((analysisRows.length / nextMilestone) * 100));
   const exportCsv = () => {
     const header = ["Exam type", "Subject", "Exam", "Date", "Status", "Score", "Total", "Percentage"];
     const records = visible.map(row => [
@@ -180,9 +181,9 @@ function ResultsCenter() {
   ];
 
   return (
-    <div className="min-h-[85vh] bg-[radial-gradient(ellipse_at_top_left,rgba(59,130,246,.10),transparent_38%),radial-gradient(ellipse_at_top_right,rgba(139,92,246,.08),transparent_34%),var(--surface-muted)] px-4 py-7 sm:py-10">
+    <div className="results-center-page min-h-[85vh] bg-[radial-gradient(ellipse_at_top_left,rgba(59,130,246,.10),transparent_38%),radial-gradient(ellipse_at_top_right,rgba(139,92,246,.08),transparent_34%),var(--surface-muted)] px-4 py-7 sm:py-10">
       <div className="mx-auto max-w-6xl space-y-6">
-        <section className="performance-center-hero relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#F1EEFF] via-[#EAF4FF] to-[#E7F7F2] p-6 text-[#26364D] shadow-[0_20px_55px_-32px_rgba(87,105,145,.28)] sm:p-8">
+        <section className="performance-center-hero results-hero relative overflow-hidden rounded-[2rem] p-6 sm:p-8">
           <div className="pointer-events-none absolute -right-12 -top-20 h-64 w-64 rounded-full border border-[#8298B8]/15"/><div className="pointer-events-none absolute -bottom-24 right-1/3 h-64 w-64 rounded-full bg-violet-300/25 blur-3xl"/>
           <div className="relative flex flex-wrap items-start justify-between gap-5">
             <div className="max-w-2xl">
@@ -194,38 +195,38 @@ function ResultsCenter() {
           </div>
         </section>
 
-        <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <section className="results-stat-grid grid grid-cols-2 gap-3 lg:grid-cols-4">
           {[
             { label:t("Completed & graded","সম্পন্ন ও মূল্যায়িত"), value:analysisRows.length, icon:CheckCircle2, color:"text-emerald-600", bg:"bg-emerald-500/10" },
             { label:t("Average score","গড় নম্বর"), value:average === null ? "—" : average+"%", icon:BarChart3, color:"text-blue-600", bg:"bg-blue-500/10" },
             { label:t("Personal best","সর্বোচ্চ স্কোর"), value:best === null ? "—" : best+"%", icon:Trophy, color:"text-amber-600", bg:"bg-amber-500/10" },
             { label:t("Exam records","মোট রেকর্ড"), value:inPeriod.length, icon:CalendarDays, color:"text-violet-600", bg:"bg-violet-500/10" },
-          ].map(stat => <article key={stat.label} className="rounded-2xl border border-white/70 bg-card/90 p-4 shadow-sm backdrop-blur sm:p-5"><div className="flex items-center justify-between gap-2"><span className="text-xs font-semibold text-muted-foreground">{stat.label}</span><span className={"grid h-9 w-9 place-items-center rounded-xl "+stat.bg+" "+stat.color}><stat.icon className="h-4 w-4"/></span></div><div className="mt-3 font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">{query.isLoading?"—":typeof stat.value === "string" ? stat.value : number(stat.value)}</div></article>)}
+          ].map(stat => <article key={stat.label} className="results-stat-card rounded-2xl p-4 sm:p-5"><div className="flex items-center justify-between gap-2"><span className="text-xs font-semibold text-muted-foreground">{stat.label}</span><span className={"grid h-9 w-9 place-items-center rounded-xl "+stat.bg+" "+stat.color}><stat.icon className="h-4 w-4"/></span></div><div className="mt-3 font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">{query.isLoading?"—":typeof stat.value === "string" ? stat.value : number(stat.value)}</div></article>)}
         </section>
 
-        <section className="grid gap-3 md:grid-cols-3">
-          <article className="rounded-2xl border border-border/70 bg-card p-4 shadow-sm sm:p-5">
+        <section className="results-insight-grid grid gap-3 md:grid-cols-3">
+          <article className="results-insight-card rounded-2xl p-4 sm:p-5">
             <div className="flex items-center gap-2 text-amber-600"><Trophy className="h-4 w-4"/><h2 className="text-sm font-extrabold text-foreground">{t("Milestones","অর্জনের ধাপ")}</h2></div>
             <div className="mt-3 flex flex-wrap gap-2">
               {[1,5,10,25].map(goal => <span key={goal} className={"rounded-full px-3 py-1.5 text-[11px] font-bold "+(analysisRows.length>=goal?"bg-amber-500/15 text-amber-700":"bg-muted text-muted-foreground")}>{goal} {t("graded exams","টি পরীক্ষা")}</span>)}
             </div>
-            <p className="mt-3 text-xs text-muted-foreground">{analysisRows.length >= 50 ? t("Excellent consistency — 50 graded exams completed.","দারুণ ধারাবাহিকতা—৫০টি মূল্যায়িত পরীক্ষা সম্পন্ন।") : t("Next milestone:","পরবর্তী ধাপ:")+" "+number(nextMilestone)+" "+t("graded exams","টি মূল্যায়িত পরীক্ষা")}</p>
+            <p className="mt-3 text-xs text-muted-foreground">{analysisRows.length >= 50 ? t("Excellent consistency — 50 graded exams completed.","দারুণ ধারাবাহিকতা—৫০টি মূল্যায়িত পরীক্ষা সম্পন্ন।") : t("Next milestone:","পরবর্তী ধাপ:")+" "+number(nextMilestone)+" "+t("graded exams","টি মূল্যায়িত পরীক্ষা")}</p><div className="results-milestone-track mt-3"><span style={{width:milestoneProgress+"%"}}/></div><p className="mt-1 text-right text-[10px] font-bold text-muted-foreground">{number(analysisRows.length)} / {number(nextMilestone)}</p>
           </article>
-          <article className="rounded-2xl border border-border/70 bg-card p-4 shadow-sm sm:p-5">
+          <article className="results-insight-card rounded-2xl p-4 sm:p-5">
             <div className="flex items-center gap-2 text-blue-600"><Target className="h-4 w-4"/><h2 className="text-sm font-extrabold text-foreground">{t("Suggested focus","যে বিষয়ে মনোযোগ দেবে")}</h2></div>
             <p className="mt-3 font-display text-xl font-extrabold text-foreground">{focusSubject ? subjectName(focusSubject.subject,lang) : t("More results needed","আরও ফলাফল প্রয়োজন")}</p>
             <p className="mt-1 text-xs leading-5 text-muted-foreground">{focusSubject ? t("Lowest average among your tested subjects. Review this subject and practise its chapters.","পরীক্ষা দেওয়া বিষয়গুলোর মধ্যে এখানে গড় সবচেয়ে কম। বিষয়টি পুনরাবৃত্তি করে অধ্যায়ভিত্তিক অনুশীলন করো।") : t("Complete graded exams in at least two subjects to get a useful focus suggestion.","কার্যকর পরামর্শ পেতে অন্তত দুটি বিষয়ের মূল্যায়িত পরীক্ষা সম্পন্ন করো।")}</p>
             <Link to="/subjects" search={{s:focusSubject?.subject}} className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-primary">{t("Explore subjects","বিষয়গুলো দেখো")}<ArrowRight className="h-3.5 w-3.5"/></Link>
           </article>
-          <article className="rounded-2xl border border-border/70 bg-card p-4 shadow-sm sm:p-5">
+          <article className="results-insight-card rounded-2xl p-4 sm:p-5">
             <div className="flex items-center gap-2 text-emerald-600"><TrendingUp className="h-4 w-4"/><h2 className="text-sm font-extrabold text-foreground">{t("Personal best","ব্যক্তিগত সেরা")}</h2></div>
             <p className="mt-3 font-display text-3xl font-extrabold text-foreground">{best === null ? "—" : number(best)+"%"}</p>
             <p className="mt-1 text-xs text-muted-foreground">{t("Highest percentage across your graded attempts in the selected period.","নির্বাচিত সময়ের মূল্যায়িত পরীক্ষাগুলোর মধ্যে সর্বোচ্চ শতাংশ।")}</p>
           </article>
         </section>
 
-        <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {categories.map(item => <Link key={item.id} to="/results/$category" params={{ category: item.id }} className={"group relative isolate min-w-0 overflow-hidden rounded-[1.5rem] border border-white/90 bg-gradient-to-br "+item.surface+" p-4 text-left shadow-[0_12px_32px_-22px_rgba(44,65,100,.38)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_20px_42px_-22px_rgba(44,65,100,.35)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/20 sm:p-5"}>
+        <section className="results-category-grid grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {categories.map(item => <Link key={item.id} to="/results/$category" params={{ category: item.id }} className={"results-category-card results-category-"+item.id+" group relative isolate min-w-0 overflow-hidden rounded-[1.5rem] p-4 text-left transition duration-200 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/30 sm:p-5"}>
             <span className="pointer-events-none absolute -right-8 -top-9 h-28 w-28 rounded-full border border-white/70 transition-transform duration-300 group-hover:scale-125"/>
             <div className="relative flex items-center justify-between gap-3"><span className={"grid h-12 w-12 place-items-center rounded-2xl border border-white/80 shadow-sm "+item.iconBg+" "+item.ink}><item.icon className="h-5 w-5"/></span><span className="rounded-full border border-white/90 bg-white/75 px-3 py-1.5 text-xs font-extrabold tabular-nums text-slate-700">{number(item.count)} {t("records","টি রেকর্ড")}</span></div>
             <h2 className="relative mt-4 font-display text-base font-extrabold text-slate-800">{item.title}</h2><p className="relative mt-1 min-h-10 text-xs leading-5 text-slate-600">{item.desc}</p>
@@ -233,14 +234,14 @@ function ResultsCenter() {
           </Link>)}
         </section>
 
-        <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <section className="results-week-grid grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <article className="rounded-2xl border border-border/70 bg-card p-4 shadow-sm"><p className="text-xs font-semibold text-muted-foreground">{t("This week","এই সপ্তাহে")}</p><p className="mt-2 text-2xl font-black text-foreground">{number(weekRows.length)} <span className="text-sm font-semibold text-muted-foreground">{t("graded exams","টি মূল্যায়িত পরীক্ষা")}</span></p><p className="mt-1 text-xs text-muted-foreground">{t("Last 7 days","গত ৭ দিন")}</p></article>
           <article className="rounded-2xl border border-emerald-200/70 bg-emerald-500/5 p-4 shadow-sm dark:border-emerald-900/50"><p className="text-xs font-semibold text-muted-foreground">{t("Weekly average","সাপ্তাহিক গড়")}</p><p className="mt-2 text-2xl font-black text-emerald-700 dark:text-emerald-300">{weekAverage === null ? "—" : number(weekAverage)+"%"}</p><p className="mt-1 text-xs text-muted-foreground">{t("Based on graded exams only","শুধু মূল্যায়িত পরীক্ষা থেকে")}</p></article>
           <article className="rounded-2xl border border-blue-200/70 bg-blue-500/5 p-4 shadow-sm dark:border-blue-900/50"><p className="text-xs font-semibold text-muted-foreground">{t("Strongest tested subject","ভালো ফলের বিষয়")}</p><p className="mt-2 truncate text-lg font-black text-blue-700 dark:text-blue-300">{strongestSubject ? subjectName(strongestSubject.subject,lang) : "—"}</p><p className="mt-1 text-xs text-muted-foreground">{strongestSubject ? number(strongestSubject.average)+"% "+t("average in tested exams","পরীক্ষায় গড়") : t("Results will appear after grading","মূল্যায়নের পর ফলাফল দেখা যাবে")}</p></article>
           <article className="rounded-2xl border border-amber-200/70 bg-amber-500/5 p-4 shadow-sm dark:border-amber-900/50"><p className="text-xs font-semibold text-muted-foreground">{t("Focus subject","আরও অনুশীলন দরকার")}</p><p className="mt-2 truncate text-lg font-black text-amber-700 dark:text-amber-300">{focusSubject ? subjectName(focusSubject.subject,lang) : "—"}</p><p className="mt-1 text-xs text-muted-foreground">{focusSubject ? number(focusSubject.average)+"% "+t("average in tested exams","পরীক্ষায় গড়") : t("Need at least two tested subjects","কমপক্ষে দুটি বিষয়ের ফলাফল দরকার")}</p></article>
         </section>
 
-        <section className="grid gap-5 lg:grid-cols-[1.15fr_.85fr]">
+        <section className="results-analytics-grid grid gap-5 lg:grid-cols-[1.15fr_.85fr]">
           <article className="rounded-2xl border border-border/70 bg-card p-5 shadow-sm sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-display text-lg font-extrabold text-foreground">{t("Score progress","নম্বরের অগ্রগতি")}</h2><p className="mt-1 text-xs text-muted-foreground">{t("Your latest graded exams","সর্বশেষ মূল্যায়িত পরীক্ষাগুলো")}</p></div><TrendingUp className="h-5 w-5 text-teal-600"/></div>
             {trend.length >= 2 ? <svg viewBox="0 0 100 100" role="img" aria-label="Recent exam score trend" className="mt-4 h-44 w-full overflow-visible"><defs><linearGradient id="performance-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#3985D6" stopOpacity=".24"/><stop offset="100%" stopColor="#3985D6" stopOpacity="0"/></linearGradient></defs>{[16,54,92].map(y=><line key={y} x1="8" x2="92" y1={y} y2={y} stroke="currentColor" opacity=".12" strokeDasharray="1.5 2"/>)}<polygon points={"8,96 "+chartPoints+" 92,96"} fill="url(#performance-fill)"/><polyline points={chartPoints} fill="none" stroke="#3985D6" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/>{trend.map((row,index)=>{const x=trend.length<2?50:8+index/(trend.length-1)*84;const y=92-Math.max(0,Math.min(100,row.score!/row.total*100))*.76;return <circle key={row.id} cx={x} cy={y} r="1.8" fill="#fff" stroke="#3985D6" strokeWidth="1.2" vectorEffect="non-scaling-stroke"/>;})}</svg> : <div className="mt-5 rounded-xl bg-muted/50 p-7 text-center text-sm text-muted-foreground">{t("Complete at least two graded exams to see your progress graph.","অন্তত দুটি পরীক্ষা মূল্যায়িত হলে অগ্রগতির গ্রাফ দেখা যাবে।")}</div>}
@@ -252,7 +253,7 @@ function ResultsCenter() {
           </article>
         </section>
 
-        <section className="overflow-hidden rounded-2xl border border-border/70 bg-card shadow-sm">
+        <section className="results-history overflow-hidden rounded-2xl">
           <div className="flex flex-col gap-3 border-b border-border/70 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div><h2 className="font-display text-lg font-extrabold text-foreground">{t("Exam history","পরীক্ষার ইতিহাস")}</h2><p className="mt-1 text-xs text-muted-foreground">{t("Every submitted attempt, grouped by exam type","পরীক্ষার ধরন অনুযায়ী সব জমা দেওয়া পরীক্ষা")}</p></div>
             <div className="flex flex-wrap gap-2"><button type="button" onClick={exportCsv} disabled={!visible.length} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-border bg-background px-3 text-xs font-bold text-foreground transition hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"><Download className="h-3.5 w-3.5"/>{t("Export CSV","CSV ডাউনলোড")}</button><select aria-label="Date range" value={period} onChange={e=>setPeriod(e.target.value as typeof period)} className="min-h-10 rounded-xl border border-input bg-background px-3 text-xs font-semibold"><option value="all">{t("All time","সব সময়")}</option><option value="90">{t("Last 90 days","শেষ ৯০ দিন")}</option><option value="30">{t("Last 30 days","শেষ ৩০ দিন")}</option></select><select aria-label="Exam category" value={kind} onChange={e=>setKind(e.target.value as ExamKind)} className="min-h-10 rounded-xl border border-input bg-background px-3 text-xs font-semibold"><option value="all">{t("All exams","সব পরীক্ষা")}</option><option value="model">{t("Model Test","মডেল টেস্ট")}</option><option value="practice">{t("Practice","প্র্যাকটিস")}</option><option value="live">{t("Live Exam","লাইভ পরীক্ষা")}</option></select></div>
