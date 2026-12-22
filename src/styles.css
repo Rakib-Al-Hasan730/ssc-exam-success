@@ -11022,3 +11022,130 @@ img,video,svg,canvas {max-width:100%}
   .mobile-bottom-nav-icon { width: 24px !important; height: 23px !important; }
   .mobile-bottom-nav-icon svg { width: 17px !important; height: 17px !important; }
 }
+
+
+/* FINAL MOBILE NAV — compact floating midnight + champagne treatment */
+@media (max-width: 767px) {
+  .mobile-bottom-nav {
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    width: min(520px, calc(100% - 24px)) !important;
+    bottom: calc(7px + env(safe-area-inset-bottom)) !important;
+    height: auto !important;
+    min-height: calc(54px + env(safe-area-inset-bottom)) !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    align-items: center !important;
+    gap: 2px !important;
+    padding: 4px 5px calc(4px + env(safe-area-inset-bottom)) !important;
+    border: 1px solid rgba(226, 199, 133, .32) !important;
+    border-radius: 16px !important;
+    background: linear-gradient(145deg, #111B30 0%, #17243B 58%, #202B43 100%) !important;
+    box-shadow: 0 8px 26px rgba(8, 18, 36, .28), inset 0 1px 0 rgba(255,255,255,.09) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(125%) !important;
+    backdrop-filter: blur(18px) saturate(125%) !important;
+    overflow: hidden !important;
+  }
+  .mobile-bottom-nav-item {
+    min-width: 0 !important;
+    width: 100% !important;
+    min-height: 44px !important;
+    height: 44px !important;
+    padding: 3px 1px !important;
+    gap: 1px !important;
+    border: 1px solid transparent !important;
+    border-radius: 10px !important;
+    color: #C2CCDA !important;
+    background: transparent !important;
+    font-size: 8px !important;
+    font-weight: 750 !important;
+    line-height: 1.05 !important;
+    letter-spacing: -.01em !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
+    box-shadow: none !important;
+    -webkit-tap-highlight-color: transparent !important;
+  }
+  .mobile-bottom-nav-item > span:last-child {
+    display: block !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    text-overflow: clip !important;
+    font-size: 8px !important;
+    line-height: 1.05 !important;
+    color: inherit !important;
+  }
+  .mobile-bottom-nav-icon {
+    display: grid !important;
+    place-items: center !important;
+    width: 23px !important;
+    height: 22px !important;
+    flex: 0 0 22px !important;
+    border-radius: 7px !important;
+    color: #C2CCDA !important;
+    background: transparent !important;
+  }
+  .mobile-bottom-nav-icon svg {
+    width: 16px !important;
+    height: 16px !important;
+    stroke-width: 2.05 !important;
+  }
+  .mobile-bottom-nav-item.is-active,
+  .mobile-bottom-nav-item[aria-current="page"] {
+    color: #182238 !important;
+    border-color: rgba(255, 231, 177, .72) !important;
+    background: linear-gradient(145deg, #F0D99D 0%, #DDBB70 100%) !important;
+    box-shadow: 0 3px 9px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.55) !important;
+  }
+  .mobile-bottom-nav-item.is-active .mobile-bottom-nav-icon,
+  .mobile-bottom-nav-item[aria-current="page"] .mobile-bottom-nav-icon {
+    color: #182238 !important;
+    background: rgba(255,255,255,.2) !important;
+  }
+  .mobile-bottom-nav-more.is-active {
+    color: #182238 !important;
+    border-color: rgba(255, 231, 177, .72) !important;
+    background: linear-gradient(145deg, #F0D99D 0%, #DDBB70 100%) !important;
+  }
+  .mobile-bottom-nav-item:active {
+    transform: scale(.96) !important;
+  }
+  body:has(.mobile-bottom-nav) main {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom)) !important;
+  }
+  body:has(.mobile-bottom-nav) .site-footer {
+    margin-bottom: calc(64px + env(safe-area-inset-bottom)) !important;
+  }
+  .site-back-to-top {
+    bottom: calc(78px + env(safe-area-inset-bottom)) !important;
+  }
+}
+@media (max-width: 359px) {
+  .mobile-bottom-nav {
+    width: calc(100% - 16px) !important;
+    padding-left: 3px !important;
+    padding-right: 3px !important;
+    gap: 1px !important;
+    border-radius: 14px !important;
+  }
+  .mobile-bottom-nav-item {
+    min-height: 42px !important;
+    height: 42px !important;
+    font-size: 7px !important;
+  }
+  .mobile-bottom-nav-item > span:last-child {
+    font-size: 7px !important;
+  }
+  .mobile-bottom-nav-icon {
+    width: 21px !important;
+    height: 20px !important;
+    flex-basis: 20px !important;
+  }
+  .mobile-bottom-nav-icon svg {
+    width: 15px !important;
+    height: 15px !important;
+  }
+}
+@media (min-width: 768px) {
+  .mobile-bottom-nav { display: none !important; }
+}
