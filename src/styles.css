@@ -10800,3 +10800,60 @@ img,video,svg,canvas {max-width:100%}
   .model-test-2027-page section[aria-label="Subject overview"] article {padding:.4rem !important}
   .model-test-2027-page section[aria-label="Subject overview"] article h3 {font-size:.58rem !important;line-height:.9rem !important}
 }
+
+
+/* Subject tiles final cleanup — no circular ornaments or white number bubbles */
+.model-test-2027-page section[aria-label="Subject overview"] article {
+  min-height:5rem !important;
+  padding:.62rem .72rem !important;
+  isolation:isolate;
+}
+.model-test-2027-page section[aria-label="Subject overview"] article > div:first-child {
+  filter:saturate(1.12) brightness(.82) !important;
+}
+.model-test-2027-page section[aria-label="Subject overview"] article h3 {
+  color:#FFFFFF !important;
+  text-shadow:0 1px 4px rgba(3,12,28,.58) !important;
+}
+.model-test-2027-page section[aria-label="Subject overview"] article p {
+  color:#FFFFFF !important;
+  font-size:.58rem !important;
+  line-height:.9rem !important;
+  font-weight:850 !important;
+  letter-spacing:.005em !important;
+  text-shadow:0 1px 4px rgba(3,12,28,.58) !important;
+}
+@media(max-width:767px) {
+  .model-test-2027-page section[aria-label="Subject overview"] > div:nth-child(2) {
+    gap:.42rem !important;
+  }
+  .model-test-2027-page section[aria-label="Subject overview"] article {
+    min-height:4.35rem !important;
+    padding:.48rem .5rem !important;
+    border-radius:.7rem !important;
+  }
+  .model-test-2027-page section[aria-label="Subject overview"] article > div.relative {
+    gap:.35rem !important;
+  }
+  .model-test-2027-page section[aria-label="Subject overview"] article h3 {
+    font-size:.64rem !important;
+    line-height:1rem !important;
+  }
+  .model-test-2027-page section[aria-label="Subject overview"] article p {
+    font-size:.49rem !important;
+    line-height:.72rem !important;
+  }
+}
+@media(max-width:359px) {
+  .model-test-2027-page section[aria-label="Subject overview"] article {
+    min-height:4.1rem !important;
+    padding:.42rem !important;
+  }
+  .model-test-2027-page section[aria-label="Subject overview"] article h3 {
+    font-size:.59rem !important;
+    line-height:.9rem !important;
+  }
+  .model-test-2027-page section[aria-label="Subject overview"] article p {
+    font-size:.45rem !important;
+  }
+}
