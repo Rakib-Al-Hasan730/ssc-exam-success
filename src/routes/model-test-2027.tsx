@@ -54,7 +54,7 @@ function ModelTest2027() {
   const marks=(e:NormalizedEvent)=>e.marks;
   const sequence=(e:NormalizedEvent)=>e.sequence;
   const remoteReady=!!remoteEvents?.length;
-  return <div className="min-h-[80vh] bg-[radial-gradient(ellipse_at_top,_rgba(117,78,151,0.10),_transparent_42%),linear-gradient(180deg,#F5F1EA_0%,#EEF2F5_48%,#F7F3EC_100%)] px-3 py-5 sm:px-4 sm:py-9">
+  return <div className="model-test-2027-page min-h-[80vh] bg-[radial-gradient(ellipse_at_top,_rgba(117,78,151,0.10),_transparent_42%),linear-gradient(180deg,#F5F1EA_0%,#EEF2F5_48%,#F7F3EC_100%)] px-3 py-5 sm:px-4 sm:py-9">
     <div className="mx-auto max-w-6xl">
       <section className="model-test-hero relative mb-5 overflow-hidden rounded-[1.75rem] border border-[#536A9B]/35 bg-[radial-gradient(ellipse_at_85%_12%,rgba(91,180,173,.42),transparent_34%),radial-gradient(ellipse_at_8%_100%,rgba(193,143,92,.28),transparent_40%),linear-gradient(125deg,#172A50_0%,#263C68_52%,#174E52_100%)] p-5 text-white shadow-[0_24px_60px_-24px_rgba(15,35,66,.55)] sm:p-8">
         <div className="pointer-events-none absolute -right-14 -top-16 h-64 w-64 rounded-full border border-[#8298B8]/20"/><div className="pointer-events-none absolute -right-4 top-10 h-44 w-44 rounded-full border border-white/10"/>
@@ -80,17 +80,17 @@ function ModelTest2027() {
         </div>
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
           {[
-            {name:"বাংলা ১ম পত্র",count:2,skin:"from-[#F1D8C5] via-[#E8C7B2] to-[#D6A991]",ink:"#56372F",line:"#B77D68"},
-            {name:"বাংলা ২য় পত্র",count:2,skin:"from-[#E8D8C8] via-[#DCC5B5] to-[#C9A999]",ink:"#513B35",line:"#A98270"},
-            {name:"ইংরেজি ২য় পত্র",count:2,skin:"from-[#D9D8EC] via-[#C9C8E1] to-[#AAAED0]",ink:"#353858",line:"#8589B7"},
-            {name:"গণিত",count:3,skin:"from-[#D7E5D8] via-[#C2D9CB] to-[#A9C8B7]",ink:"#244C40",line:"#7FA58F"},
-            {name:"পদার্থবিজ্ঞান",count:3,skin:"from-[#D5E2E9] via-[#BED3DF] to-[#9EBBCB]",ink:"#294455",line:"#789CAE"},
-            {name:"রসায়ন",count:3,skin:"from-[#EAD8B7] via-[#E3C995] to-[#D1AC72]",ink:"#5A4325",line:"#B58D52"},
-            {name:"জীববিজ্ঞান",count:3,skin:"from-[#D4E5D4] via-[#BED8C0] to-[#A0C2A8]",ink:"#2D503B",line:"#7FA987"},
-            {name:"বাংলাদেশ ও বিশ্বপরিচয়",count:3,skin:"from-[#E9D5D0] via-[#DFC0B8] to-[#CDA59D]",ink:"#593A39",line:"#B9857D"},
-            {name:"ধর্ম ও নৈতিক শিক্ষা",count:2,skin:"from-[#E6DFC9] via-[#D9D0AE] to-[#C5B98F]",ink:"#514A2E",line:"#A99B6B"},
-            {name:"উচ্চতর গণিত",count:3,skin:"from-[#D8D7EA] via-[#C5C5E0] to-[#A9ACCE]",ink:"#37395B",line:"#8588B3"},
-            {name:"তথ্য ও যোগাযোগ প্রযুক্তি",count:2,skin:"from-[#D2E4E0] via-[#B9D8D0] to-[#96BEB4]",ink:"#285047",line:"#78A69A"},
+            {name:"বাংলা ১ম পত্র",count:2,skin:"from-[#312E81] via-[#4F46E5] to-[#7C3AED]",ink:"#FFFFFF",line:"#C4B5FD"},
+            {name:"বাংলা ২য় পত্র",count:2,skin:"from-[#7C2D12] via-[#C2410C] to-[#EA580C]",ink:"#FFFFFF",line:"#FDBA74"},
+            {name:"ইংরেজি ২য় পত্র",count:2,skin:"from-[#0C4A6E] via-[#0369A1] to-[#0891B2]",ink:"#FFFFFF",line:"#7DD3FC"},
+            {name:"গণিত",count:3,skin:"from-[#064E3B] via-[#047857] to-[#10B981]",ink:"#FFFFFF",line:"#6EE7B7"},
+            {name:"পদার্থবিজ্ঞান",count:3,skin:"from-[#1E3A8A] via-[#1D4ED8] to-[#3B82F6]",ink:"#FFFFFF",line:"#93C5FD"},
+            {name:"রসায়ন",count:3,skin:"from-[#78350F] via-[#B45309] to-[#D97706]",ink:"#FFFFFF",line:"#FCD34D"},
+            {name:"জীববিজ্ঞান",count:3,skin:"from-[#14532D] via-[#15803D] to-[#22C55E]",ink:"#FFFFFF",line:"#86EFAC"},
+            {name:"বাংলাদেশ ও বিশ্বপরিচয়",count:3,skin:"from-[#831843] via-[#BE185D] to-[#DB2777]",ink:"#FFFFFF",line:"#F9A8D4"},
+            {name:"ধর্ম ও নৈতিক শিক্ষা",count:2,skin:"from-[#27272A] via-[#52525B] to-[#71717A]",ink:"#FFFFFF",line:"#D4D4D8"},
+            {name:"উচ্চতর গণিত",count:3,skin:"from-[#4C1D95] via-[#7E22CE] to-[#A855F7]",ink:"#FFFFFF",line:"#D8B4FE"},
+            {name:"তথ্য ও যোগাযোগ প্রযুক্তি",count:2,skin:"from-[#134E4A] via-[#0F766E] to-[#14B8A6]",ink:"#FFFFFF",line:"#99F6E4"},
           ].map(item=><article key={item.name} className="group relative min-h-[104px] overflow-hidden rounded-2xl border border-white/60 bg-gradient-to-br p-3 shadow-[0_10px_24px_-18px_rgba(38,45,57,.55)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_28px_-18px_rgba(38,45,57,.55)] sm:min-h-[116px] sm:p-4">
             <div className={`absolute inset-0 bg-gradient-to-br ${item.skin}`}/>
             <div className="pointer-events-none absolute -right-5 -top-7 h-20 w-20 rounded-full border border-white/35"/>
