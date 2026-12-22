@@ -28,7 +28,11 @@ function CategoryReport(){
   const category=(["model","practice","live","overall"].includes(rawCategory)?rawCategory:"overall") as Category;
   const {user}=useAuth();
   const {t,lang}=useLang();
-  const [stageFilter,setStageFilter]=useState<"all"|"1"|"2"|"3">("all");\n  const [period,setPeriod]=useState<"all"|"30"|"90">("all");\n  const [searchText,setSearchText]=useState("");\n  const [subjectFilter,setSubjectFilter]=useState("all");\n  const [sortOrder,setSortOrder]=useState<"newest"|"oldest"|"highest"|"lowest">("newest");
+  const [stageFilter,setStageFilter]=useState<"all"|"1"|"2"|"3">("all");
+  const [period,setPeriod]=useState<"all"|"30"|"90">("all");
+  const [searchText,setSearchText]=useState("");
+  const [subjectFilter,setSubjectFilter]=useState("all");
+  const [sortOrder,setSortOrder]=useState<"newest"|"oldest"|"highest"|"lowest">("newest");
   const {data:rows=[],isLoading,error}=useQuery({
     queryKey:["student-category-report",user?.id],
     enabled:!!user?.id,
@@ -63,7 +67,8 @@ function CategoryReport(){
       return [...modelRows,...practiceRows,...liveRows].sort((a,b)=>new Date(b.date).getTime()-new Date(a.date).getTime());
     },
   });
-  const cutoff=period==="all"?0:Date.now()-Number(period)*86400000;\n  const visible=rows.filter(row=>(category==="overall"||row.kind===category)&&(category!=="model"||stageFilter==="all"||row.stage===Number(stageFilter))&&(!cutoff||new Date(row.date).getTime()>=cutoff)&&(!searchText.trim()||(row.title+" "+subjectName(row.subject,lang)).toLowerCase().includes(searchText.trim().toLowerCase()))&&(subjectFilter==="all"||row.subject===subjectFilter)).sort((a,b)=>sortOrder==="oldest"?new Date(a.date).getTime()-new Date(b.date).getTime():sortOrder==="highest"?(b.score===null?-1:b.score/b.total)-(a.score===null?-1:a.score/a.total):sortOrder==="lowest"?(a.score===null?2:a.score/a.total)-(b.score===null?2:b.score/b.total):new Date(b.date).getTime()-new Date(a.date).getTime());
+  const cutoff=period==="all"?0:Date.now()-Number(period)*86400000;
+  const visible=rows.filter(row=>(category==="overall"||row.kind===category)&&(category!=="model"||stageFilter==="all"||row.stage===Number(stageFilter))&&(!cutoff||new Date(row.date).getTime()>=cutoff)&&(!searchText.trim()||(row.title+" "+subjectName(row.subject,lang)).toLowerCase().includes(searchText.trim().toLowerCase()))&&(subjectFilter==="all"||row.subject===subjectFilter)).sort((a,b)=>sortOrder==="oldest"?new Date(a.date).getTime()-new Date(b.date).getTime():sortOrder==="highest"?(b.score===null?-1:b.score/b.total)-(a.score===null?-1:a.score/a.total):sortOrder==="lowest"?(a.score===null?2:a.score/a.total)-(b.score===null?2:b.score/b.total):new Date(b.date).getTime()-new Date(a.date).getTime());
   const graded=visible.filter(row=>row.status==="graded"&&row.score!==null&&row.total>0);
   const average=graded.length?Math.round(graded.reduce((s,r)=>s+r.score!/r.total*100,0)/graded.length):null;
   const best=graded.length?Math.max(...graded.map(r=>Math.round(r.score!/r.total*100))):null;
@@ -73,7 +78,12 @@ function CategoryReport(){
   const metaInfo=config[category];const Icon=metaInfo.icon;
   const subjects=new Map<string,{sum:number;count:number}>();
   graded.forEach(row=>{const v=subjects.get(row.subject)||{sum:0,count:0};v.sum+=row.score!/row.total*100;v.count++;subjects.set(row.subject,v);});
-  const subjectStats=[...subjects.entries()].map(([subject,v])=>({subject,average:Math.round(v.sum/v.count),count:v.count})).sort((a,b)=>b.average-a.average);\n  const weakest=subjectStats.length?subjectStats[subjectStats.length-1]:null;\n  const strongest=subjectStats[0]??null;\n  const scoreBands=[{label:t("80–100% · Excellent","৮০–১০০% · চমৎকার"),count:graded.filter(r=>r.score!/r.total>=.8).length,color:"from-emerald-500 to-teal-400"},{label:t("60–79% · On track","৬০–৭৯% · ভালো"),count:graded.filter(r=>r.score!/r.total>=.6&&r.score!/r.total<.8).length,color:"from-sky-500 to-cyan-400"},{label:t("Below 60% · Focus","৬০%-এর নিচে · উন্নতি দরকার"),count:graded.filter(r=>r.score!/r.total<.6).length,color:"from-amber-500 to-orange-400"}];\n  const advice=graded.length===0?t("Complete and submit an exam to unlock your personal improvement plan.","ব্যক্তিগত উন্নতির পরামর্শ পেতে একটি পরীক্ষা সম্পন্ন ও জমা দাও।"):weakest&&weakest.average<70?t("Give extra revision time to "+subjectName(weakest.subject,lang)+". Review mistakes and retry a short practice set.","আরও সময় দাও "+subjectName(weakest.subject,lang)+" বিষয়ে। ভুলগুলো রিভিউ করে ছোট একটি প্র্যাকটিস সেট আবার দাও।"):average!==null&&average>=80?t("Keep your consistency. Try timed mixed questions to maintain accuracy under exam pressure.","ধারাবাহিকতা বজায় রাখো। পরীক্ষার চাপেও নির্ভুলতা ধরে রাখতে সময় বেঁধে মিশ্র প্রশ্ন অনুশীলন করো।"):t("Review incorrect answers after each attempt and focus on the topics where your score drops.","প্রতিটি পরীক্ষার পর ভুল উত্তরগুলো রিভিউ করো এবং যেসব বিষয়ে নম্বর কমছে সেগুলোতে মনোযোগ দাও।");\n  const uniqueSubjects=[...new Set(rows.map(r=>r.subject).filter(Boolean))].sort();
+  const subjectStats=[...subjects.entries()].map(([subject,v])=>({subject,average:Math.round(v.sum/v.count),count:v.count})).sort((a,b)=>b.average-a.average);
+  const weakest=subjectStats.length?subjectStats[subjectStats.length-1]:null;
+  const strongest=subjectStats[0]??null;
+  const scoreBands=[{label:t("80–100% · Excellent","৮০–১০০% · চমৎকার"),count:graded.filter(r=>r.score!/r.total>=.8).length,color:"from-emerald-500 to-teal-400"},{label:t("60–79% · On track","৬০–৭৯% · ভালো"),count:graded.filter(r=>r.score!/r.total>=.6&&r.score!/r.total<.8).length,color:"from-sky-500 to-cyan-400"},{label:t("Below 60% · Focus","৬০%-এর নিচে · উন্নতি দরকার"),count:graded.filter(r=>r.score!/r.total<.6).length,color:"from-amber-500 to-orange-400"}];
+  const advice=graded.length===0?t("Complete and submit an exam to unlock your personal improvement plan.","ব্যক্তিগত উন্নতির পরামর্শ পেতে একটি পরীক্ষা সম্পন্ন ও জমা দাও।"):weakest&&weakest.average<70?t("Give extra revision time to "+subjectName(weakest.subject,lang)+". Review mistakes and retry a short practice set.","আরও সময় দাও "+subjectName(weakest.subject,lang)+" বিষয়ে। ভুলগুলো রিভিউ করে ছোট একটি প্র্যাকটিস সেট আবার দাও।"):average!==null&&average>=80?t("Keep your consistency. Try timed mixed questions to maintain accuracy under exam pressure.","ধারাবাহিকতা বজায় রাখো। পরীক্ষার চাপেও নির্ভুলতা ধরে রাখতে সময় বেঁধে মিশ্র প্রশ্ন অনুশীলন করো।"):t("Review incorrect answers after each attempt and focus on the topics where your score drops.","প্রতিটি পরীক্ষার পর ভুল উত্তরগুলো রিভিউ করো এবং যেসব বিষয়ে নম্বর কমছে সেগুলোতে মনোযোগ দাও।");
+  const uniqueSubjects=[...new Set(rows.map(r=>r.subject).filter(Boolean))].sort();
   return <main className="min-h-[85vh] bg-[radial-gradient(ellipse_at_top_left,rgba(99,102,241,.08),transparent_38%),var(--surface-muted)] px-4 py-7 sm:py-9">
     <div className="mx-auto max-w-6xl space-y-5">
       <Link to="/results" className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-sm font-bold text-foreground shadow-sm transition hover:bg-muted"><ArrowLeft className="h-4 w-4"/>{t("Back to Results","ফলাফলে ফিরে যাও")}</Link>
