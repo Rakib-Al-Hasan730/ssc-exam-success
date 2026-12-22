@@ -15,6 +15,9 @@ export const Route = createFileRoute("/results/$category")({
 
 type Category = "model" | "practice" | "live" | "overall";
 type Row = { id:string; kind:"model"|"practice"|"live"; title:string; subject:string; date:string; score:number|null; total:number; status:"graded"|"pending"; href:string; stage?:number };
+type RoutineAttempt = { id:string; routine_event_id:string; status:string; total_score:number|null; submitted_at:string|null; created_at:string };
+type RoutineEvent = { id:string; subject:string|null; subject_bn:string|null; total_marks:number|null; stage:number|null; sequence_no:number|null; set_no:number|null; set_label:string|null };
+type LiveExam = { id:string; title:string|null; subject:string|null; routine_event_id:string|null; show_result:boolean|null };
 
 const config: Record<Category,{title:string;bn:string;description:string;icon:typeof Trophy;theme:string}> = {
   model:{title:"Model Test Analysis",bn:"মডেল টেস্ট বিশ্লেষণ",description:"Stage-wise routine tests, published scores and detailed reports.",icon:GraduationCap,theme:"from-[#312e81] via-[#4338ca] to-[#6d28d9]"},
@@ -37,15 +40,15 @@ function CategoryReport(){
     queryKey:["student-category-report",user?.id],
     enabled:!!user?.id,
     queryFn:async()=>{
-      const db=supabase as any;
+      // The routine tables are not yet present in the generated Supabase types.\n      // Keep this compatibility cast local until the database types are regenerated.\n      // eslint-disable-next-line @typescript-eslint/no-explicit-any\n      const db=supabase as any;
       const [practiceQ,liveQ,routineQ]=await Promise.all([
         supabase.from("exam_attempts").select("id,subject,correct,total,created_at,attempt_type").eq("user_id",user!.id).order("created_at",{ascending:false}),
         supabase.from("live_exam_attempts").select("id,exam_id,score,total,submitted_at,started_at").eq("user_id",user!.id).not("submitted_at","is",null).order("started_at",{ascending:false}),
         db.from("routine_exam_attempts").select("id,routine_event_id,status,total_score,submitted_at,created_at").eq("user_id",user!.id).in("status",["submitted","graded"]).order("created_at",{ascending:false}),
       ]);
       if(practiceQ.error)throw practiceQ.error;if(liveQ.error)throw liveQ.error;if(routineQ.error)throw routineQ.error;
-      const routines=routineQ.data??[];
-      const eventIds=[...new Set(routines.map((x:any)=>x.routine_event_id))];
+      const routines=(routineQ.data??[]) as RoutineAttempt[];
+      const eventIds=[...new Set(routines.map(x=>x.routine_event_id))];
       const examIds=[...new Set((liveQ.data??[]).map(x=>x.exam_id))];
       const [eventsQ,examsQ]=await Promise.all([
         eventIds.length?db.from("routine_events").select("id,subject,subject_bn,total_marks,stage,sequence_no,set_no,set_label").in("id",eventIds):Promise.resolve({data:[],error:null}),
@@ -61,7 +64,7 @@ function CategoryReport(){
       });
       const practiceRows:Row[]=(practiceQ.data??[]).map(a=>({id:a.id,kind:"practice" as const,title:a.attempt_type?String(a.attempt_type):"Practice Exam",subject:a.subject??"",date:a.created_at,score:Number(a.correct??0),total:Number(a.total??0),status:"graded",href:"/result?id="+a.id}));
       const liveRows:Row[]=(liveQ.data??[]).map(a=>{
-        const e:any=examMap.get(a.exam_id);const graded=e?.show_result===true&&a.score!==null&&Number(a.total??0)>0;
+        const e=examMap.get(a.exam_id);const graded=e?.show_result===true&&a.score!==null&&Number(a.total??0)>0;
         return {id:a.id,kind:"live" as const,title:e?.title??"Live Exam",subject:e?.subject??"",date:a.submitted_at??a.started_at,score:graded?Number(a.score):null,total:Number(a.total??0),status:graded?("graded" as const):("pending" as const),href:"/result?id="+a.id+"&live=true"};
       }).filter(row=>{const source=(liveQ.data??[]).find(a=>a.id===row.id);const exam=source?examMap.get(source.exam_id):undefined;return !exam?.routine_event_id||!eventIds.includes(exam.routine_event_id);});
       return [...modelRows,...practiceRows,...liveRows].sort((a,b)=>new Date(b.date).getTime()-new Date(a.date).getTime());
