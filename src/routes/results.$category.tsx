@@ -40,7 +40,10 @@ function CategoryReport(){
     queryKey:["student-category-report",user?.id],
     enabled:!!user?.id,
     queryFn:async()=>{
-      // The routine tables are not yet present in the generated Supabase types.\n      // Keep this compatibility cast local until the database types are regenerated.\n      // eslint-disable-next-line @typescript-eslint/no-explicit-any\n      const db=supabase as any;
+      // The routine tables are not yet present in the generated Supabase types.
+      // Keep this compatibility cast local until the database types are regenerated.
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const db=supabase as any;
       const [practiceQ,liveQ,routineQ]=await Promise.all([
         supabase.from("exam_attempts").select("id,subject,correct,total,created_at,attempt_type").eq("user_id",user!.id).order("created_at",{ascending:false}),
         supabase.from("live_exam_attempts").select("id,exam_id,score,total,submitted_at,started_at").eq("user_id",user!.id).not("submitted_at","is",null).order("started_at",{ascending:false}),
@@ -55,10 +58,12 @@ function CategoryReport(){
         examIds.length?db.from("live_exams").select("id,title,subject,routine_event_id,show_result").in("id",examIds):Promise.resolve({data:[],error:null}),
       ]);
       if(eventsQ.error)throw eventsQ.error;if(examsQ.error)throw examsQ.error;
-      const eventMap=new Map<string, any>((eventsQ.data??[]).map((x:any)=>[x.id,x]));
-      const examMap=new Map<string, any>((examsQ.data??[]).map((x:any)=>[x.id,x]));
-      const modelRows:Row[]=routines.map((a:any)=>{
-        const e:any=eventMap.get(a.routine_event_id);const total=Number(e?.total_marks??0);
+      const eventRows=(eventsQ.data??[]) as RoutineEvent[];
+      const examRows=(examsQ.data??[]) as LiveExam[];
+      const eventMap=new Map<string,RoutineEvent>(eventRows.map(x=>[x.id,x]));
+      const examMap=new Map<string,LiveExam>(examRows.map(x=>[x.id,x]));
+      const modelRows:Row[]=routines.map(a=>{
+        const e=eventMap.get(a.routine_event_id);const total=Number(e?.total_marks??0);
         const graded=a.status==="graded"&&a.total_score!==null&&total>0;
         return {id:a.id,kind:"model" as const,stage:Number(e?.stage??0),title:(e?.subject_bn||e?.subject||"Model Test")+" · Step "+(e?.stage??"—")+" · Test "+(e?.sequence_no??"—")+(e?.set_label?" · "+e.set_label:e?.set_no?" · Set "+e.set_no:""),subject:e?.subject??"",date:a.submitted_at??a.created_at,score:graded?Number(a.total_score):null,total,status:graded?"graded":"pending",href:"/model-test-result/"+a.id};
       });
