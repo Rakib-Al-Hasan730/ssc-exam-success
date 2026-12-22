@@ -73,6 +73,7 @@ export function SiteHeader() {
   // These shortcuts intentionally lead to existing, working destinations.
   const desktopLinks = [
     ...primaryLinks,
+    { to: "/dashboard", l: t("Dashboard", "ড্যাশবোর্ড"), icon: LayoutDashboard },
     { to: "/live-exams", l: t("Live Exam", "লাইভ পরীক্ষা"), icon: Radio },
     { to: "/leaderboard", l: t("Leaderboard", "লিডারবোর্ড"), icon: Trophy },
     { to: "/#help", l: t("Help", "সহায়তা"), icon: BookOpen },
@@ -141,6 +142,7 @@ export function SiteHeader() {
       <Link to="/model-test-2027" aria-current={isModelTestActive ? "page" : undefined} className={`mobile-bottom-nav-item ${isModelTestActive ? "is-active" : ""}`}><span className="mobile-bottom-nav-icon"><CalendarDays size={18}/></span><span>{t("Routine", "রুটিন")}</span></Link>
       <Link to="/subjects" search={{ s: undefined }} aria-current={isSubjectsActive ? "page" : undefined} className={`mobile-bottom-nav-item ${isSubjectsActive ? "is-active" : ""}`}><span className="mobile-bottom-nav-icon"><Library size={18}/></span><span>{t("Subjects", "বিষয়")}</span></Link>
       <Link to="/exams" aria-current={isExamsActive ? "page" : undefined} className={`mobile-bottom-nav-item ${isExamsActive ? "is-active" : ""}`}><span className="mobile-bottom-nav-icon"><ClipboardList size={18}/></span><span>{t("Practice", "অনুশীলন")}</span></Link>
+      <Link to="/live-exams" aria-current={isLiveActive ? "page" : undefined} className={`mobile-bottom-nav-item ${isLiveActive ? "is-active" : ""}`}><span className="mobile-bottom-nav-icon"><Radio size={18}/></span><span>{t("Live", "লাইভ")}</span></Link>
       <Link to="/results" aria-current={isProgressActive ? "page" : undefined} className={`mobile-bottom-nav-item ${isProgressActive ? "is-active" : ""}`}><span className="mobile-bottom-nav-icon"><BarChart3 size={18}/></span><span>{t("Results", "ফলাফল")}</span></Link>
       <button type="button" className={`mobile-bottom-nav-item mobile-bottom-nav-more ${mobileMenuOpen ? "is-active" : ""}`} aria-expanded={mobileMenuOpen} aria-controls="mobile-overflow-menu" onClick={() => setMobileMenuOpen(value => !value)}><span className="mobile-bottom-nav-icon"><Menu size={18}/></span><span>{t("More", "আরও")}</span></button>
     </nav>}
