@@ -11149,3 +11149,158 @@ img,video,svg,canvas {max-width:100%}
 @media (min-width: 768px) {
   .mobile-bottom-nav { display: none !important; }
 }
+
+
+/* MOBILE-FIRST PREMIUM FINISH — navigation, touch feedback and compact surfaces */
+@media (max-width: 767px) {
+  .site-header {
+    border-bottom: 1px solid rgba(181, 196, 219, .72) !important;
+    box-shadow: 0 5px 18px rgba(22, 39, 67, .09) !important;
+  }
+  .site-header img {
+    max-width: min(48vw, 190px) !important;
+    max-height: 36px !important;
+    object-fit: contain !important;
+  }
+  .site-header-actions { gap: .38rem !important; }
+  .site-header .site-language-toggle,
+  .site-header .site-mobile-account-trigger,
+  .site-header .mobile-overflow-trigger {
+    width: 38px !important;
+    min-width: 38px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    border-radius: 12px !important;
+    border: 1px solid #D8E1EF !important;
+    background: linear-gradient(145deg,#FFFFFF 0%,#F0F4FA 100%) !important;
+    color: #263B5C !important;
+    box-shadow: 0 3px 9px rgba(29,48,78,.08), inset 0 1px 0 #FFFFFF !important;
+  }
+  .site-header .site-language-toggle { font-size: 11px !important; font-weight: 900 !important; }
+  .mobile-overflow-backdrop {
+    inset: 58px 0 0 !important;
+    z-index: 59 !important;
+    background: rgba(7, 17, 34, .48) !important;
+    -webkit-backdrop-filter: blur(4px) !important;
+    backdrop-filter: blur(4px) !important;
+  }
+  .mobile-overflow-menu {
+    top: 66px !important;
+    right: 10px !important;
+    width: min(340px, calc(100vw - 20px)) !important;
+    max-height: min(72dvh, 620px) !important;
+    padding: 10px !important;
+    border: 1px solid rgba(215, 190, 132, .42) !important;
+    border-radius: 18px !important;
+    color: #EAF0FA !important;
+    background: linear-gradient(150deg,#111D32 0%,#192943 62%,#20334B 100%) !important;
+    box-shadow: 0 22px 60px rgba(4, 13, 28, .38), inset 0 1px 0 rgba(255,255,255,.08) !important;
+    scrollbar-width: thin !important;
+    scrollbar-color: rgba(220,190,125,.55) transparent !important;
+  }
+  .mobile-overflow-heading {
+    padding: 7px 9px 11px !important;
+    color: #E5CC91 !important;
+    font-size: 10px !important;
+    font-weight: 900 !important;
+    letter-spacing: .13em !important;
+  }
+  .mobile-overflow-link {
+    min-height: 45px !important;
+    gap: 11px !important;
+    margin: 2px 0 !important;
+    padding: 9px 11px !important;
+    border: 1px solid transparent !important;
+    border-radius: 12px !important;
+    color: #E4ECF7 !important;
+    font-size: 13px !important;
+    font-weight: 750 !important;
+    background: rgba(255,255,255,.035) !important;
+    transition: background .18s ease, border-color .18s ease, transform .18s ease !important;
+  }
+  .mobile-overflow-link > svg:first-child {
+    color: #C9B47F !important;
+    width: 17px !important;
+    height: 17px !important;
+  }
+  .mobile-overflow-link .mobile-overflow-arrow { color: #A8B8CC !important; opacity: .8 !important; }
+  .mobile-overflow-link.is-active,
+  .mobile-overflow-link[aria-current="page"] {
+    color: #182338 !important;
+    border-color: rgba(255,231,177,.72) !important;
+    background: linear-gradient(110deg,#F0D99D 0%,#DDBB70 100%) !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.55) !important;
+  }
+  .mobile-overflow-link.is-active > svg:first-child,
+  .mobile-overflow-link[aria-current="page"] > svg:first-child,
+  .mobile-overflow-link.is-active .mobile-overflow-arrow { color: #182338 !important; }
+  .mobile-overflow-link:active { transform: scale(.985) !important; }
+  .mobile-bottom-nav {
+    isolation: isolate !important;
+    contain: layout paint !important;
+  }
+  .mobile-bottom-nav-item:focus-visible,
+  .mobile-overflow-link:focus-visible {
+    outline: 2px solid #F0D99D !important;
+    outline-offset: 2px !important;
+  }
+  .mobile-bottom-nav-item.is-active,
+  .mobile-bottom-nav-item[aria-current="page"] {
+    position: relative !important;
+  }
+  .mobile-bottom-nav-item.is-active::before,
+  .mobile-bottom-nav-item[aria-current="page"]::before {
+    content: "" !important;
+    position: absolute !important;
+    top: 2px !important;
+    left: 50% !important;
+    width: 13px !important;
+    height: 2px !important;
+    border-radius: 99px !important;
+    background: #8B6B2F !important;
+    transform: translateX(-50%) !important;
+  }
+  .mobile-bottom-nav-item:active { filter: brightness(.96) !important; }
+  .site-back-to-top {
+    width: 38px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    border: 1px solid rgba(215,190,132,.45) !important;
+    border-radius: 12px !important;
+    color: #F2DDAA !important;
+    background: linear-gradient(145deg,#17243B,#263A55) !important;
+    box-shadow: 0 5px 16px rgba(9,20,38,.2) !important;
+  }
+  .site-back-to-top span { display: none !important; }
+  .site-footer { padding-bottom: .25rem !important; }
+  :where(button,a,[role="button"],input,select,textarea) { scroll-margin-block: 5rem; }
+}
+@media (max-width: 380px) {
+  .site-header img { max-width: 43vw !important; }
+  .site-header-actions { gap: .28rem !important; }
+  .site-header .site-language-toggle,
+  .site-header .site-mobile-account-trigger,
+  .site-header .mobile-overflow-trigger {
+    width: 35px !important;
+    min-width: 35px !important;
+    height: 35px !important;
+    min-height: 35px !important;
+    border-radius: 10px !important;
+  }
+  .mobile-overflow-menu { right: 8px !important; width: calc(100vw - 16px) !important; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .mobile-overflow-link:hover {
+    border-color: rgba(220,190,125,.25) !important;
+    background: rgba(255,255,255,.10) !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mobile-overflow-link,
+  .mobile-bottom-nav-item,
+  .site-back-to-top { transition: none !important; }
+}
