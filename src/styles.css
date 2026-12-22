@@ -10235,3 +10235,89 @@ img,video,svg,canvas {max-width:100%}
   .model-test-2027-page section[aria-label="Subject overview"] article {padding:.55rem !important}
   .model-test-2027-page section[aria-label="Subject overview"] article h3 {font-size:.67rem !important}
 }
+
+
+/* Model Test schedule — compact premium exam cards */
+.model-test-2027-page .model-test-event-card {
+  position:relative;
+  border:1px solid #C8D6E4 !important;
+  background:linear-gradient(132deg,#FFFFFF 0%,#F3F7FC 58%,#E8F1F6 100%) !important;
+  box-shadow:0 12px 28px -22px rgba(15,35,62,.62),inset 0 1px 0 #FFFFFF !important;
+}
+.model-test-2027-page .model-test-event-card:before {
+  content:"";position:absolute;inset:0 auto 0 0;width:4px;
+  background:linear-gradient(180deg,#4F46E5,#0E7490,#0F766E);
+}
+.model-test-2027-page .model-test-event-card h3 {color:#172B46 !important;letter-spacing:-.015em}
+.model-test-2027-page .model-test-event-card .model-test-syllabus summary {
+  display:inline-flex;align-items:center;gap:.35rem;color:#245B83 !important;
+  font-weight:800;list-style:none;
+}
+.model-test-2027-page .model-test-event-card .model-test-syllabus summary::-webkit-details-marker {display:none}
+.model-test-2027-page .model-test-event-card .model-test-syllabus summary:after {
+  content:"＋";display:inline-grid;place-items:center;width:1.1rem;height:1.1rem;
+  border-radius:999px;background:#DCEBFA;color:#174A70;font-size:.8rem;
+}
+.model-test-2027-page .model-test-event-card .model-test-syllabus[open] summary:after {content:"−"}
+.model-test-2027-page .model-test-event-card .model-test-syllabus p {color:#465D74 !important}
+.model-test-2027-page .model-test-event-card .model-test-event-inner > div:first-child > span {
+  background:linear-gradient(145deg,#254A78,#173451) !important;
+  box-shadow:0 5px 14px -7px rgba(12,35,63,.8) !important;
+}
+.model-test-2027-page .model-test-event-card .model-test-event-inner > div:first-child p:first-child {
+  color:#53708E !important;letter-spacing:.12em;
+}
+.model-test-2027-page .model-test-event-card .model-test-event-inner > div:first-child p:nth-child(2) {
+  color:#172B46 !important;font-weight:850;
+}
+.model-test-2027-page .model-test-event-card .model-test-event-inner > div:nth-child(2) > div span {
+  border-color:#D6C29A !important;background:linear-gradient(135deg,#F8EBD2,#EBD6AD) !important;
+  color:#67451D !important;
+}
+.model-test-2027-page .model-test-event-card .model-test-event-inner > div:nth-child(2) > div + details {margin-top:.4rem}
+.model-test-2027-page .model-test-event-card .model-test-event-inner > div:nth-child(2) > div + div span {
+  border-color:#C8D8E8 !important;background:#E7F0F8 !important;color:#244B6D !important;
+}
+.model-test-2027-page .model-test-event-card .model-test-event-inner > div:last-child {
+  border-color:#D9E2EB !important;
+}
+.model-test-2027-page .model-test-event-card .model-test-event-inner > div:last-child > div:first-child span {
+  background:linear-gradient(135deg,#D8F3E8,#BCE6D6) !important;
+  border-color:#A8D8C5 !important;color:#145B46 !important;
+}
+.model-test-2027-page .model-test-event-card .model-test-event-inner > div:last-child a {
+  background:linear-gradient(120deg,#173B63,#0B7180) !important;
+  color:#FFFFFF !important;box-shadow:0 7px 16px -10px rgba(8,55,82,.85) !important;
+}
+.model-test-2027-page .model-test-event-card .model-test-event-inner > div:last-child a:hover {filter:brightness(1.08)}
+@media(max-width:767px) {
+  .model-test-2027-page .model-test-event-card {border-radius:.95rem !important}
+  .model-test-2027-page .model-test-event-card .model-test-event-inner {
+    display:grid !important;grid-template-columns:minmax(0,1fr);gap:.55rem !important;padding:.7rem .7rem .7rem .85rem !important;
+  }
+  .model-test-2027-page .model-test-event-card .model-test-event-inner > div:first-child {
+    display:flex;align-items:center;gap:.5rem !important;
+  }
+  .model-test-2027-page .model-test-event-card .model-test-event-inner > div:first-child > span {
+    width:1.9rem !important;height:1.9rem !important;border-radius:.6rem !important;
+  }
+  .model-test-2027-page .model-test-event-card .model-test-event-inner > div:first-child > span svg {width:1rem;height:1rem}
+  .model-test-2027-page .model-test-event-card .model-test-event-inner > div:first-child p:first-child {font-size:.55rem !important;line-height:.8rem}
+  .model-test-2027-page .model-test-event-card .model-test-event-inner > div:first-child p:nth-child(2) {font-size:.75rem !important;line-height:1rem}
+  .model-test-2027-page .model-test-event-card .model-test-event-inner > div:nth-child(2) h3 {font-size:.82rem !important;line-height:1.2rem}
+  .model-test-2027-page .model-test-event-card .model-test-event-inner > div:nth-child(2) > div span {padding:.18rem .5rem !important;font-size:.58rem !important}
+  .model-test-2027-page .model-test-event-card .model-test-syllabus {margin-top:.25rem !important}
+  .model-test-2027-page .model-test-event-card .model-test-syllabus summary {font-size:.64rem !important}
+  .model-test-2027-page .model-test-event-card .model-test-syllabus p {font-size:.68rem !important;line-height:1.25rem !important}
+  .model-test-2027-page .model-test-event-card .model-test-event-inner > div:nth-child(2) > div + div {gap:.35rem !important;margin-top:.4rem !important}
+  .model-test-2027-page .model-test-event-card .model-test-event-inner > div:nth-child(2) > div + div span {font-size:.57rem !important;padding:.2rem .45rem !important}
+  .model-test-2027-page .model-test-event-card .model-test-event-inner > div:last-child {
+    display:grid !important;grid-template-columns:1fr auto;align-items:center;gap:.45rem !important;
+    border-top:1px solid #DCE5EE !important;padding-top:.5rem !important;
+  }
+  .model-test-2027-page .model-test-event-card .model-test-event-inner > div:last-child > div:first-child {margin:0 !important}
+  .model-test-2027-page .model-test-event-card .model-test-event-inner > div:last-child > div:first-child span {font-size:.57rem !important;padding:.2rem .5rem !important}
+  .model-test-2027-page .model-test-event-card .model-test-event-inner > div:last-child > div:last-child {grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.35rem !important}
+  .model-test-2027-page .model-test-event-card .model-test-event-inner > div:last-child a {min-height:2.15rem !important;padding:.35rem .65rem !important;font-size:.65rem !important}
+  .model-test-2027-page .model-test-event-card .model-test-event-inner > div:last-child p {font-size:.61rem !important;padding:.35rem .5rem !important}
+}
