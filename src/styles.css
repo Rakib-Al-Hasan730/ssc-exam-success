@@ -8696,3 +8696,79 @@ button, a, [role="button"] {
 .dark .admin-stat-card.stat-mint,
 .dark .admin-stat-card.stat-sky {background:#29364A}
 .dark .admin-review-toolbar {background:#263448;border-color:rgba(180,194,218,.14)}
+
+
+/* FINAL HERO COLOR FIX — placed last to override earlier legacy hero rules. */
+.home-hero {
+  color:#F8FBFF !important;
+  background:
+    radial-gradient(ellipse at 82% 8%,rgba(92,224,255,.34),transparent 34%),
+    radial-gradient(ellipse at 12% 92%,rgba(151,111,255,.34),transparent 40%),
+    linear-gradient(118deg,#173B8F 0%,#2456B8 48%,#087F91 100%) !important;
+  border:1px solid rgba(255,255,255,.2) !important;
+  box-shadow:0 24px 65px -30px rgba(21,64,139,.55) !important;
+}
+.home-hero-copy h1,.home-hero-copy > p {color:#F8FBFF !important}
+.home-hero-copy h1 span {
+  background-image:linear-gradient(100deg,#FFE39A 0%,#FFFFFF 48%,#8FF3E4 100%) !important;
+  -webkit-background-clip:text !important;background-clip:text !important;
+}
+.home-hero-copy > div:first-child {
+  color:#F4F8FF !important;background:rgba(255,255,255,.13) !important;
+  border-color:rgba(255,255,255,.24) !important;
+}
+.home-study-panel {
+  color:#F8FBFF !important;background:linear-gradient(145deg,rgba(255,255,255,.17),rgba(14,37,87,.38)) !important;
+  border-color:rgba(255,255,255,.24) !important;backdrop-filter:blur(18px) saturate(145%) !important;
+}
+.home-focus-panel {
+  color:#F8FBFF !important;background:linear-gradient(130deg,rgba(105,135,255,.34),rgba(25,190,174,.24)) !important;
+  border-color:rgba(255,255,255,.2) !important;
+}
+.home-focus-panel > div,.home-focus-panel > div * {color:#F8FBFF !important}
+.home-study-panel .text-white\/45,.home-study-panel .text-white\/65,.home-study-panel .text-white\/70,
+.home-study-panel .text-white {color:#E5F1FF !important}
+.home-hero .home-hero-cta-secondary {
+  color:#173B70 !important;background:linear-gradient(135deg,#FFF0C4,#FFFFFF) !important;
+  border-color:rgba(255,255,255,.65) !important;box-shadow:0 8px 22px rgba(5,25,70,.18) !important;
+}
+.home-hero .home-hero-cta-primary {
+  color:#173B70 !important;background:linear-gradient(120deg,#FFE08A,#FFC95B) !important;
+  box-shadow:0 10px 26px rgba(4,24,67,.24) !important;
+}
+
+/* Results hero: emerald prestige with brighter mint and champagne highlights. */
+.performance-center-hero {
+  color:#F7FFFC !important;
+  background:
+    radial-gradient(ellipse at 88% 8%,rgba(116,255,218,.3),transparent 35%),
+    radial-gradient(ellipse at 8% 100%,rgba(255,211,126,.2),transparent 38%),
+    linear-gradient(120deg,#075B54 0%,#087F73 52%,#145A83 100%) !important;
+  border:1px solid rgba(255,255,255,.2) !important;
+  box-shadow:0 24px 60px -32px rgba(4,91,83,.5) !important;
+}
+.performance-center-hero h1,.performance-center-hero h2,.performance-center-hero p,
+.performance-center-hero span {color:#F7FFFC !important}
+.performance-center-hero a {color:#124D4A !important;background:linear-gradient(120deg,#FFE5A1,#FFF7DF) !important}
+
+/* Model Test hero: vivid cobalt, turquoise and aurora accents. */
+.model-test-hero {
+  color:#F8FBFF !important;
+  background:
+    radial-gradient(ellipse at 88% 8%,rgba(83,232,255,.32),transparent 34%),
+    radial-gradient(ellipse at 8% 100%,rgba(167,125,255,.3),transparent 38%),
+    linear-gradient(120deg,#173B9A 0%,#245EC7 52%,#087D9B 100%) !important;
+  border:1px solid rgba(255,255,255,.2) !important;
+  box-shadow:0 24px 60px -32px rgba(24,75,164,.5) !important;
+}
+.model-test-hero h1,.model-test-hero h2,.model-test-hero p,
+.model-test-hero span {color:#F8FBFF !important}
+.model-test-hero a {
+  color:#173B70 !important;background:linear-gradient(120deg,#FFE39A,#FFF7DF) !important;
+}
+.dark .home-hero,.dark .performance-center-hero,.dark .model-test-hero {
+  filter:saturate(1.08) brightness(.9);
+}
+@media (max-width:767px) {
+  .home-hero,.performance-center-hero,.model-test-hero {border-radius:1.4rem !important}
+}
