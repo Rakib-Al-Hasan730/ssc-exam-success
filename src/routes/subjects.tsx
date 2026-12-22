@@ -74,11 +74,11 @@ function Subjects() {
             <span className="rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-muted-foreground">SSC 2027 · {subjects.length} subjects</span>
           </div>
           <div className="subject-discovery-toolbar mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <label className="subject-search-box flex min-h-12 flex-1 items-center gap-3 rounded-2xl border px-4">
+            <div className="subject-search-box flex min-h-12 flex-1 items-center gap-3 rounded-2xl border px-4">
               <Search className="h-5 w-5 shrink-0" />
               <input value={subjectSearch} onChange={event => setSubjectSearch(event.target.value)} type="search" aria-label={t("Search subjects", "বিষয় খুঁজুন")} placeholder={t("Search by subject name in Bangla or English…", "বাংলা বা ইংরেজিতে বিষয় খুঁজুন…")} className="min-w-0 flex-1 bg-transparent text-sm font-semibold outline-none placeholder:font-normal" />
               {subjectSearch && <button type="button" onClick={() => setSubjectSearch("")} className="rounded-lg px-2 py-1 text-xs font-bold">{t("Clear", "মুছুন")}</button>}
-            </label>
+            </div>
             <span className="subject-result-count self-start rounded-full px-3 py-2 text-xs font-extrabold sm:self-auto">{t("Showing", "দেখানো হচ্ছে")} {filteredSubjects.length} / {subjects.length}</span>
           </div>
           <div className="subject-grid grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4">
