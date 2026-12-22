@@ -180,12 +180,6 @@ export interface FileRoutesByFullPath {
   '/results': typeof ResultsRouteWithChildren
   '/results/$category': typeof ResultsCategoryRoute
   '/model-test-result/$attemptId': typeof ModelTestResultAttemptIdRoute
-  '/results': typeof ResultsRouteWithChildren
-  '/results/$category': typeof ResultsCategoryRoute
-  '/model-test-result/$attemptId': typeof ModelTestResultAttemptIdRoute
-  '/results': typeof ResultsRouteWithChildren
-  '/results/$category': typeof ResultsCategoryRoute
-  '/model-test-result/$attemptId': typeof ModelTestResultAttemptIdRoute
   '/subjects': typeof SubjectsRouteWithChildren
   '/api/ai-evaluate': typeof ApiAiEvaluateRoute
   '/exam/cq': typeof ExamCqRoute
@@ -270,12 +264,6 @@ export interface FileRouteTypes {
     | '/results'
     | '/results/$category'
     | '/model-test-result/$attemptId'
-    | '/results'
-    | '/results/$category'
-    | '/model-test-result/$attemptId'
-    | '/results'
-    | '/results/$category'
-    | '/model-test-result/$attemptId'
     | '/subjects'
     | '/api/ai-evaluate'
     | '/exam/cq'
@@ -286,58 +274,8 @@ export interface FileRouteTypes {
     | '/subjects/chapters/$chapterId'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/'
-    | '/admin'
-    | '/admin-live-exams'
-    | '/admin-question-builder'
-    | '/admin-routine'
-    | '/cq-upload'
-    | '/dashboard'
-    | '/exams'
-    | '/leaderboard'
-    | '/live-exams'
-    | '/login'
-    | '/model-test-2027'
-    | '/register'
-    | '/result'
-    | '/results'
-    | '/results/$category'
-    | '/model-test-result/$attemptId'
-    | '/subjects'
-    | '/api/ai-evaluate'
-    | '/exam/cq'
-    | '/exam/mcq'
-    | '/model-test-event/$eventId'
-    | '/model-test-exam/$eventId'
-    | '/subjects/chapters'
-    | '/subjects/chapters/$chapterId'
   id:
     | '__root__'
-    | '/'
-    | '/admin'
-    | '/admin-live-exams'
-    | '/admin-question-builder'
-    | '/admin-routine'
-    | '/cq-upload'
-    | '/dashboard'
-    | '/exams'
-    | '/leaderboard'
-    | '/live-exams'
-    | '/login'
-    | '/model-test-2027'
-    | '/register'
-    | '/result'
-    | '/results'
-    | '/results/$category'
-    | '/model-test-result/$attemptId'
-    | '/subjects'
-    | '/api/ai-evaluate'
-    | '/exam/cq'
-    | '/exam/mcq'
-    | '/model-test-event/$eventId'
-    | '/model-test-exam/$eventId'
-    | '/subjects/chapters'
-    | '/subjects/chapters/$chapterId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
