@@ -10718,3 +10718,85 @@ img,video,svg,canvas {max-width:100%}
   .model-test-2027-page > div > div.mb-5.flex.flex-wrap.gap-2 > button {font-size:.55rem !important;padding-inline:.4rem !important}
   .model-test-2027-page .model-test-format-chip {font-size:.53rem !important}
 }
+
+
+/* Subject overview — compact three-column mobile cards with strong contrast */
+.model-test-2027-page section[aria-label="Subject overview"] > div:first-child {
+  margin-bottom:.65rem !important;
+}
+.model-test-2027-page section[aria-label="Subject overview"] article {
+  min-height:5.1rem !important;
+  padding:.65rem .7rem !important;
+  border-radius:.9rem !important;
+  border:1px solid rgba(255,255,255,.32) !important;
+  box-shadow:0 8px 18px -13px rgba(12,28,52,.78),inset 0 1px 0 rgba(255,255,255,.16) !important;
+}
+.model-test-2027-page section[aria-label="Subject overview"] article > div:first-child {
+  filter:saturate(1.08) brightness(.88);
+}
+.model-test-2027-page section[aria-label="Subject overview"] article h3 {
+  color:#FFFFFF !important;
+  font-size:.78rem !important;
+  font-weight:850 !important;
+  line-height:1.22rem !important;
+  letter-spacing:-.01em;
+  text-shadow:0 1px 3px rgba(5,15,32,.45);
+}
+.model-test-2027-page section[aria-label="Subject overview"] article > div.relative > div:last-child {
+  align-items:center !important;
+  gap:.25rem !important;
+}
+.model-test-2027-page section[aria-label="Subject overview"] article > div.relative > div:last-child > span:first-child {
+  color:#FFFFFF !important;
+  font-size:.57rem !important;
+  font-weight:800 !important;
+  opacity:.96 !important;
+  text-shadow:0 1px 3px rgba(5,15,32,.5);
+}
+.model-test-2027-page section[aria-label="Subject overview"] article > div.relative > div:last-child > span:last-child {
+  height:1.75rem !important;
+  min-width:1.75rem !important;
+  padding:0 .35rem !important;
+  border:1px solid rgba(255,255,255,.8) !important;
+  border-radius:.58rem !important;
+  background:linear-gradient(145deg,#FFFFFF,#E8EEF6) !important;
+  color:#173452 !important;
+  font-size:.82rem !important;
+  font-weight:950 !important;
+  box-shadow:0 3px 8px -5px rgba(0,0,0,.7) !important;
+}
+@media(max-width:767px) {
+  .model-test-2027-page section[aria-label="Subject overview"] > div:first-child {margin-bottom:.5rem !important}
+  .model-test-2027-page section[aria-label="Subject overview"] > div:first-child h2 {font-size:1rem !important}
+  .model-test-2027-page section[aria-label="Subject overview"] > div:first-child > span {padding:.28rem .55rem !important;font-size:.57rem !important}
+  .model-test-2027-page section[aria-label="Subject overview"] > div:nth-child(2) {
+    grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+    gap:.38rem !important;
+  }
+  .model-test-2027-page section[aria-label="Subject overview"] article {
+    min-height:4.6rem !important;
+    padding:.45rem .48rem !important;
+    border-radius:.72rem !important;
+  }
+  .model-test-2027-page section[aria-label="Subject overview"] article h3 {
+    font-size:.62rem !important;
+    line-height:.96rem !important;
+    letter-spacing:-.015em;
+  }
+  .model-test-2027-page section[aria-label="Subject overview"] article > div.relative > div:last-child > span:first-child {
+    font-size:.48rem !important;
+    line-height:.68rem !important;
+    letter-spacing:0 !important;
+  }
+  .model-test-2027-page section[aria-label="Subject overview"] article > div.relative > div:last-child > span:last-child {
+    height:1.35rem !important;
+    min-width:1.35rem !important;
+    font-size:.68rem !important;
+    border-radius:.45rem !important;
+  }
+}
+@media(max-width:359px) {
+  .model-test-2027-page section[aria-label="Subject overview"] > div:nth-child(2) {gap:.3rem !important}
+  .model-test-2027-page section[aria-label="Subject overview"] article {padding:.4rem !important}
+  .model-test-2027-page section[aria-label="Subject overview"] article h3 {font-size:.58rem !important;line-height:.9rem !important}
+}
