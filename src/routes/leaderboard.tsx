@@ -48,7 +48,7 @@ function LeaderboardPage() {
   const { data: centralMerit = [], isLoading: meritLoading, error: meritError } = useQuery({
     queryKey: ["central-student-merit"],
     queryFn: async () => {
-      const { data, error } = await (supabase as any).rpc("get_central_student_merit", { _limit: 10000 });
+      const { data, error } = await db.rpc("get_central_student_merit", { _limit: 10000 });
       if (error) throw error;
       return (data ?? []) as { rank:number; student_name:string; average_percentage:number|string; graded_exams:number; is_me:boolean }[];
     },
