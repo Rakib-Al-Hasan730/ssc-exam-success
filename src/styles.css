@@ -8961,3 +8961,58 @@ button, a, [role="button"] {
 .dark .admin-operations-page .admin-stat-card.stat-amber {background:linear-gradient(135deg,#654A35,#755A3D) !important}
 .dark .admin-operations-page .admin-stat-card.stat-mint {background:linear-gradient(135deg,#355347,#46624D) !important}
 .dark .admin-operations-page .admin-stat-card.stat-sky {background:linear-gradient(135deg,#514239,#665345) !important}
+
+
+/* Practice page — premium UDVASH routine banner with guaranteed text contrast. */
+.exam-hub .practice-routine-banner {
+  color:#F8FBFF !important;
+  border-color:rgba(207,225,255,.28) !important;
+  background:
+    radial-gradient(ellipse at 88% 8%,rgba(111,224,202,.30),transparent 30%),
+    radial-gradient(ellipse at 8% 100%,rgba(184,151,255,.25),transparent 38%),
+    radial-gradient(ellipse at 55% 120%,rgba(245,198,121,.18),transparent 38%),
+    linear-gradient(118deg,#173B78 0%,#2858A4 46%,#126F78 100%) !important;
+  box-shadow:0 22px 48px -28px rgba(20,57,111,.62),inset 0 1px 0 rgba(255,255,255,.2) !important;
+  isolation:isolate;
+}
+.exam-hub .practice-routine-banner::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  background:linear-gradient(112deg,rgba(255,255,255,.08),transparent 45%,rgba(255,255,255,.06));
+}
+.exam-hub .practice-routine-banner .practice-routine-eyebrow {
+  color:#FFF2D2 !important;
+  background:rgba(255,255,255,.12) !important;
+  border-color:rgba(255,231,185,.42) !important;
+  backdrop-filter:blur(10px);
+}
+.exam-hub .practice-routine-banner h2 {
+  color:#FFFFFF !important;
+  text-shadow:0 2px 14px rgba(8,24,55,.24);
+}
+.exam-hub .practice-routine-banner p {
+  color:#E8F2FF !important;
+  opacity:1 !important;
+}
+.exam-hub .practice-routine-banner .practice-routine-cta {
+  color:#253A5D !important;
+  background:linear-gradient(135deg,#FFF0C9 0%,#E8C987 100%) !important;
+  border:1px solid rgba(255,244,214,.72) !important;
+  box-shadow:0 10px 24px -13px rgba(5,20,48,.65),inset 0 1px 0 rgba(255,255,255,.78) !important;
+}
+.exam-hub .practice-routine-banner:hover .practice-routine-cta {
+  background:linear-gradient(135deg,#FFF7E5 0%,#F0D69F 100%) !important;
+}
+@media(max-width:639px) {
+  .exam-hub .practice-routine-banner {border-radius:22px !important;padding:18px !important}
+  .exam-hub .practice-routine-banner h2 {font-size:20px !important;line-height:1.3 !important}
+  .exam-hub .practice-routine-banner p {font-size:13px !important;line-height:1.65 !important}
+  .exam-hub .practice-routine-banner .practice-routine-cta {width:100%;justify-content:center}
+}
+.dark .exam-hub .practice-routine-banner {
+  border-color:rgba(207,225,255,.22) !important;
+  filter:saturate(1.06);
+}
