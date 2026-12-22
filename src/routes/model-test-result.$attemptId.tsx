@@ -75,28 +75,28 @@ function ModelTestResult() {
 
   return <>
     <PageTitle title={t("Model Test Report", "মডেল টেস্ট রিপোর্ট")} sub={t("A detailed breakdown of your submitted attempt.", "তোমার জমা দেওয়া পরীক্ষার বিস্তারিত ফলাফল।")} />
-    <main className="mx-auto max-w-4xl space-y-5 px-4 py-6 sm:py-8">
+    <main className="model-test-report-page mx-auto max-w-4xl space-y-4 px-3 py-4 sm:space-y-5 sm:px-4 sm:py-6">
       <Link to="/results" className="inline-flex items-center gap-2 text-sm font-bold text-primary hover:underline"><ArrowLeft className="h-4 w-4"/>{t("Back to Results","ফলাফলে ফিরে যাও")}</Link>
-      <section className="relative overflow-hidden rounded-[1.7rem] bg-gradient-to-br from-[#071B3B] via-[#153B76] to-[#365FB0] p-5 text-white shadow-xl sm:p-7">
+      <section className="model-test-report-hero relative overflow-hidden rounded-[1.35rem] bg-gradient-to-br from-[#24134F] via-[#43308B] to-[#245A86] p-4 text-white shadow-xl sm:rounded-[1.6rem] sm:p-5">
         <div className="pointer-events-none absolute -right-12 -top-16 h-52 w-52 rounded-full border border-white/10"/>
         <div className="relative">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-bold tracking-wide text-blue-100"><Sparkles className="h-3.5 w-3.5"/> SSC MODEL TEST 2027</div>
-          <h1 className="mt-4 text-2xl font-black sm:text-3xl">{subject}</h1>
-          <p className="mt-1 text-sm text-blue-100">Stage {event.stage} · Test {event.sequence_no}{event.set_label ? " · " + event.set_label : event.set_no ? " · Set " + event.set_no : ""}</p>
-          <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
-            <div><p className="text-xs font-semibold text-blue-100">{graded ? t("Your score","তোমার প্রাপ্ত নম্বর") : t("Evaluation status","মূল্যায়নের অবস্থা")}</p>{graded ? <p className="mt-1 text-4xl font-black tabular-nums">{number(Number(attempt.total_score))}<span className="ml-1 text-lg font-semibold text-blue-100">/ {number(Number(event.total_marks))}</span></p> : <p className="mt-2 inline-flex items-center gap-2 rounded-xl bg-amber-300/15 px-3 py-2 text-sm font-bold text-amber-100"><Clock3 className="h-4 w-4"/> {t("Written evaluation pending","লিখিত মূল্যায়ন বাকি")}</p>}</div>
-            {pct !== null && <div className="text-right"><p className="text-xs text-blue-100">{t("Percentage","শতকরা হার")}</p><p className="text-3xl font-black tabular-nums">{number(pct)}%</p></div>}
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/12 px-2.5 py-1 text-[10px] font-bold tracking-wide text-white"><Sparkles className="h-3.5 w-3.5"/> SSC MODEL TEST 2027</div>
+          <h1 className="mt-2.5 text-xl font-black leading-tight text-white sm:mt-3 sm:text-2xl">{subject}</h1>
+          <p className="mt-1 text-xs font-medium text-white/85 sm:text-sm">Stage {event.stage} · Test {event.sequence_no}{event.set_label ? " · " + event.set_label : event.set_no ? " · Set " + event.set_no : ""}</p>
+          <div className="mt-4 flex flex-wrap items-end justify-between gap-3 sm:mt-5 sm:gap-4">
+            <div><p className="text-[11px] font-semibold text-white/85">{graded ? t("Your score","তোমার প্রাপ্ত নম্বর") : t("Evaluation status","মূল্যায়নের অবস্থা")}</p>{graded ? <p className="mt-1 text-3xl font-black tabular-nums text-white sm:text-4xl">{number(Number(attempt.total_score))}<span className="ml-1 text-base font-semibold text-white/80">/ {number(Number(event.total_marks))}</span></p> : <p className="mt-2 inline-flex items-center gap-2 rounded-xl bg-amber-300/15 px-3 py-2 text-sm font-bold text-amber-100"><Clock3 className="h-4 w-4"/> {t("Written evaluation pending","লিখিত মূল্যায়ন বাকি")}</p>}</div>
+            {pct !== null && <div className="text-right"><p className="text-[11px] font-semibold text-white/85">{t("Percentage","শতকরা হার")}</p><p className="text-2xl font-black tabular-nums text-white sm:text-3xl">{number(pct)}%</p></div>}
           </div>
         </div>
       </section>
 
-      <section className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <article className="rounded-2xl border border-border/70 bg-card p-4"><p className="text-xs text-muted-foreground">{t("MCQ score","MCQ নম্বর")}</p><p className="mt-2 text-2xl font-black text-blue-600 tabular-nums">{attempt.mcq_score === null ? "—" : number(Number(attempt.mcq_score))}<span className="text-sm font-semibold text-muted-foreground"> / {number(Number(event.mcq_marks ?? 0))}</span></p></article>
+      <section className="model-test-report-stats grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3">
+        <article className="model-test-report-stat rounded-2xl border border-border/70 bg-card p-3 sm:p-4"><p className="text-xs text-muted-foreground">{t("MCQ score","MCQ নম্বর")}</p><p className="mt-2 text-2xl font-black text-blue-600 tabular-nums">{attempt.mcq_score === null ? "—" : number(Number(attempt.mcq_score))}<span className="text-sm font-semibold text-muted-foreground"> / {number(Number(event.mcq_marks ?? 0))}</span></p></article>
         <article className="rounded-2xl border border-border/70 bg-card p-4"><p className="text-xs text-muted-foreground">{t("Written score","লিখিত নম্বর")}</p><p className="mt-2 text-2xl font-black text-violet-600 tabular-nums">{attempt.written_score === null ? "—" : number(Number(attempt.written_score))}<span className="text-sm font-semibold text-muted-foreground"> / {number(Number(event.cq_marks ?? 0) + Number(event.short_marks ?? 0))}</span></p></article>
-        <article className="col-span-2 rounded-2xl border border-border/70 bg-card p-4 sm:col-span-1"><p className="text-xs text-muted-foreground">{t("Exam date","পরীক্ষার তারিখ")}</p><p className="mt-2 text-sm font-extrabold">{date(attempt.submitted_at ?? attempt.created_at)}</p></article>
+        <article className="model-test-report-stat col-span-2 rounded-2xl border border-border/70 bg-card p-3 sm:col-span-1 sm:p-4"><p className="text-xs text-muted-foreground">{t("Exam date","পরীক্ষার তারিখ")}</p><p className="mt-2 text-sm font-extrabold">{date(attempt.submitted_at ?? attempt.created_at)}</p></article>
       </section>
 
-      {graded && event.status === "published" && <section className="overflow-hidden rounded-2xl border border-amber-200 bg-gradient-to-r from-amber-50 to-orange-50 p-5 dark:border-amber-900/50 dark:from-amber-950/30 dark:to-orange-950/20">
+      {graded && event.status === "published" && <section className="model-test-report-ranking overflow-hidden rounded-2xl border border-amber-200 bg-gradient-to-r from-amber-50 to-orange-50 p-4 dark:border-amber-900/50 dark:from-amber-950/30 dark:to-orange-950/20 sm:p-5">
         <div className="flex items-center gap-3"><span className="grid h-11 w-11 place-items-center rounded-2xl bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300"><Trophy className="h-5 w-5"/></span><div><h2 className="font-extrabold text-foreground">{t("Published exam ranking","প্রকাশিত পরীক্ষার মেধাস্থান")}</h2><p className="text-xs text-muted-foreground">{t("Based on graded students in this model test","এই মডেল টেস্টে মূল্যায়িত শিক্ষার্থীদের ভিত্তিতে")}</p></div></div>
         {myRank ? <div className="mt-4 flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs text-muted-foreground">{t("Your position","তোমার অবস্থান")}</p><p className="text-4xl font-black text-amber-700 dark:text-amber-300">#{number(Number(myRank.rank))}</p></div><div className="text-right"><p className="text-xs text-muted-foreground">{t("Eligible students","মেধাতালিকায় শিক্ষার্থী")}</p><p className="text-2xl font-black text-foreground">{number(ranking.length)}</p></div></div> : <p className="mt-4 text-sm text-muted-foreground">{t("Your rank is not available yet.","তোমার মেধাস্থান এখনো পাওয়া যাচ্ছে না।")}</p>}
       </section>}
