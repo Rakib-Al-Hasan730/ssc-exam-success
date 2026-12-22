@@ -183,6 +183,9 @@ export interface FileRoutesByFullPath {
   '/results': typeof ResultsRouteWithChildren
   '/results/$category': typeof ResultsCategoryRoute
   '/model-test-result/$attemptId': typeof ModelTestResultAttemptIdRoute
+  '/results': typeof ResultsRouteWithChildren
+  '/results/$category': typeof ResultsCategoryRoute
+  '/model-test-result/$attemptId': typeof ModelTestResultAttemptIdRoute
   '/subjects': typeof SubjectsRouteWithChildren
   '/api/ai-evaluate': typeof ApiAiEvaluateRoute
   '/exam/cq': typeof ExamCqRoute
@@ -207,6 +210,9 @@ export interface FileRoutesByTo {
   '/model-test-2027': typeof ModelTest2027Route
   '/register': typeof RegisterRoute
   '/result': typeof ResultRoute
+  '/results': typeof ResultsRouteWithChildren
+  '/results/$category': typeof ResultsCategoryRoute
+  '/model-test-result/$attemptId': typeof ModelTestResultAttemptIdRoute
   '/subjects': typeof SubjectsRouteWithChildren
   '/api/ai-evaluate': typeof ApiAiEvaluateRoute
   '/exam/cq': typeof ExamCqRoute
@@ -232,6 +238,9 @@ export interface FileRoutesById {
   '/model-test-2027': typeof ModelTest2027Route
   '/register': typeof RegisterRoute
   '/result': typeof ResultRoute
+  '/results': typeof ResultsRouteWithChildren
+  '/results/$category': typeof ResultsCategoryRoute
+  '/model-test-result/$attemptId': typeof ModelTestResultAttemptIdRoute
   '/subjects': typeof SubjectsRouteWithChildren
   '/api/ai-evaluate': typeof ApiAiEvaluateRoute
   '/exam/cq': typeof ExamCqRoute
@@ -264,6 +273,9 @@ export interface FileRouteTypes {
     | '/results'
     | '/results/$category'
     | '/model-test-result/$attemptId'
+    | '/results'
+    | '/results/$category'
+    | '/model-test-result/$attemptId'
     | '/subjects'
     | '/api/ai-evaluate'
     | '/exam/cq'
@@ -288,6 +300,9 @@ export interface FileRouteTypes {
     | '/model-test-2027'
     | '/register'
     | '/result'
+    | '/results'
+    | '/results/$category'
+    | '/model-test-result/$attemptId'
     | '/subjects'
     | '/api/ai-evaluate'
     | '/exam/cq'
@@ -312,6 +327,9 @@ export interface FileRouteTypes {
     | '/model-test-2027'
     | '/register'
     | '/result'
+    | '/results'
+    | '/results/$category'
+    | '/model-test-result/$attemptId'
     | '/subjects'
     | '/api/ai-evaluate'
     | '/exam/cq'
