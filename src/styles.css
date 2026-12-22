@@ -11365,3 +11365,78 @@ img,video,svg,canvas {max-width:100%}
     height: 14px !important;
   }
 }
+
+
+/* FINAL OVERRIDE — readable seven-item mobile navigation */
+@media (max-width: 767px) {
+  .mobile-bottom-nav {
+    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+    width: min(540px, calc(100% - 12px)) !important;
+    gap: 2px !important;
+    padding: 5px 4px calc(5px + env(safe-area-inset-bottom)) !important;
+    min-height: calc(60px + env(safe-area-inset-bottom)) !important;
+  }
+  .mobile-bottom-nav-item {
+    min-width: 0 !important;
+    min-height: 48px !important;
+    height: 48px !important;
+    padding: 4px 1px !important;
+    gap: 3px !important;
+    font-size: 9.5px !important;
+    font-weight: 800 !important;
+    line-height: 1.1 !important;
+    letter-spacing: 0 !important;
+    color: #E7EDF7 !important;
+  }
+  .mobile-bottom-nav-item > span:last-child {
+    display: block !important;
+    max-width: 100% !important;
+    overflow: visible !important;
+    font-size: 9.5px !important;
+    line-height: 1.1 !important;
+    white-space: nowrap !important;
+  }
+  .mobile-bottom-nav-icon {
+    width: 24px !important;
+    height: 22px !important;
+    flex-basis: 22px !important;
+    color: #D4DEEC !important;
+  }
+  .mobile-bottom-nav-icon svg {
+    width: 17px !important;
+    height: 17px !important;
+    stroke-width: 2.1 !important;
+  }
+  .mobile-bottom-nav-item.is-active,
+  .mobile-bottom-nav-item[aria-current="page"] {
+    color: #182238 !important;
+    border-color: rgba(255, 231, 177, .8) !important;
+    background: linear-gradient(145deg, #F3DFAE 0%, #DDBB70 100%) !important;
+  }
+  .mobile-bottom-nav-item.is-active .mobile-bottom-nav-icon,
+  .mobile-bottom-nav-item[aria-current="page"] .mobile-bottom-nav-icon {
+    color: #182238 !important;
+  }
+}
+@media (max-width: 359px) {
+  .mobile-bottom-nav {
+    width: calc(100% - 8px) !important;
+    gap: 1px !important;
+    padding-left: 2px !important;
+    padding-right: 2px !important;
+  }
+  .mobile-bottom-nav-item,
+  .mobile-bottom-nav-item > span:last-child {
+    font-size: 8.5px !important;
+    letter-spacing: -.015em !important;
+  }
+  .mobile-bottom-nav-icon {
+    width: 22px !important;
+    height: 21px !important;
+    flex-basis: 21px !important;
+  }
+  .mobile-bottom-nav-icon svg {
+    width: 16px !important;
+    height: 16px !important;
+  }
+}
