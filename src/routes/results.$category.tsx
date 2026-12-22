@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, GraduationCap, Radio, Trophy, TrendingUp, Search, SlidersHorizontal, Lightbulb, Target, CheckCircle2, Clock3 } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, GraduationCap, Radio, Trophy, TrendingUp, Search, SlidersHorizontal, Lightbulb, Target } from "lucide-react";
 import { RequireAuth, useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { subjectName } from "@/lib/data";
