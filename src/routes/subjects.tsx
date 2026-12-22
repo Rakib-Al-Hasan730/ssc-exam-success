@@ -67,7 +67,7 @@ function Subjects() {
   return (
     <>
       <PageTitle title={t("Choose Your Subject", "বিষয় নির্বাচন করো")} sub={t("Learn chapter by chapter. Practice anytime or join a scheduled live exam.", "অধ্যায়ভিত্তিক প্রস্তুতি নাও। নিজের মতো Practice করো অথবা Live Exam-এ অংশ নাও।")} />
-      <div className="subjects-page-stage mx-auto max-w-7xl space-y-9 px-4 py-8 sm:px-6 lg:px-8">
+      <div className="subjects-page-stage subjects-mobile-refresh mx-auto max-w-7xl space-y-9 px-4 py-8 sm:px-6 lg:px-8">
         <section className="subject-card-stage">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <div><p className="eyebrow mb-2">{t("YOUR LEARNING PATH", "তোমার পড়াশোনার পথ")}</p><h2 className="font-display text-2xl font-extrabold tracking-tight text-primary">{t("Explore subjects", "বিষয়গুলো দেখো")}</h2><p className="mt-1 text-sm text-muted-foreground">{t("Choose a subject to unlock its chapters and exams.", "অধ্যায় ও পরীক্ষা দেখতে একটি বিষয় বেছে নাও।")}</p></div>
