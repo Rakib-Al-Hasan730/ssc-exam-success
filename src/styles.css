@@ -11304,3 +11304,64 @@ img,video,svg,canvas {max-width:100%}
   .mobile-bottom-nav-item,
   .site-back-to-top { transition: none !important; }
 }
+
+
+/* Seven-destination mobile navigation — expose Live Exam without crowding */
+@media (max-width: 767px) {
+  .mobile-bottom-nav {
+    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+    width: min(540px, calc(100% - 18px)) !important;
+    gap: 1px !important;
+    padding: 4px 4px calc(4px + env(safe-area-inset-bottom)) !important;
+  }
+  .mobile-bottom-nav-item {
+    min-width: 0 !important;
+    min-height: 44px !important;
+    height: 44px !important;
+    padding: 3px 0 !important;
+    gap: 2px !important;
+    border-radius: 9px !important;
+    font-size: 7.5px !important;
+    letter-spacing: -.025em !important;
+  }
+  .mobile-bottom-nav-item > span:last-child {
+    max-width: 100% !important;
+    font-size: 7.5px !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+  }
+  .mobile-bottom-nav-icon {
+    width: 21px !important;
+    height: 20px !important;
+    flex-basis: 20px !important;
+  }
+  .mobile-bottom-nav-icon svg {
+    width: 15px !important;
+    height: 15px !important;
+  }
+  .mobile-bottom-nav-item.is-active::before,
+  .mobile-bottom-nav-item[aria-current="page"]::before {
+    width: 11px !important;
+    top: 1px !important;
+  }
+}
+@media (max-width: 359px) {
+  .mobile-bottom-nav {
+    width: calc(100% - 12px) !important;
+    padding-left: 2px !important;
+    padding-right: 2px !important;
+  }
+  .mobile-bottom-nav-item,
+  .mobile-bottom-nav-item > span:last-child {
+    font-size: 6.8px !important;
+  }
+  .mobile-bottom-nav-icon {
+    width: 19px !important;
+    height: 19px !important;
+    flex-basis: 19px !important;
+  }
+  .mobile-bottom-nav-icon svg {
+    width: 14px !important;
+    height: 14px !important;
+  }
+}
