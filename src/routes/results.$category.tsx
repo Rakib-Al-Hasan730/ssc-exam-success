@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, GraduationCap, Radio, Trophy, TrendingUp } from "lucide-react";
 import { RequireAuth, useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
@@ -13,7 +14,7 @@ export const Route = createFileRoute("/results/$category")({
 });
 
 type Category = "model" | "practice" | "live" | "overall";
-type Row = { id:string; kind:"model"|"practice"|"live"; title:string; subject:string; date:string; score:number|null; total:number; status:"graded"|"pending"; href:string };
+type Row = { id:string; kind:"model"|"practice"|"live"; title:string; subject:string; date:string; score:number|null; total:number; status:"graded"|"pending"; href:string; stage?:number };
 
 const config: Record<Category,{title:string;bn:string;description:string;icon:typeof Trophy;theme:string}> = {
   model:{title:"Model Test Analysis",bn:"মডেল টেস্ট বিশ্লেষণ",description:"Stage-wise routine tests, published scores and detailed reports.",icon:GraduationCap,theme:"from-violet-100 via-white to-indigo-50"},
@@ -27,6 +28,7 @@ function CategoryReport(){
   const category=(["model","practice","live","overall"].includes(rawCategory)?rawCategory:"overall") as Category;
   const {user}=useAuth();
   const {t,lang}=useLang();
+  const [stageFilter,setStageFilter]=useState<"all"|"1"|"2"|"3">("all");
   const {data:rows=[],isLoading,error}=useQuery({
     queryKey:["student-category-report",user?.id],
     enabled:!!user?.id,
@@ -51,7 +53,7 @@ function CategoryReport(){
       const modelRows:Row[]=routines.map((a:any)=>{
         const e:any=eventMap.get(a.routine_event_id);const total=Number(e?.total_marks??0);
         const graded=a.status==="graded"&&a.total_score!==null&&total>0;
-        return {id:a.id,kind:"model" as const,title:(e?.subject_bn||e?.subject||"Model Test")+" · Step "+(e?.stage??"—")+" · Test "+(e?.sequence_no??"—")+(e?.set_label?" · "+e.set_label:e?.set_no?" · Set "+e.set_no:""),subject:e?.subject??"",date:a.submitted_at??a.created_at,score:graded?Number(a.total_score):null,total,status:graded?"graded":"pending",href:"/model-test-result/"+a.id};
+        return {id:a.id,kind:"model" as const,stage:Number(e?.stage??0),title:(e?.subject_bn||e?.subject||"Model Test")+" · Step "+(e?.stage??"—")+" · Test "+(e?.sequence_no??"—")+(e?.set_label?" · "+e.set_label:e?.set_no?" · Set "+e.set_no:""),subject:e?.subject??"",date:a.submitted_at??a.created_at,score:graded?Number(a.total_score):null,total,status:graded?"graded":"pending",href:"/model-test-result/"+a.id};
       });
       const practiceRows:Row[]=(practiceQ.data??[]).map(a=>({id:a.id,kind:"practice" as const,title:a.attempt_type?String(a.attempt_type):"Practice Exam",subject:a.subject??"",date:a.created_at,score:Number(a.correct??0),total:Number(a.total??0),status:"graded",href:"/result?id="+a.id}));
       const liveRows:Row[]=(liveQ.data??[]).map(a=>{
@@ -61,7 +63,7 @@ function CategoryReport(){
       return [...modelRows,...practiceRows,...liveRows].sort((a,b)=>new Date(b.date).getTime()-new Date(a.date).getTime());
     },
   });
-  const visible=rows.filter(row=>category==="overall"||row.kind===category);
+  const visible=rows.filter(row=>(category==="overall"||row.kind===category)&&(category!=="model"||stageFilter==="all"||row.stage===Number(stageFilter)));
   const graded=visible.filter(row=>row.status==="graded"&&row.score!==null&&row.total>0);
   const average=graded.length?Math.round(graded.reduce((s,r)=>s+r.score!/r.total*100,0)/graded.length):null;
   const best=graded.length?Math.max(...graded.map(r=>Math.round(r.score!/r.total*100))):null;
@@ -84,6 +86,7 @@ function CategoryReport(){
           {[{label:t("Exam records","মোট পরীক্ষা"),value:visible.length},{label:t("Graded","মূল্যায়িত"),value:graded.length},{label:t("Average","গড়"),value:average===null?"—":average+"%"},{label:t("Best score","সর্বোচ্চ"),value:best===null?"—":best+"%"}].map(s=><div key={s.label} className="rounded-xl border border-white/90 bg-white/75 p-3 shadow-sm"><p className="text-[11px] font-semibold text-slate-500">{s.label}</p><p className="mt-1 font-display text-2xl font-extrabold text-slate-800">{typeof s.value==="number"?number(s.value):s.value}</p></div>)}
         </div>
       </section>
+      {category==="model" && <section className="rounded-2xl border border-violet-200/70 bg-gradient-to-r from-violet-50 via-white to-fuchsia-50 p-4 shadow-sm dark:border-violet-900/50 dark:from-violet-950/30 dark:via-card dark:to-fuchsia-950/20"><div className="mb-3 flex flex-wrap items-center justify-between gap-2"><div><h2 className="text-sm font-extrabold text-violet-950 dark:text-violet-100">{t("Choose Model Test Step","মডেল টেস্টের স্টেপ বেছে নাও")}</h2><p className="mt-1 text-xs text-violet-800/70 dark:text-violet-200/70">{t("Filter your submitted routine tests by stage.","স্টেপ অনুযায়ী জমা দেওয়া পরীক্ষাগুলো দেখো।")}</p></div><span className="rounded-full bg-white/80 px-3 py-1 text-[11px] font-bold text-violet-800 dark:bg-violet-900/60 dark:text-violet-100">{number(visible.length)} {t("shown","টি দেখানো হচ্ছে")}</span></div><div className="grid grid-cols-4 gap-2">{([{value:"all",label:t("All","সব")},{value:"1",label:"Step 1"},{value:"2",label:"Step 2"},{value:"3",label:"Step 3"}] as const).map(item=><button key={item.value} type="button" aria-pressed={stageFilter===item.value} onClick={()=>setStageFilter(item.value)} className={"min-h-10 rounded-xl border px-2 text-xs font-extrabold transition "+(stageFilter===item.value?"border-violet-700 bg-gradient-to-r from-violet-700 to-fuchsia-600 text-white shadow-md":"border-violet-200 bg-white/80 text-violet-800 hover:border-violet-400 hover:bg-violet-50 dark:border-violet-800 dark:bg-violet-950/40 dark:text-violet-100")}>{item.label}</button>)}</div></section>}
       <section className="grid gap-3 lg:grid-cols-[1fr_1.2fr]">
         <article className="rounded-2xl border border-border/70 bg-card p-4 shadow-sm sm:p-5"><div className="flex items-center gap-2"><TrendingUp className="h-4 w-4 text-teal-600"/><h2 className="font-display font-extrabold">{t("Performance insights","পারফরম্যান্স বিশ্লেষণ")}</h2></div><p className="mt-3 text-sm text-muted-foreground">{t("Pending evaluations","মূল্যায়ন বাকি")}: <strong className="text-amber-700">{number(pending)}</strong></p><p className="mt-2 text-sm text-muted-foreground">{t("Completed graded attempts","সম্পন্ন মূল্যায়িত পরীক্ষা")}: <strong className="text-foreground">{number(graded.length)}</strong></p><Link to="/leaderboard" className="mt-4 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-sky-500 px-4 py-2.5 text-xs font-extrabold text-white shadow-sm"><Trophy className="h-4 w-4"/>{t("View central merit","কেন্দ্রীয় মেধাতালিকা")}</Link></article>
         <article className="rounded-2xl border border-border/70 bg-card p-4 shadow-sm sm:p-5"><h2 className="font-display font-extrabold">{t("Subject-wise performance","বিষয়ভিত্তিক পারফরম্যান্স")}</h2><div className="mt-4 space-y-3">{subjectStats.length?subjectStats.slice(0,8).map(s=><div key={s.subject}><div className="mb-1 flex justify-between gap-2 text-xs"><span className="font-bold text-foreground">{subjectName(s.subject,lang)}</span><span className="font-extrabold text-muted-foreground">{number(s.average)}% · {number(s.count)} {t("exams","টি")}</span></div><div className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-gradient-to-r from-violet-500 via-sky-500 to-teal-400" style={{width:s.average+"%"}}/></div></div>):<p className="text-sm text-muted-foreground">{t("Subject analysis will appear after graded results are available.","ফলাফল মূল্যায়িত হলে বিষয়ভিত্তিক বিশ্লেষণ দেখা যাবে।")}</p>}</div></article>
