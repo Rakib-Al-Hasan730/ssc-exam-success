@@ -73,6 +73,38 @@ function ModelTest2027() {
         <div className="rounded-2xl border border-[#7897BC]/55 bg-gradient-to-br from-[#DCE7F3] to-[#C4D5E8] p-4 shadow-[0_10px_24px_-18px_rgba(44,76,119,.5)]"><p className="text-xs font-extrabold !text-[#26354A]">২১ জানুয়ারি ২০২৭</p><p className="mt-1 text-xs leading-5 !text-[#536176]">{t("Student–guardian online seminar.","শিক্ষার্থী–অভিভাবক অনলাইন সেমিনার।")}</p></div>
         <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-3"><p className="text-xs font-extrabold text-foreground">২১ ফেব্রুয়ারি ২০২৭</p><p className="mt-1 text-xs leading-5 text-muted-foreground">{t("International Mother Language Day holiday; no test.","আন্তর্জাতিক মাতৃভাষা দিবস উপলক্ষে পরীক্ষা বন্ধ।")}</p></div>
       </section>
+      <section className="mb-6" aria-label={t("Subject overview","বিষয়ভিত্তিক পরীক্ষার সংখ্যা")}>
+        <div className="mb-3 flex items-end justify-between gap-3">
+          <div><p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-[#8A6547]">{t("SUBJECT OVERVIEW","বিষয়ভিত্তিক সারসংক্ষেপ")}</p><h2 className="mt-1 font-display text-lg font-extrabold text-[#263247] sm:text-xl">{t("All subjects","সব বিষয়")}</h2></div>
+          <span className="rounded-full border border-[#C7A978]/50 bg-[#EAD9BC] px-3 py-1 text-[10px] font-extrabold text-[#654B32]">11 {t("subjects","বিষয়")}</span>
+        </div>
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
+          {[
+            {name:"বাংলা ১ম পত্র",count:2,skin:"from-[#F1D8C5] via-[#E8C7B2] to-[#D6A991]",ink:"#56372F",line:"#B77D68"},
+            {name:"বাংলা ২য় পত্র",count:2,skin:"from-[#E8D8C8] via-[#DCC5B5] to-[#C9A999]",ink:"#513B35",line:"#A98270"},
+            {name:"ইংরেজি ২য় পত্র",count:2,skin:"from-[#D9D8EC] via-[#C9C8E1] to-[#AAAED0]",ink:"#353858",line:"#8589B7"},
+            {name:"গণিত",count:3,skin:"from-[#D7E5D8] via-[#C2D9CB] to-[#A9C8B7]",ink:"#244C40",line:"#7FA58F"},
+            {name:"পদার্থবিজ্ঞান",count:3,skin:"from-[#D5E2E9] via-[#BED3DF] to-[#9EBBCB]",ink:"#294455",line:"#789CAE"},
+            {name:"রসায়ন",count:3,skin:"from-[#EAD8B7] via-[#E3C995] to-[#D1AC72]",ink:"#5A4325",line:"#B58D52"},
+            {name:"জীববিজ্ঞান",count:3,skin:"from-[#D4E5D4] via-[#BED8C0] to-[#A0C2A8]",ink:"#2D503B",line:"#7FA987"},
+            {name:"বাংলাদেশ ও বিশ্বপরিচয়",count:3,skin:"from-[#E9D5D0] via-[#DFC0B8] to-[#CDA59D]",ink:"#593A39",line:"#B9857D"},
+            {name:"ধর্ম ও নৈতিক শিক্ষা",count:2,skin:"from-[#E6DFC9] via-[#D9D0AE] to-[#C5B98F]",ink:"#514A2E",line:"#A99B6B"},
+            {name:"উচ্চতর গণিত",count:3,skin:"from-[#D8D7EA] via-[#C5C5E0] to-[#A9ACCE]",ink:"#37395B",line:"#8588B3"},
+            {name:"তথ্য ও যোগাযোগ প্রযুক্তি",count:2,skin:"from-[#D2E4E0] via-[#B9D8D0] to-[#96BEB4]",ink:"#285047",line:"#78A69A"},
+          ].map(item=><article key={item.name} className="group relative min-h-[104px] overflow-hidden rounded-2xl border border-white/60 bg-gradient-to-br p-3 shadow-[0_10px_24px_-18px_rgba(38,45,57,.55)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_28px_-18px_rgba(38,45,57,.55)] sm:min-h-[116px] sm:p-4">
+            <div className={`absolute inset-0 bg-gradient-to-br ${item.skin}`}/>
+            <div className="pointer-events-none absolute -right-5 -top-7 h-20 w-20 rounded-full border border-white/35"/>
+            <div className="pointer-events-none absolute -right-1 -top-2 h-12 w-12 rounded-full border border-white/25"/>
+            <div className="relative flex h-full flex-col justify-between gap-3">
+              <h3 className="max-w-[90%] text-xs font-extrabold leading-5 sm:text-sm" style={{color:item.ink}}>{item.name}</h3>
+              <div className="flex items-end justify-between gap-2">
+                <span className="text-[9px] font-bold tracking-wide opacity-75" style={{color:item.ink}}>{t("SCHEDULED TESTS","নির্ধারিত পরীক্ষা")}</span>
+                <span className="grid h-9 min-w-9 place-items-center rounded-xl border bg-white/35 px-2 text-lg font-black tabular-nums shadow-sm backdrop-blur-sm sm:h-10 sm:min-w-10 sm:text-xl" style={{color:item.ink,borderColor:item.line}}>{item.count}</span>
+              </div>
+            </div>
+          </article>)}
+        </div>
+      </section>
       <div className="mb-5 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-center">
         <div><p className="text-xs font-extrabold uppercase tracking-[.15em] text-primary">Step {stage}</p><h2 className="mt-1 font-display text-2xl font-extrabold text-foreground">{lang==="bn"?stageMeta.titleBn:stageMeta.title}</h2><p className="mt-1 text-sm text-muted-foreground">{lang==="bn"?stageMeta.descriptionBn:stageMeta.description}</p></div>
         <div className="inline-flex rounded-xl border border-border bg-card p-1 shadow-sm" aria-label={t("Select batch","ব্যাচ নির্বাচন")}>
