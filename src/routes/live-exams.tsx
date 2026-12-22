@@ -160,8 +160,17 @@ function LiveExams() {
           return <article key={ex.id} className="exam-live-card exam-live-card-routine">
             <div className="flex flex-wrap items-center justify-between gap-2"><span className={`exam-live-status ${attempt?.submitted_at ? "is-done" : active || resumable ? "is-live" : ended ? "is-ended" : "is-upcoming"}`}>{attempt?.submitted_at ? t("COMPLETED", "জমা হয়েছে") : active || resumable ? t("LIVE NOW", "চলছে") : ended ? t("FINISHED", "শেষ") : t("UPCOMING", "আসন্ন")}</span><span className="exam-live-duration"><Clock3 />{ex.duration_minutes} min</span></div>
             <h3>{event?.subject_bn ?? ex.title} · {event?.set_label ?? (event?.set_no ? "Set " + event.set_no : "")}</h3>
-            <p className="exam-live-subject">Step {event?.stage ?? "—"} · Test {event?.sequence_no ?? "—"} · {ex.batch === "boys" ? t("Boys' Batch", "ছেলেদের ব্যাচ") : t("Girls' Batch", "মেয়েদের ব্যাচ")}</p><p className="mt-1 text-xs text-muted-foreground">MCQ {ex.mcq_duration_minutes} min + Written {ex.written_duration_minutes} min + Upload grace {ex.submission_grace_minutes} min</p>
-            <div className="exam-live-details"><span><CalendarClock />{new Date(ex.starts_at).toLocaleString(lang === "bn" ? "bn-BD" : "en-US")}</span><span>{t("Last join", "শুরু করার শেষ সময়")}: {new Date(ex.ends_at).toLocaleString(lang === "bn" ? "bn-BD" : "en-US", { timeZone: "Asia/Dhaka" })}</span><span>{t("Duration", "সময়")}: {ex.duration_minutes} min</span></div>
+            <p className="exam-live-subject">{t("Step", "ধাপ")} {event?.stage ?? "—"} <span>·</span> {t("Test", "টেস্ট")} {event?.sequence_no ?? "—"} <span>·</span> {ex.batch === "boys" ? t("Boys' Batch", "ছেলেদের ব্যাচ") : t("Girls' Batch", "মেয়েদের ব্যাচ")}</p>
+            <div className="exam-live-breakdown" aria-label={t("Exam time breakdown", "পরীক্ষার সময় বিভাজন")}>
+              <span className="breakdown-mcq"><b>MCQ</b><strong>{ex.mcq_duration_minutes} min</strong></span>
+              <span className="breakdown-written"><b>{t("Written", "লিখিত")}</b><strong>{ex.written_duration_minutes} min</strong></span>
+              <span className="breakdown-grace"><b>{t("Upload grace", "আপলোড সময়")}</b><strong>{ex.submission_grace_minutes} min</strong></span>
+            </div>
+            <div className="exam-live-details">
+              <span className="exam-live-detail-start"><CalendarClock /><span><b>{t("Started", "শুরু")}</b><strong>{new Date(ex.starts_at).toLocaleString(lang === "bn" ? "bn-BD" : "en-US", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Dhaka" })}</strong></span></span>
+              <span className="exam-live-detail-end"><Clock3 /><span><b>{t("Last join", "শেষ সময়")}</b><strong>{new Date(ex.ends_at).toLocaleString(lang === "bn" ? "bn-BD" : "en-US", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Dhaka" })}</strong></span></span>
+              <span className="exam-live-detail-total"><CheckCircle2 /><span><b>{t("Total duration", "মোট সময়")}</b><strong>{ex.duration_minutes} min</strong></span></span>
+            </div>
             {resumable || active ? <Link to="/model-test-exam/$eventId" params={{eventId: ex.routine_event_id!}} search={{batch: ex.batch}} className={btn + " w-full"}><Radio />{resumable ? t("Resume exam", "পরীক্ষা চালিয়ে যাও") : t("Join live exam", "লাইভ পরীক্ষায় অংশ নাও")}<ChevronRight /></Link>
             : attempt?.submitted_at ? <Link to="/model-test-exam/$eventId" params={{eventId: ex.routine_event_id!}} search={{batch: ex.batch}} className={btnLight + " w-full"}><CheckCircle2 />{attempt.status === "graded" ? t("View result & marked answer", "ফলাফল ও চিহ্নিত খাতা দেখো") + " · " + Number(attempt.total_score ?? 0) + "/" + Number(event?.total_marks ?? 0) : t("View submitted answer", "জমা দেওয়া উত্তর দেখো · ফলাফল অপেক্ষমাণ")}</Link>
             : !ended ? <div className="exam-live-wait">{t("The exam opens at the scheduled time.", "নির্ধারিত সময়ে পরীক্ষা শুরু হবে।")}</div>
