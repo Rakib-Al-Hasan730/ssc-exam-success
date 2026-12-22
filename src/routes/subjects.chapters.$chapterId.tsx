@@ -55,7 +55,7 @@ function ChapterExamMode() {
   return (
     <>
       <PageTitle title={t("Choose Exam Mode", "পরীক্ষার ধরন বেছে নাও")} sub={t("Choose a question set, then select Live Exam or Practice.", "প্রথমে প্রশ্নের Set বেছে নাও, তারপর Live Exam অথবা Practice নির্বাচন করো।")} />
-      <main className="mx-auto max-w-5xl px-4 pb-12">
+      <main className="chapter-mode-page mx-auto max-w-5xl px-4 pb-12">
         <div className="chapter-summary-glass mb-6 rounded-2xl border p-4 sm:p-5">
           <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Chapter {number}</div>
           <h1 className="mt-1 break-words text-2xl font-extrabold text-primary [overflow-wrap:anywhere]">{title}</h1>
