@@ -13160,3 +13160,177 @@ img,video,svg,canvas {max-width:100%}
 @media(max-width:359px){
   .live-exam-page .exam-live-card>p.text-xs{align-self:stretch}
 }
+
+
+/* LIVE EXAM — clarity-first information layout and accessible contrast */
+.live-exam-page .exam-live-card{
+  background:#edf3ff!important;
+  border:1px solid #b8c9e2!important;
+  box-shadow:0 5px 16px rgba(23,48,83,.09)!important;
+  filter:none!important;
+}
+.live-exam-page .exam-live-card-routine{background:#edf2ff!important;border-color:#b7c7e8!important}
+.live-exam-page .exam-live-card-open{background:#e8f4f1!important;border-color:#acd0c7!important}
+.live-exam-page .exam-live-card:before{
+  height:4px!important;
+  background:#315fae!important;
+}
+.live-exam-page .exam-live-card-routine:before{background:#315fae!important}
+.live-exam-page .exam-live-card-open:before{background:#16816f!important}
+.live-exam-page .exam-live-card h3{
+  color:#102746!important;
+  font-size:16px!important;
+  line-height:1.4!important;
+  font-weight:900!important;
+  text-shadow:none!important;
+}
+.live-exam-page .exam-live-card .exam-live-subject{
+  color:#29496d!important;
+  font-size:11px!important;
+  font-weight:800!important;
+  line-height:1.5!important;
+}
+.live-exam-page .exam-live-breakdown{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:7px;
+  width:100%;
+  margin:1px 0 2px;
+}
+.live-exam-page .exam-live-breakdown>span{
+  display:flex;
+  min-width:0;
+  flex-direction:column;
+  gap:3px;
+  padding:8px 9px;
+  border:1px solid #c5d3e7;
+  border-radius:10px;
+  background:#f9fbff;
+}
+.live-exam-page .exam-live-breakdown b{
+  color:#526985;
+  font-size:9px;
+  line-height:1.25;
+  font-weight:800;
+}
+.live-exam-page .exam-live-breakdown strong{
+  color:#183a66;
+  font-size:12px;
+  line-height:1.25;
+  font-weight:950;
+  font-variant-numeric:tabular-nums;
+}
+.live-exam-page .exam-live-breakdown .breakdown-mcq{background:#e4edff;border-color:#b8cbed}
+.live-exam-page .exam-live-breakdown .breakdown-mcq strong{color:#174b9a}
+.live-exam-page .exam-live-breakdown .breakdown-written{background:#eee9ff;border-color:#cbc0ee}
+.live-exam-page .exam-live-breakdown .breakdown-written strong{color:#59419a}
+.live-exam-page .exam-live-breakdown .breakdown-grace{background:#fff1d9;border-color:#ecd2a0}
+.live-exam-page .exam-live-breakdown .breakdown-grace strong{color:#81520c}
+.live-exam-page .exam-live-details{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:7px!important;
+  width:100%;
+}
+.live-exam-page .exam-live-details>span{
+  display:flex!important;
+  align-items:flex-start!important;
+  min-width:0;
+  gap:7px!important;
+  padding:8px 9px!important;
+  border-radius:10px!important;
+  background:#fff!important;
+  border:1px solid #cbd7e6!important;
+  color:#23415f!important;
+  box-shadow:none!important;
+  font-size:10px!important;
+  line-height:1.4!important;
+}
+.live-exam-page .exam-live-details>span>svg{
+  flex:0 0 15px;
+  width:15px;
+  height:15px;
+  margin-top:1px;
+  color:#3567ad!important;
+}
+.live-exam-page .exam-live-details>span>span{
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  gap:3px;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.live-exam-page .exam-live-details b{
+  color:#61758e!important;
+  font-size:9px!important;
+  font-weight:800!important;
+}
+.live-exam-page .exam-live-details strong{
+  color:#1b3858!important;
+  font-size:10px!important;
+  font-weight:900!important;
+  overflow-wrap:anywhere;
+  font-variant-numeric:tabular-nums;
+}
+.live-exam-page .exam-live-detail-total{grid-column:1/-1}
+.live-exam-page .exam-live-duration{
+  background:#dce8ff!important;
+  border:1px solid #b7c9e8!important;
+  color:#1a477f!important;
+  box-shadow:none!important;
+}
+.live-exam-page .exam-live-status.is-done{
+  background:#c9efdc!important;border:1px solid #8acbab!important;color:#07543b!important;
+}
+.live-exam-page .exam-live-status.is-live{
+  background:#bd294d!important;border:1px solid #a51d40!important;color:#fff!important;
+}
+.live-exam-page .exam-live-status.is-upcoming{
+  background:#ffebc2!important;border:1px solid #e6c476!important;color:#69450c!important;
+}
+.live-exam-page .exam-live-status.is-ended{
+  background:#e0e7ef!important;border:1px solid #c1ccd9!important;color:#344b65!important;
+}
+.live-exam-page .exam-live-card:has(.exam-live-status.is-done){
+  background:#e6f4ed!important;
+  border-color:#a8d2bb!important;
+}
+.live-exam-page .exam-live-card:has(.exam-live-status.is-done):before{background:#16805c!important}
+.live-exam-page .exam-live-card:has(.exam-live-status.is-done) h3{color:#123f31!important}
+.live-exam-page .exam-live-card:has(.exam-live-status.is-done) .exam-live-subject{color:#285c49!important}
+.live-exam-page .exam-live-card:has(.exam-live-status.is-done) .exam-live-details>span{border-color:#c3ddce!important}
+.live-exam-page .exam-live-card .btn-secondary{
+  min-height:42px!important;
+  border-radius:10px!important;
+  color:#fff!important;
+  background:#2459a8!important;
+  border:1px solid #1d4e98!important;
+  box-shadow:0 3px 8px rgba(28,73,139,.16)!important;
+  font-size:11px!important;
+  font-weight:900!important;
+}
+.live-exam-page .exam-live-card:has(.exam-live-status.is-done) .btn-secondary{
+  background:#08734f!important;border-color:#076344!important;
+}
+.live-exam-page .exam-live-card .btn-secondary svg{color:#fff!important}
+.live-exam-page .exam-live-wait{
+  color:#294866!important;background:#f8fbff!important;border:1px solid #c6d5e6!important;
+}
+@media(max-width:767px){
+  .live-exam-page .exam-live-card{padding:13px!important;gap:9px!important}
+  .live-exam-page .exam-live-card h3{font-size:14px!important}
+  .live-exam-page .exam-live-breakdown{gap:5px}
+  .live-exam-page .exam-live-breakdown>span{padding:7px 6px;border-radius:8px}
+  .live-exam-page .exam-live-breakdown b{font-size:8px}
+  .live-exam-page .exam-live-breakdown strong{font-size:11px}
+  .live-exam-page .exam-live-details{grid-template-columns:minmax(0,1fr)!important}
+  .live-exam-page .exam-live-detail-total{grid-column:auto}
+  .live-exam-page .exam-live-details>span{padding:8px 9px!important}
+}
+@media(max-width:359px){
+  .live-exam-page .exam-live-breakdown{grid-template-columns:1fr 1fr}
+  .live-exam-page .exam-live-breakdown .breakdown-grace{grid-column:1/-1}
+}
