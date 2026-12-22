@@ -10162,3 +10162,76 @@ img,video,svg,canvas {max-width:100%}
   .model-test-report-page .model-test-report-hero p {line-height:1.35 !important}
   .result-page .result-hero h1 {font-size:1.35rem !important;line-height:1.3 !important}
 }
+
+
+/* Model Test 2027 — premium color system and compact responsive layout */
+.model-test-2027-page { color:#1B2B40; }
+.model-test-2027-page .model-test-hero {
+  background:
+    radial-gradient(ellipse at 88% 8%,rgba(94,234,212,.22),transparent 30%),
+    radial-gradient(ellipse at 8% 100%,rgba(251,191,36,.14),transparent 34%),
+    linear-gradient(118deg,#101F3D 0%,#173B63 50%,#075B66 100%) !important;
+  border-color:rgba(191,219,254,.25) !important;
+  box-shadow:0 20px 46px -25px rgba(8,31,55,.72),inset 0 1px 0 rgba(255,255,255,.14) !important;
+}
+.model-test-2027-page .model-test-hero h1 {color:#FFFFFF !important;text-shadow:0 2px 12px rgba(0,0,0,.22)}
+.model-test-2027-page .model-test-hero p {color:#EAF4FF !important}
+.model-test-2027-page .model-test-hero button {line-height:1.2}
+.model-test-2027-page section[aria-label="Routine notices"] > div {
+  border-radius:1rem !important;
+  box-shadow:0 12px 26px -20px rgba(18,37,62,.45),inset 0 1px 0 rgba(255,255,255,.42) !important;
+}
+.model-test-2027-page section[aria-label="Subject overview"] article {
+  min-height:6.5rem;
+  border:1px solid rgba(255,255,255,.22) !important;
+  box-shadow:0 12px 26px -18px rgba(15,23,42,.55),inset 0 1px 0 rgba(255,255,255,.2) !important;
+}
+.model-test-2027-page section[aria-label="Subject overview"] article h3,
+.model-test-2027-page section[aria-label="Subject overview"] article span {color:#FFFFFF !important;text-shadow:0 1px 3px rgba(0,0,0,.22)}
+.model-test-2027-page section[aria-label="Subject overview"] article > div.relative > div > span:last-child {
+  background:rgba(8,15,30,.22) !important;
+  border-color:rgba(255,255,255,.35) !important;
+  color:#FFFFFF !important;
+}
+.model-test-2027-page > div > div.grid.gap-3 > article {
+  border-color:#C5D2E0 !important;
+  background:linear-gradient(125deg,#FFFFFF 0%,#F1F5FA 55%,#E8F0F5 100%) !important;
+  box-shadow:0 12px 30px -23px rgba(24,42,68,.55),inset 0 1px 0 rgba(255,255,255,.9) !important;
+}
+.model-test-2027-page > div > div.grid.gap-3 > article h3 {color:#172B46 !important}
+.model-test-2027-page > div > div.grid.gap-3 > article p {color:#52657A}
+.model-test-2027-page button:focus-visible,
+.model-test-2027-page a:focus-visible {outline:3px solid #0E7490;outline-offset:3px}
+@media(max-width:767px) {
+  .model-test-2027-page {padding:.75rem .65rem 1.25rem !important}
+  .model-test-2027-page > div {gap:.7rem}
+  .model-test-2027-page .model-test-hero {margin-bottom:.8rem !important;padding:.9rem !important;border-radius:1.15rem !important}
+  .model-test-2027-page .model-test-hero h1 {font-size:1.35rem !important;line-height:1.28 !important}
+  .model-test-2027-page .model-test-hero p {margin-top:.35rem !important;font-size:.72rem !important;line-height:1.25rem !important}
+  .model-test-2027-page .model-test-hero > div.relative > div:first-child {margin-bottom:.55rem !important;padding:.3rem .55rem !important;font-size:.58rem !important}
+  .model-test-2027-page .model-test-hero > div.relative > div:last-child {margin-top:.8rem !important;gap:.45rem !important}
+  .model-test-2027-page .model-test-hero button {padding:.55rem .45rem !important;border-radius:.8rem !important}
+  .model-test-2027-page .model-test-hero button span:nth-child(2) {font-size:1.25rem !important;line-height:1.5rem !important}
+  .model-test-2027-page section[aria-label="Routine notices"] {margin-bottom:.85rem !important;gap:.5rem !important}
+  .model-test-2027-page section[aria-label="Routine notices"] > div {padding:.65rem .7rem !important;border-radius:.85rem !important}
+  .model-test-2027-page section[aria-label="Routine notices"] p {font-size:.65rem !important;line-height:1.05rem !important}
+  .model-test-2027-page section[aria-label="Subject overview"] {margin-bottom:1rem !important}
+  .model-test-2027-page section[aria-label="Subject overview"] > div:first-child {margin-bottom:.55rem !important}
+  .model-test-2027-page section[aria-label="Subject overview"] article {min-height:5.6rem !important;padding:.65rem !important;border-radius:.9rem !important}
+  .model-test-2027-page section[aria-label="Subject overview"] article h3 {font-size:.72rem !important;line-height:1.1rem !important}
+  .model-test-2027-page section[aria-label="Subject overview"] article span:first-child {font-size:.55rem !important;line-height:.85rem !important}
+  .model-test-2027-page section[aria-label="Subject overview"] article span:last-child {height:1.8rem !important;min-width:1.8rem !important;padding-inline:.35rem !important;font-size:.9rem !important}
+  .model-test-2027-page > div > div.grid.gap-3 > article {border-radius:1rem !important}
+  .model-test-2027-page > div > div.grid.gap-3 > article > div {gap:.65rem !important;padding:.75rem !important}
+  .model-test-2027-page > div > div.grid.gap-3 > article > div > div:first-child {gap:.5rem !important}
+  .model-test-2027-page > div > div.grid.gap-3 > article > div > div:first-child > span {width:2.15rem !important;height:2.15rem !important;border-radius:.7rem !important}
+  .model-test-2027-page > div > div.grid.gap-3 > article h3 {font-size:.83rem !important;line-height:1.2rem !important}
+  .model-test-2027-page > div > div.grid.gap-3 > article p {font-size:.67rem !important;line-height:1.1rem !important}
+  .model-test-2027-page > div > div.grid.gap-3 > article a {min-height:2.35rem !important;padding:.45rem .6rem !important;font-size:.68rem !important}
+  .model-test-2027-page .mt-7 {margin-top:1rem !important;padding:.75rem !important;font-size:.7rem !important;line-height:1.2rem !important}
+}
+@media(max-width:380px) {
+  .model-test-2027-page {padding-inline:.5rem !important}
+  .model-test-2027-page section[aria-label="Subject overview"] article {padding:.55rem !important}
+  .model-test-2027-page section[aria-label="Subject overview"] article h3 {font-size:.67rem !important}
+}
