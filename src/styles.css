@@ -13334,3 +13334,12 @@ img,video,svg,canvas {max-width:100%}
   .live-exam-page .exam-live-breakdown{grid-template-columns:1fr 1fr}
   .live-exam-page .exam-live-breakdown .breakdown-grace{grid-column:1/-1}
 }
+
+
+/* LIVE EXAM — slightly lighter page canvas, preserving card contrast */
+.live-exam-page {
+  background-color: #f8faff !important;
+}
+.live-exam-page .exam-hub {
+  background-color: transparent !important;
+}
