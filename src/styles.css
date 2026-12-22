@@ -11912,3 +11912,89 @@ img,video,svg,canvas {max-width:100%}
   .chapter-library-card, .chapter-library-card::after, .chapter-set-card,
   .chapter-mode-link, .chapter-filter-chip { transition: none !important; }
 }
+
+
+/* FINAL CONTRAST FIX — chapter set and mode cards must never look washed out */
+.chapter-set-card {
+  color: #233653 !important;
+  border: 1px solid #AFC2E1 !important;
+  background: linear-gradient(135deg,#E5EEFF 0%,#F0EAFE 48%,#E1F4F5 100%) !important;
+  box-shadow: 0 13px 30px rgba(39,61,105,.14), inset 0 1px 0 rgba(255,255,255,.95) !important;
+  opacity: 1 !important;
+}
+.chapter-set-card h2 { color: #172F59 !important; font-weight: 900 !important; }
+.chapter-set-card p { color: #425675 !important; opacity: 1 !important; font-weight: 650 !important; }
+.chapter-set-badge {
+  color: #263F78 !important;
+  border: 1px solid #A9BCE5 !important;
+  background: linear-gradient(120deg,#D4E2FF,#E5DDFB) !important;
+  font-weight: 850 !important;
+  opacity: 1 !important;
+}
+.chapter-mode-link,
+.chapter-mode-link * {
+  opacity: 1 !important;
+  text-decoration: none !important;
+}
+.chapter-mode-link {
+  position: relative !important;
+  overflow: hidden !important;
+  font-weight: 750 !important;
+  text-shadow: none !important;
+  filter: none !important;
+}
+.chapter-mode-link b,
+.chapter-mode-link span,
+.chapter-mode-link span span {
+  display: block !important;
+  font-weight: 800 !important;
+  line-height: 1.45 !important;
+}
+.chapter-mode-live {
+  color: #FFFFFF !important;
+  border: 1px solid #244F9B !important;
+  background: linear-gradient(118deg,#17458F 0%,#2868BD 56%,#287FA9 100%) !important;
+  box-shadow: 0 8px 19px rgba(29,78,150,.25), inset 0 1px 0 rgba(255,255,255,.22) !important;
+}
+.chapter-mode-live b,
+.chapter-mode-live span,
+.chapter-mode-live span span { color: #FFFFFF !important; }
+.chapter-mode-live span span { color: #E5F1FF !important; font-weight: 600 !important; }
+.chapter-mode-live > svg { color: #FFFFFF !important; stroke-width: 2.4 !important; }
+.chapter-mode-practice {
+  color: #FFFFFF !important;
+  border: 1px solid #08745E !important;
+  background: linear-gradient(118deg,#08745E 0%,#119879 56%,#168A9A 100%) !important;
+  box-shadow: 0 8px 19px rgba(8,116,94,.23), inset 0 1px 0 rgba(255,255,255,.22) !important;
+}
+.chapter-mode-practice b,
+.chapter-mode-practice span,
+.chapter-mode-practice span span { color: #FFFFFF !important; }
+.chapter-mode-practice span span { color: #DDFBF2 !important; font-weight: 600 !important; }
+.chapter-mode-practice > svg { color: #FFFFFF !important; stroke-width: 2.4 !important; }
+.chapter-mode-link:focus-visible {
+  outline: 3px solid #E4B95E !important;
+  outline-offset: 3px !important;
+}
+@media (hover:hover) and (pointer:fine) {
+  .chapter-set-card:hover {
+    transform: translateY(-3px) !important;
+    box-shadow: 0 19px 38px rgba(39,61,105,.2), inset 0 1px 0 #fff !important;
+  }
+  .chapter-mode-live:hover {
+    transform: translateY(-3px) !important;
+    background: linear-gradient(118deg,#123B7E 0%,#1F5DAF 56%,#176D9B 100%) !important;
+    box-shadow: 0 15px 28px rgba(29,78,150,.34) !important;
+  }
+  .chapter-mode-practice:hover {
+    transform: translateY(-3px) !important;
+    background: linear-gradient(118deg,#05644F 0%,#087E65 56%,#087789 100%) !important;
+    box-shadow: 0 15px 28px rgba(8,116,94,.31) !important;
+  }
+}
+@media (max-width:639px) {
+  .chapter-set-card { padding: 14px !important; }
+  .chapter-mode-link { min-height: 78px !important; }
+  .chapter-mode-link b { font-size: 13px !important; }
+  .chapter-mode-link span span { font-size: 11px !important; }
+}
