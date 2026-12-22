@@ -78,7 +78,7 @@ function ModelTest2027() {
           <div><p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-[#8A6547]">{t("SUBJECT OVERVIEW","বিষয়ভিত্তিক সারসংক্ষেপ")}</p><h2 className="mt-1 font-display text-lg font-extrabold text-[#263247] sm:text-xl">{t("All subjects","সব বিষয়")}</h2></div>
           <span className="rounded-full border border-[#C7A978]/50 bg-[#EAD9BC] px-3 py-1 text-[10px] font-extrabold text-[#654B32]">11 {t("subjects","বিষয়")}</span>
         </div>
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
+        <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
           {[
             {name:"বাংলা ১ম পত্র",count:2,skin:"from-[#312E81] via-[#4F46E5] to-[#7C3AED]",ink:"#FFFFFF",line:"#C4B5FD"},
             {name:"বাংলা ২য় পত্র",count:2,skin:"from-[#7C2D12] via-[#C2410C] to-[#EA580C]",ink:"#FFFFFF",line:"#FDBA74"},
@@ -91,15 +91,15 @@ function ModelTest2027() {
             {name:"ধর্ম ও নৈতিক শিক্ষা",count:2,skin:"from-[#27272A] via-[#52525B] to-[#71717A]",ink:"#FFFFFF",line:"#D4D4D8"},
             {name:"উচ্চতর গণিত",count:3,skin:"from-[#4C1D95] via-[#7E22CE] to-[#A855F7]",ink:"#FFFFFF",line:"#D8B4FE"},
             {name:"তথ্য ও যোগাযোগ প্রযুক্তি",count:2,skin:"from-[#134E4A] via-[#0F766E] to-[#14B8A6]",ink:"#FFFFFF",line:"#99F6E4"},
-          ].map(item=><article key={item.name} className="group relative min-h-[104px] overflow-hidden rounded-2xl border border-white/60 bg-gradient-to-br p-3 shadow-[0_10px_24px_-18px_rgba(38,45,57,.55)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_28px_-18px_rgba(38,45,57,.55)] sm:min-h-[116px] sm:p-4">
+          ].map(item=><article key={item.name} className="group relative min-h-[88px] overflow-hidden rounded-xl border border-white/60 bg-gradient-to-br p-2 shadow-[0_10px_24px_-18px_rgba(38,45,57,.55)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_28px_-18px_rgba(38,45,57,.55)] sm:min-h-[116px] sm:p-4">
             <div className={`absolute inset-0 bg-gradient-to-br ${item.skin}`}/>
             <div className="pointer-events-none absolute -right-5 -top-7 h-20 w-20 rounded-full border border-white/35"/>
             <div className="pointer-events-none absolute -right-1 -top-2 h-12 w-12 rounded-full border border-white/25"/>
-            <div className="relative flex h-full flex-col justify-between gap-3">
-              <h3 className="max-w-[90%] text-xs font-extrabold leading-5 sm:text-sm" style={{color:item.ink}}>{item.name}</h3>
+            <div className="relative flex h-full flex-col justify-between gap-1.5">
+              <h3 className="max-w-full text-[11px] font-extrabold leading-[1.15rem] sm:text-sm" style={{color:item.ink}}>{item.name}</h3>
               <div className="flex items-end justify-between gap-2">
-                <span className="text-[9px] font-bold tracking-wide opacity-75" style={{color:item.ink}}>{t("SCHEDULED TESTS","নির্ধারিত পরীক্ষা")}</span>
-                <span className="grid h-9 min-w-9 place-items-center rounded-xl border bg-white/35 px-2 text-lg font-black tabular-nums shadow-sm backdrop-blur-sm sm:h-10 sm:min-w-10 sm:text-xl" style={{color:item.ink,borderColor:item.line}}>{item.count}</span>
+                <span className="text-[8px] font-extrabold tracking-wide opacity-90" style={{color:item.ink}}>{t("SCHEDULED TESTS","নির্ধারিত পরীক্ষা")}</span>
+                <span className="grid h-6 min-w-7 place-items-center rounded-lg border bg-[#F8FAFC] px-1.5 text-xs font-black tabular-nums shadow-sm sm:h-8 sm:min-w-8 sm:text-base" style={{color:item.ink,borderColor:item.line}}>{item.count}</span>
               </div>
             </div>
           </article>)}
