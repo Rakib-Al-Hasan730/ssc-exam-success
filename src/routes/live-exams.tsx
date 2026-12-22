@@ -131,13 +131,20 @@ function LiveExams() {
   }), [data?.exams, data?.attempts, now]);
   const routineSchedules = routineLiveQuery.data ?? [];
   const routineActiveCount = routineSchedules.filter(ex => now >= new Date(ex.starts_at).getTime() && now <= new Date(ex.ends_at).getTime()).length;
-  const activeCount = liveExams.filter(ex => now >= new Date(ex.starts_at).getTime() && now <= new Date(ex.ends_at).getTime()).length + routineActiveCount;
-  return <>
+  const ordinaryActiveCount = liveExams.filter(ex => now >= new Date(ex.starts_at).getTime() && now <= new Date(ex.ends_at).getTime()).length;
+  const activeCount = ordinaryActiveCount + routineActiveCount;
+  const upcomingCount = liveExams.filter(ex => new Date(ex.starts_at).getTime() > now && !data?.attempts.some(a => a.exam_id === ex.id && a.submitted_at)).length
+    + routineSchedules.filter(ex => new Date(ex.starts_at).getTime() > now && !ex.attempt?.submitted_at).length;
+  const completedCount = liveExams.filter(ex => data?.attempts.some(a => a.exam_id === ex.id && a.submitted_at)).length
+    + routineSchedules.filter(ex => !!ex.attempt?.submitted_at).length;
+  return <div className="live-exam-page">
     <PageTitle title={t("Live Examination Arena", "লাইভ পরীক্ষা")} sub={t("Join a scheduled exam when it opens. Your submitted results remain available in your dashboard.", "নির্ধারিত পরীক্ষা চালু হলে অংশ নাও। জমা দেওয়া ফলাফল Dashboard-এ পাবে।")} />
     <main className="exam-hub mx-auto max-w-7xl space-y-7 px-4 py-7 sm:px-6 lg:px-8">
-      <section className="exam-hub-overview grid grid-cols-2 gap-3 sm:gap-4">
+      <section className="exam-hub-overview live-exam-stats grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4" aria-label={t("Live exam overview", "লাইভ পরীক্ষার সারসংক্ষেপ")}>
         <div className="exam-hub-stat"><span className="exam-hub-stat-icon"><Radio /></span><strong>{liveExams.length + routineSchedules.length}</strong><span>{t("Published exams", "প্রকাশিত পরীক্ষা")}</span></div>
         <div className="exam-hub-stat"><span className="exam-hub-stat-icon"><CalendarClock /></span><strong>{activeCount}</strong><span>{t("Open now", "এখন চালু")}</span></div>
+        <div className="exam-hub-stat"><span className="exam-hub-stat-icon"><Clock3 /></span><strong>{upcomingCount}</strong><span>{t("Upcoming", "আসন্ন")}</span></div>
+        <div className="exam-hub-stat"><span className="exam-hub-stat-icon"><CheckCircle2 /></span><strong>{completedCount}</strong><span>{t("Completed", "সম্পন্ন")}</span></div>
       </section>
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2"><div><p className="eyebrow mb-1">{t("ROUTINE-BASED EXAMS", "রুটিনভিত্তিক পরীক্ষা")}</p><h2 className="font-display text-2xl font-extrabold text-foreground">{t("Scheduled Model Tests", "নির্ধারিত মডেল টেস্ট")}</h2><p className="mt-1 text-sm text-muted-foreground">{t("MCQ, CQ and short questions from the published routine.", "প্রকাশিত রুটিনের MCQ, CQ ও Short Question দিয়ে পরীক্ষা।")}</p></div><Link to="/model-test-2027" className={btnLight}>{t("View routine", "রুটিন দেখো")}</Link></div>
@@ -150,7 +157,7 @@ function LiveExams() {
           const active = now >= start && now <= end;
           const ended = now > end;
           const event = ex.event;
-          return <article key={ex.id} className="exam-live-card">
+          return <article key={ex.id} className="exam-live-card exam-live-card-routine">
             <div className="flex flex-wrap items-center justify-between gap-2"><span className={`exam-live-status ${attempt?.submitted_at ? "is-done" : active || resumable ? "is-live" : "is-upcoming"}`}>{attempt?.submitted_at ? t("COMPLETED", "জমা হয়েছে") : active || resumable ? t("LIVE NOW", "চলছে") : ended ? t("FINISHED", "শেষ") : t("UPCOMING", "আসন্ন")}</span><span className="exam-live-duration"><Clock3 />{ex.duration_minutes} min</span></div>
             <h3>{event?.subject_bn ?? ex.title} · {event?.set_label ?? (event?.set_no ? "Set " + event.set_no : "")}</h3>
             <p className="exam-live-subject">Step {event?.stage ?? "—"} · Test {event?.sequence_no ?? "—"} · {ex.batch === "boys" ? t("Boys' Batch", "ছেলেদের ব্যাচ") : t("Girls' Batch", "মেয়েদের ব্যাচ")}</p><p className="mt-1 text-xs text-muted-foreground">MCQ {ex.mcq_duration_minutes} min + Written {ex.written_duration_minutes} min + Upload grace {ex.submission_grace_minutes} min</p>
@@ -173,7 +180,7 @@ function LiveExams() {
         const active = resumable || (now >= start && now <= end);
         const ended = now > end;
         const leaderboardVisible = !!ex.show_result && ended;
-        return <article key={ex.id} className="exam-live-card">
+        return <article key={ex.id} className="exam-live-card exam-live-card-open">
           <div className="flex flex-wrap items-center justify-between gap-2"><div className="flex items-center gap-2"><span className={`exam-live-status ${attempt?.submitted_at ? "is-done" : active ? "is-live" : "is-upcoming"}`}>{attempt?.submitted_at ? t("COMPLETED","সম্পন্ন") : active ? t("LIVE NOW","চলছে") : ended ? t("FINISHED","শেষ") : t("UPCOMING","আসন্ন")}</span><span className="exam-live-indicator"><Radio className="h-3.5 w-3.5" /><i />{t("LIVE EXAM","লাইভ পরীক্ষা")}</span></div><span className="exam-live-duration"><Clock3 />{ex.duration_minutes} min</span></div>
           <h3>{ex.title}</h3>
           <p className="exam-live-subject">{subjectName(ex.subject,lang)}</p>
@@ -188,5 +195,5 @@ function LiveExams() {
       })}</div>
       : <div className="empty-state" role="status"><span className="empty-state-icon"><CalendarClock /></span><h3>{t("No scheduled exams right now", "এই মুহূর্তে কোনো নির্ধারিত পরীক্ষা নেই")}</h3><p>{t("Published live exams will appear here. You can practise by subject in the meantime.", "প্রকাশিত Live Exam এখানে দেখা যাবে। এর মধ্যে বিষয়ভিত্তিক অনুশীলন করতে পারো।")}</p><Link to="/exams" className={btn+" mt-4"}>{t("Explore practice", "অনুশীলন দেখো")}<ChevronRight /></Link></div>}
     </main>
-  </>;
+  </div>;
 }
