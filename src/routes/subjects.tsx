@@ -1,5 +1,6 @@
 import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import {
   BookOpen, BookText, Languages, Calculator, Atom, FlaskConical, Dna, Monitor, Ruler,
   Clock3, Radio, ChevronRight, Sparkles, Search, CheckCircle2, Layers3, Target, ArrowUpRight, CalendarClock,
@@ -20,6 +21,8 @@ const subjectIcons: Record<string, typeof BookOpen> = { bangla: BookText, englis
 
 function Subjects() {
   const { t, lang } = useLang();
+  const [subjectSearch, setSubjectSearch] = useState("");
+  const filteredSubjects = subjects.map((subject, index) => ({ subject, index })).filter(({ subject }) => `${subject.bn} ${subject.en}`.toLowerCase().includes(subjectSearch.trim().toLowerCase()));
   const sel = Route.useSearch().s ?? "chemistry";
   const pathname = useRouterState({ select: state => state.location.pathname });
   const { user } = useAuth();
@@ -70,8 +73,16 @@ function Subjects() {
             <div><p className="eyebrow mb-2">{t("YOUR LEARNING PATH", "তোমার পড়াশোনার পথ")}</p><h2 className="font-display text-2xl font-extrabold tracking-tight text-primary">{t("Explore subjects", "বিষয়গুলো দেখো")}</h2><p className="mt-1 text-sm text-muted-foreground">{t("Choose a subject to unlock its chapters and exams.", "অধ্যায় ও পরীক্ষা দেখতে একটি বিষয় বেছে নাও।")}</p></div>
             <span className="rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-muted-foreground">SSC 2027 · {subjects.length} subjects</span>
           </div>
+          <div className="subject-discovery-toolbar mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="subject-search-box flex min-h-12 flex-1 items-center gap-3 rounded-2xl border px-4">
+              <Search className="h-5 w-5 shrink-0" />
+              <input value={subjectSearch} onChange={event => setSubjectSearch(event.target.value)} type="search" aria-label={t("Search subjects", "বিষয় খুঁজুন")} placeholder={t("Search by subject name in Bangla or English…", "বাংলা বা ইংরেজিতে বিষয় খুঁজুন…")} className="min-w-0 flex-1 bg-transparent text-sm font-semibold outline-none placeholder:font-normal" />
+              {subjectSearch && <button type="button" onClick={() => setSubjectSearch("")} className="rounded-lg px-2 py-1 text-xs font-bold">{t("Clear", "মুছুন")}</button>}
+            </div>
+            <span className="subject-result-count self-start rounded-full px-3 py-2 text-xs font-extrabold sm:self-auto">{t("Showing", "দেখানো হচ্ছে")} {filteredSubjects.length} / {subjects.length}</span>
+          </div>
           <div className="subject-grid grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4">
-            {subjects.map((s, index) => {
+            {filteredSubjects.map(({ subject: s, index }) => {
               const active = sel === s.id;
               const SubjectIcon = subjectIcons[s.id] ?? BookOpen;
               return (
@@ -88,6 +99,7 @@ function Subjects() {
               );
             })}
           </div>
+          {filteredSubjects.length === 0 && <div className="subject-empty-state rounded-2xl border px-5 py-10 text-center"><Search className="mx-auto h-8 w-8" /><p className="mt-3 font-bold">{t("No matching subject found", "কোনো বিষয় পাওয়া যায়নি")}</p><p className="mt-1 text-sm">{t("Try another Bangla or English keyword.", "অন্য বাংলা বা ইংরেজি শব্দ দিয়ে খুঁজে দেখো।")}</p><button type="button" onClick={() => setSubjectSearch("")} className="mt-4 rounded-xl px-4 py-2 text-sm font-bold">{t("Show all subjects", "সব বিষয় দেখাও")}</button></div>}
         </section>
 
         <section className="relative overflow-hidden rounded-[28px] bg-hero p-6 text-primary-foreground shadow-card sm:p-8 lg:p-9">
