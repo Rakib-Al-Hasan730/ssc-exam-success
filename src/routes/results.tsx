@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useLocation } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import {
@@ -11,9 +11,16 @@ import { subjectName } from "@/lib/data";
 import { useLang } from "@/lib/i18n";
 import { meta } from "@/components/site-shell";
 
+function ResultsRouteView() {
+  const { pathname } = useLocation();
+  // Keep the Results landing page at /results and render nested reports at /results/:category.
+  if (pathname !== "/results" && pathname !== "/results/") return <Outlet />;
+  return <RequireAuth><ResultsCenter /></RequireAuth>;
+}
+
 export const Route = createFileRoute("/results")({
   head: () => meta("Student Performance Center", "Your model test, practice and live exam results."),
-  component: () => <RequireAuth><ResultsCenter /></RequireAuth>,
+  component: ResultsRouteView,
 });
 
 type ExamKind = "all" | "model" | "practice" | "live";
