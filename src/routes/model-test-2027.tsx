@@ -93,14 +93,9 @@ function ModelTest2027() {
             {name:"তথ্য ও যোগাযোগ প্রযুক্তি",count:2,skin:"from-[#134E4A] via-[#0F766E] to-[#14B8A6]",ink:"#FFFFFF",line:"#99F6E4"},
           ].map(item=><article key={item.name} className="group relative min-h-[88px] overflow-hidden rounded-xl border border-white/60 bg-gradient-to-br p-2 shadow-[0_10px_24px_-18px_rgba(38,45,57,.55)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_28px_-18px_rgba(38,45,57,.55)] sm:min-h-[116px] sm:p-4">
             <div className={`absolute inset-0 bg-gradient-to-br ${item.skin}`}/>
-            <div className="pointer-events-none absolute -right-5 -top-7 h-20 w-20 rounded-full border border-white/35"/>
-            <div className="pointer-events-none absolute -right-1 -top-2 h-12 w-12 rounded-full border border-white/25"/>
-            <div className="relative flex h-full flex-col justify-between gap-1.5">
+            <div className="relative flex h-full flex-col justify-between gap-1">
               <h3 className="max-w-full text-[11px] font-extrabold leading-[1.15rem] sm:text-sm" style={{color:item.ink}}>{item.name}</h3>
-              <div className="flex items-end justify-between gap-2">
-                <span className="text-[8px] font-extrabold tracking-wide opacity-90" style={{color:item.ink}}>{t("SCHEDULED TESTS","নির্ধারিত পরীক্ষা")}</span>
-                <span className="grid h-6 min-w-7 place-items-center rounded-lg border bg-[#F8FAFC] px-1.5 text-xs font-black tabular-nums shadow-sm sm:h-8 sm:min-w-8 sm:text-base" style={{color:item.ink,borderColor:item.line}}>{item.count}</span>
-              </div>
+              <p className="text-[9px] font-extrabold tracking-wide text-white/95 sm:text-[11px]" style={{color:item.ink,textShadow:"0 1px 3px rgba(5,15,32,.45)"}}>{t("SCHEDULED TESTS","নির্ধারিত পরীক্ষা")} · {item.count}</p>
             </div>
           </article>)}
         </div>
