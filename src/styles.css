@@ -8877,3 +8877,87 @@ button, a, [role="button"] {
     border-radius:1.35rem !important;padding:1rem !important;
   }
 }
+
+
+/* RICH PREMIUM CARD PALETTE — remove pale white/blue wash */
+.admin-operations-page .admin-grading-workspace {
+  color:#342A32 !important;
+  background:linear-gradient(135deg,#F0DCCB 0%,#E8D6C8 46%,#D9E4D1 100%) !important;
+  border:1px solid rgba(120,83,65,.24) !important;
+  box-shadow:0 20px 48px -30px rgba(92,61,45,.38),inset 0 1px 0 rgba(255,248,235,.72) !important;
+}
+.admin-operations-page.is-live-manager-page > section {
+  color:#342A32 !important;
+  background:linear-gradient(135deg,#E9D8C8 0%,#E7D2D4 48%,#D7E3D0 100%) !important;
+  border:1px solid rgba(119,78,70,.25) !important;
+  box-shadow:0 16px 40px -28px rgba(94,58,52,.36),inset 0 1px 0 rgba(255,247,232,.7) !important;
+}
+.admin-operations-page .admin-stat-card {
+  color:#382C2B !important;
+  border:1px solid rgba(112,75,62,.25) !important;
+  box-shadow:0 10px 25px -17px rgba(74,47,39,.34),inset 0 1px 0 rgba(255,250,239,.7) !important;
+}
+.admin-operations-page .admin-stat-card.stat-lavender {background:linear-gradient(135deg,#DCC9D9,#EBD9E2) !important}
+.admin-operations-page .admin-stat-card.stat-amber {background:linear-gradient(135deg,#EBCB9D,#F3DFBC) !important}
+.admin-operations-page .admin-stat-card.stat-mint {background:linear-gradient(135deg,#BED5BD,#D6E4CA) !important}
+.admin-operations-page .admin-stat-card.stat-sky {background:linear-gradient(135deg,#C9B7A5,#E1CDB8) !important}
+.admin-operations-page .admin-review-toolbar {
+  color:#3B3030 !important;
+  background:linear-gradient(120deg,#E7D4C7,#E3D0D7 55%,#D6E0CA) !important;
+  border-color:rgba(117,78,65,.28) !important;
+}
+.admin-operations-page section.rounded-2xl.border.bg-card,
+.admin-operations-page article.rounded-2xl.border.bg-card,
+.admin-operations-page section.scroll-mt-36.rounded-2xl.border.bg-card {
+  color:#352C2A !important;
+  background:linear-gradient(145deg,#F0DFCE 0%,#EAD9D2 52%,#DCE5D2 100%) !important;
+  border:1px solid rgba(119,83,66,.25) !important;
+  box-shadow:0 13px 32px -23px rgba(85,56,44,.35),inset 0 1px 0 rgba(255,249,237,.68) !important;
+}
+.admin-operations-page .admin-schedule-list article {
+  background:linear-gradient(120deg,#DCC8B9 0%,#E6D0C9 52%,#CBD9C5 100%) !important;
+  border-color:rgba(117,78,65,.28) !important;
+}
+.admin-operations-page .admin-schedule-list article h3,
+.admin-operations-page .admin-schedule-list article p {color:#3B302D !important}
+.admin-operations-page .admin-schedule-list article .rounded-full {
+  background:#C8B29F !important;color:#382B27 !important;
+}
+/* Site-wide reusable cards: champagne, rosewood and sage — never icy blue/white. */
+.surface-card,.learning-path-card,.subject-choice-card,.subject-mini-card,.how-step-card {
+  color:#352D2A !important;
+  border:1px solid rgba(126,87,70,.24) !important;
+  background:linear-gradient(145deg,#F0E0CF 0%,#EAD8D2 54%,#DDE5D3 100%) !important;
+  box-shadow:0 12px 30px -22px rgba(87,57,45,.34),inset 0 1px 0 rgba(255,249,238,.7) !important;
+}
+.surface-card:nth-of-type(3n+2),.learning-path-card:nth-of-type(3n+2),
+.subject-choice-card:nth-of-type(3n+2),.subject-mini-card:nth-of-type(3n+2),
+.how-step-card:nth-of-type(3n+2) {
+  background:linear-gradient(145deg,#E8D2C8 0%,#E4C9CF 56%,#EADBC2 100%) !important;
+}
+.surface-card:nth-of-type(3n),.learning-path-card:nth-of-type(3n),
+.subject-choice-card:nth-of-type(3n),.subject-mini-card:nth-of-type(3n),
+.how-step-card:nth-of-type(3n) {
+  background:linear-gradient(145deg,#D5E0CB 0%,#E1E3C9 55%,#E9D7C2 100%) !important;
+}
+.surface-card:hover,.learning-path-card:hover,.subject-choice-card:hover,
+.subject-mini-card:hover,.how-step-card:hover {
+  transform:translateY(-2px);
+  border-color:rgba(133,87,62,.42) !important;
+  box-shadow:0 18px 36px -22px rgba(86,53,39,.4),inset 0 1px 0 rgba(255,250,239,.76) !important;
+}
+.dark .admin-operations-page .admin-grading-workspace,
+.dark .admin-operations-page.is-live-manager-page > section,
+.dark .admin-operations-page section.rounded-2xl.border.bg-card,
+.dark .admin-operations-page article.rounded-2xl.border.bg-card,
+.dark .surface-card,.dark .learning-path-card,.dark .subject-choice-card,
+.dark .subject-mini-card,.dark .how-step-card {
+  color:#F5EDE4 !important;
+  background:linear-gradient(145deg,#44353A 0%,#493B3B 54%,#34463C 100%) !important;
+  border-color:rgba(226,194,160,.2) !important;
+}
+.dark .admin-operations-page .admin-stat-card {color:#F8EEE3 !important}
+.dark .admin-operations-page .admin-stat-card.stat-lavender {background:linear-gradient(135deg,#594354,#674B59) !important}
+.dark .admin-operations-page .admin-stat-card.stat-amber {background:linear-gradient(135deg,#654A35,#755A3D) !important}
+.dark .admin-operations-page .admin-stat-card.stat-mint {background:linear-gradient(135deg,#355347,#46624D) !important}
+.dark .admin-operations-page .admin-stat-card.stat-sky {background:linear-gradient(135deg,#514239,#665345) !important}
