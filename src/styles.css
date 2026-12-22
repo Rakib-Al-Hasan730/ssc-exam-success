@@ -8772,3 +8772,108 @@ button, a, [role="button"] {
 @media (max-width:767px) {
   .home-hero,.performance-center-hero,.model-test-hero {border-radius:1.4rem !important}
 }
+
+
+/* ADMIN HERO + SITE CARD COLOR REFINEMENT — final overrides */
+.admin-operations-page .admin-live-hero {
+  color:#F7FAFF !important;
+  background:
+    radial-gradient(ellipse at 88% 8%,rgba(255,211,125,.28),transparent 31%),
+    radial-gradient(ellipse at 8% 100%,rgba(73,224,221,.27),transparent 38%),
+    linear-gradient(118deg,#172F70 0%,#254F9D 48%,#087B83 100%) !important;
+  border:1px solid rgba(255,255,255,.22) !important;
+  box-shadow:0 24px 60px -30px rgba(19,52,112,.55),inset 0 1px 0 rgba(255,255,255,.16) !important;
+}
+.admin-operations-page .admin-live-hero h1,
+.admin-operations-page .admin-live-hero p,
+.admin-operations-page .admin-live-hero > div > p:first-child {color:#F7FAFF !important}
+.admin-operations-page .admin-live-hero > div > p:first-child {opacity:.82}
+.admin-operations-page .admin-live-hero a {
+  color:#183B70 !important;background:linear-gradient(125deg,#FFE6A4,#FFF9E9) !important;
+  border:1px solid rgba(255,255,255,.6) !important;box-shadow:0 8px 22px rgba(5,20,55,.2) !important;
+}
+.admin-operations-page .admin-grading-hero {
+  color:#F8FAFF !important;
+  background:
+    radial-gradient(ellipse at 88% 8%,rgba(255,202,116,.3),transparent 30%),
+    radial-gradient(ellipse at 8% 100%,rgba(147,125,255,.32),transparent 38%),
+    linear-gradient(118deg,#42266F 0%,#4C438F 48%,#126F7B 100%) !important;
+  border:1px solid rgba(255,255,255,.24) !important;
+  box-shadow:0 22px 55px -30px rgba(58,42,112,.5),inset 0 1px 0 rgba(255,255,255,.16) !important;
+}
+.admin-operations-page .admin-grading-hero h1,
+.admin-operations-page .admin-grading-hero p {color:#F8FAFF !important}
+.admin-operations-page .admin-grading-hero > p:first-child {color:#E8DFFF !important}
+.admin-operations-page .admin-grading-hero > div > a {
+  color:#382C68 !important;background:linear-gradient(125deg,#FFE5A0,#FFF8E7) !important;
+  border-color:rgba(255,255,255,.55) !important;
+}
+.admin-operations-page .admin-grading-hero > p:last-child {
+  color:#FFF5D8 !important;background:rgba(255,220,145,.13) !important;
+  border-color:rgba(255,224,166,.32) !important;
+}
+.admin-operations-page .admin-grading-workspace {
+  background:linear-gradient(145deg,#F2F0FF 0%,#EDF5FF 48%,#EAF8F4 100%) !important;
+  border-color:rgba(115,130,190,.28) !important;
+  box-shadow:0 20px 55px -34px rgba(54,66,126,.3),inset 0 1px 0 rgba(255,255,255,.9) !important;
+}
+.admin-operations-page.is-live-manager-page > section {
+  background:linear-gradient(145deg,#F0F5FF 0%,#EEF8F7 55%,#FFF5E7 100%) !important;
+  border-color:rgba(105,133,184,.28) !important;
+  box-shadow:0 14px 38px -28px rgba(48,74,125,.3),inset 0 1px 0 rgba(255,255,255,.92) !important;
+}
+.admin-operations-page .admin-stat-card {
+  border-color:rgba(105,126,176,.3) !important;
+  box-shadow:0 9px 24px -17px rgba(43,62,112,.35),inset 0 1px 0 rgba(255,255,255,.9) !important;
+}
+.admin-operations-page .admin-stat-card.stat-lavender {background:linear-gradient(135deg,#DCD8FF,#F0EDFF) !important}
+.admin-operations-page .admin-stat-card.stat-amber {background:linear-gradient(135deg,#FFE5B5,#FFF3D8) !important}
+.admin-operations-page .admin-stat-card.stat-mint {background:linear-gradient(135deg,#C9F0E3,#E6FAF3) !important}
+.admin-operations-page .admin-stat-card.stat-sky {background:linear-gradient(135deg,#CFE6FF,#E7F2FF) !important}
+.admin-operations-page .admin-review-toolbar {
+  background:linear-gradient(120deg,rgba(218,225,255,.82),rgba(215,241,239,.78)) !important;
+  border-color:rgba(112,132,185,.28) !important;
+}
+.admin-operations-page section.rounded-2xl.border.bg-card,
+.admin-operations-page article.rounded-2xl.border.bg-card,
+.admin-operations-page section.scroll-mt-36.rounded-2xl.border.bg-card {
+  background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(231,240,255,.9) 54%,rgba(229,247,241,.9)) !important;
+  border-color:rgba(107,132,185,.3) !important;
+  box-shadow:0 12px 32px -24px rgba(43,66,119,.34),inset 0 1px 0 rgba(255,255,255,.95) !important;
+}
+.admin-operations-page .admin-schedule-list article {
+  background:linear-gradient(120deg,#E4E6FF 0%,#DDF0FF 54%,#DDF7EF 100%) !important;
+  border-color:rgba(105,129,184,.3) !important;
+}
+.admin-operations-page .admin-schedule-list article h3,
+.admin-operations-page .admin-schedule-list article p {color:#304565}
+.admin-operations-page .admin-schedule-list article .rounded-full {background:#D2E7F5;color:#27516C}
+
+/* Replace plain white-looking reusable cards with softly tinted glass surfaces. */
+.surface-card,.learning-path-card,.subject-choice-card,.subject-mini-card,.how-step-card {
+  border-color:rgba(112,132,181,.25) !important;
+  background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(232,239,255,.9) 55%,rgba(229,247,241,.9)) !important;
+  box-shadow:0 12px 30px -24px rgba(42,64,115,.34),inset 0 1px 0 rgba(255,255,255,.95) !important;
+}
+.surface-card:hover,.learning-path-card:hover,.subject-choice-card:hover,.subject-mini-card:hover,.how-step-card:hover {
+  border-color:rgba(83,126,196,.42) !important;
+  box-shadow:0 16px 34px -23px rgba(41,78,145,.36),inset 0 1px 0 rgba(255,255,255,.98) !important;
+}
+.dark .admin-operations-page .admin-live-hero {background:linear-gradient(118deg,#1D3268,#244B7D 52%,#14565D) !important}
+.dark .admin-operations-page .admin-grading-hero {background:linear-gradient(118deg,#352450,#3C3974 52%,#15535B) !important}
+.dark .admin-operations-page .admin-grading-workspace,
+.dark .admin-operations-page.is-live-manager-page > section {
+  background:linear-gradient(145deg,#202B42,#203B4B 58%,#203D3A) !important;
+  border-color:rgba(175,194,226,.18) !important;
+}
+.dark .admin-operations-page section.rounded-2xl.border.bg-card,
+.dark .admin-operations-page article.rounded-2xl.border.bg-card,
+.dark .surface-card,.dark .learning-path-card,.dark .subject-choice-card,.dark .subject-mini-card,.dark .how-step-card {
+  background:linear-gradient(145deg,#29344E,#263D50 58%,#24433F) !important;
+  border-color:rgba(175,194,226,.18) !important;
+}
+@media (max-width:767px) {
+  .admin-operations-page .admin-live-hero,.admin-operations-page .admin-grading-hero {
+    border-radius:1.35rem !important;padding:1rem !important;
+  }
+}
