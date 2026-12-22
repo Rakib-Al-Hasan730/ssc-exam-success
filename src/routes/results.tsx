@@ -143,7 +143,20 @@ function ResultsCenter() {
   });
   const subjectStats = [...subjectMap.entries()].map(([subject,value]) => ({ subject, average: Math.round(value.sum / value.count), count: value.count }))
     .sort((a,b) => b.average - a.average);
-  const trend = [...analysisRows].sort((a,b) => new Date(a.date).getTime() - new Date(b.date).getTime()).slice(-8);
+  const chronologicalRows = [...analysisRows].sort((a,b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+  const trend = chronologicalRows.slice(-8);
+  // Compare the latest three graded attempts with the three immediately before them.
+  // This is shown only when both groups exist, so the dashboard never invents a trend.
+  const recentGroup = chronologicalRows.slice(-3);
+  const previousGroup = chronologicalRows.slice(-6, -3);
+  const groupAverage = (group: ResultRow[]) => group.length === 3
+    ? group.reduce((sum,row) => sum + (row.score! / row.total) * 100, 0) / 3
+    : null;
+  const recentAverage = groupAverage(recentGroup);
+  const previousAverage = groupAverage(previousGroup);
+  const recentDelta = recentAverage === null || previousAverage === null
+    ? null
+    : Math.round((recentAverage - previousAverage) * 10) / 10;
   const weekCutoff = Date.now() - 7 * 86400000;
   const weekRows = analysisRows.filter(row => new Date(row.date).getTime() >= weekCutoff);
   const weekAverage = weekRows.length ? Math.round(weekRows.reduce((sum,row) => sum + (row.score! / row.total) * 100, 0) / weekRows.length) : null;
@@ -252,7 +265,7 @@ function ResultsCenter() {
 
         <section className="results-analytics-grid grid gap-5 lg:grid-cols-[1.15fr_.85fr]">
           <article className="rounded-2xl border border-border/70 bg-card p-5 shadow-sm sm:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-display text-lg font-extrabold text-foreground">{t("Score progress","নম্বরের অগ্রগতি")}</h2><p className="mt-1 text-xs text-muted-foreground">{t("Your latest graded exams","সর্বশেষ মূল্যায়িত পরীক্ষাগুলো")}</p></div><TrendingUp className="h-5 w-5 text-teal-600"/></div>
+            <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-display text-lg font-extrabold text-foreground">{t("Score progress","নম্বরের অগ্রগতি")}</h2><p className="mt-1 text-xs text-muted-foreground">{t("Your latest graded exams","সর্বশেষ মূল্যায়িত পরীক্ষাগুলো")}</p></div><div className="flex flex-wrap items-center gap-2"><TrendingUp className="h-5 w-5 text-teal-600"/>{recentDelta !== null && <span className={"rounded-full border px-2.5 py-1 text-[10px] font-extrabold tabular-nums "+(recentDelta > 0 ? "border-emerald-200 bg-emerald-50 text-emerald-800" : recentDelta < 0 ? "border-rose-200 bg-rose-50 text-rose-800" : "border-slate-200 bg-slate-50 text-slate-700")}>{recentDelta > 0 ? "+" : ""}{number(recentDelta)} {t("pp vs previous 3","পয়েন্ট · আগের ৩টির তুলনায়")}</span>}</div></div>
             {trend.length >= 2 ? <svg viewBox="0 0 100 100" role="img" aria-label="Recent exam score trend" className="mt-4 h-44 w-full overflow-visible"><defs><linearGradient id="performance-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#3985D6" stopOpacity=".24"/><stop offset="100%" stopColor="#3985D6" stopOpacity="0"/></linearGradient></defs>{[16,54,92].map(y=><line key={y} x1="8" x2="92" y1={y} y2={y} stroke="currentColor" opacity=".12" strokeDasharray="1.5 2"/>)}<polygon points={"8,96 "+chartPoints+" 92,96"} fill="url(#performance-fill)"/><polyline points={chartPoints} fill="none" stroke="#3985D6" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/>{trend.map((row,index)=>{const x=trend.length<2?50:8+index/(trend.length-1)*84;const y=92-Math.max(0,Math.min(100,row.score!/row.total*100))*.76;return <circle key={row.id} cx={x} cy={y} r="1.8" fill="#fff" stroke="#3985D6" strokeWidth="1.2" vectorEffect="non-scaling-stroke"/>;})}</svg> : <div className="mt-5 rounded-xl bg-muted/50 p-7 text-center text-sm text-muted-foreground">{t("Complete at least two graded exams to see your progress graph.","অন্তত দুটি পরীক্ষা মূল্যায়িত হলে অগ্রগতির গ্রাফ দেখা যাবে।")}</div>}
           </article>
           <article className="rounded-2xl border border-border/70 bg-card p-5 shadow-sm sm:p-6">
