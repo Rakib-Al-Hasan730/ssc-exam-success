@@ -18,6 +18,9 @@ type Row = { id:string; kind:"model"|"practice"|"live"; title:string; subject:st
 type RoutineAttempt = { id:string; routine_event_id:string; status:string; total_score:number|null; submitted_at:string|null; created_at:string };
 type RoutineEvent = { id:string; subject:string|null; subject_bn:string|null; total_marks:number|null; stage:number|null; sequence_no:number|null; set_no:number|null; set_label:string|null };
 type LiveExam = { id:string; title:string|null; subject:string|null; routine_event_id:string|null; show_result:boolean|null };
+type RoutineQueryResult = { data:unknown[]|null; error:{message:string}|null };
+type RoutineQuery = PromiseLike<RoutineQueryResult> & { eq:(column:string,value:unknown)=>RoutineQuery; in:(column:string,values:unknown[])=>RoutineQuery; order:(column:string,options:{ascending:boolean})=>RoutineQuery };
+type RoutineTable = { select:(columns:string)=>RoutineQuery };
 
 const config: Record<Category,{title:string;bn:string;description:string;icon:typeof Trophy;theme:string}> = {
   model:{title:"Model Test Analysis",bn:"মডেল টেস্ট বিশ্লেষণ",description:"Stage-wise routine tests, published scores and detailed reports.",icon:GraduationCap,theme:"from-[#312e81] via-[#4338ca] to-[#6d28d9]"},
@@ -40,10 +43,7 @@ function CategoryReport(){
     queryKey:["student-category-report",user?.id],
     enabled:!!user?.id,
     queryFn:async()=>{
-      // The routine tables are not yet present in the generated Supabase types.
-      // Keep this compatibility cast local until the database types are regenerated.
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const db=supabase as any;
+      const db=supabase as unknown as { from:(table:string)=>RoutineTable };
       const [practiceQ,liveQ,routineQ]=await Promise.all([
         supabase.from("exam_attempts").select("id,subject,correct,total,created_at,attempt_type").eq("user_id",user!.id).order("created_at",{ascending:false}),
         supabase.from("live_exam_attempts").select("id,exam_id,score,total,submitted_at,started_at").eq("user_id",user!.id).not("submitted_at","is",null).order("started_at",{ascending:false}),
