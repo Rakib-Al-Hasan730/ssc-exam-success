@@ -56,7 +56,7 @@ function ModelTest2027() {
   const remoteReady=!!remoteEvents?.length;
   return <div className="min-h-[80vh] bg-[radial-gradient(ellipse_at_top,_rgba(29,78,216,0.08),_transparent_45%)] px-4 py-7 sm:py-10">
     <div className="mx-auto max-w-6xl">
-      <section className="relative mb-7 overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#F2EEFF] via-[#EAF4FF] to-[#E7F7F2] p-6 text-[#26364D] shadow-[0_20px_55px_-32px_rgba(87,105,145,.28)] sm:p-9">
+      <section className="model-test-hero relative mb-5 overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#F2EEFF] via-[#EAF4FF] to-[#E7F7F2] p-6 text-[#26364D] shadow-[0_20px_55px_-32px_rgba(87,105,145,.28)] sm:p-9">
         <div className="pointer-events-none absolute -right-14 -top-16 h-64 w-64 rounded-full border border-[#8298B8]/20"/><div className="pointer-events-none absolute -right-4 top-10 h-44 w-44 rounded-full border border-white/10"/>
         <div className="relative">
           <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/65 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[.16em] text-[#526A85] shadow-sm backdrop-blur"><GraduationCap className="h-4 w-4"/> Routine-based preparation</div>
