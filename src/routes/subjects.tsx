@@ -18,6 +18,27 @@ export const Route = createFileRoute("/subjects")({
 });
 
 const subjectIcons: Record<string, typeof BookOpen> = { bangla: BookText, english: Languages, math: Calculator, physics: Atom, chemistry: FlaskConical, biology: Dna, ict: Monitor, hmath: Ruler };
+const subjectDescriptions: Record<string, { en: string; bn: string }> = {
+  bangla: { en: "Literature, reading comprehension and language skills.", bn: "সাহিত্য, অনুধাবন, ব্যাকরণ ও ভাষাদক্ষতা চর্চা।" },
+  "bangla-grammar": { en: "Grammar, writing, composition and exam-focused practice.", bn: "ব্যাকরণ, নির্মিতি, লিখন ও পরীক্ষাভিত্তিক অনুশীলন।" },
+  english: { en: "Grammar, vocabulary, reading and writing practice.", bn: "Grammar, Vocabulary, Reading ও Writing অনুশীলন।" },
+  math: { en: "Build problem-solving skills with chapter-wise MCQs.", bn: "অধ্যায়ভিত্তিক অঙ্ক ও সমস্যা সমাধানের দক্ষতা বাড়াও।" },
+  physics: { en: "Understand concepts, formulas and numerical problems.", bn: "ধারণা, সূত্র ও গাণিতিক সমস্যা ভালোভাবে আয়ত্ত করো।" },
+  chemistry: { en: "Master reactions, concepts and important equations.", bn: "বিক্রিয়া, ধারণা ও গুরুত্বপূর্ণ সমীকরণ অনুশীলন করো।" },
+  biology: { en: "Revise life science, diagrams and key concepts.", bn: "জীববিজ্ঞান, চিত্র ও গুরুত্বপূর্ণ বিষয়গুলো ঝালিয়ে নাও।" },
+  ict: { en: "Learn digital concepts, systems and practical topics.", bn: "ডিজিটাল ধারণা, সিস্টেম ও ব্যবহারিক বিষয় শিখে নাও।" },
+  hmath: { en: "Practice advanced formulas and multi-step problems.", bn: "উচ্চতর সূত্র ও ধাপে ধাপে সমাধানের অনুশীলন করো।" },
+  bgs: { en: "Explore Bangladesh, society and the wider world.", bn: "বাংলাদেশ, সমাজ ও বিশ্বসম্পর্কিত বিষয় জানো।" },
+  history: { en: "Study historical events, timelines and civilization.", bn: "ঐতিহাসিক ঘটনা, সময়রেখা ও সভ্যতা সম্পর্কে জানো।" },
+  geography: { en: "Explore maps, environment and physical geography.", bn: "মানচিত্র, পরিবেশ ও প্রাকৃতিক ভূগোল অনুশীলন করো।" },
+  civics: { en: "Understand citizenship, rights and government.", bn: "নাগরিকতা, অধিকার ও রাষ্ট্রব্যবস্থা বুঝে নাও।" },
+  economics: { en: "Learn markets, resources and economic principles.", bn: "বাজার, সম্পদ ও অর্থনীতির মৌলিক ধারণা আয়ত্ত করো।" },
+  accounting: { en: "Practice transactions, statements and calculations.", bn: "লেনদেন, হিসাব ও আর্থিক বিবরণী অনুশীলন করো।" },
+  business: { en: "Explore entrepreneurship, planning and management.", bn: "উদ্যোক্তা, পরিকল্পনা ও ব্যবস্থাপনার ধারণা শেখো।" },
+  finance: { en: "Understand banking, savings and financial decisions.", bn: "ব্যাংকিং, সঞ্চয় ও আর্থিক সিদ্ধান্ত সম্পর্কে জানো।" },
+  agriculture: { en: "Learn crops, soil, farming and sustainable practices.", bn: "ফসল, মাটি, কৃষিকাজ ও টেকসই পদ্ধতি শিখে নাও।" },
+  "home-science": { en: "Explore family life, nutrition and daily living skills.", bn: "পারিবারিক জীবন, পুষ্টি ও দৈনন্দিন জীবনদক্ষতা শেখো।" },
+};
 
 function Subjects() {
   const { t, lang } = useLang();
@@ -92,8 +113,8 @@ function Subjects() {
                   {active && <span className="subject-choice-check" aria-hidden="true"><CheckCircle2 className="h-4 w-4" /></span>}
                   <span className="subject-choice-icon"><SubjectIcon className="h-[26px] w-[26px]" strokeWidth={1.9} /></span>
                   <span className="subject-choice-title mt-4 flex items-center gap-2 text-xl font-bold leading-snug">{active && <span className="subject-choice-number-inline">{String(index + 1).padStart(2, "0")}</span>}{lang === "bn" ? s.bn : s.en}</span>
-                  <span className="subject-choice-description mt-2">{t("Explore lessons and build confidence in this subject.", "এই বিষয়ের পাঠ অন্বেষণ করো এবং আত্মবিশ্বাস বাড়াও।")}</span>
-                  <span className="subject-choice-chips mt-4 flex flex-wrap gap-2"><span>{t("Chapters", "অধ্যায়")}</span><span>{t("MCQ practice", "MCQ অনুশীলন")}</span></span>
+                  <span className="subject-choice-description mt-2">{lang === "bn" ? subjectDescriptions[s.id]?.bn : subjectDescriptions[s.id]?.en}</span>
+                  <span className="subject-choice-chips mt-3 flex flex-wrap gap-1.5"><span>{t("Chapter-wise", "অধ্যায়ভিত্তিক")}</span><span>{t("MCQ practice", "MCQ অনুশীলন")}</span><span>{t("Live exams", "লাইভ পরীক্ষা")}</span></span>
                   <span className="subject-choice-meta mt-auto flex items-center gap-1 pt-5 text-sm font-semibold">{active ? <><CheckCircle2 className="h-4 w-4"/> {t("Selected", "নির্বাচিত")}</> : <>{t("Explore", "দেখো")} <ArrowUpRight className="h-4 w-4"/></>}</span>
                 </Link>
               );
