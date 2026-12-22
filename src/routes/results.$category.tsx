@@ -56,7 +56,7 @@ function CategoryReport(){
       const practiceRows:Row[]=(practiceQ.data??[]).map(a=>({id:a.id,kind:"practice" as const,title:a.attempt_type?String(a.attempt_type):"Practice Exam",subject:a.subject??"",date:a.created_at,score:Number(a.correct??0),total:Number(a.total??0),status:"graded",href:"/result?id="+a.id}));
       const liveRows:Row[]=(liveQ.data??[]).map(a=>{
         const e:any=examMap.get(a.exam_id);const graded=e?.show_result===true&&a.score!==null&&Number(a.total??0)>0;
-        return {id:a.id,kind:"live" as const,title:e?.title??"Live Exam",subject:e?.subject??"",date:a.submitted_at??a.started_at,score:graded?Number(a.score):null,total:Number(a.total??0),status:graded?"graded":"pending",href:"/result?id="+a.id+"&live=true"};
+        return {id:a.id,kind:"live" as const,title:e?.title??"Live Exam",subject:e?.subject??"",date:a.submitted_at??a.started_at,score:graded?Number(a.score):null,total:Number(a.total??0),status:graded?("graded" as const):("pending" as const),href:"/result?id="+a.id+"&live=true"};
       }).filter(row=>{const source=(liveQ.data??[]).find(a=>a.id===row.id);const exam=source?examMap.get(source.exam_id):undefined;return !exam?.routine_event_id||!eventIds.includes(exam.routine_event_id);});
       return [...modelRows,...practiceRows,...liveRows].sort((a,b)=>new Date(b.date).getTime()-new Date(a.date).getTime());
     },
