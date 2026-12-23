@@ -219,11 +219,11 @@ function ExamAction({ exam, state }: { exam: AlertExam; state: ExamState }) {
   </Link>;
 }
 
-function ExamAlertList({ exams, now, lang, compact = false, unreadIds = [] }: { exams: AlertExam[]; now: number; lang: string; compact?: boolean; unreadIds?: string[] }) {
+function ExamAlertList({ exams, now, lang, compact = false, unreadIds = [], settings = DEFAULT_NOTIFICATION_SETTINGS }: { exams: AlertExam[]; now: number; lang: string; compact?: boolean; unreadIds?: string[]; settings?: NotificationSettings }) {
   const { t } = useLang();
   return <div className={compact ? "exam-alert-list is-compact" : "exam-alert-list"}>
     {exams.map(exam => {
-      const state = getExamState(exam, now);
+      const state = getExamState(exam, now, settings);
       const title = exam.event?.subject_bn || exam.title;
       const subtitle = exam.event
         ? t("Step", "ধাপ") + " " + (exam.event.stage ?? "—") + " · " + t("Test", "টেস্ট") + " " + (exam.event.sequence_no ?? "—") + " · " +
@@ -307,7 +307,7 @@ export function ExamAlertHub() {
       </div>
       {isLoading ? <div className="exam-alert-loading" role="status">{t("Checking today's exam schedule…", "আজকের পরীক্ষার সময়সূচি দেখা হচ্ছে…")}</div>
         : isError ? <div className="exam-alert-empty" role="status">{t("Exam updates are temporarily unavailable. Please check the Live Exam page.", "পরীক্ষার আপডেট এখন পাওয়া যাচ্ছে না। Live Exam পেজ দেখো।")}</div>
-        : visible.length ? <ExamAlertList exams={visible} now={now} lang={lang} />
+        : visible.length ? <ExamAlertList exams={visible} now={now} lang={lang} settings={settings} />
         : <div className="exam-alert-empty"><CheckCircle2 />{t("No exam is scheduled for today or the next 7 days.", "আজ বা আগামী ৭ দিনে কোনো পরীক্ষা নির্ধারিত নেই।")}</div>}
       <div className="exam-alert-hub-footer">
         <span>{t("Live exam times use Bangladesh time; routine tests show their scheduled date.", "লাইভ পরীক্ষার সময় বাংলাদেশ সময় অনুযায়ী; রুটিন পরীক্ষায় নির্ধারিত তারিখ দেখানো হয়।")}</span>
@@ -370,7 +370,7 @@ export function ExamAlertBell() {
         <span>{count} {t("new", "নতুন")}</span>
       </div>
       {count > 0 && <button type="button" className="exam-alert-mark-read" onClick={markAllRead}>{t("Mark all as read", "সব পড়া হয়েছে হিসেবে চিহ্নিত করো")}</button>}
-      {recent.length ? <ExamAlertList exams={recent} now={now} lang={lang} compact unreadIds={unreadIds} />
+      {recent.length ? <ExamAlertList exams={recent} now={now} lang={lang} compact unreadIds={unreadIds} settings={settings} />
         : <p className="exam-alert-popover-empty">{t("No recent exam updates.", "সাম্প্রতিক কোনো পরীক্ষার আপডেট নেই।")}</p>}
       <Link to="/live-exams" onClick={() => setOpen(false)}>{t("Open Exam Hub", "Exam Hub দেখো")}<ChevronRight /></Link>
     </div>}
