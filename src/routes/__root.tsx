@@ -18,6 +18,7 @@ import { SiteHeader, SiteFooter } from "@/components/site-shell";
 import { DebugErrorReporter } from "@/components/debug-error-reporter";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { playUiSound } from "@/lib/sound-effects";
 
 function NotFoundComponent() {
   return (
@@ -131,6 +132,33 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  useEffect(() => {
+    const handleControlSound = (event: MouseEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const control = target.closest<HTMLElement>('button, [role="button"], input[type="checkbox"], input[type="radio"], select, summary');
+      if (!control || control.hasAttribute("disabled") || control.getAttribute("aria-disabled") === "true") return;
+      if (control.closest('a, [data-sound="off"]') || control.getAttribute("title") === "Sound test") return;
+      if (control instanceof HTMLInputElement && (control.type === "checkbox" || control.type === "radio")) {
+        playUiSound("toggle");
+      } else if (control instanceof HTMLSelectElement) {
+        playUiSound("select");
+      } else if (control instanceof HTMLButtonElement && (control.type === "submit" || control.getAttribute("aria-haspopup"))) {
+        playUiSound("action");
+      } else {
+        playUiSound("tap");
+      }
+    };
+    document.addEventListener("click", handleControlSound, true);
+    return () => document.removeEventListener("click", handleControlSound, true);
+  }, []);
+  const previousPathRef = React.useRef(pathname);
+  useEffect(() => {
+    if (previousPathRef.current !== pathname) {
+      previousPathRef.current = pathname;
+      playUiSound("navigate");
+    }
+  }, [pathname]);
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
