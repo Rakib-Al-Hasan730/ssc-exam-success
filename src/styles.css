@@ -17127,3 +17127,50 @@ body {
  .exam-alert-live-feature-badge{font-size:11px;min-height:50px}
  .exam-alert-live-feature-copy small{font-size:8px}
 }
+
+
+/* Homepage live exam: clear join affordance, restrained card glow, visible badge motion. */
+.exam-alert-card-clickable.state-live{
+  border-color:rgba(239,68,68,.42)!important;
+  box-shadow:0 8px 26px -18px rgba(220,38,38,.34),inset 0 0 0 1px rgba(248,113,113,.07)!important;
+  animation:exam-live-card-arrive .55s ease-out both,exam-live-card-halo 3.2s ease-in-out .55s infinite;
+}
+.exam-alert-live-feature-badge{
+  position:relative;isolation:isolate;overflow:hidden;
+  flex-basis:64%!important;min-height:64px!important;
+  border:1px solid rgba(255,255,255,.28);
+  background:linear-gradient(112deg,#8f101b 0%,#c7192d 42%,#ef4444 100%)!important;
+  box-shadow:0 8px 22px -8px rgba(185,28,28,.62),inset 0 1px 0 rgba(255,255,255,.22)!important;
+  animation:exam-live-badge-breathe 2.15s ease-in-out infinite!important;
+}
+.exam-alert-live-feature-badge:after{
+  content:"";position:absolute;inset:-35% auto -35% -42%;width:28%;
+  transform:skewX(-22deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.27),transparent);
+  animation:exam-live-badge-sheen 3.8s ease-in-out infinite;pointer-events:none;
+}
+.exam-alert-live-feature-copy{gap:6px!important}
+.exam-alert-live-feature-copy strong{font-size:12px!important;color:#991b1b!important;letter-spacing:.055em}
+.exam-alert-live-feature-copy small{
+  display:inline-flex;align-items:center;gap:3px;align-self:flex-start;
+  border:1px solid rgba(220,38,38,.24);border-radius:8px;
+  padding:5px 8px;background:linear-gradient(110deg,#fff1f2,#ffe4e6);
+  color:#991b1b!important;font-size:11px!important;font-weight:900!important;
+  box-shadow:0 3px 9px rgba(185,28,28,.09);
+}
+.exam-alert-live-feature-copy small svg{width:13px;height:13px}
+@keyframes exam-live-card-arrive{from{opacity:.75;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes exam-live-card-halo{0%,100%{box-shadow:0 8px 26px -18px rgba(220,38,38,.34),inset 0 0 0 1px rgba(248,113,113,.07)}50%{box-shadow:0 11px 30px -16px rgba(220,38,38,.48),inset 0 0 0 1px rgba(248,113,113,.12)}}
+@keyframes exam-live-badge-breathe{0%,100%{filter:saturate(1);box-shadow:0 8px 22px -8px rgba(185,28,28,.55),inset 0 1px 0 rgba(255,255,255,.22)}50%{filter:saturate(1.22) brightness(1.045);box-shadow:0 10px 28px -7px rgba(220,38,38,.72),inset 0 1px 0 rgba(255,255,255,.3)}}
+@keyframes exam-live-badge-sheen{0%,48%{left:-42%;opacity:0}58%{opacity:1}82%,100%{left:125%;opacity:0}}
+@media(max-width:520px){
+ .exam-alert-live-feature-badge{flex-basis:62%!important;min-height:55px!important;font-size:13px!important}
+ .exam-alert-live-feature-copy strong{font-size:10px!important}
+ .exam-alert-live-feature-copy small{font-size:9px!important;padding:4px 6px}
+}
+@media(max-width:359px){
+ .exam-alert-live-feature-badge{flex-basis:60%!important;min-height:50px!important;font-size:11px!important}
+ .exam-alert-live-feature-copy small{font-size:8px!important;padding:4px 5px}
+}
+@media(prefers-reduced-motion:reduce){
+ .exam-alert-card-clickable.state-live,.exam-alert-live-feature-badge,.exam-alert-live-feature-badge:after{animation:none!important}
+}
