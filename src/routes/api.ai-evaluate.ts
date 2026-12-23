@@ -13,12 +13,15 @@ type GeminiEvaluation = {
   improvements?: unknown;
   examinerNote?: string;
   unreadable?: boolean;
+  rubricBreakdown?: Array<{ criterion?: string; marks?: number; maxMarks?: number; comment?: string }>;
 };
 type EvaluationInput = {
   section: "cq" | "short" | "topic";
   questionText: string;
   modelAnswer: string;
   maxMarks: number;
+  subject?: string;
+  questionType?: string;
   files: ImageInput[];
 };
 
@@ -65,12 +68,16 @@ export const Route = createFileRoute("/api/ai-evaluate")({
 
           const prompt = [
             "You are a careful Bangladesh SSC board-exam examiner. Evaluate only the student's handwritten answer in the attached answer-sheet files.",
-            "Use the supplied question and model answer as the marking reference. Award fair partial credit for correct concepts, steps, formulas and relevant explanations. Do not reward irrelevant writing. Do not assume unreadable content is correct.",
-            "If handwriting or a page is unreadable, explicitly say so and lower confidence; never invent what the student wrote. If no answer is visible, award 0.",
-            "Respect the maximum marks exactly. Do not award more than the maximum.",
-            "Return ONLY valid JSON with keys: suggestedMarks (number), maxMarks (number), confidence ('high'|'medium'|'low'), strengths (array of short strings), improvements (array of short strings), examinerNote (string), unreadable (boolean).",
+            "The subject and question type determine the marking approach. For English, assess task fulfilment, grammar, vocabulary, sentence structure, coherence and required format as relevant. For Bangla, assess relevance, accurate concepts, language, organization and prescribed format. For other subjects, assess syllabus correctness, reasoning, steps and relevant explanation.",
+            "Use the supplied question and marking guide/model answer as the primary reference, not as a rigid wording template. Accept valid alternative answers and equivalent expressions. Award fair partial credit only for demonstrated correct work. Do not penalize handwriting style or minor spelling unless the task assesses language/spelling.",
+            "Respect any-choice instructions and sub-question marks in the question. Do not assume the student answered an option they did not choose. Do not double-penalize one error. Do not invent missing or unreadable content.",
+            "If handwriting, a page, or a relevant part is unreadable, mark unreadable=true, lower confidence and explain exactly what needs teacher review. If no answer is visible, award 0.",
+            "Respect the maximum marks exactly. The sum of rubricBreakdown marks must equal suggestedMarks within 0.05; each criterion must not exceed maxMarks.",
+            "Return ONLY valid JSON with keys: suggestedMarks (number), maxMarks (number), confidence ('high'|'medium'|'low'), strengths (array of short strings), improvements (array of short strings), rubricBreakdown (array of {criterion,marks,maxMarks,comment}), examinerNote (string), unreadable (boolean).",
             "Write feedback in simple Bengali. Never include student identity.",
             "",
+            `SUBJECT: ${(body.subject || "SSC").slice(0, 100)}`,
+            `QUESTION TYPE: ${(body.questionType || body.section).slice(0, 100)}`,
             `SECTION: ${body.section.toUpperCase()}`,
             `MAXIMUM MARKS: ${body.maxMarks}`,
             `QUESTION:\n${body.questionText.slice(0, 12000)}`,
@@ -109,6 +116,7 @@ export const Route = createFileRoute("/api/ai-evaluate")({
             improvements: Array.isArray(parsed.improvements) ? parsed.improvements.slice(0, 5) : [],
             examinerNote: String(parsed.examinerNote ?? "").slice(0, 2000),
             unreadable: Boolean(parsed.unreadable),
+            rubricBreakdown: Array.isArray(parsed.rubricBreakdown) ? parsed.rubricBreakdown.slice(0, 8).map((item) => ({ criterion: String(item.criterion ?? "").slice(0, 120), marks: Math.max(0, Math.min(body.maxMarks, Number(item.marks) || 0)), maxMarks: Math.max(0, Math.min(body.maxMarks, Number(item.maxMarks) || 0)), comment: String(item.comment ?? "").slice(0, 500) })) : [],
           });
         } catch (error) {
           console.error("[AI written evaluation]", error);
