@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { CalendarClock, CheckCircle2, ChevronRight, Clock3, Radio, Trophy } from "lucide-react";
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { playUiSound } from "@/lib/sound-effects";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useLang } from "@/lib/i18n";
 import { subjectName } from "@/lib/data";
@@ -74,6 +75,8 @@ function LiveExams() {
   const { data, isLoading, error } = useQuery({
     queryKey: ["live-exam-page", user?.id],
     enabled: !!user?.id,
+    refetchInterval: 15_000,
+    refetchIntervalInBackground: false,
     queryFn: async () => {
       const [exams, attempts] = await Promise.all([
         supabase.from("live_exams").select("id, title, subject, duration_minutes, starts_at, ends_at, negative_mark, show_result").eq("status", "published").is("routine_event_id", null).order("starts_at", { ascending: false }).limit(100),
@@ -87,6 +90,7 @@ function LiveExams() {
   const routineLiveQuery = useQuery({
     queryKey: ["routine-live-exams", user?.id],
     enabled: !!user?.id,
+    refetchIntervalInBackground: false,
     queryFn: async () => {
       const { data: schedules, error: scheduleError } = await db.from("live_exams")
         .select("id,routine_event_id,batch,title,starts_at,ends_at,duration_minutes,status,mcq_duration_minutes,written_duration_minutes,submission_grace_minutes")
@@ -121,9 +125,14 @@ function LiveExams() {
         attempt: schedule.routine_event_id ? attemptMap.get(schedule.routine_event_id) : undefined,
       }));
     },
-    refetchInterval: 30_000,
+    refetchInterval: 15_000,
   });
-  const now = Date.now();
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 15_000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const previousActiveIds = useRef<string[] | null>(null);
   const liveExams = useMemo(() => (data?.exams ?? []).filter(ex => {
     const ended = new Date(ex.ends_at).getTime() < now;
     const attempt = data?.attempts.find(item => item.exam_id === ex.id);
@@ -137,9 +146,25 @@ function LiveExams() {
     + routineSchedules.filter(ex => new Date(ex.starts_at).getTime() > now && !ex.attempt?.submitted_at).length;
   const completedCount = liveExams.filter(ex => data?.attempts.some(a => a.exam_id === ex.id && a.submitted_at)).length
     + routineSchedules.filter(ex => !!ex.attempt?.submitted_at).length;
+  const activeExamIds = [
+    ...liveExams.filter(ex => now >= new Date(ex.starts_at).getTime() && now <= new Date(ex.ends_at).getTime()).map(ex => ex.id),
+    ...routineSchedules.filter(ex => now >= new Date(ex.starts_at).getTime() && now <= new Date(ex.ends_at).getTime()).map(ex => ex.id),
+  ];
+  const activeExamKey = activeExamIds.join("|");
+  useEffect(() => {
+    if (isLoading || routineLiveQuery.isLoading) return;
+    const previous = previousActiveIds.current;
+    if (previous !== null && activeExamIds.some(id => !previous.includes(id))) playUiSound("live");
+    previousActiveIds.current = activeExamIds;
+  }, [isLoading, routineLiveQuery.isLoading, activeExamKey]);
   return <div className="live-exam-page">
     <PageTitle title={t("Live Examination Arena", "লাইভ পরীক্ষা")} sub={t("Join a scheduled exam when it opens. Your submitted results remain available in your dashboard.", "নির্ধারিত পরীক্ষা চালু হলে অংশ নাও। জমা দেওয়া ফলাফল Dashboard-এ পাবে।")} />
     <main className="exam-hub mx-auto max-w-7xl space-y-7 px-4 py-7 sm:px-6 lg:px-8">
+      {activeCount > 0 && <section className="live-exam-now-banner" role="status" aria-live="polite">
+        <span className="live-exam-now-pulse" aria-hidden="true"><Radio /></span>
+        <span className="live-exam-now-copy"><strong>{t("LIVE EXAM IS ON", "লাইভ পরীক্ষা চলছে")}</strong><small>{t("An exam is open right now. Join from the active exam card below.", "এখন পরীক্ষা চালু আছে। নিচের Active Exam কার্ড থেকে Join করো।")}</small></span>
+        <span className="live-exam-now-count">{activeCount} {t("LIVE", "চলছে")}</span>
+      </section>}
       <section className="exam-hub-overview live-exam-stats grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4" aria-label={t("Live exam overview", "লাইভ পরীক্ষার সারসংক্ষেপ")}>
         <div className="exam-hub-stat"><span className="exam-hub-stat-icon"><Radio /></span><strong>{liveExams.length + routineSchedules.length}</strong><span>{t("Published exams", "প্রকাশিত পরীক্ষা")}</span></div>
         <div className="exam-hub-stat"><span className="exam-hub-stat-icon"><CalendarClock /></span><strong>{activeCount}</strong><span>{t("Open now", "এখন চালু")}</span></div>
