@@ -15731,7 +15731,7 @@ img{height:auto}
 
 /* ===== Site-wide motion and navigation smoothness (no visual theme changes) ===== */
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto; /* Keep router scroll restoration immediate; manual touch/trackpad scrolling stays native. */
   scroll-padding-top: 5.5rem;
   scrollbar-gutter: stable;
 }
