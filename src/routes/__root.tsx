@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -129,13 +130,14 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <LangProvider>
       <AuthProvider>
         <SiteHeader />
-        <main className="min-h-[70vh]"><Outlet /></main>
+        <main className="min-h-[70vh]"><div key={pathname} className="route-view-transition"><Outlet /></div></main>
         <SiteFooter />
         <Toaster />
         <DebugErrorReporter />
