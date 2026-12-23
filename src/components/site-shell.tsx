@@ -13,6 +13,7 @@ export function SiteHeader() {
   const [accountOpen, setAccountOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [desktopMoreOpen, setDesktopMoreOpen] = useState(false);
+  const desktopMoreRef = useRef<HTMLDivElement>(null);
   const [showBackToTop, setShowBackToTop] = useState(false);
   const progressRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -50,6 +51,20 @@ export function SiteHeader() {
   const { user, isAdmin } = useAuth();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   useEffect(() => { setMobileMenuOpen(false); setDesktopMoreOpen(false); }, [pathname]);
+  useEffect(() => {
+    if (!desktopMoreOpen) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.target instanceof Node && !desktopMoreRef.current?.contains(event.target)) setDesktopMoreOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape") setDesktopMoreOpen(false); };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [desktopMoreOpen]);
+
   useEffect(() => {
     if (!mobileMenuOpen) return;
     const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape") setMobileMenuOpen(false); };
@@ -108,7 +123,7 @@ export function SiteHeader() {
         </Link>
         <nav aria-label={t("Main navigation", "প্রধান নেভিগেশন")} className="site-primary-nav hidden items-center gap-1 rounded-2xl border border-border/60 bg-muted/45 p-1 md:flex">
           {primaryLinks.map(x => <Link key={`${x.to}-${x.l}`} to={x.to} search={"search" in x ? x.search : {}} aria-current={activeDesktopLink === x ? "page" : undefined} className={`site-primary-nav-link ${activeDesktopLink === x ? "is-active" : ""}`}>{x.l}</Link>)}
-          <div className="site-more-wrap">
+          <div className="site-more-wrap" ref={desktopMoreRef}>
             <button type="button" className={`site-primary-nav-link site-more-trigger ${desktopMoreOpen || desktopLinks.slice(primaryLinks.length).some(x => x.to === pathname || (x.to === "/admin-live-exams" && pathname.startsWith("/admin-live-exams")) || (x.to === "/admin-khata-mulayon" && pathname.startsWith("/admin-khata-mulayon"))) ? "is-active" : ""}`} aria-expanded={desktopMoreOpen} aria-haspopup="true" onClick={() => setDesktopMoreOpen(value => !value)}>
               {t("More", "আরও")} <ChevronDown size={14} className={desktopMoreOpen ? "rotate-180" : ""}/>
             </button>
