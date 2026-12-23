@@ -15117,3 +15117,68 @@ body { color: var(--re-ink); }
 .dark .exam-alert-today-note,.dark .exam-alert-live-note,.dark .exam-alert-countdown,.dark .exam-alert-next-note,.dark .exam-alert-done-note{background:rgba(15,118,110,.2)!important;color:#a7f3e8!important;border-color:rgba(45,212,191,.2)!important}
 .dark .exam-alert-action.is-secondary{background:#253d59!important;color:#dceaff!important;border-color:#45617f!important}
 .dark .exam-alert-hub-footer{color:#b8c8dc!important;border-color:rgba(148,174,207,.18)!important}
+
+
+/* SMART EXAM UPDATE — stronger foreground contrast */
+.exam-alert-card .exam-alert-card-main{color:#203954!important}
+.exam-alert-card .exam-alert-title-row h3{
+  color:#102b4b!important;text-shadow:none!important;opacity:1!important;
+}
+.exam-alert-card .exam-alert-subtitle{
+  color:#344f70!important;opacity:1!important;font-weight:800!important;
+}
+.exam-alert-card .exam-alert-meta,
+.exam-alert-card .exam-alert-meta span{
+  color:#263f5d!important;opacity:1!important;font-weight:800!important;
+}
+.exam-alert-card .exam-alert-meta svg{color:#1769c2!important;opacity:1!important}
+.exam-alert-card .exam-alert-today-note,
+.exam-alert-card .exam-alert-live-note,
+.exam-alert-card .exam-alert-countdown,
+.exam-alert-card .exam-alert-next-note,
+.exam-alert-card .exam-alert-done-note{
+  color:#173d5b!important;background:#dceefb!important;
+  border:1px solid #a9d2ef!important;opacity:1!important;
+  font-weight:800!important;
+}
+.exam-alert-card.state-today .exam-alert-today-note{
+  color:#075b55!important;background:#c9f2e9!important;border-color:#83d8c9!important;
+}
+.exam-alert-card.state-live .exam-alert-live-note{
+  color:#075b43!important;background:#c9f3df!important;border-color:#8cdbb7!important;
+}
+.exam-alert-card.state-soon .exam-alert-countdown{
+  color:#754000!important;background:#ffedc2!important;border-color:#f2cf7d!important;
+}
+.exam-alert-card.state-completed .exam-alert-done-note{
+  color:#52309b!important;background:#e8ddff!important;border-color:#cbb8ff!important;
+}
+.exam-alert-card .exam-alert-status{
+  opacity:1!important;font-weight:900!important;white-space:nowrap;
+}
+.exam-alert-card .status-today{color:#075b55!important;background:#c9f2e9!important;border-color:#83d8c9!important}
+.exam-alert-card .status-live{color:#075b43!important;background:#c9f3df!important;border:1px solid #8cdbb7!important}
+.exam-alert-card .status-soon{color:#754000!important;background:#ffedc2!important;border:1px solid #f2cf7d!important}
+.exam-alert-card .status-upcoming{color:#174b9c!important;background:#d9e9ff!important;border:1px solid #a9c9ff!important}
+.exam-alert-card .status-completed{color:#52309b!important;background:#e8ddff!important;border:1px solid #cbb8ff!important}
+.exam-alert-card .exam-alert-action.is-secondary{
+  color:#174b9c!important;background:linear-gradient(135deg,#e8f1ff,#dceaff)!important;
+  border:1px solid #9dbdf0!important;font-weight:850!important;
+}
+.exam-alert-card .exam-alert-action.is-primary{
+  color:#fff!important;background:linear-gradient(110deg,#1558cf,#087d76)!important;
+  border:1px solid #1558cf!important;font-weight:850!important;
+}
+.dark .exam-alert-card .exam-alert-title-row h3{color:#f5f8ff!important}
+.dark .exam-alert-card .exam-alert-subtitle{color:#d6e5f7!important}
+.dark .exam-alert-card .exam-alert-meta,.dark .exam-alert-card .exam-alert-meta span{color:#dce8f7!important}
+.dark .exam-alert-card .exam-alert-meta svg{color:#83b9ff!important}
+.dark .exam-alert-card .exam-alert-today-note,
+.dark .exam-alert-card .exam-alert-live-note,
+.dark .exam-alert-card .exam-alert-countdown,
+.dark .exam-alert-card .exam-alert-next-note,
+.dark .exam-alert-card .exam-alert-done-note{color:#e8f3ff!important;background:#24435e!important;border-color:#426783!important}
+.dark .exam-alert-card.state-today .exam-alert-today-note{color:#baf7e9!important;background:#164b49!important;border-color:#287b72!important}
+.dark .exam-alert-card.state-live .exam-alert-live-note{color:#c5f8df!important;background:#174b3b!important;border-color:#287b5d!important}
+.dark .exam-alert-card.state-soon .exam-alert-countdown{color:#ffe4a8!important;background:#59401d!important;border-color:#8b6427!important}
+.dark .exam-alert-card .exam-alert-action.is-secondary{color:#dceaff!important;background:#29496b!important;border-color:#5278a4!important}
