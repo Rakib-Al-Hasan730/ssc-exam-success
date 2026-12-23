@@ -16735,3 +16735,38 @@ body {
  .subjects-page-stage .subject-choice-card .subject-choice-title { color:#fff !important; }
  .subjects-page-stage section > .bg-hero { border-radius:22px !important; }
 }
+
+
+/* Keep subject-card hover colours solid instead of fading or washing out */
+.subjects-page-stage .subject-choice-card:hover,
+.subjects-page-stage .subject-choice-card:focus-visible {
+  background:linear-gradient(145deg,#13254A 0%,#1C356B 100%) !important;
+  opacity:1 !important;
+  filter:none !important;
+  -webkit-filter:none !important;
+}
+.subjects-page-stage .subject-choice-card:hover::before,
+.subjects-page-stage .subject-choice-card:focus-visible::before {
+  opacity:1 !important;
+  background:radial-gradient(circle at 100% 0%,rgba(255,255,255,.08),transparent 42%) !important;
+}
+.subjects-page-stage .subject-choice-card:hover .subject-choice-title,
+.subjects-page-stage .subject-choice-card:hover .subject-choice-meta,
+.subjects-page-stage .subject-choice-card:hover .subject-choice-number,
+.subjects-page-stage .subject-choice-card:hover .subject-choice-number-inline,
+.subjects-page-stage .subject-choice-card:hover .subject-choice-description,
+.subjects-page-stage .subject-choice-card:hover .subject-choice-chips > span {
+  opacity:1 !important;
+  filter:none !important;
+}
+.subjects-page-stage .subject-choice-card:hover .subject-choice-icon {
+  color:#10203F !important;
+  background:var(--card-accent) !important;
+  opacity:1 !important;
+  filter:none !important;
+}
+.subjects-page-stage .subject-choice-card:hover .subject-choice-chips > span {
+  color:#EAF1FC !important;
+  background:rgba(255,255,255,.10) !important;
+  border-color:rgba(255,255,255,.17) !important;
+}
