@@ -329,6 +329,7 @@ function McqPaper({ subject, chapterId, paper, onDone }: { subject: string; chap
       setFeedback(previous => { const nextFeedback = { ...previous }; delete nextFeedback[q.id]; return nextFeedback; });
       const { data, error } = await supabase.rpc("check_practice_answer", { _question_id: q.id, _picked: option });
       if (!error && data && feedbackRequestRef.current[q.id] === requestId && answerRef.current[q.id] === option) {
+        playUiSound((data as unknown as Feedback).is_correct ? "success" : "warning");
         setFeedback(previous => ({ ...previous, [q.id]: data as unknown as Feedback }));
       }
     }
