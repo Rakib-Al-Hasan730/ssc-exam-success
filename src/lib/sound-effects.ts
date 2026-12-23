@@ -1,4 +1,4 @@
-type SoundKind = "tap" | "tick" | "navigate" | "toggle" | "select" | "action" | "success" | "celebrate" | "warning" | "live";
+type SoundKind = "tap" | "tick" | "navigate" | "toggle" | "select" | "action" | "success" | "upload" | "celebrate" | "warning" | "live";
 
 let audioContext: AudioContext | null = null;
 let lastPlayedAt = 0;
@@ -31,6 +31,7 @@ const patterns: Record<SoundKind, { notes: number[]; duration: number; volume: n
   select: { notes: [523, 659], duration: 0.085, volume: 0.03, wave: "sine" },
   action: { notes: [659, 880], duration: 0.085, volume: 0.034, wave: "triangle" },
   success: { notes: [659, 784, 988], duration: 0.12, volume: 0.055, wave: "sine" },
+  upload: { notes: [523, 659, 784, 1047], duration: 0.105, volume: 0.042, wave: "triangle" },
   celebrate: { notes: [523, 659, 784, 988, 1175], duration: 0.13, volume: 0.06, wave: "sine" },
   warning: { notes: [880, 660, 880], duration: 0.12, volume: 0.05, wave: "triangle" },
   live: { notes: [659, 784, 1047], duration: 0.14, volume: 0.055, wave: "sine" },
@@ -59,7 +60,16 @@ export function playUiSound(kind: SoundKind) {
       const start = context.currentTime + index * pattern.duration * 0.92;
       const oscillator = context.createOscillator();
       const gain = context.createGain();
+      const overtone = context.createOscillator();
+      const overtoneGain = context.createGain();
       oscillator.type = pattern.wave;
+      overtone.type = "sine";
+      overtone.frequency.setValueAtTime(frequency * 2.01, start);
+      overtoneGain.gain.setValueAtTime(0.0001, start);
+      overtoneGain.gain.exponentialRampToValueAtTime(pattern.volume * 0.16, start + 0.014);
+      overtoneGain.gain.exponentialRampToValueAtTime(0.0001, start + pattern.duration * 0.78);
+      overtone.connect(overtoneGain);
+      overtoneGain.connect(context.destination);
       oscillator.frequency.setValueAtTime(frequency, start);
       gain.gain.setValueAtTime(0.0001, start);
       gain.gain.exponentialRampToValueAtTime(pattern.volume, start + 0.012);
@@ -68,6 +78,8 @@ export function playUiSound(kind: SoundKind) {
       gain.connect(context.destination);
       oscillator.start(start);
       oscillator.stop(start + pattern.duration + 0.015);
+      overtone.start(start);
+      overtone.stop(start + pattern.duration * 0.8);
     });
   } catch {
     // Audio is an optional enhancement; never interrupt an exam flow.
