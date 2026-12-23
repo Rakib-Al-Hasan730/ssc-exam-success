@@ -9,7 +9,7 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 import { LangProvider } from "@/lib/i18n";
 import { AuthProvider } from "@/hooks/use-auth";
@@ -152,7 +152,7 @@ function RootComponent() {
     document.addEventListener("click", handleControlSound, true);
     return () => document.removeEventListener("click", handleControlSound, true);
   }, []);
-  const previousPathRef = React.useRef(pathname);
+  const previousPathRef = useRef(pathname);
   useEffect(() => {
     if (previousPathRef.current !== pathname) {
       previousPathRef.current = pathname;
