@@ -40,7 +40,7 @@ function Home() {
     { icon: Trophy, number: "03", title: t("Track your progress", "নিজের অগ্রগতি দেখো"), desc: t("Review your results and discover where to improve next.", "ফলাফল বিশ্লেষণ করে কোথায় উন্নতি করতে হবে তা বুঝে নাও।"), tone: "amber" },
   ];
   return (
-    <div className="overflow-hidden">
+    <div className="home-page-root overflow-hidden">
       <section className="home-hero relative isolate overflow-hidden" lang={lang}>
         <div className="home-hero-decoration pointer-events-none absolute -right-40 -top-44 h-[34rem] w-[34rem] rounded-full border border-white/[.08]" />
         <div className="home-hero-decoration pointer-events-none absolute -right-20 -top-24 h-[26rem] w-[26rem] rounded-full border border-white/[.08]" />
