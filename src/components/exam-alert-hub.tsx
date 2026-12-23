@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useAuth } from "@/hooks/use-auth";
 import { useLang } from "@/lib/i18n";
-import { playUiSound } from "@/lib/sound-effects";
+import { playLiveExamAnnouncement } from "@/lib/sound-effects";
 
 const db = supabase as unknown as SupabaseClient;
 
@@ -225,6 +225,17 @@ function ExamAction({ exam, state }: { exam: AlertExam; state: ExamState }) {
   </Link>;
 }
 
+function getExamCardHref(exam: AlertExam, state: ExamState) {
+  const batch = exam.batch === "boys" ? "boys" : "girls";
+  if (exam.routine_event_id && exam.source === "routine") return `/model-test-event/${exam.routine_event_id}?batch=${batch}`;
+  if (exam.routine_event_id && (state === "live" || state === "completed")) return `/model-test-exam/${exam.routine_event_id}?batch=${batch}`;
+  if (state === "live" && exam.source === "live") {
+    const params = new URLSearchParams({ s: exam.subject ?? "", exam: exam.id, mode: "practice" });
+    return `/exam/mcq?${params.toString()}`;
+  }
+  return "/live-exams";
+}
+
 function ExamAlertList({ exams, now, lang, compact = false, unreadIds = [], settings = DEFAULT_NOTIFICATION_SETTINGS }: { exams: AlertExam[]; now: number; lang: string; compact?: boolean; unreadIds?: string[]; settings?: NotificationSettings }) {
   const { t } = useLang();
   return <div className={compact ? "exam-alert-list is-compact" : "exam-alert-list"}>
@@ -252,7 +263,23 @@ function ExamAlertList({ exams, now, lang, compact = false, unreadIds = [], sett
         ? routineDateLabel(exam.routine_date, lang)
         : dateLabel(exam.starts_at, lang) + " · " + timeLabel(exam.starts_at, lang);
       const visualState = state === "today" ? "today" : state === "hour" || state === "day" ? "upcoming" : state;
-      return <article key={exam.id} className={"exam-alert-card state-" + visualState + (unreadIds.includes(exam.id) ? " is-unread" : "")}>
+      const cardHref = getExamCardHref(exam, state);
+      return <article key={exam.id} role="link" tabIndex={0} aria-label={t("Open exam", "পরীক্ষা খুলুন") + ": " + title}
+        onClick={(event) => {
+          if ((event.target as HTMLElement).closest("a,button")) return;
+          window.location.assign(cardHref);
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            window.location.assign(cardHref);
+          }
+        }}
+        className={"exam-alert-card exam-alert-card-clickable state-" + visualState + (unreadIds.includes(exam.id) ? " is-unread" : "")}>
+        {state === "live" && <div className="exam-alert-live-feature">
+          <span className="exam-alert-live-feature-badge"><i />🔴 LIVE NOW</span>
+          <span className="exam-alert-live-feature-copy"><strong>{t("EXAM IS LIVE", "লাইভ পরীক্ষা চলছে")}</strong><small>{t("Tap anywhere on this card to join", "কার্ডের যেকোনো জায়গায় চাপ দিয়ে পরীক্ষায় যোগ দাও")}</small></span>
+        </div>}
         <div className="exam-alert-card-main">
           <div className="exam-alert-title-row">
             <h3>{title}</h3>
@@ -297,24 +324,41 @@ export function ExamAlertHub() {
   const nextScheduled = data.filter(exam => getExamState(exam, now, settings) === "upcoming");
   const visible = todays.length ? todays.slice(0, 3) : nextScheduled.slice(0, 2);
   const featuredLive = active[0];
-  const previousLiveId = useRef<string | null>(null);
+  const announcedLiveId = useRef<string | null>(null);
   useEffect(() => {
-    if (isLoading) return;
-    const nextId = featuredLive?.id ?? "";
-    if (previousLiveId.current !== null && nextId && nextId !== previousLiveId.current) playUiSound("live");
-    previousLiveId.current = nextId;
+    if (isLoading || !featuredLive || announcedLiveId.current === featuredLive.id) return;
+    const storageKey = "rakib-live-announced:" + featuredLive.id;
+    try {
+      if (window.sessionStorage.getItem(storageKey) === "1") {
+        announcedLiveId.current = featuredLive.id;
+        return;
+      }
+    } catch { /* Session storage may be unavailable. */ }
+    announcedLiveId.current = featuredLive.id;
+    let played = false;
+    const announce = () => {
+      if (played || document.visibilityState === "hidden") return;
+      played = true;
+      playLiveExamAnnouncement();
+      try { window.sessionStorage.setItem(storageKey, "1"); } catch { /* Optional persistence. */ }
+      window.removeEventListener("pointerdown", announce);
+      window.removeEventListener("keydown", announce);
+      window.removeEventListener("touchstart", announce);
+    };
+    // Try on entry; browsers that block autoplay will play after the student's first gesture.
+    announce();
+    window.addEventListener("pointerdown", announce, { once: true, passive: true });
+    window.addEventListener("keydown", announce, { once: true });
+    window.addEventListener("touchstart", announce, { once: true, passive: true });
+    return () => {
+      window.removeEventListener("pointerdown", announce);
+      window.removeEventListener("keydown", announce);
+      window.removeEventListener("touchstart", announce);
+    };
   }, [isLoading, featuredLive?.id]);
   if (!settings.enabled || (!settings.live_exam_alerts && !settings.routine_test_alerts)) return null;
   return <>
-    {featuredLive && <div className="home-live-ribbon page-container" role="status" aria-live="polite">
-      <div className="home-live-ribbon-inner">
-        <div className="home-live-ribbon-info">
-          <span className="home-live-ribbon-mark"><i />🔴 LIVE NOW</span>
-          <span className="home-live-ribbon-copy"><strong>{t("A live exam is happening now!", "🔴 এখন Live Exam চলছে!")}</strong><small>{featuredLive.event?.subject_bn || featuredLive.title} · {t("Join before it ends", "সময় শেষ হওয়ার আগে অংশ নাও")}</small></span>
-        </div>
-        <ExamAction exam={featuredLive} state="live" />
-      </div>
-    </div>}
+
     <section className="exam-alert-hub page-container" aria-labelledby="exam-alert-heading">
     <div className="exam-alert-hub-shell">
       <div className="exam-alert-hub-heading">
