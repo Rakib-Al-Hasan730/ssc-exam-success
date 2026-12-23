@@ -30,7 +30,7 @@ type AlertExam = {
   routine_event_id: string | null; batch: string | null; routine_date: string | null;
   event: RoutineEvent | null; submitted: boolean;
 };
-type ExamState = "live" | "soon" | "upcoming" | "today" | "completed" | "ended";
+type ExamState = "live" | "soon" | "hour" | "day" | "upcoming" | "today" | "completed" | "ended";
 
 const dateKey = (value: Date) => new Intl.DateTimeFormat("en-CA", {
   timeZone: "Asia/Dhaka", year: "numeric", month: "2-digit", day: "2-digit",
@@ -159,8 +159,13 @@ function getExamState(exam: AlertExam, now: number): ExamState {
   const start = new Date(exam.starts_at).getTime();
   const end = new Date(exam.ends_at).getTime();
   if (now >= start && now <= end) return "live";
-  if (now < start && start - now <= 30 * 60_000) return "soon";
-  if (now < start) return "upcoming";
+  if (now < start) {
+    const remaining = start - now;
+    if (remaining <= 15 * 60_000) return "soon";
+    if (remaining <= 60 * 60_000) return "hour";
+    if (remaining <= 24 * 60 * 60_000) return "day";
+    return "upcoming";
+  }
   return "ended";
 }
 
@@ -201,6 +206,8 @@ function ExamAlertList({ exams, now, lang, compact = false, unreadIds = [] }: { 
       const status = state === "live" ? t("LIVE NOW", "এখন চলছে")
         : state === "soon" ? t("STARTING SOON", "শিগগিরই শুরু")
         : state === "today" ? t("SCHEDULED TODAY", "আজ নির্ধারিত")
+        : state === "hour" ? t("WITHIN 1 HOUR", "১ ঘণ্টার মধ্যে")
+        : state === "day" ? t("WITHIN 24 HOURS", "২৪ ঘণ্টার মধ্যে")
         : state === "completed" ? t("SUBMITTED", "জমা হয়েছে")
         : state === "ended" ? t("ENDED", "সময় শেষ")
         : t("UPCOMING", "আসন্ন");
@@ -211,11 +218,12 @@ function ExamAlertList({ exams, now, lang, compact = false, unreadIds = [] }: { 
       const dateText = exam.routine_date
         ? routineDateLabel(exam.routine_date, lang)
         : dateLabel(exam.starts_at, lang) + " · " + timeLabel(exam.starts_at, lang);
-      return <article key={exam.id} className={"exam-alert-card state-" + state + (unreadIds.includes(exam.id) ? " is-unread" : "")}>
+      const visualState = state === "today" ? "today" : state === "hour" || state === "day" ? "upcoming" : state;
+      return <article key={exam.id} className={"exam-alert-card state-" + visualState + (unreadIds.includes(exam.id) ? " is-unread" : "")}>
         <div className="exam-alert-card-main">
           <div className="exam-alert-title-row">
             <h3>{title}</h3>
-            <span className={"exam-alert-status status-" + (state === "today" ? "upcoming" : state)}>{status}</span>
+            <span className={"exam-alert-status status-" + visualState}>{status}</span>
           </div>
           <p className="exam-alert-subtitle">{subtitle}</p>
           <div className="exam-alert-meta">
@@ -225,6 +233,7 @@ function ExamAlertList({ exams, now, lang, compact = false, unreadIds = [] }: { 
           {state === "live" ? <p className="exam-alert-live-note"><span />{t("Your exam is open now. Join before the closing time.", "পরীক্ষা এখন চালু। সময় শেষ হওয়ার আগে অংশ নাও।")}</p>
             : state === "soon" ? <p className="exam-alert-countdown">{t("Starts in", "শুরু হবে")} {remainingLabel}</p>
             : state === "today" ? <p className="exam-alert-today-note">{t("Scheduled for today. Open the model test page to check availability.", "আজকের রুটিনে পরীক্ষা নির্ধারিত। চালু থাকলে অংশ নিতে পরীক্ষার পেজ খোলো।")}</p>
+            : state === "hour" || state === "day" ? <p className="exam-alert-countdown">{t("Reminder", "রিমাইন্ডার")}: {remainingLabel}</p>
             : state === "upcoming" && exam.routine_date ? <p className="exam-alert-next-note">{t("Scheduled date", "নির্ধারিত তারিখ")}: {dateText}</p>
             : state === "upcoming" ? <p className="exam-alert-next-note">{t("Starts", "শুরু হবে")} {remainingLabel}</p>
             : state === "completed" ? <p className="exam-alert-done-note">{t("Your submission has been recorded.", "তোমার উত্তর জমা হয়েছে।")}</p>
@@ -249,7 +258,7 @@ export function ExamAlertHub() {
     exam.routine_date === today || (!exam.routine_date && (dateKey(new Date(exam.starts_at)) === today || getExamState(exam, now) === "live"))
   ), [data, today, now]);
   const active = todays.filter(exam => getExamState(exam, now) === "live");
-  const soon = todays.filter(exam => getExamState(exam, now) === "soon");
+  const soon = todays.filter(exam => ["soon", "hour", "day"].includes(getExamState(exam, now)));
   const nextScheduled = data.filter(exam => getExamState(exam, now) === "upcoming");
   const visible = todays.length ? todays.slice(0, 3) : nextScheduled.slice(0, 2);
   return <section className="exam-alert-hub page-container" aria-labelledby="exam-alert-heading">
