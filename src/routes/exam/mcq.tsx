@@ -11,6 +11,7 @@ import { RequireAuth } from "@/hooks/use-auth";
 import { btn, btnLight, card, meta } from "@/components/site-shell";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { buildRoutineMcqPaper } from "@/lib/routine-mcq";
+import { playUiSound } from "@/lib/sound-effects";
 const routineDb = supabase as unknown as SupabaseClient;
 
 type Question = { id: string; question: string; options: string[]; position?: number; points?: number };
@@ -123,6 +124,7 @@ function TimedChapterExam({ subject, chapterId, paper, onDone }: { subject: stri
     return () => window.clearInterval(timer);
   }, []);
   useEffect(() => {
+    if (remaining === 60) playUiSound("warning");
     if (remaining === 0 && !sent.current) void submit(true);
   }, [remaining, submit]);
   const formatTime = (seconds: number) => `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
@@ -166,6 +168,7 @@ function TimedChapterExam({ subject, chapterId, paper, onDone }: { subject: stri
               const next = { ...answerRef.current, [question.id]: optionIndex };
               answerRef.current = next;
               setAnswers(next);
+              playUiSound("tap");
             }} aria-pressed={selected} className={`mcq-option flex min-h-11 items-center gap-3 rounded-xl border p-3 text-left text-sm transition ${selected ? "live-selected border-blue-600 bg-blue-600 text-white shadow-md ring-2 ring-blue-200" : "border-border bg-background hover:border-blue-300"}`}><span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg border text-xs font-bold ${selected ? "border-white/70 bg-white text-blue-700" : "border-border bg-background text-muted-foreground"}`}>{"ABCD"[optionIndex]}</span><span className="min-w-0 flex-1 break-words [overflow-wrap:anywhere]"><MathText>{option}</MathText></span></button>;
           })}</div>
         </article>)}
@@ -318,6 +321,7 @@ function McqPaper({ subject, chapterId, paper, onDone }: { subject: string; chap
     const next = { ...answerRef.current, [q.id]: option };
     answerRef.current = next;
     setAnswers(next);
+              playUiSound("tap");
     if (!live) {
       const requestId = (feedbackRequestRef.current[q.id] ?? 0) + 1;
       feedbackRequestRef.current[q.id] = requestId;
@@ -347,7 +351,8 @@ function McqPaper({ subject, chapterId, paper, onDone }: { subject: string; chap
           {questions.map((question,index)=><article key={question.id} className="mcq-question-card rounded-2xl border border-border/70 bg-card p-5 shadow-sm sm:p-6">
             <div className="mb-4 flex items-center justify-between gap-3"><span className="rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-extrabold text-blue-700">QUESTION {String(index+1).padStart(2,"0")}</span><span className="text-xs text-muted-foreground">{answers[question.id] === undefined ? "Not answered" : "Answered"}</span></div>
             <h2 className="break-words font-semibold leading-relaxed text-foreground [overflow-wrap:anywhere]"><MathText>{question.question}</MathText></h2>
-            <div className="mt-4 grid gap-2 sm:grid-cols-2">{question.options.map((option,optionIndex)=><button key={optionIndex} type="button" disabled={busy || !answersHydrated} onClick={()=>{const next={...answerRef.current,[question.id]:optionIndex};answerRef.current=next;setAnswers(next);}} aria-pressed={answers[question.id]===optionIndex} className={"mcq-option flex items-center gap-3 rounded-xl border p-3 text-left text-sm transition " + (answers[question.id]===optionIndex ? "live-selected border-blue-600 bg-blue-600 text-white shadow-md ring-2 ring-blue-200" : "border-border bg-background text-foreground hover:border-blue-300 hover:bg-blue-50")}><span className={"grid h-8 w-8 shrink-0 place-items-center rounded-lg border text-xs font-bold " + (answers[question.id]===optionIndex ? "border-white/70 bg-white text-blue-700" : "border-border bg-background text-muted-foreground")}>{"ABCD"[optionIndex]}</span><span className="min-w-0 flex-1 break-words [overflow-wrap:anywhere]"><MathText>{option}</MathText></span></button>)}</div>
+            <div className="mt-4 grid gap-2 sm:grid-cols-2">{question.options.map((option,optionIndex)=><button key={optionIndex} type="button" disabled={busy || !answersHydrated} onClick={()=>{const next={...answerRef.current,[question.id]:optionIndex};answerRef.current=next;setAnswers(next);
+              playUiSound("tap");}} aria-pressed={answers[question.id]===optionIndex} className={"mcq-option flex items-center gap-3 rounded-xl border p-3 text-left text-sm transition " + (answers[question.id]===optionIndex ? "live-selected border-blue-600 bg-blue-600 text-white shadow-md ring-2 ring-blue-200" : "border-border bg-background text-foreground hover:border-blue-300 hover:bg-blue-50")}><span className={"grid h-8 w-8 shrink-0 place-items-center rounded-lg border text-xs font-bold " + (answers[question.id]===optionIndex ? "border-white/70 bg-white text-blue-700" : "border-border bg-background text-muted-foreground")}>{"ABCD"[optionIndex]}</span><span className="min-w-0 flex-1 break-words [overflow-wrap:anywhere]"><MathText>{option}</MathText></span></button>)}</div>
           </article>)}
           <div className="rounded-2xl border bg-card p-5"><div className="mb-3 flex items-center justify-between text-sm"><span className="font-semibold">Answered: {answered}/{questions.length}</span><span className="text-muted-foreground">{questions.length-answered} বাকি</span></div><button disabled={busy || !answersHydrated} onClick={()=>void submit(false)} className={btn+" w-full justify-center"}><Send className="h-4 w-4"/>Submit Exam</button>{busy&&<p className="mt-3 text-center text-xs text-muted-foreground">ফলাফল তৈরি হচ্ছে…</p>}</div>
         <div className="fixed inset-x-0 bottom-0 z-[90] border-t border-slate-200/80 bg-white/95 px-3 pt-2 shadow-[0_-8px_28px_-18px_rgba(15,23,42,.35)] backdrop-blur-xl [padding-bottom:calc(env(safe-area-inset-bottom)+.5rem)]"><div className="mx-auto flex max-w-4xl items-center gap-2"><button type="button" disabled={savingBeforeExit||busy} onClick={()=>{if(window.confirm("পরীক্ষা Submit হবে না। সংরক্ষিত উত্তর রেখে Live Exam তালিকায় ফিরে যাবে?"))void (async()=>{const saved=await saveLiveBeforeLeaving();if(saved)window.location.assign("/live-exams");})();}} className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 text-xs font-extrabold text-rose-700 disabled:opacity-50"><LogOut className="h-4 w-4"/>বের হও</button><button type="button" disabled={savingBeforeExit||busy} onClick={()=>{if(window.confirm("উত্তর Save করে Home-এ ফিরে যাবে? পরীক্ষা Submit হবে না।"))void (async()=>{const saved=await saveLiveBeforeLeaving();if(saved)window.location.assign("/");})();}} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1 rounded-xl border border-indigo-200 bg-indigo-50 px-2.5 text-[11px] font-extrabold text-indigo-700 disabled:opacity-50"><Home className="h-4 w-4"/>Home</button><button type="button" onClick={()=>window.scrollTo({top:0,behavior:"smooth"})} className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2 text-xs font-bold text-slate-700"><ArrowUp className="h-4 w-4"/>উপরে</button><button type="button" disabled={savingBeforeExit||busy} onClick={()=>void saveLiveBeforeLeaving().then(saved=>{if(saved){toast.success("উত্তর Save হয়েছে। পরীক্ষা Reload হচ্ছে…");window.location.reload();}})} className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-2 text-xs font-extrabold text-blue-700 disabled:opacity-50"><RefreshCw className={"h-4 w-4 "+(savingBeforeExit?"animate-spin":"")}/>{savingBeforeExit?"Refresh…":"Refresh"}</button></div></div><div className="h-16" aria-hidden="true"/>
