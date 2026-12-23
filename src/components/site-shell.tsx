@@ -12,6 +12,7 @@ export function SiteHeader() {
   const { t, lang, setLang } = useLang();
   const [accountOpen, setAccountOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [desktopMoreOpen, setDesktopMoreOpen] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
   const progressRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -48,7 +49,7 @@ export function SiteHeader() {
   }, []);
   const { user, isAdmin } = useAuth();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  useEffect(() => { setMobileMenuOpen(false); }, [pathname]);
+  useEffect(() => { setMobileMenuOpen(false); setDesktopMoreOpen(false); }, [pathname]);
   useEffect(() => {
     if (!mobileMenuOpen) return;
     const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape") setMobileMenuOpen(false); };
@@ -65,11 +66,11 @@ export function SiteHeader() {
   const qc = useQueryClient();
   const logout = async () => { await qc.cancelQueries(); qc.clear(); await supabase.auth.signOut(); setAccountOpen(false); nav({ to: "/login", replace: true }); };
   const primaryLinks = [
-    { to: "/model-test-2027", l: t("Routine Model Test", "রুটিন মডেল টেস্ট"), icon: CalendarDays },
+    { to: "/", l: t("Home", "হোম"), icon: Home },
+    { to: "/model-test-2027", l: t("Routine", "রুটিন"), icon: CalendarDays },
     { to: "/subjects", l: t("Subjects", "বিষয়সমূহ"), search: { s: undefined }, icon: Library },
     { to: "/exams", l: t("Practice", "অনুশীলন"), icon: ClipboardList },
     { to: "/results", l: t("Results", "ফলাফল"), icon: BarChart3 },
-    { to: "/", l: t("Home", "হোম"), icon: Home },
   ] as const;
   // These shortcuts intentionally lead to existing, working destinations.
   const desktopLinks = [
@@ -105,8 +106,16 @@ export function SiteHeader() {
         <Link to="/" className="group flex min-w-0 items-center gap-3">
           <img src="/rakibs-education-logo.svg" alt="RAKIB’S EDUCATION" className="h-10 w-auto max-w-[205px] object-contain transition duration-300 group-hover:scale-[1.02] sm:h-11 sm:max-w-[245px]" />
         </Link>
-        <nav aria-label="Main navigation" className="site-primary-nav hidden items-center gap-1 rounded-2xl border border-border/60 bg-muted/45 p-1 md:flex">
-          {desktopLinks.map(x => <Link key={`${x.to}-${x.l}`} to={x.to}  search={"search" in x ? x.search : {}} aria-current={activeDesktopLink === x ? "page" : undefined} className={`site-primary-nav-link ${activeDesktopLink === x ? "is-active" : ""} ${(x.to === "/live-exams" || x.to === "/leaderboard") ? "is-exam-shortcut" : ""}`}>{x.l}</Link>)}
+        <nav aria-label={t("Main navigation", "প্রধান নেভিগেশন")} className="site-primary-nav hidden items-center gap-1 rounded-2xl border border-border/60 bg-muted/45 p-1 md:flex">
+          {primaryLinks.map(x => <Link key={`${x.to}-${x.l}`} to={x.to} search={"search" in x ? x.search : {}} aria-current={activeDesktopLink === x ? "page" : undefined} className={`site-primary-nav-link ${activeDesktopLink === x ? "is-active" : ""}`}>{x.l}</Link>)}
+          <div className="site-more-wrap">
+            <button type="button" className={`site-primary-nav-link site-more-trigger ${desktopMoreOpen || desktopLinks.slice(primaryLinks.length).some(x => x.to === pathname || (x.to === "/admin-live-exams" && pathname.startsWith("/admin-live-exams")) || (x.to === "/admin-khata-mulayon" && pathname.startsWith("/admin-khata-mulayon"))) ? "is-active" : ""}`} aria-expanded={desktopMoreOpen} aria-haspopup="true" onClick={() => setDesktopMoreOpen(value => !value)}>
+              {t("More", "আরও")} <ChevronDown size={14} className={desktopMoreOpen ? "rotate-180" : ""}/>
+            </button>
+            {desktopMoreOpen && <div className="site-more-dropdown" role="menu">
+              {desktopLinks.slice(primaryLinks.length).map(x => <Link key={`more-${x.to}-${x.l}`} to={x.to} search={"search" in x ? x.search : {}} role="menuitem" onClick={() => setDesktopMoreOpen(false)} className="site-more-item"><x.icon size={16}/><span>{x.l}</span><ArrowRight size={13} className="site-more-arrow"/></Link>)}
+            </div>}
+          </div>
         </nav>
         <div className="site-header-actions flex shrink-0 items-center gap-2">
           <ExamAlertBell />
