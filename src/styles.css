@@ -15598,7 +15598,6 @@ body { color: var(--re-ink); }
 
 /* SITE-WIDE PREMIUM INTERACTION & MOBILE POLISH */
 :root{
-  color-scheme:light;
   scroll-behavior:smooth;
   -webkit-tap-highlight-color:transparent;
   text-rendering:optimizeLegibility;
