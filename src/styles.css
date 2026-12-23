@@ -15603,6 +15603,8 @@ body { color: var(--re-ink); }
   text-rendering:optimizeLegibility;
 }
 html{scroll-padding-top:5.25rem;overscroll-behavior-y:auto}
+/* Keep native pull-to-refresh available on active exam pages. */
+.exam-page{overscroll-behavior-y:auto;touch-action:pan-y pinch-zoom}
 body{
   -webkit-font-smoothing:antialiased;
   -moz-osx-font-smoothing:grayscale;
