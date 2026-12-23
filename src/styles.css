@@ -16269,3 +16269,67 @@ body {
   .subjects-page-stage .subject-tone-0:hover { box-shadow:0 15px 28px rgba(185,67,97,.22) !important; }
   .subjects-page-stage .subject-tone-1:hover { box-shadow:0 15px 28px rgba(20,125,121,.21) !important; }
 }
+
+
+/* Complete the subject-library palette: every remaining card tone gets its own
+   coordinated background, heading, description, icon and chip colours. */
+.subjects-page-stage .subject-tone-2 {
+  --subject-bg:linear-gradient(142deg,#E8F4FF 0%,#D5E9FA 55%,#C9E0F5 100%);
+  --subject-accent:#3478B8; --subject-ink:#21486C; --subject-muted:#4E6D89;
+  --subject-border:#C2D9EE; --subject-shadow:rgba(52,120,184,.19);
+}
+.subjects-page-stage .subject-tone-3 {
+  --subject-bg:linear-gradient(142deg,#F1EAFE 0%,#E4D9F8 55%,#D9D0F0 100%);
+  --subject-accent:#7955B5; --subject-ink:#46336D; --subject-muted:#685A87;
+  --subject-border:#D6C8EF; --subject-shadow:rgba(121,85,181,.18);
+}
+.subjects-page-stage .subject-tone-4 {
+  --subject-bg:linear-gradient(142deg,#FFF4E4 0%,#FBE6C9 55%,#F4D9B7 100%);
+  --subject-accent:#B8752D; --subject-ink:#68451F; --subject-muted:#876746;
+  --subject-border:#EED5B4; --subject-shadow:rgba(184,117,45,.18);
+}
+.subjects-page-stage .subject-tone-5 {
+  --subject-bg:linear-gradient(142deg,#E6F5E9 0%,#D2EBD8 55%,#C5E3D0 100%);
+  --subject-accent:#398454; --subject-ink:#24543A; --subject-muted:#50735D;
+  --subject-border:#C0DFC9; --subject-shadow:rgba(57,132,84,.17);
+}
+.subjects-page-stage .subject-tone-6 {
+  --subject-bg:linear-gradient(142deg,#FCEAF1 0%,#F5D9E6 55%,#EFCBDD 100%);
+  --subject-accent:#B64F7C; --subject-ink:#6C3150; --subject-muted:#89566F;
+  --subject-border:#EBC5D7; --subject-shadow:rgba(182,79,124,.18);
+}
+.subjects-page-stage .subject-tone-7 {
+  --subject-bg:linear-gradient(142deg,#E8F2F4 0%,#D5E8EC 55%,#C9E0E8 100%);
+  --subject-accent:#397F91; --subject-ink:#244E5B; --subject-muted:#52727B;
+  --subject-border:#C2DCE2; --subject-shadow:rgba(57,127,145,.18);
+}
+.subjects-page-stage .subject-tone-2 .subject-choice-icon,
+.subjects-page-stage .subject-tone-3 .subject-choice-icon,
+.subjects-page-stage .subject-tone-4 .subject-choice-icon,
+.subjects-page-stage .subject-tone-5 .subject-choice-icon,
+.subjects-page-stage .subject-tone-6 .subject-choice-icon,
+.subjects-page-stage .subject-tone-7 .subject-choice-icon {
+  color:#fff !important;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--subject-accent) 76%,white),var(--subject-accent)) !important;
+  border-color:rgba(255,255,255,.78) !important;
+  box-shadow:0 6px 15px var(--subject-shadow) !important;
+}
+.subjects-page-stage .subject-tone-2 .subject-choice-chips > span,
+.subjects-page-stage .subject-tone-3 .subject-choice-chips > span,
+.subjects-page-stage .subject-tone-4 .subject-choice-chips > span,
+.subjects-page-stage .subject-tone-5 .subject-choice-chips > span,
+.subjects-page-stage .subject-tone-6 .subject-choice-chips > span,
+.subjects-page-stage .subject-tone-7 .subject-choice-chips > span {
+  color:var(--subject-ink) !important;
+  background:rgba(255,255,255,.66) !important;
+  border-color:color-mix(in srgb,var(--subject-accent) 18%,white) !important;
+}
+.subjects-page-stage .subject-tone-2::before,
+.subjects-page-stage .subject-tone-3::before,
+.subjects-page-stage .subject-tone-4::before,
+.subjects-page-stage .subject-tone-5::before,
+.subjects-page-stage .subject-tone-6::before,
+.subjects-page-stage .subject-tone-7::before {
+  opacity:1 !important;
+  background:radial-gradient(circle at 92% 4%,rgba(255,255,255,.72),transparent 39%),linear-gradient(130deg,rgba(255,255,255,.18),transparent 62%) !important;
+}
