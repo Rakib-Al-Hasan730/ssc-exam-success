@@ -13928,3 +13928,31 @@ img,video,svg,canvas {max-width:100%}
   font-size: 11px;
   font-weight: 700;
 }
+
+
+/* Notification center: clear unread state without overpowering the header */
+.exam-alert-card.is-unread .exam-alert-title-row h3::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin: 0 7px 2px 0;
+  border-radius: 999px;
+  background: #0d9488;
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, .12);
+}
+.exam-alert-mark-read {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  margin: 0 0 9px;
+  padding: 5px 10px;
+  border: 1px solid rgba(13, 148, 136, .22);
+  border-radius: 9px;
+  background: rgba(13, 148, 136, .08);
+  color: #08756f;
+  font-size: 11px;
+  font-weight: 800;
+}
+.exam-alert-mark-read:hover { background: rgba(13, 148, 136, .15); }
