@@ -662,8 +662,8 @@ export function AdminLiveExams({ mode = "manager" }: { mode?: "manager" | "gradi
 
               <div className="grid gap-3 sm:grid-cols-4">
                 <div className="rounded-xl border border-indigo-200 bg-indigo-50/70 p-3"><p className="text-xs text-indigo-700">MCQ · Auto Mark</p><p className="text-xl font-black text-indigo-950">{row.mcqScore} / {row.event?.mcq_marks ?? "—"}</p><p className="mt-1 text-[11px] text-indigo-700">{row.correct}/{row.event?.mcq_required ?? row.mcqs.length} সঠিক · {row.answered}টি উত্তর</p></div>
-                <div className="rounded-xl border border-border bg-muted/30 p-3"><p className="text-xs text-muted-foreground">Written Questions</p><p className="text-xl font-black">{row.cqs.length} CQ · {row.shorts.length} SQ</p></div>
-                <div className="rounded-xl border border-border bg-muted/30 p-3"><p className="text-xs text-muted-foreground">মোট প্রশ্ন</p><p className="text-xl font-black">{row.mcqs.length + row.cqs.length + row.shorts.length}</p></div>
+                <div className="rounded-xl border border-border bg-muted/30 p-3"><p className="text-xs text-muted-foreground">Written Questions</p><p className="text-xl font-black">{row.cqs.length} CQ · {row.shorts.length} SQ · {row.topics?.length??0} Written</p></div>
+                <div className="rounded-xl border border-border bg-muted/30 p-3"><p className="text-xs text-muted-foreground">মোট প্রশ্ন</p><p className="text-xl font-black">{row.mcqs.length + row.cqs.length + row.shorts.length + (row.topics?.length??0)}</p></div>
                 <div className="rounded-xl border border-border bg-muted/30 p-3"><p className="text-xs text-muted-foreground">পূর্ণমান</p><p className="text-xl font-black">{row.event?.total_marks ?? "—"}</p></div>
               </div>
 
