@@ -124,6 +124,7 @@ function TimedChapterExam({ subject, chapterId, paper, onDone }: { subject: stri
     return () => window.clearInterval(timer);
   }, []);
   useEffect(() => {
+    if (remaining > 60 && remaining < duration && remaining % 60 === 0) playUiSound("tick");
     if (remaining === 300 || remaining === 60 || remaining === 10 || remaining === 5) playUiSound("warning");
     if (remaining === 0 && !sent.current) void submit(true);
   }, [remaining, submit]);
@@ -297,6 +298,7 @@ function McqPaper({ subject, chapterId, paper, onDone }: { subject: string; chap
   }, [live, paper, serverOffset]);
 
   useEffect(() => {
+    if (live && left > 60 && left % 60 === 0) playUiSound("tick");
     if (live && left === 60) playUiSound("warning");
     if (live && left === 0 && !sent.current) void submit(true);
   }, [live, left, submit]);
