@@ -17079,3 +17079,20 @@ body {
 @keyframes exam-home-dock-in{from{opacity:.7;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:420px){.exam-home-dock{padding:6px!important;gap:6px!important}.exam-home-dock .exam-home-button{min-height:34px;padding-inline:10px;font-size:11px}.exam-home-dock>a:last-child{min-height:34px;padding-inline:8px;font-size:10px}}
 @media(prefers-reduced-motion:reduce){.exam-home-dock{animation:none!important}.exam-home-button{transition:none!important}}
+
+/* Compact exam layout and consistently red countdown timers. */
+.exam-timer{min-width:74px;line-height:1.2}
+.exam-page .exam-home-dock{min-height:38px}
+.exam-page .exam-home-dock a,.exam-page .exam-home-dock button{white-space:nowrap}
+@media(max-width:640px){
+  .exam-sticky-header{padding-top:6px!important;padding-bottom:6px!important}
+  .exam-header-row{gap:6px!important}
+  .exam-header-copy h1{font-size:14px!important;line-height:1.25!important}
+  .exam-header-copy p{font-size:10px!important;line-height:1.35!important}
+  .exam-timer{min-width:68px;padding:5px 8px!important;border-radius:8px!important}
+  .exam-timer [role="timer"],.exam-timer p.font-mono{font-size:16px!important;line-height:1.1!important}
+  .exam-page{font-size:14px}
+  .exam-page .exam-home-dock{gap:5px!important}
+  .exam-page .exam-home-dock .exam-home-button{min-height:30px;padding-inline:8px;font-size:10px}
+  .exam-page .exam-home-dock>a:last-child{min-height:30px;padding-inline:7px;font-size:9px}
+}
