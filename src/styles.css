@@ -16996,3 +16996,37 @@ body {
   .exam-compact-panel { padding: 9px !important; }
   .exam-compact-panel label { padding: 7px !important; font-size: 12px !important; }
 }
+
+
+/* Live-now emphasis with a compact join action */
+.live-exam-page .live-exam-now-banner{
+  gap:14px!important;padding:16px 18px!important;border-left-width:6px!important;border-radius:18px!important;
+  box-shadow:0 12px 28px -18px rgba(185,28,28,.55)!important
+}
+.live-exam-page .live-exam-now-pulse{width:48px!important;height:48px!important;border-radius:14px!important}
+.live-exam-page .live-exam-now-pulse svg{width:23px!important;height:23px!important}
+.live-exam-page .live-exam-now-copy strong{font-size:15px!important;letter-spacing:.045em!important}
+.live-exam-page .live-exam-now-copy small{font-size:13px!important;line-height:1.45!important}
+.live-exam-page .live-exam-now-count{padding:8px 12px!important;font-size:12px!important}
+.live-exam-page .exam-live-card .exam-live-status.is-live{
+  min-height:34px!important;padding:7px 13px!important;border-radius:11px!important;font-size:12px!important;
+  font-weight:950!important;letter-spacing:.045em!important;box-shadow:0 5px 13px rgba(220,38,70,.2)!important
+}
+.live-exam-page .exam-live-card .btn-primary,
+.live-exam-page .exam-live-card .btn-secondary{
+  width:auto!important;min-height:33px!important;align-self:flex-start!important;padding:7px 11px!important;
+  border-radius:9px!important;font-size:10px!important;gap:6px!important
+}
+.live-exam-page .exam-live-card .btn-primary svg,
+.live-exam-page .exam-live-card .btn-secondary svg{width:13px!important;height:13px!important}
+@media(max-width:520px){
+ .live-exam-page .live-exam-now-banner{gap:9px!important;padding:12px 11px!important;border-radius:14px!important}
+ .live-exam-page .live-exam-now-pulse{width:39px!important;height:39px!important;border-radius:11px!important}
+ .live-exam-page .live-exam-now-pulse svg{width:19px!important;height:19px!important}
+ .live-exam-page .live-exam-now-copy strong{font-size:12px!important}
+ .live-exam-page .live-exam-now-copy small{font-size:10px!important}
+ .live-exam-page .live-exam-now-count{padding:6px 8px!important;font-size:9px!important}
+ .live-exam-page .exam-live-card .exam-live-status.is-live{min-height:30px!important;padding:6px 10px!important;font-size:10px!important}
+ .live-exam-page .exam-live-card .btn-primary,
+ .live-exam-page .exam-live-card .btn-secondary{min-height:30px!important;padding:6px 9px!important;font-size:9px!important}
+}
