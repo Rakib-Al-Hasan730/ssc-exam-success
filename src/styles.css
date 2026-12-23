@@ -15700,7 +15700,7 @@ body{
     box-shadow:0 9px 20px rgba(25,76,145,.17);
   }
 }
-.site-scroll-progress{will-change:width}
+/* Scroll progress is animated on its child with transform; no width layer needed here. */
 img{height:auto}
 @media(max-width:767px){
   html{scroll-padding-top:4.5rem}
