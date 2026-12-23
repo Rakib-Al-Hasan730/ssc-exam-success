@@ -302,7 +302,8 @@ export function AdminLiveExams({ mode = "manager" }: { mode?: "manager" | "gradi
         "Gemini প্রস্তাব (শিক্ষক যাচাই বাকি): " + result.suggestedMarks + "/" + maxMarks,
         "Confidence: " + result.confidence,
         ...(result.strengths?.length ? ["ভালো দিক: " + result.strengths.join("; ")] : []),
-        ...(result.improvements?.length ? ["উন্নতি: " + result.improvements.join("; ")] : []),\n        ...(result.rubricBreakdown?.length ? ["মানদণ্ডভিত্তিক নম্বর: " + result.rubricBreakdown.map((item: any) => item.criterion + " " + item.marks + "/" + item.maxMarks + (item.comment ? " (" + item.comment + ")" : "")).join("; ")] : []),
+        ...(result.improvements?.length ? ["উন্নতি: " + result.improvements.join("; ")] : []),
+        ...(result.rubricBreakdown?.length ? ["মানদণ্ডভিত্তিক নম্বর: " + result.rubricBreakdown.map((item: any) => item.criterion + " " + item.marks + "/" + item.maxMarks + (item.comment ? " (" + item.comment + ")" : "")).join("; ")] : []),
         result.examinerNote || "",
         result.unreadable ? "সতর্কতা: খাতার কিছু অংশ অস্পষ্ট/অপাঠ্য।" : "",
       ].filter(Boolean).join("\n");
