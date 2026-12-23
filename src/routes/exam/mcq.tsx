@@ -2,7 +2,7 @@ import { MathText } from "@/components/math-text";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Clock, ChevronLeft, ChevronRight, Send, CheckCircle2, XCircle, BookOpen, ShieldCheck, ArrowUp, Home, LogOut, RefreshCw } from "lucide-react";
+import { Clock, ChevronLeft, ChevronRight, Send, CheckCircle2, XCircle, BookOpen, ShieldCheck, ArrowUp, Home } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
