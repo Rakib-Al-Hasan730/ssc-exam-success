@@ -86,10 +86,9 @@ export function playUiSound(kind: SoundKind) {
   }
 }
 
-
 /**
- * Distinctive, gentle Live Exam announcement.
- * A six-second rising musical chime with warm harmony and a clear bell finish.
+ * Warm, premium Live Exam announcement.
+ * A mellow marimba/piano-like phrase with a soft resolving chord.
  * Used only for the homepage Live Exam alert.
  */
 export function playLiveExamAnnouncement(): boolean {
@@ -104,58 +103,82 @@ export function playLiveExamAnnouncement(): boolean {
       return false;
     }
 
-    const startAt = context.currentTime + 0.06;
+    const startAt = context.currentTime + 0.045;
     const master = context.createGain();
     master.gain.setValueAtTime(0.0001, startAt);
-    master.gain.exponentialRampToValueAtTime(0.58, startAt + 0.28);
-    master.gain.setValueAtTime(0.58, startAt + 4.25);
-    master.gain.exponentialRampToValueAtTime(0.0001, startAt + 5.65);
+    master.gain.exponentialRampToValueAtTime(0.42, startAt + 0.16);
+    master.gain.setValueAtTime(0.42, startAt + 3.05);
+    master.gain.exponentialRampToValueAtTime(0.0001, startAt + 4.65);
     master.connect(context.destination);
 
-    // Soft, rounded bell tones in a gentle major-key phrase: alerting but never harsh.
-    const notes = [
-      { at: 0.12, hz: 659.25, gain: 0.105, decay: 0.95 },
-      { at: 0.62, hz: 783.99, gain: 0.115, decay: 1.05 },
-      { at: 1.20, hz: 987.77, gain: 0.12, decay: 1.15 },
-      { at: 1.92, hz: 880.00, gain: 0.105, decay: 1.10 },
-      { at: 2.52, hz: 1046.50, gain: 0.12, decay: 1.2 },
-      { at: 3.18, hz: 1174.66, gain: 0.13, decay: 1.3 },
-      { at: 3.92, hz: 1318.51, gain: 0.12, decay: 1.45 },
+    // Rounded, mid-range mallet notes: deliberately avoid piercing high beeps.
+    const phrase = [
+      { at: 0.08, hz: 392.00, level: 0.22, decay: 0.82 },
+      { at: 0.52, hz: 493.88, level: 0.20, decay: 0.88 },
+      { at: 0.98, hz: 587.33, level: 0.19, decay: 0.96 },
+      { at: 1.52, hz: 659.25, level: 0.18, decay: 1.08 },
+      { at: 2.12, hz: 587.33, level: 0.16, decay: 1.10 },
     ];
-    for (const note of notes) {
-      const bell = context.createOscillator();
-      const overtone = context.createOscillator();
-      const bodyGain = context.createGain();
-      const overtoneGain = context.createGain();
-      bell.type = "sine";
-      bell.frequency.setValueAtTime(note.hz, startAt + note.at);
-      overtone.type = "sine";
-      overtone.frequency.setValueAtTime(note.hz * 2.756, startAt + note.at);
-      bodyGain.gain.setValueAtTime(0.0001, startAt + note.at);
-      bodyGain.gain.exponentialRampToValueAtTime(note.gain, startAt + note.at + 0.018);
-      bodyGain.gain.exponentialRampToValueAtTime(0.0001, startAt + note.at + note.decay);
-      overtoneGain.gain.setValueAtTime(0.0001, startAt + note.at);
-      overtoneGain.gain.exponentialRampToValueAtTime(note.gain * 0.16, startAt + note.at + 0.012);
-      overtoneGain.gain.exponentialRampToValueAtTime(0.0001, startAt + note.at + note.decay * 0.48);
-      bell.connect(bodyGain); bodyGain.connect(master);
-      overtone.connect(overtoneGain); overtoneGain.connect(master);
-      bell.start(startAt + note.at); bell.stop(startAt + note.at + note.decay + 0.02);
-      overtone.start(startAt + note.at); overtone.stop(startAt + note.at + note.decay * 0.5);
-    }
 
-    // A warm, quiet harmonic cushion makes the chimes feel soft rather than sharp.
-    [329.63, 392.00, 493.88].forEach((frequency, index) => {
+    const playMalletNote = (frequency: number, at: number, level: number, decay: number) => {
+      const when = startAt + at;
+      // Fundamental gives a soft wooden/mallet body.
+      const fundamental = context.createOscillator();
+      const fundamentalGain = context.createGain();
+      fundamental.type = "sine";
+      fundamental.frequency.setValueAtTime(frequency, when);
+      fundamentalGain.gain.setValueAtTime(0.0001, when);
+      fundamentalGain.gain.exponentialRampToValueAtTime(level, when + 0.014);
+      fundamentalGain.gain.exponentialRampToValueAtTime(0.0001, when + decay);
+      fundamental.connect(fundamentalGain);
+      fundamentalGain.connect(master);
+      fundamental.start(when);
+      fundamental.stop(when + decay + 0.025);
+
+      // A quiet second partial adds a natural chime shimmer without a squeaky edge.
+      const partial = context.createOscillator();
+      const partialGain = context.createGain();
+      partial.type = "sine";
+      partial.frequency.setValueAtTime(frequency * 2, when);
+      partialGain.gain.setValueAtTime(0.0001, when);
+      partialGain.gain.exponentialRampToValueAtTime(level * 0.075, when + 0.01);
+      partialGain.gain.exponentialRampToValueAtTime(0.0001, when + decay * 0.42);
+      partial.connect(partialGain);
+      partialGain.connect(master);
+      partial.start(when);
+      partial.stop(when + decay * 0.45);
+    };
+
+    phrase.forEach(note => playMalletNote(note.hz, note.at, note.level, note.decay));
+
+    // Soft major chord at the end, like a gentle musical sign-off.
+    [
+      { hz: 392.00, level: 0.105, delay: 2.78 },
+      { hz: 493.88, level: 0.095, delay: 2.82 },
+      { hz: 587.33, level: 0.085, delay: 2.86 },
+      { hz: 783.99, level: 0.055, delay: 2.92 },
+    ].forEach(note => playMalletNote(note.hz, note.delay, note.level, 1.55));
+
+    // A quiet lower harmonic bed gives the ending warmth and body.
+    [196.00, 246.94, 293.66].forEach((frequency, index) => {
+      const when = startAt + 2.72;
       const pad = context.createOscillator();
-      const gain = context.createGain();
+      const padGain = context.createGain();
+      const lowPass = context.createBiquadFilter();
       pad.type = "sine";
-      pad.frequency.setValueAtTime(frequency, startAt + 0.15);
-      gain.gain.setValueAtTime(0.0001, startAt + 0.15);
-      gain.gain.exponentialRampToValueAtTime(0.018, startAt + 0.55);
-      gain.gain.setValueAtTime(0.014, startAt + 3.7);
-      gain.gain.exponentialRampToValueAtTime(0.0001, startAt + 5.45 + index * 0.05);
-      pad.connect(gain); gain.connect(master);
-      pad.start(startAt + 0.15); pad.stop(startAt + 5.5 + index * 0.05);
+      pad.frequency.setValueAtTime(frequency, when);
+      lowPass.type = "lowpass";
+      lowPass.frequency.setValueAtTime(680, when);
+      padGain.gain.setValueAtTime(0.0001, when);
+      padGain.gain.exponentialRampToValueAtTime(0.018 - index * 0.003, when + 0.35);
+      padGain.gain.exponentialRampToValueAtTime(0.0001, startAt + 4.55 + index * 0.04);
+      pad.connect(lowPass);
+      lowPass.connect(padGain);
+      padGain.connect(master);
+      pad.start(when);
+      pad.stop(startAt + 4.62 + index * 0.04);
     });
+
     return true;
   } catch {
     return false;
