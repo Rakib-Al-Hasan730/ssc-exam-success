@@ -308,8 +308,10 @@ export function ExamAlertHub() {
   return <>
     {featuredLive && <div className="home-live-ribbon page-container" role="status" aria-live="polite">
       <div className="home-live-ribbon-inner">
-        <span className="home-live-ribbon-mark"><i />🔴 LIVE NOW</span>
-        <span className="home-live-ribbon-copy"><strong>{t("A live exam is happening now!", "🔴 এখন Live Exam চলছে!")}</strong><small>{featuredLive.event?.subject_bn || featuredLive.title} · {t("Join before it ends", "সময় শেষ হওয়ার আগে অংশ নাও")}</small></span>
+        <div className="home-live-ribbon-info">
+          <span className="home-live-ribbon-mark"><i />🔴 LIVE NOW</span>
+          <span className="home-live-ribbon-copy"><strong>{t("A live exam is happening now!", "🔴 এখন Live Exam চলছে!")}</strong><small>{featuredLive.event?.subject_bn || featuredLive.title} · {t("Join before it ends", "সময় শেষ হওয়ার আগে অংশ নাও")}</small></span>
+        </div>
         <ExamAction exam={featuredLive} state="live" />
       </div>
     </div>}
