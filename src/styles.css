@@ -15773,3 +15773,11 @@ body {
   .route-view-transition { animation: none !important; }
   :where(a, button, [role="button"], input, textarea, select) { transition: none !important; }
 }
+
+/* Bottom navigation: slightly lower and narrower; preserve label sizing. */
+@media (max-width: 767px) {
+  .mobile-bottom-nav {
+    inset-block-end: calc(3px + env(safe-area-inset-bottom, 0px)) !important;
+    width: min(480px, calc(100% - 36px)) !important;
+  }
+}
