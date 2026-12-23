@@ -13912,3 +13912,19 @@ img,video,svg,canvas {max-width:100%}
 .dark .exam-alert-popover-head strong { color:#f1f5f9; }
 .dark .exam-alert-popover > a { border-color:rgba(148,163,184,.2); color:#93c5fd; }
 .dark .exam-alert-popover-empty { color:#c2d0e3; }
+
+
+/* Smart Exam Hub — date-only routine notices */
+.exam-alert-card.state-today {
+  border-color: rgba(14, 165, 166, .38);
+  background: linear-gradient(118deg, rgba(224, 249, 246, .94), rgba(240, 247, 255, .96) 58%, rgba(255, 249, 235, .92));
+}
+.exam-alert-today-note {
+  color: #08756f;
+  background: rgba(13, 148, 136, .10);
+  border: 1px solid rgba(13, 148, 136, .18);
+  border-radius: 10px;
+  padding: 7px 10px;
+  font-size: 11px;
+  font-weight: 700;
+}
