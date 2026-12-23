@@ -15998,3 +15998,57 @@ body {
   }
   .mobile-bottom-nav-item { min-width: 0 !important; }
 }
+
+
+/* PREMIUM SEVEN-DESTINATION MOBILE NAV — keep the same compact height */
+@media (max-width: 767px) {
+  .mobile-bottom-nav {
+    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+    width: min(520px, calc(100% - 12px)) !important;
+    min-height: 56px !important;
+    height: 56px !important;
+    padding: 4px 3px !important;
+    gap: 1px !important;
+    border: 1px solid rgba(128, 153, 190, .24) !important;
+    border-radius: 17px !important;
+    background: rgba(249, 251, 255, .97) !important;
+    box-shadow: 0 7px 24px rgba(25, 48, 83, .14), inset 0 1px 0 rgba(255,255,255,.96) !important;
+  }
+  .mobile-bottom-nav-item {
+    min-width: 0 !important;
+    min-height: 46px !important;
+    height: 46px !important;
+    max-height: 46px !important;
+    padding: 2px 0 !important;
+    gap: 1px !important;
+    border-radius: 11px !important;
+    font-size: 10.5px !important;
+    line-height: 1.15 !important;
+    font-weight: 700 !important;
+    letter-spacing: -.02em !important;
+    color: #536783 !important;
+  }
+  .mobile-bottom-nav-icon {
+    width: 24px !important;
+    height: 23px !important;
+    min-height: 23px !important;
+  }
+  .mobile-bottom-nav-icon svg { width: 17px !important; height: 17px !important; }
+  .mobile-bottom-nav-item.is-active,
+  .mobile-bottom-nav-item[aria-current="page"] {
+    color: #fff !important;
+    background: linear-gradient(135deg, #3158b7 0%, #486ed0 58%, #347fae 100%) !important;
+    box-shadow: 0 3px 9px rgba(49, 89, 184, .2), inset 0 1px 0 rgba(255,255,255,.2) !important;
+  }
+  .mobile-bottom-nav-item.is-active .mobile-bottom-nav-icon,
+  .mobile-bottom-nav-item[aria-current="page"] .mobile-bottom-nav-icon {
+    color: #fff !important;
+    background: rgba(255,255,255,.13) !important;
+  }
+  .mobile-bottom-nav-item.is-active > span:last-child,
+  .mobile-bottom-nav-item[aria-current="page"] > span:last-child { color: #fff !important; }
+}
+@media (max-width: 359px) {
+  .mobile-bottom-nav { width: calc(100% - 8px) !important; }
+  .mobile-bottom-nav-item { font-size: 10px !important; }
+}
