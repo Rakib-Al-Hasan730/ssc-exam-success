@@ -60,7 +60,7 @@ function Login() {
         }
         setBusy(false);
         if (errorMessage) return void toast.error(t("Email/phone or password is incorrect", "ইমেইল/ফোন নম্বর অথবা পাসওয়ার্ড ভুল"));
-        nav({ to: "/dashboard" });
+        nav({ to: "/" });
       }}>
         <div className="mb-1"><div className="mb-2 inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-foreground"><ShieldCheck className="h-3.5 w-3.5"/> Secure student access</div><h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">{t("Student Login", "শিক্ষার্থী লগইন")}</h1></div>
         <div className="grid gap-1.5">
