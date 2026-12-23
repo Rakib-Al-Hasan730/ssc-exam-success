@@ -17030,3 +17030,18 @@ body {
  .live-exam-page .exam-live-card .btn-primary,
  .live-exam-page .exam-live-card .btn-secondary{min-height:30px!important;padding:6px 9px!important;font-size:9px!important}
 }
+
+
+/* Homepage live ribbon: announcement gets ~80%, join action stays compact */
+.home-live-ribbon-inner{gap:.7rem}
+.home-live-ribbon-info{display:flex;align-items:center;gap:.8rem;flex:0 1 80%;min-width:0}
+.home-live-ribbon-mark{flex:0 0 auto}
+.home-live-ribbon-copy{flex:1;min-width:0}
+.home-live-ribbon .exam-alert-action{flex:0 0 20%;justify-content:center;min-width:0;padding-inline:.35rem;white-space:nowrap}
+@media(max-width:520px){
+  .home-live-ribbon-info{flex-basis:78%;gap:.45rem}
+  .home-live-ribbon-mark{padding:.32rem .42rem;font-size:.52rem;letter-spacing:.02em}
+  .home-live-ribbon-copy strong{font-size:.69rem}
+  .home-live-ribbon-copy small{font-size:.57rem}
+  .home-live-ribbon .exam-alert-action{flex-basis:22%;font-size:.55rem;padding-inline:.22rem}
+}
