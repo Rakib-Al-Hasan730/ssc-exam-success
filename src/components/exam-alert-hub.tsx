@@ -165,10 +165,13 @@ export function ExamAlertHub() {
     return () => window.clearInterval(timer);
   }, []);
   const today = dateKey(new Date(now));
-  const todays = useMemo(() => data.filter(exam => dateKey(new Date(exam.starts_at)) === today), [data, today]);
+  const todays = useMemo(() => data.filter(exam =>
+    dateKey(new Date(exam.starts_at)) === today || getExamState(exam, now) === "live"
+  ), [data, today, now]);
   const active = todays.filter(exam => getExamState(exam, now) === "live");
   const soon = todays.filter(exam => getExamState(exam, now) === "soon");
-  const visible = todays.length ? todays.slice(0, 3) : data.slice(0, 2);
+  const nextScheduled = data.filter(exam => new Date(exam.starts_at).getTime() > now);
+  const visible = todays.length ? todays.slice(0, 3) : nextScheduled.slice(0, 2);
   return <section className="exam-alert-hub page-container" aria-labelledby="exam-alert-heading">
     <div className="exam-alert-hub-shell">
       <div className="exam-alert-hub-heading">
@@ -204,7 +207,10 @@ export function ExamAlertBell() {
     const timer = window.setInterval(() => setNow(Date.now()), 30_000);
     return () => window.clearInterval(timer);
   }, []);
-  const todays = data.filter(exam => dateKey(new Date(exam.starts_at)) === dateKey(new Date(now)));
+  const today = dateKey(new Date(now));
+  const todays = data.filter(exam =>
+    dateKey(new Date(exam.starts_at)) === today || getExamState(exam, now) === "live"
+  );
   const urgent = todays.filter(exam => ["live", "soon"].includes(getExamState(exam, now)));
   const count = urgent.length;
   return <div className="exam-alert-bell-wrap">
