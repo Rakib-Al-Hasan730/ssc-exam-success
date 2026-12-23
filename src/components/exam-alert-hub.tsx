@@ -278,7 +278,7 @@ function ExamAlertList({ exams, now, lang, compact = false, unreadIds = [], sett
         className={"exam-alert-card exam-alert-card-clickable state-" + visualState + (unreadIds.includes(exam.id) ? " is-unread" : "")}>
         {state === "live" && <div className="exam-alert-live-feature">
           <span className="exam-alert-live-feature-badge"><i />🔴 LIVE NOW</span>
-          <span className="exam-alert-live-feature-copy"><strong>{t("LIVE EXAM", "লাইভ পরীক্ষা চলছে")}</strong><small>{t("JOIN EXAM", "পরীক্ষায় যোগ দিন")} <ChevronRight aria-hidden="true" /></small></span>
+          <span className="exam-alert-live-feature-copy"><strong>{t("LIVE EXAM", "লাইভ পরীক্ষা চলছে")}</strong></span>
         </div>}
         <div className="exam-alert-card-main">
           <div className="exam-alert-title-row">
