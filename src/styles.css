@@ -15464,3 +15464,133 @@ body { color: var(--re-ink); }
 @media(prefers-reduced-motion:reduce){
  .home-page-root .learning-path-card,.home-page-root .how-step-card,.home-page-root .subject-card-stage .subject-mini-card{transition:none!important}
 }
+
+
+/* FINAL HOMEPAGE VISUAL REPAIR: vivid card fills + strong readable contrast */
+.home-page-root .learning-path-stage,
+.home-page-root .home-how-stage{padding-top:clamp(2.7rem,5vw,4rem)!important;padding-bottom:clamp(2.7rem,5vw,4rem)!important}
+.home-page-root .learning-path-stage .mt-10,
+.home-page-root .home-how-stage .mt-9{margin-top:1.35rem!important}
+.home-page-root .learning-path-card,
+.home-page-root .how-step-card,
+.home-page-root .subject-card-stage .subject-mini-card{
+  position:relative!important;isolation:isolate!important;overflow:hidden!important;
+  border-width:1px!important;border-style:solid!important;
+  -webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important;
+  box-shadow:0 8px 20px rgba(23,43,74,.12),0 2px 5px rgba(23,43,74,.06),inset 0 1px 0 rgba(255,255,255,.72)!important;
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease!important;
+}
+.home-page-root .learning-path-card{min-height:218px!important;padding:17px!important;border-color:color-mix(in srgb,var(--vivid) 48%,white)!important;background:linear-gradient(140deg,var(--vivid-bg) 0%,color-mix(in srgb,var(--vivid) 24%,white) 100%)!important}
+.home-page-root .learning-path-card:nth-child(1){--vivid:#1764d8;--vivid-bg:#cfe2ff}
+.home-page-root .learning-path-card:nth-child(2){--vivid:#7138c8;--vivid-bg:#e1d0ff}
+.home-page-root .learning-path-card:nth-child(3){--vivid:#087f70;--vivid-bg:#c4f0e5}
+.home-page-root .learning-path-card:nth-child(4){--vivid:#b75b08;--vivid-bg:#ffe0b5}
+.home-page-root .learning-path-card .learning-path-icon,
+.home-page-root .learning-path-card .learning-path-arrow{
+  color:#fff!important;background:linear-gradient(145deg,color-mix(in srgb,var(--vivid) 78%,white),var(--vivid))!important;
+  border:1px solid color-mix(in srgb,var(--vivid) 78%,white)!important;
+  box-shadow:0 5px 12px color-mix(in srgb,var(--vivid) 28%,transparent)!important
+}
+.home-page-root .learning-path-card > span:nth-child(2) > span:last-child{color:color-mix(in srgb,var(--vivid) 85%,#101a2a)!important;opacity:.82!important}
+.home-page-root .learning-path-card > span:nth-child(3){color:#142b49!important;font-size:16px!important;font-weight:900!important}
+.home-page-root .learning-path-card > span:nth-child(4){color:#263e5b!important;font-size:12.5px!important;line-height:1.65!important;font-weight:650!important;opacity:1!important}
+.home-page-root .learning-path-card > span:nth-child(5){color:color-mix(in srgb,var(--vivid) 88%,#111)!important;font-size:11.5px!important}
+.home-page-root .learning-path-card::before,
+.home-page-root .how-step-card::before,
+.home-page-root .subject-card-stage .subject-mini-card::before{
+  content:""!important;position:absolute!important;z-index:-1!important;left:0!important;top:0!important;bottom:0!important;width:5px!important;
+  background:var(--vivid,#1764d8)!important;opacity:1!important;border-radius:inherit!important
+}
+.home-page-root .learning-path-card::after,
+.home-page-root .how-step-card::after,
+.home-page-root .subject-card-stage .subject-mini-card::after{
+  content:""!important;position:absolute!important;z-index:-1!important;right:-38px!important;top:-45px!important;
+  width:120px!important;height:120px!important;border-radius:50%!important;
+  background:color-mix(in srgb,var(--vivid) 17%,transparent)!important;pointer-events:none!important;opacity:1!important
+}
+.home-page-root .how-step-card{min-height:185px!important;padding:17px!important;border-color:color-mix(in srgb,var(--vivid) 45%,white)!important;background:linear-gradient(140deg,var(--vivid-bg),color-mix(in srgb,var(--vivid) 18%,white))!important}
+.home-page-root .how-step-card:nth-child(1){--vivid:#1764d8;--vivid-bg:#d3e5ff}
+.home-page-root .how-step-card:nth-child(2){--vivid:#7138c8;--vivid-bg:#e5d8ff}
+.home-page-root .how-step-card:nth-child(3){--vivid:#087f70;--vivid-bg:#c9f1e6}
+.home-page-root .how-step-icon{background:linear-gradient(145deg,color-mix(in srgb,var(--vivid) 78%,white),var(--vivid))!important;color:#fff!important;box-shadow:0 5px 12px color-mix(in srgb,var(--vivid) 27%,transparent)!important}
+.home-page-root .how-step-card h3{color:#142b49!important;font-size:15px!important;font-weight:900!important}
+.home-page-root .how-step-card p{color:#2c435f!important;font-size:12.5px!important;line-height:1.65!important;font-weight:650!important;opacity:1!important}
+.home-page-root .how-step-card > div:first-child > span:last-child{color:var(--vivid)!important;opacity:.85!important;font-weight:900!important}
+.home-page-root .subject-card-stage{background:linear-gradient(135deg,#e6edf7 0%,#dfe8f4 50%,#e9eff8 100%)!important;border-color:#c4d2e5!important}
+.home-page-root .subject-card-stage .home-subject-grid{gap:11px!important}
+.home-page-root .subject-card-stage .subject-mini-card{
+  min-height:220px!important;padding:13px!important;border-radius:16px!important;
+  border-color:color-mix(in srgb,var(--vivid) 46%,white)!important;
+  background:linear-gradient(145deg,var(--vivid-bg) 0%,color-mix(in srgb,var(--vivid) 23%,white) 100%)!important;
+}
+.home-page-root .subject-card-stage .subject-tone-0{--vivid:#1764d8;--vivid-bg:#d1e3ff}
+.home-page-root .subject-card-stage .subject-tone-1{--vivid:#7138c8;--vivid-bg:#e2d4ff}
+.home-page-root .subject-card-stage .subject-tone-2{--vivid:#087f70;--vivid-bg:#c8f0e6}
+.home-page-root .subject-card-stage .subject-tone-3{--vivid:#b75b08;--vivid-bg:#ffe2bd}
+.home-page-root .subject-card-stage .subject-tone-4{--vivid:#087da8;--vivid-bg:#cceefa}
+.home-page-root .subject-card-stage .subject-tone-5{--vivid:#b43d70;--vivid-bg:#f8d8e7}
+.home-page-root .subject-card-stage .subject-tone-6{--vivid:#557c20;--vivid-bg:#e4f0c9}
+.home-page-root .subject-card-stage .subject-tone-7{--vivid:#5c4bb0;--vivid-bg:#e0dcff}
+.home-page-root .subject-card-stage .subject-mini-number{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  min-width:29px!important;height:23px!important;padding:0 7px!important;border-radius:7px!important;
+  color:#fff!important;background:var(--vivid)!important;border:0!important;font-size:10px!important;font-weight:900!important;
+  box-shadow:0 3px 8px color-mix(in srgb,var(--vivid) 25%,transparent)!important
+}
+.home-page-root .subject-card-stage .subject-mini-icon{
+  width:39px!important;height:39px!important;display:grid!important;place-items:center!important;
+  border-radius:12px!important;color:#fff!important;background:linear-gradient(145deg,color-mix(in srgb,var(--vivid) 78%,white),var(--vivid))!important;
+  border:0!important;box-shadow:0 5px 12px color-mix(in srgb,var(--vivid) 25%,transparent)!important
+}
+.home-page-root .subject-card-stage .subject-mini-icon svg{width:21px!important;height:21px!important}
+.home-page-root .subject-card-stage .subject-mini-title{margin-top:10px!important;color:#132b49!important;font-size:15px!important;line-height:1.35!important;font-weight:900!important;overflow-wrap:anywhere}
+.home-page-root .subject-card-stage .subject-mini-description{margin-top:6px!important;color:#2d4561!important;font-size:11px!important;line-height:1.5!important;font-weight:600!important;opacity:1!important}
+.home-page-root .subject-card-stage .subject-mini-chips{margin-top:10px!important;gap:5px!important}
+.home-page-root .subject-card-stage .subject-mini-chips span{
+  color:#203c5c!important;background:rgba(255,255,255,.58)!important;border:1px solid color-mix(in srgb,var(--vivid) 30%,white)!important;
+  border-radius:7px!important;padding:4px 6px!important;font-size:9px!important;line-height:1.2!important;font-weight:800!important
+}
+.home-page-root .subject-card-stage .subject-mini-meta{padding-top:11px!important;color:color-mix(in srgb,var(--vivid) 88%,#101820)!important;font-size:11px!important;font-weight:900!important}
+.home-page-root .learning-path-card:hover,.home-page-root .how-step-card:hover,.home-page-root .subject-card-stage .subject-mini-card:hover{
+  transform:translateY(-3px)!important;box-shadow:0 14px 27px rgba(23,43,74,.17)!important;border-color:var(--vivid)!important
+}
+@media(max-width:639px){
+ .home-page-root .learning-path-stage,.home-page-root .home-how-stage{padding-top:34px!important;padding-bottom:34px!important}
+ .home-page-root .learning-path-stage .mt-10,.home-page-root .home-how-stage .mt-9{margin-top:18px!important}
+ .home-page-root .learning-path-stage .grid{gap:10px!important}
+ .home-page-root .learning-path-card{min-height:198px!important;padding:13px!important;border-radius:17px!important}
+ .home-page-root .learning-path-card .learning-path-icon{width:39px!important;height:39px!important;border-radius:12px!important}
+ .home-page-root .learning-path-card .learning-path-icon svg{width:19px!important;height:19px!important}
+ .home-page-root .learning-path-card > span:nth-child(2) > span:last-child{font-size:21px!important}
+ .home-page-root .learning-path-card > span:nth-child(3){margin-top:13px!important;font-size:14px!important}
+ .home-page-root .learning-path-card > span:nth-child(4){font-size:11px!important;line-height:1.5!important}
+ .home-page-root .learning-path-card > span:nth-child(5){padding-top:12px!important;font-size:10px!important}
+ .home-page-root .learning-path-arrow{width:29px!important;height:29px!important}
+ .home-page-root .home-how-stage .grid{gap:10px!important}
+ .home-page-root .how-step-card{min-height:0!important;padding:14px!important;border-radius:16px!important}
+ .home-page-root .how-step-icon{width:37px!important;height:37px!important;border-radius:11px!important}
+ .home-page-root .how-step-card h3{margin-top:12px!important;font-size:13px!important}
+ .home-page-root .how-step-card p{margin-top:5px!important;font-size:11px!important;line-height:1.55!important}
+ .home-page-root .subject-card-stage .page-container{padding-top:35px!important;padding-bottom:35px!important}
+ .home-page-root .subject-card-stage .home-subject-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;margin-top:18px!important}
+ .home-page-root .subject-card-stage .subject-mini-card{min-height:0!important;padding:11px!important;border-radius:14px!important}
+ .home-page-root .subject-card-stage .subject-mini-icon{width:34px!important;height:34px!important;border-radius:10px!important}
+ .home-page-root .subject-card-stage .subject-mini-icon svg{width:18px!important;height:18px!important}
+ .home-page-root .subject-card-stage .subject-mini-title{margin-top:8px!important;font-size:13px!important;line-height:1.35!important}
+ .home-page-root .subject-card-stage .subject-mini-description{font-size:10px!important;line-height:1.45!important}
+ .home-page-root .subject-card-stage .subject-mini-chips{margin-top:8px!important;gap:4px!important}
+ .home-page-root .subject-card-stage .subject-mini-chips span{padding:3px 5px!important;font-size:8px!important}
+ .home-page-root .subject-card-stage .subject-mini-meta{padding-top:9px!important;font-size:10px!important}
+}
+@media(max-width:359px){
+ .home-page-root .subject-card-stage .home-subject-grid{grid-template-columns:1fr!important}
+ .home-page-root .learning-path-card{min-height:185px!important}
+}
+.dark .home-page-root .learning-path-card,.dark .home-page-root .how-step-card,.dark .home-page-root .subject-card-stage .subject-mini-card{
+  background:linear-gradient(140deg,color-mix(in srgb,var(--vivid) 36%,#1a2b42),color-mix(in srgb,var(--vivid) 24%,#17263b))!important;
+  border-color:color-mix(in srgb,var(--vivid) 58%,#40536b)!important;
+  box-shadow:0 9px 22px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.08)!important
+}
+.dark .home-page-root .learning-path-card > span:nth-child(3),.dark .home-page-root .how-step-card h3,.dark .home-page-root .subject-card-stage .subject-mini-title{color:#f7f9ff!important}
+.dark .home-page-root .learning-path-card > span:nth-child(4),.dark .home-page-root .how-step-card p,.dark .home-page-root .subject-card-stage .subject-mini-description{color:#e0e9f5!important}
+.dark .home-page-root .subject-card-stage{background:linear-gradient(135deg,#17283d,#1d3048)!important}
