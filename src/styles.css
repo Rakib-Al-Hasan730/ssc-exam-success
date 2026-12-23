@@ -16827,3 +16827,19 @@ body {
   h1 { font-size: 24px !important; }
   h2 { font-size: 18px !important; }
 }
+
+
+/* Homepage live exam announcement ribbon */
+.home-live-ribbon{position:relative;z-index:3;margin-block:.9rem .65rem}
+.home-live-ribbon-inner{display:flex;align-items:center;gap:.8rem;min-width:0;border:1px solid #fecaca;border-left:4px solid #dc2626;border-radius:1rem;background:linear-gradient(105deg,#fff1f2 0%,#fff 58%,#fff7f7 100%);padding:.7rem .85rem;box-shadow:0 9px 24px -19px rgba(185,28,28,.55);animation:home-live-enter .45s ease-out both}
+.home-live-ribbon-mark{display:inline-flex;flex:0 0 auto;align-items:center;gap:.42rem;border-radius:999px;background:#dc2626;padding:.38rem .62rem;color:#fff;font-size:.62rem;font-weight:950;letter-spacing:.08em;box-shadow:0 4px 12px -6px rgba(185,28,28,.8)}
+.home-live-ribbon-mark i{width:.43rem;height:.43rem;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.22);animation:home-live-dot 1.5s ease-in-out infinite}
+.home-live-ribbon-copy{display:grid;min-width:0;flex:1;gap:.12rem}
+.home-live-ribbon-copy strong{overflow:hidden;color:#991b1b;font-size:.82rem;font-weight:950;text-overflow:ellipsis;white-space:nowrap}
+.home-live-ribbon-copy small{overflow:hidden;color:#7f1d1d;font-size:.68rem;font-weight:700;text-overflow:ellipsis;white-space:nowrap}
+.home-live-ribbon .exam-alert-action{min-height:2.2rem;border-radius:.7rem;background:linear-gradient(110deg,#b91c1c,#ef4444);padding:.48rem .72rem;color:#fff;font-size:.68rem;box-shadow:0 5px 13px -8px rgba(185,28,28,.85)}
+.home-live-ribbon .exam-alert-action:hover{filter:brightness(1.06);transform:translateY(-1px)}
+@keyframes home-live-dot{0%,100%{opacity:1;box-shadow:0 0 0 3px rgba(255,255,255,.2)}50%{opacity:.7;box-shadow:0 0 0 6px rgba(255,255,255,.08)}}
+@keyframes home-live-enter{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:520px){.home-live-ribbon{margin-block:.65rem .45rem}.home-live-ribbon-inner{gap:.55rem;border-radius:.85rem;padding:.58rem .6rem}.home-live-ribbon-mark{gap:.32rem;padding:.34rem .48rem;font-size:.55rem}.home-live-ribbon-mark i{width:.36rem;height:.36rem}.home-live-ribbon-copy strong{font-size:.72rem}.home-live-ribbon-copy small{font-size:.6rem}.home-live-ribbon .exam-alert-action{min-height:2rem;padding:.4rem .5rem;font-size:.6rem}.home-live-ribbon .exam-alert-action svg{width:.75rem;height:.75rem}}
+@media(prefers-reduced-motion:reduce){.home-live-ribbon-inner,.home-live-ribbon-mark i{animation:none!important}}
