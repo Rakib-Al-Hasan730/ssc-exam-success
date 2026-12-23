@@ -296,7 +296,6 @@ export function ExamAlertHub() {
   const soon = todays.filter(exam => ["soon", "hour", "day"].includes(getExamState(exam, now, settings)));
   const nextScheduled = data.filter(exam => getExamState(exam, now, settings) === "upcoming");
   const visible = todays.length ? todays.slice(0, 3) : nextScheduled.slice(0, 2);
-  if (!settings.enabled || (!settings.live_exam_alerts && !settings.routine_test_alerts)) return null;
   const featuredLive = active[0];
   const previousLiveId = useRef<string | null>(null);
   useEffect(() => {
@@ -305,6 +304,7 @@ export function ExamAlertHub() {
     if (previousLiveId.current !== null && nextId && nextId !== previousLiveId.current) playUiSound("live");
     previousLiveId.current = nextId;
   }, [isLoading, featuredLive?.id]);
+  if (!settings.enabled || (!settings.live_exam_alerts && !settings.routine_test_alerts)) return null;
   return <>
     {featuredLive && <div className="home-live-ribbon page-container" role="status" aria-live="polite">
       <div className="home-live-ribbon-inner">
