@@ -296,7 +296,16 @@ export function ExamAlertHub() {
   const nextScheduled = data.filter(exam => getExamState(exam, now, settings) === "upcoming");
   const visible = todays.length ? todays.slice(0, 3) : nextScheduled.slice(0, 2);
   if (!settings.enabled || (!settings.live_exam_alerts && !settings.routine_test_alerts)) return null;
-  return <section className="exam-alert-hub page-container" aria-labelledby="exam-alert-heading">
+  const featuredLive = active[0];
+  return <>
+    {featuredLive && <div className="home-live-ribbon page-container" role="status" aria-live="polite">
+      <div className="home-live-ribbon-inner">
+        <span className="home-live-ribbon-mark"><i />LIVE NOW</span>
+        <span className="home-live-ribbon-copy"><strong>{t("A live exam is happening now!", "এখন Live Exam চলছে!")}</strong><small>{featuredLive.event?.subject_bn || featuredLive.title} · {t("Join before it ends", "সময় শেষ হওয়ার আগে অংশ নাও")}</small></span>
+        <ExamAction exam={featuredLive} state="live" />
+      </div>
+    </div>}
+    <section className="exam-alert-hub page-container" aria-labelledby="exam-alert-heading">
     <div className="exam-alert-hub-shell">
       <div className="exam-alert-hub-heading">
         <div className="exam-alert-heading-copy">
@@ -320,6 +329,7 @@ export function ExamAlertHub() {
       </div>
     </div>
   </section>;
+  </>;
 }
 
 export function ExamAlertBell() {
