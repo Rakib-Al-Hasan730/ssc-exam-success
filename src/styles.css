@@ -15602,7 +15602,7 @@ body { color: var(--re-ink); }
   -webkit-tap-highlight-color:transparent;
   text-rendering:optimizeLegibility;
 }
-html{scroll-padding-top:5.25rem;overscroll-behavior-y:contain}
+html{scroll-padding-top:5.25rem;overscroll-behavior-y:auto}
 body{
   -webkit-font-smoothing:antialiased;
   -moz-osx-font-smoothing:grayscale;
