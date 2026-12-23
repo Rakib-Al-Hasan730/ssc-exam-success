@@ -17206,3 +17206,38 @@ body {
   .exam-alert-live-feature-badge{width:90%!important;min-height:52px!important;font-size:12px!important}
   .exam-alert-live-feature-copy strong{font-size:9px!important}
 }
+
+
+/* Final homepage Live badge sizing: make the badge genuinely wide on every viewport. */
+.exam-alert-live-feature{
+  width:100%!important;
+  align-items:flex-start!important;
+}
+.exam-alert-live-feature-badge{
+  width:90%!important;
+  max-width:none!important;
+  min-width:0!important;
+  flex:0 0 auto!important;
+  align-self:flex-start!important;
+  min-height:74px!important;
+  font-size:clamp(17px,2.5vw,21px)!important;
+}
+.exam-alert-live-feature-copy{
+  width:90%!important;
+  padding-left:4px!important;
+}
+@media(max-width:520px){
+  .exam-alert-live-feature-badge{
+    width:90%!important;
+    min-height:64px!important;
+    font-size:15px!important;
+  }
+  .exam-alert-live-feature-copy{width:90%!important}
+}
+@media(max-width:359px){
+  .exam-alert-live-feature-badge{
+    width:90%!important;
+    min-height:58px!important;
+    font-size:13px!important;
+  }
+}
