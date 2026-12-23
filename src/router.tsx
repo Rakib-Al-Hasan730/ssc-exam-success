@@ -49,7 +49,7 @@ export const getRouter = () => {
     defaultPreload: "intent",
     defaultPreloadStaleTime: 30_000,
     defaultPendingComponent: RoutePending,
-    defaultPendingMinMs: 150,
+    defaultPendingMinMs: 80,
     defaultErrorComponent: RouteError,
   });
 
