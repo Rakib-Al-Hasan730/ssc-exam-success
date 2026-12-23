@@ -17045,3 +17045,30 @@ body {
   .home-live-ribbon-copy small{font-size:.57rem}
   .home-live-ribbon .exam-alert-action{flex-basis:22%;font-size:.55rem;padding-inline:.22rem}
 }
+
+
+/* Make the red LIVE NOW badge the dominant half-width element */
+.home-live-ribbon-info{flex-basis:80%}
+.home-live-ribbon-mark{
+  flex:0 0 60%;
+  min-height:2.8rem;
+  justify-content:center;
+  gap:.55rem;
+  padding:.62rem .8rem;
+  font-size:.82rem;
+  letter-spacing:.06em;
+  border-radius:.85rem;
+}
+.home-live-ribbon-mark i{width:.58rem;height:.58rem}
+@media(max-width:520px){
+  .home-live-ribbon-info{flex-basis:78%;gap:.38rem}
+  .home-live-ribbon-mark{
+    flex-basis:60%;
+    min-height:2.55rem;
+    gap:.32rem;
+    padding:.48rem .3rem;
+    font-size:.67rem;
+    letter-spacing:.015em;
+  }
+  .home-live-ribbon-mark i{width:.46rem;height:.46rem}
+}
