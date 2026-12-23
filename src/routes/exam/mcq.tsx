@@ -101,6 +101,7 @@ function TimedChapterExam({ subject, chapterId, paper, onDone }: { subject: stri
     if (sent.current) return;
     if (!automatic && !window.confirm("পরীক্ষা Submit করবে? Submit করার পর আর পরিবর্তন করা যাবে না।")) return;
     sent.current = true;
+    playUiSound("tap");
     setBusy(true);
     try {
       const { data, error } = await supabase.rpc("submit_practice_mcq", {
@@ -123,7 +124,7 @@ function TimedChapterExam({ subject, chapterId, paper, onDone }: { subject: stri
     return () => window.clearInterval(timer);
   }, []);
   useEffect(() => {
-    if (remaining === 60) playUiSound("warning");
+    if (remaining === 300 || remaining === 60 || (remaining > 0 && remaining <= 10)) playUiSound("warning");
     if (remaining === 0 && !sent.current) void submit(true);
   }, [remaining, submit]);
   const formatTime = (seconds: number) => `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
@@ -132,8 +133,8 @@ function TimedChapterExam({ subject, chapterId, paper, onDone }: { subject: stri
     <main className="min-h-screen bg-[radial-gradient(ellipse_at_top,_rgba(29,78,216,0.10),_transparent_42%),var(--surface-muted)] px-4 pb-12">
       <header className="exam-sticky-header sticky top-0 z-30 -mx-4 border-b border-border/70 bg-background/95 px-4 py-4 shadow-sm backdrop-blur-xl">
         <div className="exam-header-row mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">
-          <div className="exam-header-copy"><p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-blue-600">{paper.durationSeconds ? "MCQ BOOSTER TEST" : "CHAPTER LIVE EXAM"}</p><h1 className="break-words font-display text-lg font-extrabold text-primary">{paper.chapterTitle}</h1><p className="text-xs text-muted-foreground">{subjectName(subject, lang)} · {questions.length} questions · {answered} answered</p></div>
-          <div className={`rounded-xl border px-4 py-2 text-right shadow-sm ${remaining < 60 ? "border-rose-300 bg-rose-50 text-rose-700" : "border-blue-200 bg-blue-50 text-blue-800"}`}><p className="text-[10px] font-bold uppercase tracking-wider">{t("Time remaining", "সময় বাকি")}</p><p role="timer" aria-label={`${t("Time remaining", "সময় বাকি")}: ${formatTime(remaining)}`} className="font-mono text-2xl font-extrabold">{formatTime(remaining)}</p></div>
+          <Link to="/" className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-extrabold text-slate-800 shadow-sm transition hover:border-indigo-300 hover:bg-indigo-50"><Home className="h-4 w-4"/> Home</Link><div className="exam-header-copy"><p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-blue-600">{paper.durationSeconds ? "MCQ BOOSTER TEST" : "CHAPTER LIVE EXAM"}</p><h1 className="break-words font-display text-lg font-extrabold text-primary">{paper.chapterTitle}</h1><p className="text-xs text-muted-foreground">{subjectName(subject, lang)} · {questions.length} questions · {answered} answered</p></div>
+          <div className={`rounded-xl border px-4 py-2 text-right shadow-sm ${remaining <= 60 ? "border-rose-500 bg-rose-600 text-white shadow-md shadow-rose-300/50 animate-pulse" : remaining <= 300 ? "border-orange-300 bg-orange-50 text-orange-800" : "border-blue-200 bg-blue-50 text-blue-800"}`}><p className="text-[10px] font-bold uppercase tracking-wider">{t("Time remaining", "সময় বাকি")}</p><p role="timer" aria-label={`${t("Time remaining", "সময় বাকি")}: ${formatTime(remaining)}`} className="font-mono text-2xl font-extrabold">{formatTime(remaining)}</p></div>
           <button type="button" disabled={busy} onClick={() => void submit(false)} className={btn+" min-h-11 w-full justify-center sm:w-auto"}><Send className="h-4 w-4"/> {t("Submit Exam", "পরীক্ষা জমা দাও")}</button>
         </div>
         <div role="progressbar" aria-label={t("Answered questions", "উত্তর দেওয়া প্রশ্ন")} aria-valuemin={0} aria-valuemax={questions.length} aria-valuenow={answered} className="mx-auto mt-3 h-1.5 max-w-5xl overflow-hidden rounded-full bg-muted"><div className="h-full bg-blue-600 transition-all" style={{ width: `${(answered / questions.length) * 100}%` }}/></div>
@@ -236,6 +237,7 @@ function McqPaper({ subject, chapterId, paper, onDone }: { subject: string; chap
         const { data, error } = await supabase.rpc("submit_live_exam", { _attempt_id: paper.attempt_id, _answers: answerRef.current });
         if (error) throw error;
         onDone(data, true);
+        playUiSound("celebrate");
       } else {
         const { data, error } = await supabase.rpc("submit_practice_mcq", {
           _subject: subject,
@@ -246,6 +248,7 @@ function McqPaper({ subject, chapterId, paper, onDone }: { subject: string; chap
         });
         if (error) throw error;
         onDone(data, false);
+        playUiSound("success");
       }
     } catch (err) {
       sent.current = false;
