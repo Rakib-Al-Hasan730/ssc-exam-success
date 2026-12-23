@@ -206,9 +206,14 @@ function ExamAction({ exam, state }: { exam: AlertExam; state: ExamState }) {
         {state === "completed" ? t("View submission", "জমা দেওয়া উত্তর দেখো") : t("Open model test", "মডেল টেস্ট দেখো")}<ChevronRight />
       </Link>;
     }
-    const href = "/model-test-exam/" + exam.routine_event_id + "?batch=" + encodeURIComponent(exam.batch ?? "boys");
-    if (state === "live") return <a href={href} className="exam-alert-action is-primary">{t("Join exam", "পরীক্ষায় অংশ নাও")}<ChevronRight /></a>;
-    if (state === "completed") return <a href={href} className="exam-alert-action is-secondary">{t("View submission", "জমা দেওয়া উত্তর দেখো")}<ChevronRight /></a>;
+    if (state === "live") return <Link to="/model-test-event/$eventId"
+      params={{ eventId: exam.routine_event_id }}
+      search={{ batch: exam.batch === "boys" ? "boys" : "girls" }}
+      className="exam-alert-action is-primary">{t("Join exam", "পরীক্ষায় অংশ নাও")}<ChevronRight /></Link>;
+    if (state === "completed") return <Link to="/model-test-event/$eventId"
+      params={{ eventId: exam.routine_event_id }}
+      search={{ batch: exam.batch === "boys" ? "boys" : "girls" }}
+      className="exam-alert-action is-secondary">{t("View submission", "জমা দেওয়া উত্তর দেখো")}<ChevronRight /></Link>;
     return <Link to="/live-exams" className="exam-alert-action is-secondary">{t("View exam", "পরীক্ষা দেখো")}<ChevronRight /></Link>;
   }
   if (state === "live") return <Link to="/exam/mcq"
