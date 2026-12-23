@@ -91,6 +91,11 @@ export function playUiSound(kind: SoundKind) {
  * Longer, distinctive Live Exam announcement (about 2.4 seconds).
  * It is intentionally reserved for homepage live-exam presence alerts.
  */
+/**
+ * Premium Live Exam broadcast announcement (about 4.6 seconds).
+ * Warm layered chords, a rising three-part motif and a soft bell-like finish.
+ * Reserved for the homepage Live Exam announcement only.
+ */
 export function playLiveExamAnnouncement(): boolean {
   if (typeof window === "undefined" || document.visibilityState === "hidden") return false;
   try {
@@ -102,28 +107,44 @@ export function playLiveExamAnnouncement(): boolean {
       if (context.state === "suspended") void context.resume().catch(() => undefined);
       return false;
     }
-    const start = context.currentTime + 0.06;
-    const sequence = [
-      { at: 0, notes: [523.25, 659.25, 783.99], length: 0.62, volume: 0.038 },
-      { at: 0.78, notes: [659.25, 783.99, 987.77], length: 0.66, volume: 0.042 },
-      { at: 1.62, notes: [783.99, 987.77, 1174.66], length: 0.72, volume: 0.044 },
+    const start = context.currentTime + 0.08;
+    const chords = [
+      { at: 0, notes: [392.0, 493.88, 587.33], length: 0.88, volume: 0.026 },
+      { at: 1.02, notes: [440.0, 554.37, 659.25], length: 0.92, volume: 0.029 },
+      { at: 2.12, notes: [493.88, 622.25, 739.99], length: 1.02, volume: 0.031 },
+      { at: 3.30, notes: [587.33, 739.99, 880.0], length: 1.12, volume: 0.032 },
     ];
-    for (const chord of sequence) {
+    for (const chord of chords) {
       for (const frequency of chord.notes) {
         const oscillator = context.createOscillator();
         const gain = context.createGain();
         oscillator.type = "sine";
         oscillator.frequency.setValueAtTime(frequency, start + chord.at);
         gain.gain.setValueAtTime(0.0001, start + chord.at);
-        gain.gain.exponentialRampToValueAtTime(chord.volume, start + chord.at + 0.035);
-        gain.gain.setValueAtTime(chord.volume * 0.72, start + chord.at + chord.length * 0.55);
+        gain.gain.exponentialRampToValueAtTime(chord.volume, start + chord.at + 0.055);
+        gain.gain.setValueAtTime(chord.volume * 0.78, start + chord.at + chord.length * 0.48);
         gain.gain.exponentialRampToValueAtTime(0.0001, start + chord.at + chord.length);
         oscillator.connect(gain);
         gain.connect(context.destination);
         oscillator.start(start + chord.at);
-        oscillator.stop(start + chord.at + chord.length + 0.025);
+        oscillator.stop(start + chord.at + chord.length + 0.03);
       }
     }
+    // Gentle bell overtones at the end create a recognisable, premium finish.
+    [1174.66, 1479.98, 1760].forEach((frequency, index) => {
+      const at = start + 3.78 + index * 0.12;
+      const bell = context.createOscillator();
+      const gain = context.createGain();
+      bell.type = "sine";
+      bell.frequency.setValueAtTime(frequency, at);
+      gain.gain.setValueAtTime(0.0001, at);
+      gain.gain.exponentialRampToValueAtTime(0.018 - index * 0.003, at + 0.018);
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.72);
+      bell.connect(gain);
+      gain.connect(context.destination);
+      bell.start(at);
+      bell.stop(at + 0.75);
+    });
     return true;
   } catch {
     return false;
