@@ -294,7 +294,7 @@ export function AdminLiveExams({ mode = "manager" }: { mode?: "manager" | "gradi
       const response = await fetch("/api/ai-evaluate", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: "Bearer " + sessionData.session.access_token },
-        body: JSON.stringify({ section, questionText, modelAnswer, maxMarks, files }),
+        body: JSON.stringify({ section, questionText, modelAnswer, maxMarks, subject: row.event?.subject_bn || row.event?.subject || "SSC", questionType: section === "topic" ? "Written composition / grammar / constructed response" : section, files }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Gemini মূল্যায়ন ব্যর্থ হয়েছে।");
@@ -303,6 +303,7 @@ export function AdminLiveExams({ mode = "manager" }: { mode?: "manager" | "gradi
         "Confidence: " + result.confidence,
         ...(result.strengths?.length ? ["ভালো দিক: " + result.strengths.join("; ")] : []),
         ...(result.improvements?.length ? ["উন্নতি: " + result.improvements.join("; ")] : []),
+        ...(result.rubricBreakdown?.length ? ["মানদণ্ডভিত্তিক নম্বর: " + result.rubricBreakdown.map((item: any) => item.criterion + " " + item.marks + "/" + item.maxMarks + (item.comment ? " (" + item.comment + ")" : "")).join("; ")] : []),
         result.examinerNote || "",
         result.unreadable ? "সতর্কতা: খাতার কিছু অংশ অস্পষ্ট/অপাঠ্য।" : "",
       ].filter(Boolean).join("\n");
@@ -662,8 +663,8 @@ export function AdminLiveExams({ mode = "manager" }: { mode?: "manager" | "gradi
 
               <div className="grid gap-3 sm:grid-cols-4">
                 <div className="rounded-xl border border-indigo-200 bg-indigo-50/70 p-3"><p className="text-xs text-indigo-700">MCQ · Auto Mark</p><p className="text-xl font-black text-indigo-950">{row.mcqScore} / {row.event?.mcq_marks ?? "—"}</p><p className="mt-1 text-[11px] text-indigo-700">{row.correct}/{row.event?.mcq_required ?? row.mcqs.length} সঠিক · {row.answered}টি উত্তর</p></div>
-                <div className="rounded-xl border border-border bg-muted/30 p-3"><p className="text-xs text-muted-foreground">Written Questions</p><p className="text-xl font-black">{row.cqs.length} CQ · {row.shorts.length} SQ</p></div>
-                <div className="rounded-xl border border-border bg-muted/30 p-3"><p className="text-xs text-muted-foreground">মোট প্রশ্ন</p><p className="text-xl font-black">{row.mcqs.length + row.cqs.length + row.shorts.length}</p></div>
+                <div className="rounded-xl border border-border bg-muted/30 p-3"><p className="text-xs text-muted-foreground">Written Questions</p><p className="text-xl font-black">{row.cqs.length} CQ · {row.shorts.length} SQ · {row.topics?.length??0} Written</p></div>
+                <div className="rounded-xl border border-border bg-muted/30 p-3"><p className="text-xs text-muted-foreground">মোট প্রশ্ন</p><p className="text-xl font-black">{row.mcqs.length + row.cqs.length + row.shorts.length + (row.topics?.length??0)}</p></div>
                 <div className="rounded-xl border border-border bg-muted/30 p-3"><p className="text-xs text-muted-foreground">পূর্ণমান</p><p className="text-xl font-black">{row.event?.total_marks ?? "—"}</p></div>
               </div>
 
