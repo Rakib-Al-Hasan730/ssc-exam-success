@@ -13956,3 +13956,137 @@ img,video,svg,canvas {max-width:100%}
   font-weight: 800;
 }
 .exam-alert-mark-read:hover { background: rgba(13, 148, 136, .15); }
+
+
+/* Global exam notification controls — responsive, high-contrast admin surface */
+.exam-notification-admin {
+  position: relative;
+  overflow: hidden;
+  border-color: rgba(115, 133, 183, .24);
+  background:
+    radial-gradient(ellipse at 0% 0%, rgba(93, 127, 218, .13), transparent 44%),
+    radial-gradient(ellipse at 100% 100%, rgba(13, 148, 136, .10), transparent 42%),
+    linear-gradient(135deg, #fbfcff 0%, #f2f6ff 52%, #f0fbf9 100%);
+  box-shadow: 0 14px 36px -28px rgba(31, 52, 101, .38);
+}
+.exam-notification-admin-kicker {
+  color: #5369a5;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .15em;
+}
+.exam-notification-admin-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid rgba(13, 148, 136, .22);
+  border-radius: 999px;
+  background: rgba(13, 148, 136, .09);
+  color: #08766f;
+  padding: 6px 10px;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .08em;
+}
+.exam-notification-admin-live > span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #0d9488;
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, .12);
+}
+.exam-notification-admin-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+.exam-notification-toggle {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid rgba(126, 145, 187, .19);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .78);
+  box-shadow: 0 5px 16px -14px rgba(34, 52, 91, .38);
+  cursor: pointer;
+}
+.exam-notification-toggle > span:first-child { display: grid; gap: 4px; }
+.exam-notification-toggle strong { color: #263653; font-size: 12px; line-height: 1.35; }
+.exam-notification-toggle small { color: #66758f; font-size: 10px; line-height: 1.45; }
+.exam-notification-toggle input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.exam-notification-switch {
+  position: relative;
+  flex: 0 0 auto;
+  width: 38px;
+  height: 22px;
+  border: 1px solid #c4ccdc;
+  border-radius: 999px;
+  background: #e5e9f1;
+  transition: background .18s ease, border-color .18s ease;
+}
+.exam-notification-switch::after {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(22, 35, 61, .24);
+  content: "";
+  transition: transform .18s ease;
+}
+.exam-notification-toggle input:checked + .exam-notification-switch {
+  border-color: #0d9488;
+  background: #0d9488;
+}
+.exam-notification-toggle input:checked + .exam-notification-switch::after { transform: translateX(16px); }
+.exam-notification-toggle input:focus-visible + .exam-notification-switch {
+  outline: 3px solid rgba(59, 130, 246, .3);
+  outline-offset: 3px;
+}
+.exam-notification-toggle.tone-1 { background: linear-gradient(130deg, rgba(239,246,255,.96), rgba(255,255,255,.9)); }
+.exam-notification-toggle.tone-2 { background: linear-gradient(130deg, rgba(236,253,250,.96), rgba(255,255,255,.9)); }
+.exam-notification-toggle.tone-3 { background: linear-gradient(130deg, rgba(255,247,237,.96), rgba(255,255,255,.9)); }
+.exam-notification-save {
+  min-height: 40px;
+  border: 1px solid #176f91;
+  border-radius: 11px;
+  background: linear-gradient(120deg, #176f91, #0d9488);
+  padding: 0 15px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 900;
+  box-shadow: 0 7px 18px -12px rgba(13, 116, 137, .7);
+}
+.exam-notification-save:disabled { cursor: not-allowed; opacity: .55; }
+.dark .exam-notification-admin {
+  border-color: rgba(117, 143, 202, .25);
+  background: radial-gradient(ellipse at 0% 0%, rgba(70, 98, 170, .2), transparent 45%), linear-gradient(135deg, #17243a, #172c36);
+}
+.dark .exam-notification-admin-kicker { color: #aabcf1; }
+.dark .exam-notification-toggle { border-color: rgba(148, 163, 184, .2); background: rgba(29, 43, 63, .86); }
+.dark .exam-notification-toggle strong { color: #edf3ff; }
+.dark .exam-notification-toggle small { color: #b2bfd4; }
+.dark .exam-notification-toggle.tone-1 { background: linear-gradient(130deg, #1d304a, #1b2b40); }
+.dark .exam-notification-toggle.tone-2 { background: linear-gradient(130deg, #173b3b, #1b2b40); }
+.dark .exam-notification-toggle.tone-3 { background: linear-gradient(130deg, #413126, #1b2b40); }
+@media (max-width: 640px) {
+  .exam-notification-admin { padding: 13px; border-radius: 17px; }
+  .exam-notification-admin-grid { grid-template-columns: minmax(0, 1fr); gap: 7px; }
+  .exam-notification-toggle { min-height: 66px; padding: 10px; }
+  .exam-notification-toggle strong { font-size: 11px; }
+  .exam-notification-toggle small { font-size: 9px; }
+  .exam-notification-save { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .exam-notification-switch, .exam-notification-switch::after { transition: none; }
+}
