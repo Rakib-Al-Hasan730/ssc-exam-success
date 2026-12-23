@@ -17072,3 +17072,10 @@ body {
   }
   .home-live-ribbon-mark i{width:.46rem;height:.46rem}
 }
+
+/* Always-visible Home shortcut for timed examination screens. */
+.exam-home-dock{isolation:isolate;animation:exam-home-dock-in .28s ease-out both}
+.exam-home-button{white-space:nowrap;-webkit-tap-highlight-color:transparent}
+@keyframes exam-home-dock-in{from{opacity:.7;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:420px){.exam-home-dock{padding:6px!important;gap:6px!important}.exam-home-dock .exam-home-button{min-height:34px;padding-inline:10px;font-size:11px}.exam-home-dock>a:last-child{min-height:34px;padding-inline:8px;font-size:10px}}
+@media(prefers-reduced-motion:reduce){.exam-home-dock{animation:none!important}.exam-home-button{transition:none!important}}
