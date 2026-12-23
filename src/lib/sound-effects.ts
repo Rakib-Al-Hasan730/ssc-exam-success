@@ -1,0 +1,50 @@
+type SoundKind = "tap" | "success" | "celebrate" | "warning" | "live";
+
+let audioContext: AudioContext | null = null;
+let lastPlayedAt = 0;
+
+const patterns: Record<SoundKind, { notes: number[]; duration: number; volume: number; wave: OscillatorType }> = {
+  tap: { notes: [620], duration: 0.045, volume: 0.018, wave: "sine" },
+  success: { notes: [660, 880], duration: 0.105, volume: 0.045, wave: "sine" },
+  celebrate: { notes: [523, 659, 784, 1047], duration: 0.12, volume: 0.05, wave: "sine" },
+  warning: { notes: [740, 620], duration: 0.11, volume: 0.035, wave: "triangle" },
+  live: { notes: [784, 988], duration: 0.13, volume: 0.04, wave: "sine" },
+};
+
+/**
+ * Small synthesized UI sounds: no external audio files, network requests or autoplay.
+ * The AudioContext is created lazily from a user interaction and silently respects
+ * browser autoplay policies. Calls are throttled to avoid noisy repeated feedback.
+ */
+export function playUiSound(kind: SoundKind) {
+  if (typeof window === "undefined" || document.visibilityState === "hidden") return;
+  const now = Date.now();
+  if (now - lastPlayedAt < 90) return;
+  lastPlayedAt = now;
+
+  try {
+    const AudioContextClass = window.AudioContext;
+    if (!AudioContextClass) return;
+    audioContext ??= new AudioContextClass();
+    const context = audioContext;
+    if (context.state === "suspended") void context.resume().catch(() => undefined);
+
+    const pattern = patterns[kind];
+    pattern.notes.forEach((frequency, index) => {
+      const start = context.currentTime + index * pattern.duration * 0.92;
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      oscillator.type = pattern.wave;
+      oscillator.frequency.setValueAtTime(frequency, start);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(pattern.volume, start + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + pattern.duration);
+      oscillator.connect(gain);
+      gain.connect(context.destination);
+      oscillator.start(start);
+      oscillator.stop(start + pattern.duration + 0.015);
+    });
+  } catch {
+    // Audio is an optional enhancement; never interrupt an exam flow.
+  }
+}
