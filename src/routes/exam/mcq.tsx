@@ -2,7 +2,7 @@ import { MathText } from "@/components/math-text";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Clock, ChevronLeft, ChevronRight, Send, CheckCircle2, XCircle, BookOpen, ShieldCheck, ArrowUp, Home } from "lucide-react";
+import { Clock, ChevronLeft, ChevronRight, Send, CheckCircle2, XCircle, BookOpen, ShieldCheck, ArrowUp, Home, Volume2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
@@ -124,7 +124,7 @@ function TimedChapterExam({ subject, chapterId, paper, onDone }: { subject: stri
     return () => window.clearInterval(timer);
   }, []);
   useEffect(() => {
-    if (remaining === 300 || remaining === 60 || (remaining > 0 && remaining <= 10)) playUiSound("warning");
+    if (remaining === 300 || remaining === 60 || remaining === 10 || remaining === 5) playUiSound("warning");
     if (remaining === 0 && !sent.current) void submit(true);
   }, [remaining, submit]);
   const formatTime = (seconds: number) => `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
@@ -133,7 +133,7 @@ function TimedChapterExam({ subject, chapterId, paper, onDone }: { subject: stri
     <main className="min-h-screen bg-[radial-gradient(ellipse_at_top,_rgba(29,78,216,0.10),_transparent_42%),var(--surface-muted)] px-4 pb-12">
       <header className="exam-sticky-header sticky top-0 z-30 -mx-4 border-b border-border/70 bg-background/95 px-4 py-4 shadow-sm backdrop-blur-xl">
         <div className="exam-header-row mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">
-          <Link to="/" className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-extrabold text-slate-800 shadow-sm transition hover:border-indigo-300 hover:bg-indigo-50"><Home className="h-4 w-4"/> Home</Link><div className="exam-header-copy"><p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-blue-600">{paper.durationSeconds ? "MCQ BOOSTER TEST" : "CHAPTER LIVE EXAM"}</p><h1 className="break-words font-display text-lg font-extrabold text-primary">{paper.chapterTitle}</h1><p className="text-xs text-muted-foreground">{subjectName(subject, lang)} · {questions.length} questions · {answered} answered</p></div>
+          <div className="flex shrink-0 items-center gap-1.5"><Link to="/" className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-extrabold text-slate-800 shadow-sm transition hover:border-indigo-300 hover:bg-indigo-50"><Home className="h-4 w-4"/> Home</Link><button type="button" onClick={()=>playUiSound("live")} aria-label="Test exam sound" title="Sound test" className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 text-xs font-bold text-indigo-800"><Volume2 className="h-4 w-4"/> Sound</button></div><div className="exam-header-copy"><p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-blue-600">{paper.durationSeconds ? "MCQ BOOSTER TEST" : "CHAPTER LIVE EXAM"}</p><h1 className="break-words font-display text-lg font-extrabold text-primary">{paper.chapterTitle}</h1><p className="text-xs text-muted-foreground">{subjectName(subject, lang)} · {questions.length} questions · {answered} answered</p></div>
           <div className={`rounded-xl border px-4 py-2 text-right shadow-sm ${remaining <= 60 ? "border-rose-500 bg-rose-600 text-white shadow-md shadow-rose-300/50 animate-pulse" : remaining <= 300 ? "border-orange-300 bg-orange-50 text-orange-800" : "border-blue-200 bg-blue-50 text-blue-800"}`}><p className="text-[10px] font-bold uppercase tracking-wider">{t("Time remaining", "সময় বাকি")}</p><p role="timer" aria-label={`${t("Time remaining", "সময় বাকি")}: ${formatTime(remaining)}`} className="font-mono text-2xl font-extrabold">{formatTime(remaining)}</p></div>
           <button type="button" disabled={busy} onClick={() => void submit(false)} className={btn+" min-h-11 w-full justify-center sm:w-auto"}><Send className="h-4 w-4"/> {t("Submit Exam", "পরীক্ষা জমা দাও")}</button>
         </div>
