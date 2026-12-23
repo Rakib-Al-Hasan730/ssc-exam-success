@@ -15017,3 +15017,103 @@ body { color: var(--re-ink); }
 .dark .home-page-root .learning-path-card > span:nth-child(3),.dark .home-page-root .how-step-card h3,.dark .home-page-root .subject-card-stage .subject-mini-title{color:#f0f5fc!important}
 .dark .home-page-root .learning-path-card > span:nth-child(4),.dark .home-page-root .how-step-card p,.dark .home-page-root .subject-card-stage .subject-mini-description{color:#b8c8dc!important}
 .dark .home-page-root .subject-card-stage{background:linear-gradient(180deg,#1b293b,#202e43)!important;border-color:#34465d!important}
+
+
+/* HOMEPAGE SMART EXAM UPDATES — colourful, readable exam cards */
+.exam-alert-hub-shell{
+  border-color:rgba(103,133,180,.28)!important;
+  background:linear-gradient(135deg,#f7faff 0%,#f0f5ff 48%,#effaf7 100%)!important;
+  box-shadow:0 16px 38px -27px rgba(35,65,112,.28),0 3px 12px rgba(31,72,130,.045)!important;
+}
+.exam-alert-hub-heading{padding:1.25rem 1.3rem 1rem!important}
+.exam-alert-kicker{color:#315fc5!important}
+.exam-alert-heading-copy h2{color:#1c3455!important}
+.exam-alert-heading-copy p{color:#5b6f89!important}
+.exam-alert-summary{gap:7px!important}
+.exam-alert-summary span{
+  min-width:62px!important;padding:8px 10px!important;border-radius:12px!important;
+  border-color:#dce6f4!important;background:linear-gradient(150deg,#fff,#edf3ff)!important;
+  box-shadow:0 4px 12px rgba(39,68,111,.055)!important;
+}
+.exam-alert-summary span:nth-child(1){background:linear-gradient(145deg,#e8efff,#f8faff)!important;border-color:#cbdafd!important}
+.exam-alert-summary span:nth-child(2){background:linear-gradient(145deg,#e1f7ef,#f7fffb)!important;border-color:#b9e8d7!important}
+.exam-alert-summary span:nth-child(3){background:linear-gradient(145deg,#fff1d9,#fffaf0)!important;border-color:#f1d7a6!important}
+.exam-alert-summary span:nth-child(1) strong{color:#315fc5!important}
+.exam-alert-summary span:nth-child(2) strong{color:#087b62!important}
+.exam-alert-summary span:nth-child(3) strong{color:#a96008!important}
+.exam-alert-summary small{color:#536985!important;font-size:10px!important}
+.exam-alert-list{gap:11px!important;padding:0 1.2rem 1.1rem!important}
+.exam-alert-card{
+  --alert-accent:#315fc5;
+  align-items:center!important;gap:14px!important;padding:15px 16px!important;
+  border:1px solid color-mix(in srgb,var(--alert-accent) 23%,white)!important;
+  border-left:4px solid var(--alert-accent)!important;border-radius:16px!important;
+  background:linear-gradient(115deg,#fff 0%,color-mix(in srgb,var(--alert-accent) 8%,white) 100%)!important;
+  box-shadow:0 7px 18px rgba(35,61,105,.055),inset 0 1px 0 rgba(255,255,255,.95)!important;
+}
+.exam-alert-card.state-today{--alert-accent:#087f79!important;background:linear-gradient(112deg,#ffffff 0%,#e9f8f5 48%,#edf3ff 100%)!important;border-color:#b9e3dc!important;border-left-color:#07877e!important}
+.exam-alert-card.state-live{--alert-accent:#078568!important;background:linear-gradient(112deg,#fff 0%,#e2f8ee 100%)!important}
+.exam-alert-card.state-soon{--alert-accent:#b36a08!important;background:linear-gradient(112deg,#fff 0%,#fff3df 100%)!important}
+.exam-alert-card.state-upcoming{--alert-accent:#315fc5!important;background:linear-gradient(112deg,#fff 0%,#edf3ff 100%)!important}
+.exam-alert-card.state-completed{--alert-accent:#7652c8!important;background:linear-gradient(112deg,#fff 0%,#f2edff 100%)!important}
+.exam-alert-card.state-ended{--alert-accent:#64748b!important;background:linear-gradient(112deg,#fff 0%,#f0f3f7 100%)!important}
+.exam-alert-title-row h3{color:#1d3556!important;font-size:15px!important;font-weight:850!important;letter-spacing:-.015em}
+.exam-alert-subtitle{color:#526985!important;font-size:12px!important;font-weight:750!important}
+.exam-alert-status{padding:5px 9px!important;font-size:9px!important;letter-spacing:.035em!important}
+.status-today{background:#d5f3ec!important;color:#08756c!important;border:1px solid #b4e6dc!important}
+.status-live{background:#c9f3e5!important;color:#08745f!important}
+.status-soon{background:#ffebc2!important;color:#925000!important}
+.status-upcoming{background:#dceaff!important;color:#1d4ed8!important}
+.status-completed{background:#e9ddff!important;color:#6d28d9!important}
+.exam-alert-meta{margin-top:9px!important;color:#405873!important;font-size:11px!important;font-weight:800!important;gap:7px 15px!important}
+.exam-alert-meta svg{color:var(--alert-accent)!important;width:14px!important;height:14px!important}
+.exam-alert-today-note,.exam-alert-live-note,.exam-alert-countdown,.exam-alert-next-note,.exam-alert-done-note{
+  width:fit-content;max-width:100%;margin-top:9px!important;padding:7px 10px!important;
+  border:1px solid color-mix(in srgb,var(--alert-accent) 17%,white)!important;
+  border-radius:10px!important;background:color-mix(in srgb,var(--alert-accent) 8%,white)!important;
+  color:color-mix(in srgb,var(--alert-accent) 75%,#17324e)!important;
+  font-size:11px!important;line-height:1.5!important;font-weight:750!important;
+}
+.exam-alert-action.is-secondary{
+  border:1px solid #b8c9e2!important;background:linear-gradient(135deg,#fff,#edf3ff)!important;
+  color:#244f91!important;box-shadow:0 5px 13px rgba(42,75,125,.08)!important;
+}
+.exam-alert-action.is-secondary:hover{border-color:#8eafe1!important;background:#e7f0ff!important}
+.exam-alert-action.is-primary{background:linear-gradient(110deg,#2563eb,#087f79)!important}
+.exam-alert-hub-footer{color:#60748e!important;border-color:#dce6f2!important}
+.exam-alert-hub-footer a{color:#315fc5!important}
+.exam-alert-empty,.exam-alert-loading{border-color:#cbd9eb!important;background:linear-gradient(120deg,#fff,#f0f6ff)!important;color:#526985!important}
+@media(max-width:640px){
+ .exam-alert-hub-heading{padding:14px 13px 11px!important}
+ .exam-alert-summary{gap:6px!important}
+ .exam-alert-summary span{min-width:0!important;padding:7px 8px!important;border-radius:10px!important}
+ .exam-alert-summary strong{font-size:16px!important}
+ .exam-alert-summary small{font-size:10px!important}
+ .exam-alert-list{gap:9px!important;padding:0 10px 11px!important}
+ .exam-alert-card{gap:10px!important;padding:12px!important;border-radius:14px!important}
+ .exam-alert-title-row h3{font-size:14px!important}
+ .exam-alert-subtitle{font-size:11px!important}
+ .exam-alert-meta{font-size:10px!important;margin-top:7px!important}
+ .exam-alert-today-note,.exam-alert-live-note,.exam-alert-countdown,.exam-alert-next-note,.exam-alert-done-note{font-size:10px!important;padding:7px 8px!important}
+ .exam-alert-action{min-height:38px!important;border-radius:10px!important}
+}
+@media(max-width:360px){
+ .exam-alert-hub-heading{padding-inline:10px!important}
+ .exam-alert-summary span{padding:6px 5px!important;gap:4px!important}
+ .exam-alert-summary strong{font-size:14px!important}
+ .exam-alert-summary small{font-size:9px!important}
+ .exam-alert-card{padding:10px!important}
+ .exam-alert-title-row h3{font-size:13px!important}
+ .exam-alert-meta{gap:5px 9px!important}
+}
+.dark .exam-alert-hub-shell{background:linear-gradient(135deg,#172b45,#1b3049 52%,#153d3d)!important;border-color:rgba(148,174,207,.24)!important}
+.dark .exam-alert-heading-copy h2,.dark .exam-alert-title-row h3{color:#f1f6ff!important}
+.dark .exam-alert-heading-copy p,.dark .exam-alert-subtitle,.dark .exam-alert-meta{color:#c4d3e7!important}
+.dark .exam-alert-summary span{background:rgba(17,36,60,.82)!important;border-color:rgba(148,174,207,.2)!important}
+.dark .exam-alert-summary span strong{color:#dceaff!important}
+.dark .exam-alert-summary small{color:#bdcde1!important}
+.dark .exam-alert-card{background:linear-gradient(110deg,#1b3049,#203b52)!important;border-color:rgba(148,174,207,.2)!important}
+.dark .exam-alert-card.state-today{background:linear-gradient(110deg,#193a43,#203b52)!important;border-color:rgba(45,212,191,.3)!important}
+.dark .exam-alert-today-note,.dark .exam-alert-live-note,.dark .exam-alert-countdown,.dark .exam-alert-next-note,.dark .exam-alert-done-note{background:rgba(15,118,110,.2)!important;color:#a7f3e8!important;border-color:rgba(45,212,191,.2)!important}
+.dark .exam-alert-action.is-secondary{background:#253d59!important;color:#dceaff!important;border-color:#45617f!important}
+.dark .exam-alert-hub-footer{color:#b8c8dc!important;border-color:rgba(148,174,207,.18)!important}
