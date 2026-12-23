@@ -1,4 +1,4 @@
-type SoundKind = "tap" | "tick" | "success" | "celebrate" | "warning" | "live";
+type SoundKind = "tap" | "tick" | "navigate" | "toggle" | "select" | "action" | "success" | "celebrate" | "warning" | "live";
 
 let audioContext: AudioContext | null = null;
 let lastPlayedAt = 0;
@@ -26,6 +26,10 @@ if (typeof window !== "undefined") {
 const patterns: Record<SoundKind, { notes: number[]; duration: number; volume: number; wave: OscillatorType }> = {
   tap: { notes: [660], duration: 0.065, volume: 0.035, wave: "sine" },
   tick: { notes: [880, 1175], duration: 0.085, volume: 0.026, wave: "sine" },
+  navigate: { notes: [587, 784], duration: 0.095, volume: 0.032, wave: "sine" },
+  toggle: { notes: [740, 988], duration: 0.075, volume: 0.03, wave: "sine" },
+  select: { notes: [523, 659], duration: 0.085, volume: 0.03, wave: "sine" },
+  action: { notes: [659, 880], duration: 0.085, volume: 0.034, wave: "triangle" },
   success: { notes: [659, 784, 988], duration: 0.12, volume: 0.055, wave: "sine" },
   celebrate: { notes: [523, 659, 784, 988, 1175], duration: 0.13, volume: 0.06, wave: "sine" },
   warning: { notes: [880, 660, 880], duration: 0.12, volume: 0.05, wave: "triangle" },
