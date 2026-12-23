@@ -2,7 +2,7 @@ import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-r
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import {
-  BookOpen, BookText, Languages, Calculator, Atom, FlaskConical, Dna, Monitor, Ruler,
+  BookOpen, BookText, Languages, Calculator, Atom, FlaskConical, Dna, Monitor, Ruler, Leaf, BriefcaseBusiness, WalletCards, Landmark, Globe2, HeartPulse, House,
   Clock3, Radio, ChevronRight, Sparkles, Search, CheckCircle2, Layers3, Target, ArrowUpRight, CalendarClock,
 } from "lucide-react";
 import { useLang } from "@/lib/i18n";
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/subjects")({
   component: () => <RequireAuth><Subjects /></RequireAuth>,
 });
 
-const subjectIcons: Record<string, typeof BookOpen> = { bangla: BookText, english: Languages, math: Calculator, physics: Atom, chemistry: FlaskConical, biology: Dna, ict: Monitor, hmath: Ruler };
+const subjectIcons: Record<string, typeof BookOpen> = { bangla: BookText, "bangla-grammar": BookText, english: Languages, math: Calculator, accounting: Calculator, physics: Atom, chemistry: FlaskConical, biology: Dna, ict: Monitor, hmath: Ruler, agriculture: Leaf, business: BriefcaseBusiness, finance: WalletCards, economics: Landmark, bgs: Globe2, history: Landmark, geography: Globe2, civics: Landmark, "home-science": House };
 const subjectDescriptions: Record<string, { en: string; bn: string }> = {
   bangla: { en: "Literature, reading comprehension and language skills.", bn: "সাহিত্য, অনুধাবন, ব্যাকরণ ও ভাষাদক্ষতা চর্চা।" },
   "bangla-grammar": { en: "Grammar, writing, composition and exam-focused practice.", bn: "ব্যাকরণ, নির্মিতি, লিখন ও পরীক্ষাভিত্তিক অনুশীলন।" },
@@ -115,7 +115,7 @@ function Subjects() {
                   <span className="subject-choice-icon"><SubjectIcon className="h-[26px] w-[26px]" strokeWidth={1.9} /></span>
                   <span className="subject-choice-title mt-4 flex items-center gap-2 text-xl font-bold leading-snug">{active && <span className="subject-choice-number-inline">{String(index + 1).padStart(2, "0")}</span>}{lang === "bn" ? s.bn : s.en}</span>
                   <span className="subject-choice-description mt-2">{lang === "bn" ? subjectDescriptions[s.id]?.bn : subjectDescriptions[s.id]?.en}</span>
-                  <span className="subject-choice-chips mt-3 flex flex-wrap gap-1.5"><span>{t("Chapter-wise", "অধ্যায়ভিত্তিক")}</span><span>{t("MCQ practice", "MCQ অনুশীলন")}</span><span>{t("Live exams", "লাইভ পরীক্ষা")}</span></span>
+                  <span className="subject-choice-chips mt-3 flex flex-wrap gap-1.5">{active && data ? <><span>{data.chapters.length} {t("Chapters", "অধ্যায়")}</span><span>{Object.values(data.questionCounts).reduce((sum, count) => sum + count, 0)} MCQ</span></> : <span>{t("Chapters · MCQ practice", "অধ্যায় · MCQ অনুশীলন")}</span>}</span>
                   <span className="subject-choice-meta mt-auto flex items-center gap-1 pt-5 text-sm font-semibold">{active ? <><CheckCircle2 className="h-4 w-4"/> {t("Selected", "নির্বাচিত")}</> : <>{t("Explore", "দেখো")} <ArrowUpRight className="h-4 w-4"/></>}</span>
                 </Link>
               );
