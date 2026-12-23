@@ -16204,3 +16204,68 @@ body {
 @media (prefers-reduced-motion:reduce) {
   .subjects-page-stage .subject-choice-card { transition:none !important; }
 }
+
+
+/* Bangla subject cards — expressive colour pairing with readable, tinted typography */
+.subjects-page-stage .subject-tone-0 {
+  --subject-bg:linear-gradient(142deg,#FFF0E9 0%,#FADBD8 52%,#F4C8D1 100%);
+  --subject-accent:#B94361;
+  --subject-ink:#6F2942;
+  --subject-muted:#875064;
+  --subject-border:#EFC1C8;
+  --subject-shadow:rgba(185,67,97,.20);
+}
+.subjects-page-stage .subject-tone-1 {
+  --subject-bg:linear-gradient(142deg,#E4F8F4 0%,#CDEFEA 52%,#C6E4F5 100%);
+  --subject-accent:#147D79;
+  --subject-ink:#174C50;
+  --subject-muted:#416D70;
+  --subject-border:#B9E2DD;
+  --subject-shadow:rgba(20,125,121,.19);
+}
+.subjects-page-stage .subject-tone-0 .subject-choice-icon {
+  color:#fff !important;
+  background:linear-gradient(145deg,#E66A78,#B94361) !important;
+  border-color:rgba(255,255,255,.72) !important;
+  box-shadow:0 7px 16px rgba(185,67,97,.22) !important;
+}
+.subjects-page-stage .subject-tone-1 .subject-choice-icon {
+  color:#fff !important;
+  background:linear-gradient(145deg,#36B6A7,#147D79) !important;
+  border-color:rgba(255,255,255,.76) !important;
+  box-shadow:0 7px 16px rgba(20,125,121,.20) !important;
+}
+.subjects-page-stage .subject-tone-0 .subject-choice-chips > span {
+  color:#85384F !important;
+  background:rgba(255,255,255,.64) !important;
+  border-color:rgba(185,67,97,.16) !important;
+}
+.subjects-page-stage .subject-tone-1 .subject-choice-chips > span {
+  color:#17645F !important;
+  background:rgba(255,255,255,.66) !important;
+  border-color:rgba(20,125,121,.16) !important;
+}
+.subjects-page-stage .subject-tone-0 .subject-choice-number,
+.subjects-page-stage .subject-tone-0 .subject-choice-number-inline { color:#B94361 !important; }
+.subjects-page-stage .subject-tone-1 .subject-choice-number,
+.subjects-page-stage .subject-tone-1 .subject-choice-number-inline { color:#147D79 !important; }
+.subjects-page-stage .subject-tone-0::before {
+  opacity:1 !important;
+  background:radial-gradient(circle at 92% 4%,rgba(255,255,255,.68),transparent 38%),linear-gradient(130deg,rgba(255,255,255,.18),transparent 60%) !important;
+}
+.subjects-page-stage .subject-tone-1::before {
+  opacity:1 !important;
+  background:radial-gradient(circle at 92% 4%,rgba(255,255,255,.72),transparent 38%),linear-gradient(130deg,rgba(255,255,255,.20),transparent 60%) !important;
+}
+.subjects-page-stage .subject-tone-0.subject-choice-active {
+  border-color:#B94361 !important;
+  box-shadow:0 0 0 3px rgba(185,67,97,.13),0 14px 26px rgba(185,67,97,.18) !important;
+}
+.subjects-page-stage .subject-tone-1.subject-choice-active {
+  border-color:#147D79 !important;
+  box-shadow:0 0 0 3px rgba(20,125,121,.13),0 14px 26px rgba(20,125,121,.17) !important;
+}
+@media (hover:hover) and (pointer:fine) {
+  .subjects-page-stage .subject-tone-0:hover { box-shadow:0 15px 28px rgba(185,67,97,.22) !important; }
+  .subjects-page-stage .subject-tone-1:hover { box-shadow:0 15px 28px rgba(20,125,121,.21) !important; }
+}
