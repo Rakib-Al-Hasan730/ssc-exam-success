@@ -91,14 +91,17 @@ export function playUiSound(kind: SoundKind) {
  * Longer, distinctive Live Exam announcement (about 2.4 seconds).
  * It is intentionally reserved for homepage live-exam presence alerts.
  */
-export function playLiveExamAnnouncement() {
-  if (typeof window === "undefined" || document.visibilityState === "hidden") return;
+export function playLiveExamAnnouncement(): boolean {
+  if (typeof window === "undefined" || document.visibilityState === "hidden") return false;
   try {
     const AudioContextClass = window.AudioContext;
-    if (!AudioContextClass) return;
+    if (!AudioContextClass) return false;
     audioContext ??= new AudioContextClass();
     const context = audioContext;
-    if (context.state === "suspended") void context.resume().catch(() => undefined);
+    if (context.state !== "running") {
+      if (context.state === "suspended") void context.resume().catch(() => undefined);
+      return false;
+    }
     const start = context.currentTime + 0.06;
     const sequence = [
       { at: 0, notes: [523.25, 659.25, 783.99], length: 0.62, volume: 0.038 },
@@ -121,7 +124,8 @@ export function playLiveExamAnnouncement() {
         oscillator.stop(start + chord.at + chord.length + 0.025);
       }
     }
+    return true;
   } catch {
-    // Audio is optional and must never block homepage rendering.
+    return false;
   }
 }
