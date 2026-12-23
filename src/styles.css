@@ -15594,3 +15594,137 @@ body { color: var(--re-ink); }
 .dark .home-page-root .learning-path-card > span:nth-child(3),.dark .home-page-root .how-step-card h3,.dark .home-page-root .subject-card-stage .subject-mini-title{color:#f7f9ff!important}
 .dark .home-page-root .learning-path-card > span:nth-child(4),.dark .home-page-root .how-step-card p,.dark .home-page-root .subject-card-stage .subject-mini-description{color:#e0e9f5!important}
 .dark .home-page-root .subject-card-stage{background:linear-gradient(135deg,#17283d,#1d3048)!important}
+
+
+/* SITE-WIDE PREMIUM INTERACTION & MOBILE POLISH */
+:root{
+  color-scheme:light;
+  scroll-behavior:smooth;
+  -webkit-tap-highlight-color:transparent;
+  text-rendering:optimizeLegibility;
+}
+html{scroll-padding-top:5.25rem;overscroll-behavior-y:contain}
+body{
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  text-rendering:optimizeLegibility;
+}
+::selection{background:rgba(59,130,246,.22);color:#102747}
+:where(a,button,[role="button"],input,select,textarea){-webkit-tap-highlight-color:transparent}
+:where(a,button,[role="button"]):focus-visible,
+:where(input,select,textarea):focus-visible{
+  outline:3px solid rgba(37,116,230,.42)!important;
+  outline-offset:3px!important;
+}
+:where(button,a,[role="button"]){touch-action:manipulation}
+:where(button:not(:disabled),[role="button"],a){
+  transition-property:color,background-color,border-color,box-shadow,transform,opacity;
+  transition-duration:180ms;
+  transition-timing-function:cubic-bezier(.2,.75,.25,1);
+}
+:where(input,select,textarea){
+  transition:border-color .18s ease,box-shadow .18s ease,background-color .18s ease!important;
+}
+:where(input,select,textarea):focus{
+  box-shadow:0 0 0 4px rgba(47,125,232,.13)!important;
+}
+:where(.surface-card,.card,.exam-alert-card,.result-card,.performance-card,.subject-card,.chapter-card,.question-card,.dashboard-card,.stat-card,.feature-card){
+  transition:transform .22s cubic-bezier(.2,.75,.25,1),box-shadow .22s ease,border-color .22s ease,background-color .22s ease;
+}
+@media(hover:hover) and (pointer:fine){
+  :where(.surface-card,.card,.exam-alert-card,.result-card,.performance-card,.subject-card,.chapter-card,.question-card,.dashboard-card,.stat-card,.feature-card):hover{
+    transform:translateY(-3px);
+    box-shadow:0 14px 30px rgba(27,57,97,.13),0 3px 8px rgba(27,57,97,.06);
+    border-color:rgba(69,133,220,.42);
+  }
+  :where(button:not(:disabled),[role="button"]):hover{
+    filter:brightness(1.045);
+  }
+  :where(a):not(.learning-path-card,.how-step-card,.subject-mini-card):hover{
+    text-decoration-color:currentColor;
+  }
+}
+:where(button:not(:disabled),[role="button"]):active,
+:where(.surface-card,.card,.exam-alert-card,.result-card,.performance-card,.subject-card,.chapter-card,.question-card,.dashboard-card,.stat-card,.feature-card):active{
+  transform:scale(.985);
+}
+:where(.learning-path-card,.how-step-card,.subject-mini-card){
+  transition:transform .24s cubic-bezier(.2,.8,.2,1),box-shadow .24s ease,border-color .24s ease,filter .24s ease!important;
+  will-change:transform;
+}
+@media(hover:hover) and (pointer:fine){
+  .home-page-root .learning-path-card:hover,
+  .home-page-root .how-step-card:hover,
+  .home-page-root .subject-card-stage .subject-mini-card:hover{
+    transform:translateY(-5px) scale(1.012)!important;
+    filter:saturate(1.09)!important;
+    box-shadow:0 18px 34px color-mix(in srgb,var(--vivid) 24%,transparent),0 5px 12px rgba(24,48,82,.08),inset 0 1px 0 rgba(255,255,255,.85)!important;
+    border-color:var(--vivid)!important;
+  }
+}
+.home-page-root .learning-path-card:nth-child(1){--vivid-bg:#bcd8ff!important}
+.home-page-root .learning-path-card:nth-child(2){--vivid-bg:#d5bdff!important}
+.home-page-root .learning-path-card:nth-child(3){--vivid-bg:#aee9d9!important}
+.home-page-root .learning-path-card:nth-child(4){--vivid-bg:#ffd39a!important}
+.home-page-root .how-step-card:nth-child(1){--vivid-bg:#c2dcff!important}
+.home-page-root .how-step-card:nth-child(2){--vivid-bg:#d9c8ff!important}
+.home-page-root .how-step-card:nth-child(3){--vivid-bg:#b5eadc!important}
+.home-page-root .subject-card-stage .subject-tone-0{--vivid-bg:#c1dbff!important}
+.home-page-root .subject-card-stage .subject-tone-1{--vivid-bg:#d6c5ff!important}
+.home-page-root .subject-card-stage .subject-tone-2{--vivid-bg:#b4eadc!important}
+.home-page-root .subject-card-stage .subject-tone-3{--vivid-bg:#ffdbad!important}
+.home-page-root .subject-card-stage .subject-tone-4{--vivid-bg:#bce9f7!important}
+.home-page-root .subject-card-stage .subject-tone-5{--vivid-bg:#f4c5d9!important}
+.home-page-root .subject-card-stage .subject-tone-6{--vivid-bg:#d8e9ad!important}
+.home-page-root .subject-card-stage .subject-tone-7{--vivid-bg:#d2ccff!important}
+.home-page-root .learning-path-card,
+.home-page-root .how-step-card,
+.home-page-root .subject-card-stage .subject-mini-card{
+  box-shadow:0 7px 18px rgba(28,56,92,.10),inset 0 1px 0 rgba(255,255,255,.78)!important;
+}
+:where(.site-primary-nav-link,.mobile-bottom-nav-item,.mobile-overflow-link,.site-account-action,.site-footer-cta){
+  transition:background-color .18s ease,color .18s ease,transform .18s ease,box-shadow .18s ease!important;
+}
+@media(hover:hover) and (pointer:fine){
+  .site-primary-nav-link:hover,.mobile-overflow-link:hover,.site-account-action:hover{
+    background:rgba(59,130,246,.09);
+    color:#1557ad;
+  }
+}
+.mobile-bottom-nav-item:active,.mobile-overflow-link:active{transform:scale(.96)}
+:where(.btn-primary,.btn-secondary,.site-login-link,.site-footer-cta){
+  transition:transform .18s ease,box-shadow .18s ease,filter .18s ease!important;
+}
+@media(hover:hover) and (pointer:fine){
+  :where(.btn-primary,.btn-secondary,.site-login-link):hover{
+    transform:translateY(-2px);
+    box-shadow:0 9px 20px rgba(25,76,145,.17);
+  }
+}
+.site-scroll-progress{will-change:width}
+img{height:auto}
+@media(max-width:767px){
+  html{scroll-padding-top:4.5rem}
+  body{overflow-x:clip}
+  :where(.page-container){scroll-margin-top:4.5rem}
+  :where(.surface-card,.card,.exam-alert-card,.result-card,.performance-card,.subject-card,.chapter-card,.question-card,.dashboard-card,.stat-card,.feature-card){
+    transition:box-shadow .18s ease,border-color .18s ease,background-color .18s ease!important;
+  }
+  :where(button:not(:disabled),[role="button"]):active,
+  :where(.mobile-bottom-nav-item,.mobile-overflow-link):active{
+    transform:scale(.97);
+  }
+  .home-page-root .learning-path-card,
+  .home-page-root .how-step-card,
+  .home-page-root .subject-card-stage .subject-mini-card{will-change:auto}
+  .mobile-bottom-nav{padding-bottom:max(env(safe-area-inset-bottom),0px)}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto!important}
+  *,*::before,*::after{
+    scroll-behavior:auto!important;
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
+}
