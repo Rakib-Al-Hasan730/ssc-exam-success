@@ -17241,3 +17241,10 @@ body {
     font-size:13px!important;
   }
 }
+
+
+/* Center the homepage LIVE NOW callout and widen it by 5 percentage points. */
+.exam-alert-live-feature{justify-content:center}
+.exam-alert-live-feature-badge{flex:0 0 73%;margin-inline:auto}
+.exam-alert-live-feature-copy{display:none}
+@media(max-width:520px){.exam-alert-live-feature-badge{flex-basis:73%}}
