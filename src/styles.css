@@ -14773,3 +14773,68 @@ body { color: var(--re-ink); }
     transition-duration: .01ms !important;
   }
 }
+
+/* Live exam status pills — compact, clearer and consistent on dark exam cards */
+.live-exam-page .exam-live-status {
+  display:inline-flex;
+  min-height:28px;
+  align-items:center;
+  gap:6px;
+  padding:5px 11px !important;
+  border-width:1px !important;
+  border-style:solid !important;
+  border-radius:999px !important;
+  font-size:10px !important;
+  font-weight:850 !important;
+  line-height:1.2 !important;
+  letter-spacing:.015em !important;
+  white-space:nowrap;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16);
+}
+.live-exam-page .exam-live-status::before {
+  content:"";
+  width:6px;
+  height:6px;
+  flex:0 0 6px;
+  border-radius:50%;
+  background:currentColor;
+  box-shadow:0 0 0 3px currentColor;
+  opacity:.22;
+}
+.live-exam-page .exam-live-status.is-live {
+  color:#eafff5 !important;
+  background:rgba(16,145,103,.28) !important;
+  border-color:rgba(134,239,172,.48) !important;
+}
+.live-exam-page .exam-live-status.is-live::before {
+  background:#75f0b6;
+  box-shadow:0 0 0 3px rgba(117,240,182,.16);
+  opacity:1;
+  animation:live-status-pulse 1.8s ease-out infinite;
+}
+.live-exam-page .exam-live-status.is-upcoming {
+  color:#fff4d8 !important;
+  background:rgba(194,137,42,.22) !important;
+  border-color:rgba(255,218,145,.42) !important;
+}
+.live-exam-page .exam-live-status.is-upcoming::before { background:#ffd27a; box-shadow:0 0 0 3px rgba(255,210,122,.16); opacity:1; }
+.live-exam-page .exam-live-status.is-done {
+  color:#d9fff0 !important;
+  background:rgba(16,130,96,.22) !important;
+  border-color:rgba(134,239,172,.34) !important;
+}
+.live-exam-page .exam-live-status.is-done::before { background:#7ce5b4; box-shadow:0 0 0 3px rgba(124,229,180,.14); opacity:1; }
+.live-exam-page .exam-live-status.is-ended {
+  color:#e6edf8 !important;
+  background:rgba(148,163,184,.15) !important;
+  border-color:rgba(203,213,225,.28) !important;
+}
+.live-exam-page .exam-live-status.is-ended::before { background:#c3cfdf; box-shadow:0 0 0 3px rgba(195,207,223,.13); opacity:1; }
+@keyframes live-status-pulse {
+  0%,100% { box-shadow:0 0 0 3px rgba(117,240,182,.16); }
+  50% { box-shadow:0 0 0 5px rgba(117,240,182,.04); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .live-exam-page .exam-live-status.is-live::before { animation:none; }
+}
+
