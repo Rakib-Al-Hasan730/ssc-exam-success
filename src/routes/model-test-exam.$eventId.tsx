@@ -82,7 +82,7 @@ function FullModelTest(){
  const e=event.data!,s=schedule.data!,savedFiles=(filesQuery.data??[]).filter(file=>!hiddenFileIds.includes(file.id));
  const phase=active?.exam_phase??"mcq";const completed=existing.data?.status==="submitted"||existing.data?.status==="graded";
  const showStudentResult=completed&&existing.data?.status==="graded";
- return <main className="page-container max-w-4xl space-y-5 py-7">
+ return <main className="exam-page page-container max-w-4xl space-y-5 py-7">
   <Link to="/model-test-event/$eventId" params={{eventId}} search={{batch}} className="inline-flex items-center gap-2 text-sm text-primary"><ArrowLeft className="h-4 w-4"/> Routine test</Link>
   <header className={panel}>
    <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-widest text-primary">SSC MODEL TEST · STEP {e.stage} · TEST {e.sequence_no}</p><div className="mt-1 flex flex-wrap items-center gap-2"><h1 className="font-display text-2xl font-extrabold">{e.subject_bn}</h1><span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-extrabold text-primary">{e.set_label||("Set "+(e.set_no??1))}</span></div><p className="mt-1 text-sm text-muted-foreground">{e.total_marks} Marks · MCQ {s.mcq_duration_minutes} min + Written {s.written_duration_minutes} min</p></div></div>
