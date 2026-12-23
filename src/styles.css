@@ -17174,3 +17174,35 @@ body {
 @media(prefers-reduced-motion:reduce){
  .exam-alert-card-clickable.state-live,.exam-alert-live-feature-badge,.exam-alert-live-feature-badge:after{animation:none!important}
 }
+
+
+/* Live alert is the main wide action; status sits neatly underneath it. */
+.exam-alert-live-feature{
+  display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+  gap:5px!important;margin-bottom:12px!important;
+}
+.exam-alert-live-feature-badge{
+  width:88%!important;max-width:560px;flex:0 0 auto!important;
+  min-height:66px!important;border-radius:14px!important;
+  font-size:clamp(16px,2.4vw,20px)!important;letter-spacing:.075em!important;
+}
+.exam-alert-live-feature-copy{
+  display:block!important;flex:none!important;padding:0 3px!important;
+}
+.exam-alert-live-feature-copy strong{
+  display:block;color:#a31627!important;font-size:11px!important;
+  font-weight:850!important;letter-spacing:.025em!important;line-height:1.35!important;
+}
+.exam-alert-live-feature-copy small{display:none!important}
+@media(max-width:520px){
+  .exam-alert-live-feature{gap:4px!important;margin-bottom:9px!important}
+  .exam-alert-live-feature-badge{
+    width:88%!important;min-height:57px!important;border-radius:12px!important;
+    font-size:14px!important;letter-spacing:.045em!important;
+  }
+  .exam-alert-live-feature-copy strong{font-size:10px!important}
+}
+@media(max-width:359px){
+  .exam-alert-live-feature-badge{width:90%!important;min-height:52px!important;font-size:12px!important}
+  .exam-alert-live-feature-copy strong{font-size:9px!important}
+}
