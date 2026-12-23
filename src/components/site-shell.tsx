@@ -97,7 +97,7 @@ export function SiteHeader() {
   ];
   const activeDesktopLink = desktopLinks.find(item => {
     if (item.to === "/subjects") return pathname.startsWith("/subjects");
-    if (item.to === "/results") return pathname === "/results" || pathname === "/result";
+    if (item.to === "/results") return pathname === "/results" || pathname === "/result" || pathname === "/dashboard";
     if (item.to === "/model-test-2027") return isModelTestActive;
     return pathname === item.to;
   });
