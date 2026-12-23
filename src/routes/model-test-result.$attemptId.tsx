@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { useEffect, useRef } from "react";
 import { ArrowLeft, Award, BookOpen, CheckCircle2, Clock3, GraduationCap, Sparkles, Trophy } from "lucide-react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { RequireAuth, useAuth } from "@/hooks/use-auth";
@@ -7,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useLang } from "@/lib/i18n";
 import { PageTitle, meta } from "@/components/site-shell";
 import { subjectName } from "@/lib/data";
+import { playUiSound } from "@/lib/sound-effects";
 
 const db = supabase as unknown as SupabaseClient;
 
@@ -57,6 +59,15 @@ function ModelTestResult() {
     },
     staleTime: 15_000,
   });
+  const announcedResult = useRef("");
+  useEffect(() => {
+    const attempt = report.data?.attempt;
+    if (!attempt || attempt.status !== "graded" || announcedResult.current === attempt.id) return;
+    announcedResult.current = attempt.id;
+    const total = Number(report.data?.event?.total_marks ?? 0);
+    const score = Number(attempt.total_score ?? 0);
+    playUiSound(total > 0 && score / total >= 0.8 ? "celebrate" : "success");
+  }, [report.data]);
   const number = (value: number) => new Intl.NumberFormat(lang === "bn" ? "bn-BD" : "en-US", { maximumFractionDigits: 2 }).format(value);
   const date = (value: string | null) => value ? new Date(value).toLocaleString(lang === "bn" ? "bn-BD" : "en-US", { dateStyle: "medium", timeStyle: "short" }) : "—";
 
@@ -97,7 +108,7 @@ function ModelTestResult() {
       </section>
 
       {graded && event.status === "published" && <section className="model-test-report-ranking overflow-hidden rounded-2xl border border-amber-200 bg-gradient-to-r from-amber-50 to-orange-50 p-4 dark:border-amber-900/50 dark:from-amber-950/30 dark:to-orange-950/20 sm:p-5">
-        <div className="flex items-center gap-3"><span className="grid h-11 w-11 place-items-center rounded-2xl bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300"><Trophy className="h-5 w-5"/></span><div><h2 className="font-extrabold text-foreground">{t("Published exam ranking","প্রকাশিত পরীক্ষার মেধাস্থান")}</h2><p className="text-xs text-muted-foreground">{t("Based on graded students in this model test","এই মডেল টেস্টে মূল্যায়িত শিক্ষার্থীদের ভিত্তিতে")}</p></div></div>
+        <div className="flex items-center gap-3"><span className="grid h-11 w-11 place-items-center rounded-2xl bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300"><Trophy className="h-5 w-5"/></span><div><h2 className="font-extrabold text-foreground">{t("🏆 Published exam ranking","🏆 প্রকাশিত পরীক্ষার মেধাস্থান")}</h2><p className="text-xs text-muted-foreground">{t("Based on graded students in this model test","এই মডেল টেস্টে মূল্যায়িত শিক্ষার্থীদের ভিত্তিতে")}</p></div></div>
         {myRank ? <div className="mt-4 flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs text-muted-foreground">{t("Your position","তোমার অবস্থান")}</p><p className="text-4xl font-black text-amber-700 dark:text-amber-300">#{number(Number(myRank.rank))}</p></div><div className="text-right"><p className="text-xs text-muted-foreground">{t("Eligible students","মেধাতালিকায় শিক্ষার্থী")}</p><p className="text-2xl font-black text-foreground">{number(ranking.length)}</p></div></div> : <p className="mt-4 text-sm text-muted-foreground">{t("Your rank is not available yet.","তোমার মেধাস্থান এখনো পাওয়া যাচ্ছে না।")}</p>}
       </section>}
 
