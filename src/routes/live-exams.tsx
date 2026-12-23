@@ -153,9 +153,10 @@ function LiveExams() {
   const activeExamKey = activeExamIds.join("|");
   useEffect(() => {
     if (isLoading || routineLiveQuery.isLoading) return;
+    const nextIds = activeExamKey ? activeExamKey.split("|") : [];
     const previous = previousActiveIds.current;
-    if (previous !== null && activeExamIds.some(id => !previous.includes(id))) playUiSound("live");
-    previousActiveIds.current = activeExamIds;
+    if (previous !== null && nextIds.some(id => !previous.includes(id))) playUiSound("live");
+    previousActiveIds.current = nextIds;
   }, [isLoading, routineLiveQuery.isLoading, activeExamKey]);
   return <div className="live-exam-page">
     <PageTitle title={t("Live Examination Arena", "লাইভ পরীক্ষা")} sub={t("Join a scheduled exam when it opens. Your submitted results remain available in your dashboard.", "নির্ধারিত পরীক্ষা চালু হলে অংশ নাও। জমা দেওয়া ফলাফল Dashboard-এ পাবে।")} />
