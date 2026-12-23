@@ -3,6 +3,26 @@ type SoundKind = "tap" | "success" | "celebrate" | "warning" | "live";
 let audioContext: AudioContext | null = null;
 let lastPlayedAt = 0;
 
+function unlockAudioFromGesture() {
+  try {
+    const AudioContextClass = window.AudioContext;
+    if (!AudioContextClass) return;
+    audioContext ??= new AudioContextClass();
+    if (audioContext.state === "suspended") void audioContext.resume().catch(() => undefined);
+    window.removeEventListener("pointerdown", unlockAudioFromGesture);
+    window.removeEventListener("keydown", unlockAudioFromGesture);
+    window.removeEventListener("touchstart", unlockAudioFromGesture);
+  } catch {
+    // Sound remains optional if the browser does not support Web Audio.
+  }
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("pointerdown", unlockAudioFromGesture, { once: true, passive: true });
+  window.addEventListener("keydown", unlockAudioFromGesture, { once: true });
+  window.addEventListener("touchstart", unlockAudioFromGesture, { once: true, passive: true });
+}
+
 const patterns: Record<SoundKind, { notes: number[]; duration: number; volume: number; wave: OscillatorType }> = {
   tap: { notes: [620], duration: 0.045, volume: 0.018, wave: "sine" },
   success: { notes: [660, 880], duration: 0.105, volume: 0.045, wave: "sine" },
