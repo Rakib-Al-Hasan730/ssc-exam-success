@@ -12,6 +12,7 @@ import { RequireAuth, useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { card, btn, btnLight, input, meta } from "@/components/site-shell";
 import { UDVASH_PROGRAM } from "@/lib/udvash-routine";
+import { AdminExamNotificationSettings } from "@/components/exam-alert-hub";
 
 const db = supabase as unknown as SupabaseClient;
 
@@ -555,6 +556,8 @@ export function AdminLiveExams({ mode = "manager" }: { mode?: "manager" | "gradi
         <div className="relative z-10 max-w-2xl"><p className="text-xs font-extrabold tracking-[.18em] text-[#6476B8]">ADMIN WORKSPACE · LIVE CONTROL</p><h1 className="mt-2 font-display text-2xl font-extrabold text-[#26364D] sm:text-3xl">Live Exam Manager</h1><p className="mt-2 text-sm leading-6 text-[#61758D]">Routine থেকে পরীক্ষা নির্বাচন, schedule, publish এবং live status পরিচালনা করো—খাতা মূল্যায়ন আলাদা workspace-এ থাকবে।</p></div>
         <div className="relative z-10 flex flex-wrap gap-2"><Link to="/admin-khata-mulayon" className={btnLight}>খাতা মূল্যায়ন Workspace</Link><Link to="/admin-question-builder" className={btn}>Question Bank</Link><Link to="/admin-routine" className={btnLight}>Routine</Link></div>
       </header>
+
+      <AdminExamNotificationSettings />
 
       <section className={card + " space-y-4 rounded-2xl border border-border/70 p-4 sm:p-6"}>
         <div className="flex items-center gap-2"><Radio className="h-5 w-5 text-primary"/><h2 className="font-display text-lg font-extrabold">নতুন Live Exam Schedule</h2></div>
