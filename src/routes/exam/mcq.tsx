@@ -94,7 +94,6 @@ function TimedChapterExam({ subject, chapterId, paper, onDone }: { subject: stri
   const [remaining, setRemaining] = useState(duration);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [busy, setBusy] = useState(false);
-  const [savingBeforeExit, setSavingBeforeExit] = useState(false);
   const answerRef = useRef(answers);
   const sent = useRef(false);
   answerRef.current = answers;
@@ -128,24 +127,6 @@ function TimedChapterExam({ subject, chapterId, paper, onDone }: { subject: stri
     if (remaining === 0 && !sent.current) void submit(true);
   }, [remaining, submit]);
   const formatTime = (seconds: number) => `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
-  const saveLiveBeforeLeaving = async () => {
-    if (!live || paper.mode !== "live" || savingBeforeExit) return false;
-    setSavingBeforeExit(true);
-    try {
-      await saveQueue.current;
-      const { error } = await supabase.rpc("save_live_exam_answers", { _attempt_id: paper.attempt_id, _answers: answerRef.current });
-      if (error) throw error;
-      setSaveState("saved");
-      try { window.localStorage.removeItem(`ssc-live-answers:${paper.attempt_id}`); } catch { /* optional recovery cache */ }
-      return true;
-    } catch (error) {
-      setSaveState("offline");
-      toast.error(error instanceof Error ? error.message : "উত্তর Save করা যায়নি।");
-      return false;
-    } finally {
-      setSavingBeforeExit(false);
-    }
-  };
   const answered = Object.keys(answers).length;
   return (
     <main className="min-h-screen bg-[radial-gradient(ellipse_at_top,_rgba(29,78,216,0.10),_transparent_42%),var(--surface-muted)] px-4 pb-12">
@@ -357,7 +338,7 @@ function McqPaper({ subject, chapterId, paper, onDone }: { subject: string; chap
               playUiSound("tap");}} aria-pressed={answers[question.id]===optionIndex} className={"mcq-option flex items-center gap-3 rounded-xl border p-3 text-left text-sm transition " + (answers[question.id]===optionIndex ? "live-selected border-blue-600 bg-blue-600 text-white shadow-md ring-2 ring-blue-200" : "border-border bg-background text-foreground hover:border-blue-300 hover:bg-blue-50")}><span className={"grid h-8 w-8 shrink-0 place-items-center rounded-lg border text-xs font-bold " + (answers[question.id]===optionIndex ? "border-white/70 bg-white text-blue-700" : "border-border bg-background text-muted-foreground")}>{"ABCD"[optionIndex]}</span><span className="min-w-0 flex-1 break-words [overflow-wrap:anywhere]"><MathText>{option}</MathText></span></button>)}</div>
           </article>)}
           <div className="rounded-2xl border bg-card p-5"><div className="mb-3 flex items-center justify-between text-sm"><span className="font-semibold">Answered: {answered}/{questions.length}</span><span className="text-muted-foreground">{questions.length-answered} বাকি</span></div><button disabled={busy || !answersHydrated} onClick={()=>void submit(false)} className={btn+" w-full justify-center"}><Send className="h-4 w-4"/>Submit Exam</button>{busy&&<p className="mt-3 text-center text-xs text-muted-foreground">ফলাফল তৈরি হচ্ছে…</p>}</div>
-        <div className="fixed inset-x-0 bottom-0 z-[90] border-t border-slate-200/80 bg-white/95 px-3 pt-2 shadow-[0_-8px_28px_-18px_rgba(15,23,42,.35)] backdrop-blur-xl [padding-bottom:calc(env(safe-area-inset-bottom)+.5rem)]"><div className="mx-auto flex max-w-4xl items-center justify-end gap-2"><button type="button" aria-label="Live Exams-এ ফিরে যাও" title="Live Exams-এ ফিরে যাও" disabled={savingBeforeExit||busy} onClick={()=>{if(window.confirm("পরীক্ষা Submit হবে না। সংরক্ষিত উত্তর রেখে Live Exam তালিকায় ফিরে যাবে?"))void (async()=>{const saved=await saveLiveBeforeLeaving();if(saved)window.location.assign("/live-exams");})();}} className="exam-bottom-icon-btn border-rose-200 bg-rose-50 text-rose-700 disabled:opacity-50"><LogOut className="h-4 w-4"/></button><button type="button" aria-label="উত্তর Save করে Refresh" title="উত্তর Save করে Refresh" disabled={savingBeforeExit||busy} onClick={()=>void saveLiveBeforeLeaving().then(saved=>{if(saved){toast.success("উত্তর Save হয়েছে। পরীক্ষা Reload হচ্ছে…");window.location.reload();}})} className="exam-bottom-icon-btn border-blue-200 bg-blue-50 text-blue-700 disabled:opacity-50"><RefreshCw className={"h-4 w-4 "+(savingBeforeExit?"animate-spin":"")}/></button></div></div><div className="h-12" aria-hidden="true"/>
+        <footer className="mx-auto mt-5 flex min-h-7 items-center justify-center pb-2 text-[10px] font-bold tracking-[.16em] text-muted-foreground/75" aria-label="RAKIB’S EDUCATION">RAKIB’S EDUCATION</footer>
         </section>
       </main>
     );
