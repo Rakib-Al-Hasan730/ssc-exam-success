@@ -6,6 +6,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ArrowUp, BookOpen, BarChart3, CalendarDays, ChevronDown, ClipboardList, Home, LayoutDashboard, LogIn, LogOut, Library, ShieldCheck, Sparkles, UserRound, Languages, Radio, Trophy, Menu, X } from "lucide-react";
 import { useLang } from "@/lib/i18n";
+import { ExamAlertBell } from "@/components/exam-alert-hub";
 
 export function SiteHeader() {
   const { t, lang, setLang } = useLang();
@@ -108,6 +109,7 @@ export function SiteHeader() {
           {desktopLinks.map(x => <Link key={`${x.to}-${x.l}`} to={x.to}  search={"search" in x ? x.search : {}} aria-current={activeDesktopLink === x ? "page" : undefined} className={`site-primary-nav-link ${activeDesktopLink === x ? "is-active" : ""} ${(x.to === "/live-exams" || x.to === "/leaderboard") ? "is-exam-shortcut" : ""}`}>{x.l}</Link>)}
         </nav>
         <div className="site-header-actions flex shrink-0 items-center gap-2">
+          <ExamAlertBell />
           <button type="button" onClick={() => setLang(lang === "en" ? "bn" : "en")} className="site-language-toggle rounded-xl border border-border/70 bg-card/80 px-3 py-2 text-xs font-extrabold text-foreground shadow-sm" aria-label={lang === "en" ? "বাং — Change language" : "EN — ভাষা পরিবর্তন"}>{lang === "en" ? "বাং" : "EN"}</button>
           {user ? <div className="relative">
             <button ref={accountTriggerRef} onClick={(event) => { accountOpenerRef.current = event.currentTarget; setAccountOpen(!accountOpen); }} aria-expanded={accountOpen} aria-label={t("Account menu", "অ্যাকাউন্ট মেনু")} className="site-account-trigger flex items-center gap-2 rounded-xl border border-border/70 bg-card p-1.5 pr-2.5 shadow-sm">
