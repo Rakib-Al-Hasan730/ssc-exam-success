@@ -56,7 +56,7 @@ function useExamAlerts() {
       const now = new Date();
       const today = dateKey(now);
       const until = dateKey(new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000));
-      const cutoff = new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString();
+      const cutoff = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString();
       const future = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString();
 
       const [liveResult, programResult] = await Promise.all([
@@ -124,7 +124,8 @@ function useExamAlerts() {
         };
         for (const batch of ["girls", "boys"] as const) {
           const routineDate = batch === "girls" ? event.girls_exam_date : event.boys_exam_date;
-          if (!routineDate || routineDate < today || routineDate > until) continue;
+          const since = dateKey(new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000));
+          if (!routineDate || routineDate < since || routineDate > until) continue;
           if (liveRows.some(row => row.routine_event_id === event.id && (row.batch ?? "girls") === batch)) continue;
           const attempt = routineAttemptMap.get(event.id + ":" + batch);
           const startsAt = routineDate + "T00:00:00+06:00";
@@ -186,7 +187,7 @@ function ExamAction({ exam, state }: { exam: AlertExam; state: ExamState }) {
   </Link>;
 }
 
-function ExamAlertList({ exams, now, lang, compact = false }: { exams: AlertExam[]; now: number; lang: string; compact?: boolean }) {
+function ExamAlertList({ exams, now, lang, compact = false, unreadIds = [] }: { exams: AlertExam[]; now: number; lang: string; compact?: boolean; unreadIds?: string[] }) {
   const { t } = useLang();
   return <div className={compact ? "exam-alert-list is-compact" : "exam-alert-list"}>
     {exams.map(exam => {
@@ -210,7 +211,7 @@ function ExamAlertList({ exams, now, lang, compact = false }: { exams: AlertExam
       const dateText = exam.routine_date
         ? routineDateLabel(exam.routine_date, lang)
         : dateLabel(exam.starts_at, lang) + " · " + timeLabel(exam.starts_at, lang);
-      return <article key={exam.id} className={"exam-alert-card state-" + state}>
+      return <article key={exam.id} className={"exam-alert-card state-" + state + (unreadIds.includes(exam.id) ? " is-unread" : "")}>
         <div className="exam-alert-card-main">
           <div className="exam-alert-title-row">
             <h3>{title}</h3>
@@ -279,27 +280,56 @@ export function ExamAlertHub() {
 
 export function ExamAlertBell() {
   const { t, lang } = useLang();
+  const { user } = useAuth();
   const { data = [] } = useExamAlerts();
   const [open, setOpen] = useState(false);
   const [now, setNow] = useState(() => Date.now());
+  const [readIds, setReadIds] = useState<string[]>([]);
+  const [storageReady, setStorageReady] = useState(false);
+  const storageKey = "rakib-exam-alert-read:" + (user?.id ?? "guest");
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 30_000);
     return () => window.clearInterval(timer);
   }, []);
+  useEffect(() => {
+    setStorageReady(false);
+    try {
+      const saved = window.localStorage.getItem(storageKey);
+      setReadIds(saved ? JSON.parse(saved) as string[] : []);
+    } catch {
+      setReadIds([]);
+    }
+    setStorageReady(true);
+  }, [storageKey]);
+  useEffect(() => {
+    if (storageReady) window.localStorage.setItem(storageKey, JSON.stringify(readIds.slice(-150)));
+  }, [readIds, storageKey, storageReady]);
+
   const today = dateKey(new Date(now));
+  const since = dateKey(new Date(now - 7 * 24 * 60 * 60 * 1000));
   const todays = data.filter(exam =>
     exam.routine_date === today || (!exam.routine_date && (dateKey(new Date(exam.starts_at)) === today || getExamState(exam, now) === "live"))
   );
-  const urgent = todays.filter(exam => ["live", "soon", "today"].includes(getExamState(exam, now)));
-  const count = urgent.length;
+  const recent = data.filter(exam => exam.routine_date
+    ? exam.routine_date >= since && exam.routine_date <= today
+    : new Date(exam.starts_at).getTime() >= now - 7 * 24 * 60 * 60 * 1000
+  ).sort((a, b) => new Date(b.starts_at).getTime() - new Date(a.starts_at).getTime()).slice(0, 6);
+  const unreadIds = recent.filter(exam => !readIds.includes(exam.id)).map(exam => exam.id);
+  const count = unreadIds.length;
+  const markAllRead = () => setReadIds(previous => Array.from(new Set([...previous, ...recent.map(exam => exam.id)])).slice(-150));
   return <div className="exam-alert-bell-wrap">
     <button type="button" className="exam-alert-bell" aria-label={t("Exam alerts", "পরীক্ষার নোটিফিকেশন")} aria-expanded={open} onClick={() => setOpen(value => !value)}>
       <Bell />
       {count > 0 && <span className="exam-alert-bell-count">{count > 9 ? "9+" : count}</span>}
     </button>
     {open && <div className="exam-alert-popover" role="dialog" aria-label={t("Exam alerts", "পরীক্ষার নোটিফিকেশন")}>
-      <div className="exam-alert-popover-head"><div><strong>{t("Exam alerts", "পরীক্ষার নোটিফিকেশন")}</strong><small>{t("Today's schedule", "আজকের সময়সূচি")}</small></div><span>{todays.length}</span></div>
-      {todays.length ? <ExamAlertList exams={todays.slice(0, 4)} now={now} lang={lang} compact /> : <p className="exam-alert-popover-empty">{t("No exam scheduled for today.", "আজ কোনো পরীক্ষা নির্ধারিত নেই।")}</p>}
+      <div className="exam-alert-popover-head">
+        <div><strong>{t("Notification center", "নোটিফিকেশন সেন্টার")}</strong><small>{t("Recent exam updates · 7 days", "সাম্প্রতিক পরীক্ষার আপডেট · ৭ দিন")}</small></div>
+        <span>{count} {t("new", "নতুন")}</span>
+      </div>
+      {count > 0 && <button type="button" className="exam-alert-mark-read" onClick={markAllRead}>{t("Mark all as read", "সব পড়া হয়েছে হিসেবে চিহ্নিত করো")}</button>}
+      {recent.length ? <ExamAlertList exams={recent} now={now} lang={lang} compact unreadIds={unreadIds} />
+        : <p className="exam-alert-popover-empty">{t("No recent exam updates.", "সাম্প্রতিক কোনো পরীক্ষার আপডেট নেই।")}</p>}
       <Link to="/live-exams" onClick={() => setOpen(false)}>{t("Open Exam Hub", "Exam Hub দেখো")}<ChevronRight /></Link>
     </div>}
   </div>;
