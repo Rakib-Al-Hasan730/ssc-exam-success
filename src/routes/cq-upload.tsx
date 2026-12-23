@@ -45,7 +45,7 @@ function CqUpload() {
       const { error } = await supabase.from("cq_submissions").insert({ user_id: user.id, subject: s, file_paths: paths });
       if (error) throw error;
       setDone(true);
-      playUiSound("success");
+      playUiSound("upload");
     } catch (error) {
       if (paths.length) {
         const { error: cleanupError } = await supabase.storage.from("cq-answers").remove(paths);
