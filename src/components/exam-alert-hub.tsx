@@ -26,7 +26,7 @@ type RoutineEvent = {
 };
 type ExamAttempt = { exam_id: string; submitted_at: string | null };
 type RoutineAttempt = { routine_event_id: string; submitted_at: string | null; status: string | null };
-type AlertExam = ExamRow & { event?: RoutineEvent; submitted: boolean };
+type AlertExam = ExamRow & { event: RoutineEvent | undefined; submitted: boolean };
 
 const dateKey = (value: Date) => new Intl.DateTimeFormat("en-CA", {
   timeZone: "Asia/Dhaka", year: "numeric", month: "2-digit", day: "2-digit",
@@ -196,7 +196,7 @@ export function ExamAlertHub() {
 }
 
 export function ExamAlertBell() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const { data = [] } = useExamAlerts();
   const [open, setOpen] = useState(false);
   const [now, setNow] = useState(() => Date.now());
