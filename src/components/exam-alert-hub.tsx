@@ -206,11 +206,11 @@ function ExamAction({ exam, state }: { exam: AlertExam; state: ExamState }) {
         {state === "completed" ? t("View submission", "জমা দেওয়া উত্তর দেখো") : t("Open model test", "মডেল টেস্ট দেখো")}<ChevronRight />
       </Link>;
     }
-    if (state === "live") return <Link to="/model-test-event/$eventId"
+    if (state === "live") return <Link to="/model-test-exam/$eventId"
       params={{ eventId: exam.routine_event_id }}
       search={{ batch: exam.batch === "boys" ? "boys" : "girls" }}
       className="exam-alert-action is-primary">{t("Join exam", "পরীক্ষায় অংশ নাও")}<ChevronRight /></Link>;
-    if (state === "completed") return <Link to="/model-test-event/$eventId"
+    if (state === "completed") return <Link to="/model-test-exam/$eventId"
       params={{ eventId: exam.routine_event_id }}
       search={{ batch: exam.batch === "boys" ? "boys" : "girls" }}
       className="exam-alert-action is-secondary">{t("View submission", "জমা দেওয়া উত্তর দেখো")}<ChevronRight /></Link>;
