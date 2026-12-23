@@ -22,7 +22,9 @@ export function SiteHeader() {
   const accountOpenerRef = useRef<HTMLButtonElement>(null);
   const lastScrollYRef = useRef(0);
   useEffect(() => {
+    let frame = 0;
     const updateScrollState = () => {
+      frame = 0;
       const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
       const currentY = window.scrollY;
       const isMobile = window.matchMedia("(max-width: 767px)").matches;
@@ -40,12 +42,17 @@ export function SiteHeader() {
       }
       lastScrollYRef.current = currentY;
     };
+    const scheduleUpdate = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(updateScrollState);
+    };
     updateScrollState();
-    window.addEventListener("scroll", updateScrollState, { passive: true });
-    window.addEventListener("resize", updateScrollState);
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate, { passive: true });
     return () => {
-      window.removeEventListener("scroll", updateScrollState);
-      window.removeEventListener("resize", updateScrollState);
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
+      if (frame) window.cancelAnimationFrame(frame);
     };
   }, []);
   const { user, isAdmin } = useAuth();
