@@ -85,3 +85,43 @@ export function playUiSound(kind: SoundKind) {
     // Audio is an optional enhancement; never interrupt an exam flow.
   }
 }
+
+
+/**
+ * Longer, distinctive Live Exam announcement (about 2.4 seconds).
+ * It is intentionally reserved for homepage live-exam presence alerts.
+ */
+export function playLiveExamAnnouncement() {
+  if (typeof window === "undefined" || document.visibilityState === "hidden") return;
+  try {
+    const AudioContextClass = window.AudioContext;
+    if (!AudioContextClass) return;
+    audioContext ??= new AudioContextClass();
+    const context = audioContext;
+    if (context.state === "suspended") void context.resume().catch(() => undefined);
+    const start = context.currentTime + 0.06;
+    const sequence = [
+      { at: 0, notes: [523.25, 659.25, 783.99], length: 0.62, volume: 0.038 },
+      { at: 0.78, notes: [659.25, 783.99, 987.77], length: 0.66, volume: 0.042 },
+      { at: 1.62, notes: [783.99, 987.77, 1174.66], length: 0.72, volume: 0.044 },
+    ];
+    for (const chord of sequence) {
+      for (const frequency of chord.notes) {
+        const oscillator = context.createOscillator();
+        const gain = context.createGain();
+        oscillator.type = "sine";
+        oscillator.frequency.setValueAtTime(frequency, start + chord.at);
+        gain.gain.setValueAtTime(0.0001, start + chord.at);
+        gain.gain.exponentialRampToValueAtTime(chord.volume, start + chord.at + 0.035);
+        gain.gain.setValueAtTime(chord.volume * 0.72, start + chord.at + chord.length * 0.55);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + chord.at + chord.length);
+        oscillator.connect(gain);
+        gain.connect(context.destination);
+        oscillator.start(start + chord.at);
+        oscillator.stop(start + chord.at + chord.length + 0.025);
+      }
+    }
+  } catch {
+    // Audio is optional and must never block homepage rendering.
+  }
+}
