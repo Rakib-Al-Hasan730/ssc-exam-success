@@ -313,6 +313,7 @@ function McqPaper({ subject, chapterId, paper, onDone }: { subject: string; chap
   }, [live, paper, serverOffset]);
 
   useEffect(() => {
+    if (live && left === 60) playUiSound("warning");
     if (live && left === 0 && !sent.current) void submit(true);
   }, [live, left, submit]);
 
