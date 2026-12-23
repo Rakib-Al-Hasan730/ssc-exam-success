@@ -15727,3 +15727,49 @@ img{height:auto}
     transition-duration:.01ms!important;
   }
 }
+
+
+/* ===== Site-wide motion and navigation smoothness (no visual theme changes) ===== */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+  scrollbar-gutter: stable;
+}
+body {
+  overscroll-behavior-x: none;
+}
+.route-view-transition {
+  min-width: 0;
+  animation: route-view-fade-in 170ms ease-out both;
+}
+@keyframes route-view-fade-in {
+  from { opacity: .72; }
+  to { opacity: 1; }
+}
+:where(a, button, [role="button"], input, textarea, select) {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+@media (hover: hover) and (pointer: fine) {
+  :where(a, button, [role="button"]) {
+    transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+    transition-duration: 160ms;
+    transition-timing-function: cubic-bezier(.2, .8, .2, 1);
+  }
+}
+:where(button, a, [role="button"]):active {
+  transition-duration: 80ms;
+}
+:where([data-scroll-container], .overflow-y-auto, .overflow-auto) {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+}
+@media (max-width: 767px) {
+  html { scroll-padding-top: 4.75rem; }
+  .route-view-transition { animation-duration: 140ms; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .route-view-transition { animation: none !important; }
+  :where(a, button, [role="button"], input, textarea, select) { transition: none !important; }
+}
