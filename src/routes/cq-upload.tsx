@@ -7,6 +7,7 @@ import { useLang } from "@/lib/i18n";
 import { subjectName } from "@/lib/data";
 import { RequireAuth, useAuth } from "@/hooks/use-auth";
 import { btn, card, meta } from "@/components/site-shell";
+import { playUiSound } from "@/lib/sound-effects";
 
 export const Route = createFileRoute("/cq-upload")({
   validateSearch: (q: Record<string, unknown>) => ({ s: typeof q["s"] === "string" ? q["s"] : "physics" }),
@@ -44,6 +45,7 @@ function CqUpload() {
       const { error } = await supabase.from("cq_submissions").insert({ user_id: user.id, subject: s, file_paths: paths });
       if (error) throw error;
       setDone(true);
+      playUiSound("success");
     } catch (error) {
       if (paths.length) {
         const { error: cleanupError } = await supabase.storage.from("cq-answers").remove(paths);
@@ -57,7 +59,7 @@ function CqUpload() {
   if (done) return (
     <div role="status" aria-live="polite" className="mx-auto max-w-md px-4 py-16 text-center">
       <CheckCircle2 className="mx-auto h-14 w-14 text-success" />
-      <h1 className="mt-4 font-display text-2xl font-bold text-primary">{t("Answers submitted!", "উত্তর জমা হয়েছে!")}</h1>
+      <h1 className="mt-4 font-display text-2xl font-bold text-primary">{t("✅ Answers submitted!", "✅ উত্তর জমা হয়েছে!")}</h1>
       <p className="mt-2 text-sm text-muted-foreground">{t("Your teacher will check and publish marks soon.", "শিক্ষক শীঘ্রই মূল্যায়ন করে নম্বর প্রকাশ করবেন।")}</p>
       <Link to="/dashboard" className={`${btn} mt-6`}>{t("Back to Dashboard", "ড্যাশবোর্ডে ফিরে যাও")}</Link>
     </div>
