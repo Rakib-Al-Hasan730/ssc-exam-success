@@ -338,18 +338,18 @@ export function ExamAlertHub() {
     let played = false;
     const announce = () => {
       if (played || document.visibilityState === "hidden") return;
+      if (!playLiveExamAnnouncement()) return;
       played = true;
-      playLiveExamAnnouncement();
       try { window.sessionStorage.setItem(storageKey, "1"); } catch { /* Optional persistence. */ }
       window.removeEventListener("pointerdown", announce);
       window.removeEventListener("keydown", announce);
       window.removeEventListener("touchstart", announce);
     };
-    // Try on entry; browsers that block autoplay will play after the student's first gesture.
+    // Attempt on entry; if autoplay is blocked, the first student gesture unlocks it.
     announce();
-    window.addEventListener("pointerdown", announce, { once: true, passive: true });
-    window.addEventListener("keydown", announce, { once: true });
-    window.addEventListener("touchstart", announce, { once: true, passive: true });
+    window.addEventListener("pointerdown", announce, { passive: true });
+    window.addEventListener("keydown", announce);
+    window.addEventListener("touchstart", announce, { passive: true });
     return () => {
       window.removeEventListener("pointerdown", announce);
       window.removeEventListener("keydown", announce);
