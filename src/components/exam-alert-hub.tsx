@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Bell, CalendarClock, CheckCircle2, ChevronRight, Clock3, Radio, Sparkles } from "lucide-react";
+import { Bell, CalendarClock, CheckCircle2, ChevronRight, Clock3, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { useLang } from "@/lib/i18n";
@@ -100,7 +100,7 @@ function getExamState(exam: AlertExam, now: number) {
   return "ended" as const;
 }
 
-function ExamAction({ exam, state, lang }: { exam: AlertExam; state: ReturnType<typeof getExamState>; lang: string }) {
+function ExamAction({ exam, state }: { exam: AlertExam; state: ReturnType<typeof getExamState> }) {
   const { t } = useLang();
   if (exam.routine_event_id) {
     const href = `/model-test-exam/${exam.routine_event_id}?batch=${encodeURIComponent(exam.batch ?? "boys")}`;
@@ -150,7 +150,7 @@ function ExamAlertList({ exams, now, lang, compact = false }: { exams: AlertExam
             : state === "completed" ? <p className="exam-alert-done-note">{t("Your submission has been recorded.", "তোমার উত্তর জমা হয়েছে।")}</p>
             : <p className="exam-alert-next-note">{t("Exam window has closed.", "পরীক্ষার সময় শেষ হয়েছে।")}</p>}
         </div>
-        {!compact && <ExamAction exam={exam} state={state} lang={lang} />}
+        {!compact && <ExamAction exam={exam} state={state} />}
       </article>;
     })}
   </div>;
@@ -196,7 +196,7 @@ export function ExamAlertHub() {
 }
 
 export function ExamAlertBell() {
-  const { t, lang } = useLang();
+  const { t } = useLang();
   const { data = [] } = useExamAlerts();
   const [open, setOpen] = useState(false);
   const [now, setNow] = useState(() => Date.now());
