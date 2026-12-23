@@ -15258,3 +15258,101 @@ body { color: var(--re-ink); }
 .dark .home-page-root .subject-card-stage .subject-mini-description{color:#d2e1f3!important;opacity:1!important}
 .dark .home-page-root .learning-path-card > span:nth-child(5),
 .dark .home-page-root .subject-card-stage .subject-mini-meta{color:#9fc5ff!important}
+
+
+/* HOMEPAGE CARD FINISH — premium glass surfaces with crisp accent details */
+.home-page-root .learning-path-card,
+.home-page-root .how-step-card,
+.home-page-root .subject-card-stage .subject-mini-card {
+  position: relative!important;
+  isolation: isolate!important;
+  overflow: hidden!important;
+  color: #142b49!important;
+  background: linear-gradient(135deg,rgba(255,255,255,.96) 0%,rgba(248,251,255,.91) 58%,rgba(239,245,253,.94) 100%)!important;
+  border: 1px solid rgba(133,160,194,.34)!important;
+  box-shadow: 0 10px 26px rgba(30,55,90,.075),0 2px 7px rgba(30,55,90,.045),inset 0 1px 0 rgba(255,255,255,.98)!important;
+  -webkit-backdrop-filter: blur(14px)!important;
+  backdrop-filter: blur(14px)!important;
+  transition: transform .28s ease,border-color .28s ease,box-shadow .28s ease!important;
+}
+.home-page-root .learning-path-card::before,
+.home-page-root .how-step-card::before,
+.home-page-root .subject-card-stage .subject-mini-card::before {
+  content:""!important;position:absolute!important;z-index:-1!important;inset:0 auto 0 0!important;width:4px!important;
+  background:var(--glass-accent,#3975cf)!important;opacity:.95!important;
+}
+.home-page-root .learning-path-card::after,
+.home-page-root .how-step-card::after,
+.home-page-root .subject-card-stage .subject-mini-card::after {
+  content:""!important;position:absolute!important;z-index:-1!important;width:145px!important;height:145px!important;
+  right:-64px!important;top:-72px!important;border-radius:50%!important;
+  background:radial-gradient(circle, color-mix(in srgb,var(--glass-accent,#3975cf) 13%,transparent) 0%,transparent 72%)!important;
+  opacity:1!important;pointer-events:none!important;
+}
+.home-page-root .learning-path-card:hover,
+.home-page-root .how-step-card:hover,
+.home-page-root .subject-card-stage .subject-mini-card:hover {
+  transform:translateY(-4px)!important;border-color:color-mix(in srgb,var(--glass-accent,#3975cf) 48%,#dce5f1)!important;
+  box-shadow:0 17px 34px rgba(30,55,90,.12),0 4px 10px rgba(30,55,90,.055),inset 0 1px 0 #fff!important;
+}
+.home-page-root .learning-path-card:nth-child(1){--glass-accent:#2868d7}
+.home-page-root .learning-path-card:nth-child(2){--glass-accent:#7650c8}
+.home-page-root .learning-path-card:nth-child(3){--glass-accent:#0b907b}
+.home-page-root .learning-path-card:nth-child(4){--glass-accent:#c17a19}
+.home-page-root .learning-path-card > span:nth-child(2) > span:last-child,
+.home-page-root .learning-path-card > span:nth-child(5){color:var(--glass-accent)!important;font-weight:850!important}
+.home-page-root .learning-path-card > span:nth-child(3),
+.home-page-root .how-step-card h3,
+.home-page-root .subject-card-stage .subject-mini-title{color:#142b49!important;font-weight:850!important}
+.home-page-root .learning-path-card > span:nth-child(4),
+.home-page-root .how-step-card p,
+.home-page-root .subject-card-stage .subject-mini-description{color:#526781!important;font-weight:550!important;opacity:1!important}
+.home-page-root .learning-path-card .learning-path-icon,
+.home-page-root .learning-path-arrow,
+.home-page-root .subject-card-stage .subject-mini-icon,
+.home-page-root .subject-card-stage .subject-mini-number {
+  color:var(--glass-accent,#3975cf)!important;
+  background:color-mix(in srgb,var(--glass-accent,#3975cf) 11%,white)!important;
+  border:1px solid color-mix(in srgb,var(--glass-accent,#3975cf) 23%,white)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9)!important;
+}
+.home-page-root .how-step-card:nth-child(1){--glass-accent:#2868d7}
+.home-page-root .how-step-card:nth-child(2){--glass-accent:#7650c8}
+.home-page-root .how-step-card:nth-child(3){--glass-accent:#0b907b}
+.home-page-root .how-step-card > div:first-child > span:last-child{color:var(--glass-accent)!important;font-weight:900!important}
+.home-page-root .subject-card-stage{
+  background:linear-gradient(135deg,rgba(235,242,251,.88),rgba(246,249,253,.92))!important;
+  border:1px solid rgba(140,163,191,.3)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9)!important;
+}
+.home-page-root .subject-card-stage .subject-mini-card:nth-child(8n+1){--glass-accent:#2868d7}
+.home-page-root .subject-card-stage .subject-mini-card:nth-child(8n+2){--glass-accent:#7650c8}
+.home-page-root .subject-card-stage .subject-mini-card:nth-child(8n+3){--glass-accent:#0b907b}
+.home-page-root .subject-card-stage .subject-mini-card:nth-child(8n+4){--glass-accent:#b97719}
+.home-page-root .subject-card-stage .subject-mini-card:nth-child(8n+5){--glass-accent:#167ca7}
+.home-page-root .subject-card-stage .subject-mini-card:nth-child(8n+6){--glass-accent:#b34f79}
+.home-page-root .subject-card-stage .subject-mini-card:nth-child(8n+7){--glass-accent:#66852f}
+.home-page-root .subject-card-stage .subject-mini-card:nth-child(8n){--glass-accent:#6554b5}
+.home-page-root .subject-card-stage .subject-mini-meta,
+.home-page-root .subject-card-stage .subject-mini-chips span{color:var(--glass-accent)!important;font-weight:800!important}
+.home-page-root .subject-card-stage .subject-mini-chips span{
+  background:color-mix(in srgb,var(--glass-accent) 8%,white)!important;
+  border-color:color-mix(in srgb,var(--glass-accent) 24%,white)!important;
+}
+.dark .home-page-root .learning-path-card,
+.dark .home-page-root .how-step-card,
+.dark .home-page-root .subject-card-stage .subject-mini-card{
+  background:linear-gradient(135deg,rgba(34,51,75,.97),rgba(24,39,61,.96))!important;
+  border-color:rgba(148,174,207,.3)!important;
+  box-shadow:0 10px 26px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.07)!important;
+}
+.dark .home-page-root .learning-path-card > span:nth-child(3),
+.dark .home-page-root .how-step-card h3,
+.dark .home-page-root .subject-card-stage .subject-mini-title{color:#f3f7ff!important}
+.dark .home-page-root .learning-path-card > span:nth-child(4),
+.dark .home-page-root .how-step-card p,
+.dark .home-page-root .subject-card-stage .subject-mini-description{color:#c1d0e3!important}
+.dark .home-page-root .subject-card-stage{background:linear-gradient(135deg,#172940,#1b2d44)!important;border-color:rgba(148,174,207,.22)!important}
+@media(prefers-reduced-motion:reduce){
+ .home-page-root .learning-path-card,.home-page-root .how-step-card,.home-page-root .subject-card-stage .subject-mini-card{transition:none!important}
+}
