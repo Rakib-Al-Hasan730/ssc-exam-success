@@ -3,6 +3,9 @@ import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Bell, CalendarClock, CheckCircle2, ChevronRight, Clock3, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+const db = supabase as unknown as SupabaseClient;
 import { useAuth } from "@/hooks/use-auth";
 import { useLang } from "@/lib/i18n";
 
@@ -62,13 +65,13 @@ function useExamAlerts() {
       const eventIds = exams.map(row => row.routine_event_id).filter((id): id is string => !!id);
       const [eventsResult, attemptsResult, routineAttemptsResult] = await Promise.all([
         eventIds.length
-          ? supabase.from("routine_events").select("id,subject_bn,sequence_no,stage,set_label,set_no").in("id", eventIds)
+          ? db.from("routine_events").select("id,subject_bn,sequence_no,stage,set_label,set_no").in("id", eventIds)
           : Promise.resolve({ data: [], error: null }),
         user?.id
-          ? supabase.from("live_exam_attempts").select("exam_id,submitted_at").eq("user_id", user.id)
+          ? db.from("live_exam_attempts").select("exam_id,submitted_at").eq("user_id", user.id)
           : Promise.resolve({ data: [], error: null }),
         user?.id && eventIds.length
-          ? supabase.from("routine_exam_attempts").select("routine_event_id,submitted_at,status").eq("user_id", user.id).in("routine_event_id", eventIds)
+          ? db.from("routine_exam_attempts").select("routine_event_id,submitted_at,status").eq("user_id", user.id).in("routine_event_id", eventIds)
           : Promise.resolve({ data: [], error: null }),
       ]);
       if (eventsResult.error) throw eventsResult.error;
