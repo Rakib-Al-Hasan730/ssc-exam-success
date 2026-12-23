@@ -24,11 +24,11 @@ if (typeof window !== "undefined") {
 }
 
 const patterns: Record<SoundKind, { notes: number[]; duration: number; volume: number; wave: OscillatorType }> = {
-  tap: { notes: [620], duration: 0.045, volume: 0.018, wave: "sine" },
-  success: { notes: [660, 880], duration: 0.105, volume: 0.045, wave: "sine" },
-  celebrate: { notes: [523, 659, 784, 1047], duration: 0.12, volume: 0.05, wave: "sine" },
-  warning: { notes: [740, 620], duration: 0.11, volume: 0.035, wave: "triangle" },
-  live: { notes: [784, 988], duration: 0.13, volume: 0.04, wave: "sine" },
+  tap: { notes: [660], duration: 0.065, volume: 0.035, wave: "sine" },
+  success: { notes: [659, 784, 988], duration: 0.12, volume: 0.055, wave: "sine" },
+  celebrate: { notes: [523, 659, 784, 988, 1175], duration: 0.13, volume: 0.06, wave: "sine" },
+  warning: { notes: [880, 660, 880], duration: 0.12, volume: 0.05, wave: "triangle" },
+  live: { notes: [659, 784, 1047], duration: 0.14, volume: 0.055, wave: "sine" },
 };
 
 /**
@@ -39,7 +39,7 @@ const patterns: Record<SoundKind, { notes: number[]; duration: number; volume: n
 export function playUiSound(kind: SoundKind) {
   if (typeof window === "undefined" || document.visibilityState === "hidden") return;
   const now = Date.now();
-  if (now - lastPlayedAt < 90) return;
+  if (now - lastPlayedAt < 55) return;
   lastPlayedAt = now;
 
   try {
