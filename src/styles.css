@@ -17096,3 +17096,20 @@ body {
   .exam-page .exam-home-dock .exam-home-button{min-height:30px;padding-inline:8px;font-size:10px}
   .exam-page .exam-home-dock>a:last-child{min-height:30px;padding-inline:7px;font-size:9px}
 }
+
+
+/* Homepage Live Exam feature card: clear visual priority, full-card affordance. */
+.exam-alert-card-clickable{cursor:pointer;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;-webkit-tap-highlight-color:transparent}
+.exam-alert-card-clickable:hover{transform:translateY(-2px);box-shadow:0 14px 30px -20px rgba(35,55,90,.34);border-color:#fca5a5}
+.exam-alert-card-clickable:focus-visible{outline:3px solid rgba(220,38,38,.32);outline-offset:3px}
+.exam-alert-live-feature{display:flex;align-items:stretch;gap:10px;margin:0 0 12px;min-width:0}
+.exam-alert-live-feature-badge{display:flex;flex:0 0 56%;min-height:54px;align-items:center;justify-content:center;gap:10px;border-radius:13px;background:linear-gradient(115deg,#991b1b 0%,#dc2626 52%,#ef4444 100%);color:#fff;font-size:clamp(13px,2vw,17px);font-weight:950;letter-spacing:.055em;text-shadow:0 1px 2px rgba(0,0,0,.18);box-shadow:0 8px 18px -9px rgba(185,28,28,.75);animation:exam-live-badge-glow 2.2s ease-in-out infinite}
+.exam-alert-live-feature-badge i{width:10px;height:10px;flex:none;border-radius:50%;background:#fff;box-shadow:0 0 0 0 rgba(255,255,255,.65);animation:exam-live-badge-dot 1.35s ease-out infinite}
+.exam-alert-live-feature-copy{display:flex;flex:1;min-width:0;flex-direction:column;justify-content:center;gap:3px;padding:4px 2px}
+.exam-alert-live-feature-copy strong{color:#b91c1c;font-size:12px;font-weight:950;letter-spacing:.045em}
+.exam-alert-live-feature-copy small{color:#7f1d1d;font-size:11px;font-weight:650;line-height:1.4}
+@keyframes exam-live-badge-glow{0%,100%{filter:saturate(1);box-shadow:0 8px 18px -9px rgba(185,28,28,.75)}50%{filter:saturate(1.2);box-shadow:0 9px 24px -7px rgba(220,38,38,.52)}}
+@keyframes exam-live-badge-dot{0%{box-shadow:0 0 0 0 rgba(255,255,255,.6)}75%,100%{box-shadow:0 0 0 8px rgba(255,255,255,0)}}
+@media(max-width:520px){.exam-alert-live-feature{gap:7px;margin-bottom:9px}.exam-alert-live-feature-badge{flex-basis:56%;min-height:46px;gap:7px;border-radius:10px;font-size:12px;letter-spacing:.025em}.exam-alert-live-feature-badge i{width:8px;height:8px}.exam-alert-live-feature-copy strong{font-size:10px}.exam-alert-live-feature-copy small{font-size:9px;line-height:1.35}}
+@media(max-width:359px){.exam-alert-live-feature-badge{font-size:10px;min-height:43px}.exam-alert-live-feature-copy small{font-size:8px}}
+@media(prefers-reduced-motion:reduce){.exam-alert-live-feature-badge,.exam-alert-live-feature-badge i{animation:none!important}.exam-alert-card-clickable{transition:none!important}}
