@@ -14611,3 +14611,45 @@ body { color: var(--re-ink); }
 @media (prefers-reduced-motion: reduce) {
   .mobile-bottom-nav-item { transition: none !important; }
 }
+
+
+/* NAV HOVER VISIBILITY FIX — keep both icon and label visible */
+@media (hover: hover) {
+  .mobile-bottom-nav .mobile-bottom-nav-item:hover,
+  .mobile-bottom-nav .mobile-bottom-nav-item:focus-visible {
+    color: #ffffff !important;
+    background: linear-gradient(120deg, #3347ad 0%, #5145d8 52%, #087f91 100%) !important;
+    background-color: #4338ca !important;
+    border-color: rgba(255,255,255,.28) !important;
+    box-shadow: 0 5px 14px rgba(55,72,177,.24) !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+  .mobile-bottom-nav .mobile-bottom-nav-item:hover > span,
+  .mobile-bottom-nav .mobile-bottom-nav-item:focus-visible > span {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    color: #ffffff !important;
+    text-shadow: 0 1px 2px rgba(15,23,42,.22) !important;
+  }
+  .mobile-bottom-nav .mobile-bottom-nav-item:hover > span:last-child,
+  .mobile-bottom-nav .mobile-bottom-nav-item:focus-visible > span:last-child {
+    display: block !important;
+    width: 100% !important;
+    overflow: visible !important;
+    white-space: nowrap !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+  }
+  .mobile-bottom-nav .mobile-bottom-nav-item:hover .mobile-bottom-nav-icon,
+  .mobile-bottom-nav .mobile-bottom-nav-item:hover .mobile-bottom-nav-icon *,
+  .mobile-bottom-nav .mobile-bottom-nav-item:focus-visible .mobile-bottom-nav-icon,
+  .mobile-bottom-nav .mobile-bottom-nav-item:focus-visible .mobile-bottom-nav-icon * {
+    color: #ffffff !important;
+    stroke: #ffffff !important;
+    fill: none !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+}
