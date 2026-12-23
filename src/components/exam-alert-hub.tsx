@@ -327,25 +327,18 @@ export function ExamAlertHub() {
   const announcedLiveId = useRef<string | null>(null);
   useEffect(() => {
     if (isLoading || !featuredLive || announcedLiveId.current === featuredLive.id) return;
-    const storageKey = "rakib-live-announced:" + featuredLive.id;
-    try {
-      if (window.sessionStorage.getItem(storageKey) === "1") {
-        announcedLiveId.current = featuredLive.id;
-        return;
-      }
-    } catch { /* Session storage may be unavailable. */ }
     announcedLiveId.current = featuredLive.id;
     let played = false;
     const announce = () => {
       if (played || document.visibilityState === "hidden") return;
       if (!playLiveExamAnnouncement()) return;
       played = true;
-      try { window.sessionStorage.setItem(storageKey, "1"); } catch { /* Optional persistence. */ }
       window.removeEventListener("pointerdown", announce);
       window.removeEventListener("keydown", announce);
       window.removeEventListener("touchstart", announce);
     };
-    // Attempt on entry; if autoplay is blocked, the first student gesture unlocks it.
+    // Each visit to Home gets a fresh announcement attempt.
+    // Browser autoplay restrictions are handled by retrying after the first gesture.
     announce();
     window.addEventListener("pointerdown", announce, { passive: true });
     window.addEventListener("keydown", announce);
