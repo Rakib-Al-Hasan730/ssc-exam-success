@@ -16843,3 +16843,21 @@ body {
 @keyframes home-live-enter{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:520px){.home-live-ribbon{margin-block:.65rem .45rem}.home-live-ribbon-inner{gap:.55rem;border-radius:.85rem;padding:.58rem .6rem}.home-live-ribbon-mark{gap:.32rem;padding:.34rem .48rem;font-size:.55rem}.home-live-ribbon-mark i{width:.36rem;height:.36rem}.home-live-ribbon-copy strong{font-size:.72rem}.home-live-ribbon-copy small{font-size:.6rem}.home-live-ribbon .exam-alert-action{min-height:2rem;padding:.4rem .5rem;font-size:.6rem}.home-live-ribbon .exam-alert-action svg{width:.75rem;height:.75rem}}
 @media(prefers-reduced-motion:reduce){.home-live-ribbon-inner,.home-live-ribbon-mark i{animation:none!important}}
+
+
+/* Live exam start awareness — restrained motion, clear contrast, mobile-first */
+.live-exam-now-banner{display:flex;align-items:center;gap:.75rem;padding:.78rem .9rem;border:1px solid #fecaca;border-left:4px solid #dc2626;border-radius:1rem;background:linear-gradient(105deg,#fff1f2 0%,#fff 58%,#fff7f7 100%);box-shadow:0 10px 24px -19px rgba(185,28,28,.65);animation:live-exam-banner-in .35s ease-out both}
+.live-exam-now-pulse{display:grid;place-items:center;width:2.45rem;height:2.45rem;flex:none;border-radius:.85rem;background:#dc2626;color:#fff;box-shadow:0 0 0 0 rgba(220,38,38,.24);animation:live-exam-pulse 1.8s ease-out infinite}
+.live-exam-now-pulse svg{width:1.15rem;height:1.15rem}
+.live-exam-now-copy{display:grid;min-width:0;flex:1;gap:.12rem}
+.live-exam-now-copy strong{color:#991b1b;font-size:.78rem;font-weight:950;letter-spacing:.035em}
+.live-exam-now-copy small{color:#7f1d1d;font-size:.68rem;font-weight:650;line-height:1.4}
+.live-exam-now-count{flex:none;border-radius:999px;background:#dc2626;padding:.38rem .62rem;color:#fff;font-size:.62rem;font-weight:950;letter-spacing:.04em}
+.exam-live-status.is-live{animation:live-exam-status-glow 2s ease-in-out infinite}
+.exam-live-status.is-live::before{content:"";display:inline-block;width:.42rem;height:.42rem;margin-right:.38rem;border-radius:50%;background:currentColor;vertical-align:middle;box-shadow:0 0 0 3px rgba(220,38,38,.12);animation:live-exam-dot 1.4s ease-in-out infinite}
+@keyframes live-exam-pulse{0%{box-shadow:0 0 0 0 rgba(220,38,38,.25)}70%{box-shadow:0 0 0 9px rgba(220,38,38,0)}100%{box-shadow:0 0 0 0 rgba(220,38,38,0)}}
+@keyframes live-exam-status-glow{0%,100%{filter:saturate(1)}50%{filter:saturate(1.25)}}
+@keyframes live-exam-dot{0%,100%{opacity:1}50%{opacity:.48}}
+@keyframes live-exam-banner-in{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:520px){.live-exam-now-banner{gap:.55rem;padding:.62rem .65rem;border-radius:.85rem}.live-exam-now-pulse{width:2.1rem;height:2.1rem;border-radius:.7rem}.live-exam-now-copy strong{font-size:.7rem}.live-exam-now-copy small{font-size:.61rem}.live-exam-now-count{padding:.32rem .48rem;font-size:.56rem}}
+@media(prefers-reduced-motion:reduce){.live-exam-now-banner,.live-exam-now-pulse,.exam-live-status.is-live,.exam-live-status.is-live::before{animation:none!important}}
