@@ -4,7 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, ArrowUp, BookOpen, BarChart3, CalendarDays, ChevronDown, ClipboardList, Home, LayoutDashboard, LogIn, LogOut, Library, ShieldCheck, Sparkles, UserRound, Languages, Radio, Trophy, Menu, X } from "lucide-react";
+import { ArrowRight, ArrowUp, BookOpen, BarChart3, CalendarDays, ChevronDown, ClipboardList, Home, LayoutDashboard, LogIn, LogOut, Library, ShieldCheck, Sparkles, UserRound, Languages, Radio, Trophy, Menu, X, Search } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { ExamAlertBell } from "@/components/exam-alert-hub";
 
@@ -12,6 +12,7 @@ export function SiteHeader() {
   const { t, lang, setLang } = useLang();
   const [accountOpen, setAccountOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileMenuQuery, setMobileMenuQuery] = useState("");
   const [desktopMoreOpen, setDesktopMoreOpen] = useState(false);
   const desktopMoreRef = useRef<HTMLDivElement>(null);
   const [showBackToTop, setShowBackToTop] = useState(false);
@@ -57,7 +58,7 @@ export function SiteHeader() {
   }, []);
   const { user, isAdmin } = useAuth();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  useEffect(() => { setMobileMenuOpen(false); setDesktopMoreOpen(false); }, [pathname]);
+  useEffect(() => { setMobileMenuOpen(false); setDesktopMoreOpen(false); setMobileMenuQuery(""); }, [pathname]);
   useEffect(() => {
     if (!desktopMoreOpen) return;
     const onPointerDown = (event: PointerEvent) => {
@@ -103,6 +104,7 @@ export function SiteHeader() {
     { to: "/#help", l: t("Help", "সহায়তা"), icon: BookOpen },
     ...(isAdmin ? [{ to: "/admin", l: t("Admin", "অ্যাডমিন"), icon: ShieldCheck }, { to: "/admin-live-exams", l: t("Live Exam Manager", "লাইভ পরীক্ষা ম্যানেজার"), icon: Radio }, { to: "/admin-khata-mulayon", l: t("Answer Sheet Evaluation", "খাতা মূল্যায়ন"), icon: ClipboardList }] : []),
   ];
+  const filteredDesktopLinks = desktopLinks.filter(item => item.l.toLocaleLowerCase().includes(mobileMenuQuery.trim().toLocaleLowerCase()));
   const activeDesktopLink = desktopLinks.find(item => {
     if (item.to === "/subjects") return pathname.startsWith("/subjects");
     if (item.to === "/results") return pathname === "/results" || pathname === "/result" || pathname === "/dashboard";
@@ -166,16 +168,15 @@ export function SiteHeader() {
       <button type="button" className="mobile-overflow-backdrop" aria-label={t("Close navigation menu", "নেভিগেশন মেনু বন্ধ করুন")} onClick={() => setMobileMenuOpen(false)} />
       <nav id="mobile-overflow-menu" className="mobile-overflow-menu" aria-label={t("All navigation options", "সব নেভিগেশন অপশন")}>
         <div className="mobile-overflow-heading">{t("Explore RAKIB EDUCATION", "RAKIB EDUCATION ঘুরে দেখো")}</div>
-        {desktopLinks.map(x => <Link key={`mobile-${x.to}-${x.l}`} to={x.to}  search={"search" in x ? x.search : {}} aria-current={activeDesktopLink === x ? "page" : undefined} onClick={() => setMobileMenuOpen(false)} className={`mobile-overflow-link ${activeDesktopLink === x ? "is-active" : ""}`}><x.icon size={18}/><span>{x.l}</span><ArrowRight size={15} className="mobile-overflow-arrow"/></Link>)}
+        <label className="mobile-overflow-search"><Search size={17} aria-hidden="true"/><input type="search" value={mobileMenuQuery} onChange={event => setMobileMenuQuery(event.target.value)} placeholder={t("Find a page or feature…", "পেজ বা ফিচার খুঁজুন…")} aria-label={t("Search navigation", "নেভিগেশন খুঁজুন")}/></label>
+        {filteredDesktopLinks.length ? filteredDesktopLinks.map(x => <Link key={`mobile-${x.to}-${x.l}`} to={x.to}  search={"search" in x ? x.search : {}} aria-current={activeDesktopLink === x ? "page" : undefined} onClick={() => setMobileMenuOpen(false)} className={`mobile-overflow-link ${activeDesktopLink === x ? "is-active" : ""}`}><x.icon size={18}/><span>{x.l}</span><ArrowRight size={15} className="mobile-overflow-arrow"/></Link>) : <p className="mobile-overflow-empty">{t("No matching page found.", "মিল পাওয়া যায়নি।")}</p>}
       </nav>
     </>}
     {accountOpen && <div className="mobile-account-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) { setAccountOpen(false); accountOpenerRef.current?.focus(); } }}><section ref={sheetRef} className="mobile-account-sheet" role="dialog" aria-modal="true" aria-label={t("Account menu", "অ্যাকাউন্ট মেনু")}><div className="mobile-sheet-handle" /><div className="mobile-account-identity"><span className="site-avatar">{initial}</span><div><h2>{(user?.email?.endsWith("@phone.ssc-exam-success.com") ? accountLabel(user.email) : user?.email?.split("@")[0]) || t("Welcome", "স্বাগতম")}</h2><p>{accountLabel(user?.email) || t("Your SSC study space", "তোমার এসএসসি প্রস্তুতির জায়গা")}</p></div></div>{user ? <><Link to="/dashboard" onClick={() => setAccountOpen(false)}><UserRound />{t("My account", "আমার অ্যাকাউন্ট")}</Link>{isAdmin && <Link to="/admin" onClick={() => setAccountOpen(false)}><ShieldCheck />{t("Admin panel", "অ্যাডমিন প্যানেল")}</Link>}<button type="button" onClick={() => setLang(lang === "en" ? "bn" : "en")}><Languages />{t("Language", "ভাষা")}<span>{lang === "en" ? "EN | বাং" : "বাং | EN"}</span></button><button type="button" className="mobile-sheet-logout" onClick={logout}><LogOut />{t("Logout", "লগআউট")}</button></> : <><Link to="/login" onClick={() => setAccountOpen(false)}><LogIn />{t("Login", "লগইন")}</Link><Link to="/register" onClick={() => setAccountOpen(false)}><UserRound />{t("Create account", "অ্যাকাউন্ট তৈরি")}</Link><button type="button" onClick={() => setLang(lang === "en" ? "bn" : "en")}><Languages />{t("Language", "ভাষা")}<span>{lang === "en" ? "EN | বাং" : "বাং | EN"}</span></button></>}</section></div>}
     {!hideMobileTabs && <nav className="mobile-bottom-nav" aria-label={t("Primary navigation", "প্রধান নেভিগেশন")}>
       <Link to="/" aria-current={pathname === "/" ? "page" : undefined} className={`mobile-bottom-nav-item ${pathname === "/" ? "is-active" : ""}`}><span className="mobile-bottom-nav-icon"><Home size={18}/></span><span>{t("Home", "হোম")}</span></Link>
-      <Link to="/model-test-2027" aria-current={isModelTestActive ? "page" : undefined} className={`mobile-bottom-nav-item ${isModelTestActive ? "is-active" : ""}`}><span className="mobile-bottom-nav-icon"><CalendarDays size={18}/></span><span>{t("Routine", "রুটিন")}</span></Link>
       <Link to="/subjects" search={{ s: undefined }} aria-current={isSubjectsActive ? "page" : undefined} className={`mobile-bottom-nav-item ${isSubjectsActive ? "is-active" : ""}`}><span className="mobile-bottom-nav-icon"><Library size={18}/></span><span>{t("Subjects", "বিষয়")}</span></Link>
       <Link to="/exams" aria-current={isExamsActive ? "page" : undefined} className={`mobile-bottom-nav-item ${isExamsActive ? "is-active" : ""}`}><span className="mobile-bottom-nav-icon"><ClipboardList size={18}/></span><span>{t("Practice", "চর্চা")}</span></Link>
-      <Link to="/live-exams" aria-current={isLiveActive ? "page" : undefined} className={`mobile-bottom-nav-item ${isLiveActive ? "is-active" : ""}`}><span className="mobile-bottom-nav-icon"><Radio size={18}/></span><span>{t("Live", "লাইভ")}</span></Link>
       <Link to="/results" aria-current={isProgressActive ? "page" : undefined} className={`mobile-bottom-nav-item ${isProgressActive ? "is-active" : ""}`}><span className="mobile-bottom-nav-icon"><BarChart3 size={18}/></span><span>{t("Results", "ফলাফল")}</span></Link>
       <button type="button" className={`mobile-bottom-nav-item mobile-bottom-nav-more ${mobileMenuOpen ? "is-active" : ""}`} aria-expanded={mobileMenuOpen} aria-controls="mobile-overflow-menu" onClick={() => setMobileMenuOpen(value => !value)}><span className="mobile-bottom-nav-icon"><Menu size={18}/></span><span>{t("More", "আরও")}</span></button>
     </nav>}
