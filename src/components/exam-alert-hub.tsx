@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useAuth } from "@/hooks/use-auth";
 import { useLang } from "@/lib/i18n";
+import { playUiSound } from "@/lib/sound-effects";
 
 const db = supabase as unknown as SupabaseClient;
 
@@ -297,11 +298,18 @@ export function ExamAlertHub() {
   const visible = todays.length ? todays.slice(0, 3) : nextScheduled.slice(0, 2);
   if (!settings.enabled || (!settings.live_exam_alerts && !settings.routine_test_alerts)) return null;
   const featuredLive = active[0];
+  const previousLiveId = useRef<string | null>(null);
+  useEffect(() => {
+    if (isLoading) return;
+    const nextId = featuredLive?.id ?? "";
+    if (previousLiveId.current !== null && nextId && nextId !== previousLiveId.current) playUiSound("live");
+    previousLiveId.current = nextId;
+  }, [isLoading, featuredLive?.id]);
   return <>
     {featuredLive && <div className="home-live-ribbon page-container" role="status" aria-live="polite">
       <div className="home-live-ribbon-inner">
-        <span className="home-live-ribbon-mark"><i />LIVE NOW</span>
-        <span className="home-live-ribbon-copy"><strong>{t("A live exam is happening now!", "এখন Live Exam চলছে!")}</strong><small>{featuredLive.event?.subject_bn || featuredLive.title} · {t("Join before it ends", "সময় শেষ হওয়ার আগে অংশ নাও")}</small></span>
+        <span className="home-live-ribbon-mark"><i />🔴 LIVE NOW</span>
+        <span className="home-live-ribbon-copy"><strong>{t("A live exam is happening now!", "🔴 এখন Live Exam চলছে!")}</strong><small>{featuredLive.event?.subject_bn || featuredLive.title} · {t("Join before it ends", "সময় শেষ হওয়ার আগে অংশ নাও")}</small></span>
         <ExamAction exam={featuredLive} state="live" />
       </div>
     </div>}
