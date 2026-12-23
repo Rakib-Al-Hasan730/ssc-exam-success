@@ -59,29 +59,24 @@ function Subjects() {
       if (chaptersResult.error) throw chaptersResult.error;
 
       const chapterRows = chaptersResult.data ?? [];
-      const [questionRows, exams, attempts] = await Promise.all([
-        chapterRows.length
-          ? supabase.from("mcq_questions").select("chapter_id").in("chapter_id", chapterRows.map(ch => ch.id))
-          : Promise.resolve({ data: [], error: null }),
+      const [questionCounts, exams, attempts] = await Promise.all([
+        Promise.all(chapterRows.map(ch =>
+          supabase.from("mcq_questions").select("id", { count: "exact", head: true }).eq("chapter_id", ch.id)
+        )),
         supabase.from("live_exams").select("id, title, subject, duration_minutes, starts_at, ends_at, negative_mark, show_result").eq("subject", sel).eq("status", "published").order("starts_at"),
         supabase.from("live_exam_attempts").select("id, exam_id, submitted_at, score").eq("user_id", user!.id),
       ]);
-      if (questionRows.error ?? exams.error ?? attempts.error) {
-        throw questionRows.error ?? exams.error ?? attempts.error;
-      }
-      const questionCounts = Object.fromEntries(chapterRows.map(ch => [ch.id, 0]));
-      for (const row of questionRows.data ?? []) {
-        if (row.chapter_id && row.chapter_id in questionCounts) {
-          questionCounts[row.chapter_id] += 1;
-        }
-      }
+      const questionCountError = questionCounts.find(result => result.error)?.error;
+      const failure = questionCountError ?? exams.error ?? attempts.error;
+      if (failure) throw failure;
       return {
         chapters: chapterRows,
-        questionCounts,
+        questionCounts: Object.fromEntries(chapterRows.map((ch, index) => [ch.id, questionCounts[index]?.count ?? 0])),
         exams: exams.data ?? [],
         attempts: attempts.data ?? [],
       };
     },
+    staleTime: 60_000,
   });
   const selected = subjects.find(x => x.id === sel);
   const SelectedSubjectIcon = subjectIcons[selected?.id ?? ""] ?? BookOpen;
