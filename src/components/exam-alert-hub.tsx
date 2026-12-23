@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { Bell, CalendarClock, CheckCircle2, ChevronRight, Clock3, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -22,6 +23,32 @@ type RoutineEvent = {
   id: string; subject_bn: string | null; sequence_no: number | null; stage: number | null;
   set_label: string | null; set_no: number | null;
 };
+type NotificationSettings = {
+  enabled: boolean;
+  live_exam_alerts: boolean;
+  routine_test_alerts: boolean;
+  remind_24h: boolean;
+  remind_1h: boolean;
+  remind_15m: boolean;
+};
+const DEFAULT_NOTIFICATION_SETTINGS: NotificationSettings = {
+  enabled: true, live_exam_alerts: true, routine_test_alerts: true,
+  remind_24h: true, remind_1h: true, remind_15m: true,
+};
+function useNotificationSettings() {
+  return useQuery({
+    queryKey: ["exam-notification-settings"],
+    queryFn: async (): Promise<NotificationSettings> => {
+      const { data, error } = await db.from("exam_notification_settings").select(
+        "enabled,live_exam_alerts,routine_test_alerts,remind_24h,remind_1h,remind_15m"
+      ).eq("id", 1).maybeSingle();
+      if (error) throw error;
+      return data ? { ...DEFAULT_NOTIFICATION_SETTINGS, ...data } : DEFAULT_NOTIFICATION_SETTINGS;
+    },
+    staleTime: 30_000,
+    refetchInterval: 60_000,
+  });
+}
 type ExamAttempt = { exam_id: string; submitted_at: string | null };
 type RoutineAttempt = { routine_event_id: string; batch: string | null; submitted_at: string | null; status: string | null };
 type AlertExam = {
@@ -149,7 +176,7 @@ function useExamAlerts() {
   });
 }
 
-function getExamState(exam: AlertExam, now: number): ExamState {
+function getExamState(exam: AlertExam, now: number, settings: NotificationSettings = DEFAULT_NOTIFICATION_SETTINGS): ExamState {
   if (exam.submitted) return "completed";
   if (exam.source === "routine" && exam.routine_date) {
     const today = dateKey(new Date(now));
@@ -161,9 +188,9 @@ function getExamState(exam: AlertExam, now: number): ExamState {
   if (now >= start && now <= end) return "live";
   if (now < start) {
     const remaining = start - now;
-    if (remaining <= 15 * 60_000) return "soon";
-    if (remaining <= 60 * 60_000) return "hour";
-    if (remaining <= 24 * 60 * 60_000) return "day";
+    if (settings.remind_15m && remaining <= 15 * 60_000) return "soon";
+    if (settings.remind_1h && remaining <= 60 * 60_000) return "hour";
+    if (settings.remind_24h && remaining <= 24 * 60 * 60_000) return "day";
     return "upcoming";
   }
   return "ended";
@@ -247,7 +274,9 @@ function ExamAlertList({ exams, now, lang, compact = false, unreadIds = [] }: { 
 
 export function ExamAlertHub() {
   const { t, lang } = useLang();
-  const { data = [], isLoading, isError } = useExamAlerts();
+  const { data: allExams = [], isLoading, isError } = useExamAlerts();
+  const { data: settings = DEFAULT_NOTIFICATION_SETTINGS } = useNotificationSettings();
+  const data = allExams.filter(exam => settings.enabled && (exam.source === "live" ? settings.live_exam_alerts : settings.routine_test_alerts));
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 30_000);
@@ -255,12 +284,13 @@ export function ExamAlertHub() {
   }, []);
   const today = dateKey(new Date(now));
   const todays = useMemo(() => data.filter(exam =>
-    exam.routine_date === today || (!exam.routine_date && (dateKey(new Date(exam.starts_at)) === today || getExamState(exam, now) === "live"))
-  ), [data, today, now]);
-  const active = todays.filter(exam => getExamState(exam, now) === "live");
-  const soon = todays.filter(exam => ["soon", "hour", "day"].includes(getExamState(exam, now)));
-  const nextScheduled = data.filter(exam => getExamState(exam, now) === "upcoming");
+    exam.routine_date === today || (!exam.routine_date && (dateKey(new Date(exam.starts_at)) === today || getExamState(exam, now, settings) === "live"))
+  ), [data, today, now, settings]);
+  const active = todays.filter(exam => getExamState(exam, now, settings) === "live");
+  const soon = todays.filter(exam => ["soon", "hour", "day"].includes(getExamState(exam, now, settings)));
+  const nextScheduled = data.filter(exam => getExamState(exam, now, settings) === "upcoming");
   const visible = todays.length ? todays.slice(0, 3) : nextScheduled.slice(0, 2);
+  if (!settings.enabled || (!settings.live_exam_alerts && !settings.routine_test_alerts)) return null;
   return <section className="exam-alert-hub page-container" aria-labelledby="exam-alert-heading">
     <div className="exam-alert-hub-shell">
       <div className="exam-alert-hub-heading">
@@ -290,7 +320,9 @@ export function ExamAlertHub() {
 export function ExamAlertBell() {
   const { t, lang } = useLang();
   const { user } = useAuth();
-  const { data = [] } = useExamAlerts();
+  const { data: allExams = [] } = useExamAlerts();
+  const { data: settings = DEFAULT_NOTIFICATION_SETTINGS } = useNotificationSettings();
+  const data = allExams.filter(exam => settings.enabled && (exam.source === "live" ? settings.live_exam_alerts : settings.routine_test_alerts));
   const [open, setOpen] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const [readIds, setReadIds] = useState<string[]>([]);
@@ -317,7 +349,7 @@ export function ExamAlertBell() {
   const today = dateKey(new Date(now));
   const since = dateKey(new Date(now - 7 * 24 * 60 * 60 * 1000));
   const todays = data.filter(exam =>
-    exam.routine_date === today || (!exam.routine_date && (dateKey(new Date(exam.starts_at)) === today || getExamState(exam, now) === "live"))
+    exam.routine_date === today || (!exam.routine_date && (dateKey(new Date(exam.starts_at)) === today || getExamState(exam, now, settings) === "live"))
   );
   const recent = data.filter(exam => exam.routine_date
     ? exam.routine_date >= since && exam.routine_date <= today
@@ -326,6 +358,7 @@ export function ExamAlertBell() {
   const unreadIds = recent.filter(exam => !readIds.includes(exam.id)).map(exam => exam.id);
   const count = unreadIds.length;
   const markAllRead = () => setReadIds(previous => Array.from(new Set([...previous, ...recent.map(exam => exam.id)])).slice(-150));
+  if (!settings.enabled || (!settings.live_exam_alerts && !settings.routine_test_alerts)) return null;
   return <div className="exam-alert-bell-wrap">
     <button type="button" className="exam-alert-bell" aria-label={t("Exam alerts", "পরীক্ষার নোটিফিকেশন")} aria-expanded={open} onClick={() => setOpen(value => !value)}>
       <Bell />
@@ -342,4 +375,56 @@ export function ExamAlertBell() {
       <Link to="/live-exams" onClick={() => setOpen(false)}>{t("Open Exam Hub", "Exam Hub দেখো")}<ChevronRight /></Link>
     </div>}
   </div>;
+}
+
+export function AdminExamNotificationSettings() {
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const { t } = useLang();
+  const { data, isLoading, isError } = useNotificationSettings();
+  const [draft, setDraft] = useState<NotificationSettings>(DEFAULT_NOTIFICATION_SETTINGS);
+  const [saving, setSaving] = useState(false);
+  useEffect(() => { if (data) setDraft(data); }, [data]);
+  const items: { key: keyof NotificationSettings; title: string; description: string }[] = [
+    { key: "enabled", title: t("Notification system", "নোটিফিকেশন সিস্টেম"), description: t("Master switch for homepage alerts and the header bell.", "হোমপেজ অ্যালার্ট ও Header Bell চালু বা বন্ধ রাখবে।") },
+    { key: "live_exam_alerts", title: t("Live Exam alerts", "Live Exam অ্যালার্ট"), description: t("Show published live exams and their start times.", "প্রকাশিত Live Exam ও শুরুর সময় দেখাবে।") },
+    { key: "routine_test_alerts", title: t("Routine Model Test alerts", "রুটিন Model Test অ্যালার্ট"), description: t("Show girls' and boys' routine dates separately.", "ছেলে ও মেয়েদের রুটিনের তারিখ আলাদাভাবে দেখাবে।") },
+    { key: "remind_24h", title: t("24-hour reminder", "২৪ ঘণ্টা আগে"), description: t("Show an upcoming reminder during the day before.", "পরীক্ষার আগের ২৪ ঘণ্টার মধ্যে রিমাইন্ডার দেখাবে।") },
+    { key: "remind_1h", title: t("1-hour reminder", "১ ঘণ্টা আগে"), description: t("Highlight exams starting within one hour.", "এক ঘণ্টার মধ্যে শুরু হবে এমন পরীক্ষা হাইলাইট করবে।") },
+    { key: "remind_15m", title: t("15-minute reminder", "১৫ মিনিট আগে"), description: t("Use the urgent starting-soon status.", "শুরু হওয়ার আগের জরুরি স্ট্যাটাস দেখাবে।") },
+  ];
+  const save = async () => {
+    setSaving(true);
+    const { error } = await db.from("exam_notification_settings").upsert({
+      id: 1, ...draft, updated_by: user?.id ?? null, updated_at: new Date().toISOString(),
+    }, { onConflict: "id" });
+    setSaving(false);
+    if (error) { toast.error(error.message); return; }
+    await queryClient.invalidateQueries({ queryKey: ["exam-notification-settings"] });
+    toast.success(t("Notification settings saved.", "নোটিফিকেশন সেটিংস সংরক্ষণ হয়েছে।"));
+  };
+  return <section className="exam-notification-admin rounded-2xl border p-4 sm:p-5">
+    <div className="flex flex-wrap items-start justify-between gap-3">
+      <div><span className="exam-notification-admin-kicker">{t("STUDENT EXPERIENCE", "শিক্ষার্থী নোটিফিকেশন")}</span>
+        <h2 className="mt-1 text-lg font-extrabold">{t("Smart Notification Controls", "স্মার্ট নোটিফিকেশন নিয়ন্ত্রণ")}</h2>
+        <p className="mt-1 max-w-2xl text-xs leading-5 text-muted-foreground">{t("Control which exam updates students see. Changes apply across devices after refresh; browser push is not enabled by these settings.", "শিক্ষার্থীরা কোন পরীক্ষার আপডেট দেখবে তা নিয়ন্ত্রণ করো। পরিবর্তন সব ডিভাইসে Refresh-এর পর কার্যকর হবে; এতে Browser Push চালু হয় না।")}</p>
+      </div>
+      <span className="exam-notification-admin-live"><span />{t("GLOBAL SETTINGS", "সবার জন্য")}</span>
+    </div>
+    {isLoading ? <p className="mt-4 text-sm text-muted-foreground">{t("Loading settings…", "সেটিংস লোড হচ্ছে…")}</p>
+      : isError ? <p className="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-800">{t("Could not load settings. Refresh and try again.", "সেটিংস লোড হয়নি। Refresh করে আবার চেষ্টা করো।")}</p>
+      : <div className="exam-notification-admin-grid mt-4">
+        {items.map((item, index) => <label key={item.key} className={"exam-notification-toggle tone-" + (index % 4)}>
+          <span className="min-w-0"><strong>{item.title}</strong><small>{item.description}</small></span>
+          <input type="checkbox" checked={draft[item.key]} onChange={event => setDraft(current => ({ ...current, [item.key]: event.target.checked }))} aria-label={item.title}/>
+          <span className="exam-notification-switch" aria-hidden="true"/>
+        </label>)}
+      </div>}
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/70 pt-3">
+      <span className="text-[11px] text-muted-foreground">{t("Only admins can change these global controls.", "শুধু Admin এই Global সেটিংস পরিবর্তন করতে পারবে।")}</span>
+      <button type="button" onClick={() => void save()} disabled={saving || isLoading || isError} className="exam-notification-save">
+        {saving ? t("Saving…", "সংরক্ষণ হচ্ছে…") : t("Save notification settings", "নোটিফিকেশন সেটিংস সংরক্ষণ")}
+      </button>
+    </div>
+  </section>;
 }
