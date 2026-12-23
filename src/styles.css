@@ -14183,3 +14183,107 @@ img,video,svg,canvas {max-width:100%}
 .dark .exam-notification-toggle small,
 .dark .exam-notification-admin .text-muted-foreground { color: #c4d2e5 !important; }
 .dark .exam-notification-admin h2 { color: #f1f5f9; }
+
+
+/* Header notification visibility + precise compact mobile header */
+.site-header .page-container { min-width: 0; }
+.site-header .page-container > a { flex: 1 1 auto; min-width: 0; }
+.site-header .page-container > a img { display: block; max-width: min(34vw, 190px); }
+.site-header-actions { flex: 0 0 auto; min-width: 0; }
+.exam-alert-bell-wrap { flex: 0 0 auto; z-index: 70; }
+.exam-alert-bell { flex: 0 0 auto; width: 38px; height: 38px; border-radius: 12px; }
+.exam-alert-bell:focus-visible { outline: 3px solid rgba(37,99,235,.35); outline-offset: 2px; }
+.exam-alert-bell-count { top: -5px; right: -5px; min-width: 17px; height: 17px; font-size: 9px; }
+.exam-alert-popover { overscroll-behavior: contain; }
+@media (max-width: 767px) {
+  .site-header { overflow: visible !important; }
+  .site-header > .page-container {
+    display: flex !important;
+    min-width: 0 !important;
+    height: 56px !important;
+    min-height: 56px !important;
+    gap: 6px !important;
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+  .site-header > .page-container > a { flex: 1 1 0 !important; min-width: 0 !important; }
+  .site-header > .page-container > a img {
+    width: auto !important;
+    max-width: min(36vw, 142px) !important;
+    max-height: 34px !important;
+    object-fit: contain;
+  }
+  .site-header-actions {
+    flex: 0 0 auto !important;
+    gap: 4px !important;
+    min-width: 0 !important;
+    margin-left: auto;
+  }
+  .site-header-actions > * { flex: 0 0 auto; }
+  .exam-alert-bell { width: 32px !important; height: 32px !important; border-radius: 10px !important; }
+  .exam-alert-bell > svg { width: 16px !important; height: 16px !important; }
+  .exam-alert-bell-count { top: -5px !important; right: -5px !important; min-width: 15px !important; height: 15px !important; font-size: 8px !important; }
+  .site-header .site-language-toggle,
+  .site-header .mobile-overflow-trigger,
+  .site-header .site-mobile-account-trigger {
+    width: 32px !important;
+    min-width: 32px !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 !important;
+    display: inline-grid !important;
+    place-items: center !important;
+    border-radius: 10px !important;
+    font-size: 10px !important;
+  }
+  .exam-alert-popover {
+    position: fixed !important;
+    top: 64px !important;
+    right: 8px !important;
+    left: 8px !important;
+    width: auto !important;
+    max-width: 380px !important;
+    max-height: min(72dvh, 560px) !important;
+    margin-left: auto !important;
+    padding: 10px !important;
+    border-radius: 15px !important;
+    z-index: 120 !important;
+  }
+  .exam-alert-popover-head { gap: 8px; padding: 2px 2px 9px; }
+  .exam-alert-popover-head strong { font-size: 13px; line-height: 1.3; }
+  .exam-alert-popover-head small { font-size: 10px; line-height: 1.4; }
+  .exam-alert-mark-read { min-height: 32px; padding: 6px 9px; font-size: 10px; }
+  .exam-alert-popover > a { min-height: 34px; font-size: 11px; }
+}
+@media (max-width: 380px) {
+  .site-header > .page-container { gap: 4px !important; padding-inline: 7px !important; }
+  .site-header > .page-container > a img { max-width: min(34vw, 122px) !important; max-height: 31px !important; }
+  .site-header-actions { gap: 3px !important; }
+  .exam-alert-bell,
+  .site-header .site-language-toggle,
+  .site-header .mobile-overflow-trigger,
+  .site-header .site-mobile-account-trigger {
+    width: 30px !important;
+    min-width: 30px !important;
+    height: 30px !important;
+    min-height: 30px !important;
+  }
+  .exam-alert-popover { top: 62px !important; right: 6px !important; left: 6px !important; padding: 9px !important; }
+}
+@media (max-width: 340px) {
+  .site-header > .page-container > a img { max-width: 104px !important; }
+  .site-header-actions { gap: 2px !important; }
+  .exam-alert-bell,
+  .site-header .site-language-toggle,
+  .site-header .mobile-overflow-trigger,
+  .site-header .site-mobile-account-trigger {
+    width: 28px !important;
+    min-width: 28px !important;
+    height: 28px !important;
+    min-height: 28px !important;
+  }
+  .exam-alert-bell > svg { width: 15px !important; height: 15px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .exam-alert-bell { transition: none !important; }
+}
