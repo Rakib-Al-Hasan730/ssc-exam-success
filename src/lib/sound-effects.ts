@@ -104,73 +104,57 @@ export function playLiveExamAnnouncement(): boolean {
       return false;
     }
 
-    const startAt = context.currentTime + 0.08;
+    const startAt = context.currentTime + 0.06;
     const master = context.createGain();
     master.gain.setValueAtTime(0.0001, startAt);
-    master.gain.exponentialRampToValueAtTime(0.72, startAt + 0.22);
-    master.gain.setValueAtTime(0.72, startAt + 4.9);
-    master.gain.exponentialRampToValueAtTime(0.0001, startAt + 6.15);
+    master.gain.exponentialRampToValueAtTime(0.58, startAt + 0.28);
+    master.gain.setValueAtTime(0.58, startAt + 4.25);
+    master.gain.exponentialRampToValueAtTime(0.0001, startAt + 5.65);
     master.connect(context.destination);
 
-    // Soft, warm harmonic bed — deliberately musical, never a buzzer/alarm tone.
-    const chords = [
-      { at: 0.00, notes: [261.63, 329.63, 392.00], duration: 1.12 },
-      { at: 1.22, notes: [293.66, 369.99, 440.00], duration: 1.12 },
-      { at: 2.44, notes: [329.63, 415.30, 493.88], duration: 1.12 },
-      { at: 3.66, notes: [349.23, 440.00, 523.25], duration: 1.42 },
+    // Soft, rounded bell tones in a gentle major-key phrase: alerting but never harsh.
+    const notes = [
+      { at: 0.12, hz: 659.25, gain: 0.105, decay: 0.95 },
+      { at: 0.62, hz: 783.99, gain: 0.115, decay: 1.05 },
+      { at: 1.20, hz: 987.77, gain: 0.12, decay: 1.15 },
+      { at: 1.92, hz: 880.00, gain: 0.105, decay: 1.10 },
+      { at: 2.52, hz: 1046.50, gain: 0.12, decay: 1.2 },
+      { at: 3.18, hz: 1174.66, gain: 0.13, decay: 1.3 },
+      { at: 3.92, hz: 1318.51, gain: 0.12, decay: 1.45 },
     ];
-    for (const chord of chords) {
-      for (const frequency of chord.notes) {
-        const osc = context.createOscillator();
-        const gain = context.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(frequency, startAt + chord.at);
-        gain.gain.setValueAtTime(0.0001, startAt + chord.at);
-        gain.gain.exponentialRampToValueAtTime(0.10, startAt + chord.at + 0.12);
-        gain.gain.setValueAtTime(0.075, startAt + chord.at + chord.duration * 0.55);
-        gain.gain.exponentialRampToValueAtTime(0.0001, startAt + chord.at + chord.duration);
-        osc.connect(gain);
-        gain.connect(master);
-        osc.start(startAt + chord.at);
-        osc.stop(startAt + chord.at + chord.duration + 0.02);
-      }
-    }
-
-    // Recognisable ascending chime phrase over the harmony.
-    const melody = [
-      { at: 0.28, hz: 659.25 }, { at: 0.72, hz: 783.99 },
-      { at: 1.48, hz: 880.00 }, { at: 1.92, hz: 987.77 },
-      { at: 2.70, hz: 1046.50 }, { at: 3.14, hz: 1174.66 },
-      { at: 4.02, hz: 1318.51 }, { at: 4.48, hz: 1567.98 },
-    ];
-    for (const note of melody) {
+    for (const note of notes) {
       const bell = context.createOscillator();
-      const gain = context.createGain();
+      const overtone = context.createOscillator();
+      const bodyGain = context.createGain();
+      const overtoneGain = context.createGain();
       bell.type = "sine";
       bell.frequency.setValueAtTime(note.hz, startAt + note.at);
-      gain.gain.setValueAtTime(0.0001, startAt + note.at);
-      gain.gain.exponentialRampToValueAtTime(0.16, startAt + note.at + 0.025);
-      gain.gain.exponentialRampToValueAtTime(0.0001, startAt + note.at + 0.72);
-      bell.connect(gain);
-      gain.connect(master);
-      bell.start(startAt + note.at);
-      bell.stop(startAt + note.at + 0.76);
+      overtone.type = "sine";
+      overtone.frequency.setValueAtTime(note.hz * 2.756, startAt + note.at);
+      bodyGain.gain.setValueAtTime(0.0001, startAt + note.at);
+      bodyGain.gain.exponentialRampToValueAtTime(note.gain, startAt + note.at + 0.018);
+      bodyGain.gain.exponentialRampToValueAtTime(0.0001, startAt + note.at + note.decay);
+      overtoneGain.gain.setValueAtTime(0.0001, startAt + note.at);
+      overtoneGain.gain.exponentialRampToValueAtTime(note.gain * 0.16, startAt + note.at + 0.012);
+      overtoneGain.gain.exponentialRampToValueAtTime(0.0001, startAt + note.at + note.decay * 0.48);
+      bell.connect(bodyGain); bodyGain.connect(master);
+      overtone.connect(overtoneGain); overtoneGain.connect(master);
+      bell.start(startAt + note.at); bell.stop(startAt + note.at + note.decay + 0.02);
+      overtone.start(startAt + note.at); overtone.stop(startAt + note.at + note.decay * 0.5);
     }
 
-    // Gentle high bell tail gives the alert a memorable, polished ending.
-    [1567.98, 1975.53, 2349.32].forEach((frequency, index) => {
-      const at = startAt + 5.02 + index * 0.16;
-      const bell = context.createOscillator();
+    // A warm, quiet harmonic cushion makes the chimes feel soft rather than sharp.
+    [329.63, 392.00, 493.88].forEach((frequency, index) => {
+      const pad = context.createOscillator();
       const gain = context.createGain();
-      bell.type = "sine";
-      bell.frequency.setValueAtTime(frequency, at);
-      gain.gain.setValueAtTime(0.0001, at);
-      gain.gain.exponentialRampToValueAtTime(0.11 - index * 0.02, at + 0.025);
-      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.92);
-      bell.connect(gain);
-      gain.connect(master);
-      bell.start(at);
-      bell.stop(at + 0.95);
+      pad.type = "sine";
+      pad.frequency.setValueAtTime(frequency, startAt + 0.15);
+      gain.gain.setValueAtTime(0.0001, startAt + 0.15);
+      gain.gain.exponentialRampToValueAtTime(0.018, startAt + 0.55);
+      gain.gain.setValueAtTime(0.014, startAt + 3.7);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startAt + 5.45 + index * 0.05);
+      pad.connect(gain); gain.connect(master);
+      pad.start(startAt + 0.15); pad.stop(startAt + 5.5 + index * 0.05);
     });
     return true;
   } catch {
