@@ -15947,3 +15947,50 @@ body {
     min-height: 27px !important;
   }
 }
+
+
+/* Searchable mobile More menu and five-item navigation rhythm */
+@media (max-width: 767px) {
+  .mobile-overflow-menu {
+    max-height: min(72dvh, 620px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 12px;
+  }
+  .mobile-overflow-search {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 42px;
+    margin: 9px 2px 11px;
+    padding: 0 12px;
+    color: #557092;
+    border: 1px solid #d9e4f3;
+    border-radius: 12px;
+    background: #f2f6fc;
+  }
+  .mobile-overflow-search:focus-within {
+    border-color: #7da4e8;
+    box-shadow: 0 0 0 3px rgba(59, 112, 196, .12);
+  }
+  .mobile-overflow-search input {
+    width: 100%;
+    min-width: 0;
+    border: 0 !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+    background: transparent;
+    color: #263d5c;
+    font-size: 13px;
+  }
+  .mobile-overflow-search input::placeholder { color: #8292a9; }
+  .mobile-overflow-empty {
+    padding: 18px 10px;
+    color: #70819a;
+    text-align: center;
+    font-size: 12px;
+  }
+  .mobile-bottom-nav {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  }
+}
