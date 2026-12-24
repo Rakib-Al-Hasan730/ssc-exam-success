@@ -228,49 +228,72 @@ export function SiteHeader() {
         .mobile-bottom-nav-item.is-live-attempt-active {
           position: relative;
           isolation: isolate;
+          overflow: visible;
           color: #fff !important;
-          background: linear-gradient(145deg, #ef4444 0%, #dc2626 52%, #b91c1c 100%);
-          border: 1px solid rgba(255,255,255,.34);
+          background: linear-gradient(110deg, #b90016 0%, #ef233c 28%, #ff334d 50%, #d4001d 74%, #b90016 100%) !important;
+          background-size: 240% 100% !important;
+          border: 1px solid rgba(255,255,255,.92) !important;
           border-radius: 14px;
-          box-shadow: 0 0 0 1px rgba(220,38,38,.16), 0 5px 16px rgba(220,38,38,.28);
-          animation: live-nav-heartbeat 1.55s ease-in-out infinite;
+          opacity: 1 !important;
+          box-shadow: 0 0 0 1px rgba(185,0,22,.35), 0 0 13px rgba(239,35,60,.72), 0 5px 18px rgba(185,0,22,.48);
+          animation: live-nav-red-flow 2.1s ease-in-out infinite, live-nav-lift 1.35s ease-in-out infinite;
         }
         .mobile-bottom-nav-item.is-live-attempt-active::before {
           content: "";
           position: absolute;
-          inset: -3px;
+          inset: -2px;
           z-index: -1;
           border-radius: 16px;
-          background: rgba(239,68,68,.36);
-          animation: live-nav-halo 1.55s ease-out infinite;
+          background: #ff1e3c;
+          opacity: .48;
+          box-shadow: 0 0 12px 3px rgba(255,30,60,.72);
+          animation: live-nav-red-pulse 1.35s ease-in-out infinite;
         }
         .mobile-bottom-nav-item.is-live-attempt-active .mobile-bottom-nav-icon {
+          width: 100%;
           color: #fff !important;
-          animation: live-nav-icon-beat 1.55s ease-in-out infinite;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          animation: live-nav-logo-heartbeat 1.2s ease-in-out infinite;
+          transform-origin: center;
+        }
+        .mobile-bottom-nav-item.is-live-attempt-active .mobile-bottom-nav-icon svg {
+          width: 23px !important;
+          height: 23px !important;
+          stroke: #fff !important;
+          color: #fff !important;
+          stroke-width: 2.9px !important;
+          filter: drop-shadow(0 0 4px rgba(255,255,255,.55));
         }
         .mobile-bottom-nav-item.is-live-attempt-active > span:last-child {
           color: #fff !important;
           font-weight: 900;
-          letter-spacing: .01em;
+          letter-spacing: .025em;
+          text-shadow: 0 1px 3px rgba(80,0,10,.5);
         }
-        @keyframes live-nav-heartbeat {
-          0%, 100% { opacity: 1; transform: translateY(0) scale(1); box-shadow: 0 0 0 1px rgba(220,38,38,.16), 0 5px 16px rgba(220,38,38,.28); }
-          12% { opacity: .88; transform: translateY(-1px) scale(1.035); box-shadow: 0 0 0 3px rgba(239,68,68,.16), 0 7px 22px rgba(220,38,38,.42); }
-          24% { opacity: 1; transform: translateY(0) scale(1); }
-          38% { opacity: .82; transform: translateY(0) scale(.985); }
-          52% { opacity: 1; transform: translateY(0) scale(1); }
+        @keyframes live-nav-red-flow {
+          0%, 100% { background-position: 0% 50%; filter: brightness(1); }
+          50% { background-position: 100% 50%; filter: brightness(1.16); }
         }
-        @keyframes live-nav-halo {
-          0%, 100% { opacity: .18; transform: scale(.96); }
-          35% { opacity: .58; transform: scale(1.06); }
-          70% { opacity: .12; transform: scale(1.12); }
+        @keyframes live-nav-lift {
+          0%, 100% { transform: translateY(0) scale(1); }
+          18% { transform: translateY(-1.5px) scale(1.025); }
+          36% { transform: translateY(0) scale(1); }
+          52% { transform: translateY(-.5px) scale(1.012); }
         }
-        @keyframes live-nav-icon-beat {
+        @keyframes live-nav-red-pulse {
+          0%, 100% { opacity: .28; transform: scale(.985); }
+          22% { opacity: .72; transform: scale(1.045); }
+          44% { opacity: .38; transform: scale(1); }
+          62% { opacity: .66; transform: scale(1.035); }
+        }
+        @keyframes live-nav-logo-heartbeat {
           0%, 100% { transform: scale(1); }
-          14% { transform: scale(1.16); }
-          28% { transform: scale(1); }
-          42% { transform: scale(1.1); }
-          56% { transform: scale(1); }
+          12% { transform: scale(1.22); }
+          24% { transform: scale(1); }
+          38% { transform: scale(1.14); }
+          52% { transform: scale(1); }
         }
         @media (prefers-reduced-motion: reduce) {
           .mobile-bottom-nav-item.is-live-attempt-active,
