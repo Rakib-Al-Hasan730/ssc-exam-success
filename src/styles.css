@@ -17770,3 +17770,49 @@ body {
   .home-live-toast{animation:none!important;transform:translateY(-3vh)!important}
   .home-live-toast::after{animation:none!important;transform:scaleX(0)!important}
 }
+
+
+/* Light airy glass palette for clear student-facing Live Exam alert */
+.home-live-dialog-layer{
+  background:rgba(45,67,94,.10)!important;
+  backdrop-filter:blur(1.5px)!important;
+  -webkit-backdrop-filter:blur(1.5px)!important;
+}
+.home-live-toast{
+  color:#24364d!important;
+  background:
+    radial-gradient(ellipse at 95% 0%,rgba(255,207,219,.48),transparent 43%),
+    linear-gradient(128deg,rgba(255,255,255,.98) 0%,rgba(241,248,255,.98) 54%,rgba(238,246,255,.97) 100%)!important;
+  border:1px solid rgba(125,163,207,.42)!important;
+  border-top:2px solid #78a9dc!important;
+  box-shadow:0 15px 38px rgba(55,82,116,.16),0 3px 10px rgba(76,111,153,.08),inset 0 1px 0 rgba(255,255,255,.98)!important;
+  backdrop-filter:blur(20px) saturate(1.18)!important;
+  -webkit-backdrop-filter:blur(20px) saturate(1.18)!important;
+}
+.home-live-toast::after{
+  background:linear-gradient(90deg,#4d8bd1 0%,#79b9d9 48%,#efa0b4 100%)!important;
+}
+.home-live-toast-icon{
+  color:#fff!important;
+  background:linear-gradient(145deg,#438bd0 0%,#6aa9d8 100%)!important;
+  border:1px solid rgba(255,255,255,.9)!important;
+  box-shadow:0 4px 12px rgba(63,127,190,.2),inset 0 1px 0 rgba(255,255,255,.4)!important;
+}
+.home-live-toast-icon svg{color:#fff!important;stroke:#fff!important}
+.home-live-toast-copy strong{
+  color:#214f80!important;
+  text-shadow:none!important;
+}
+.home-live-toast-copy small{
+  color:#4a5d75!important;
+}
+.home-live-toast-action .exam-alert-action{
+  color:#fff!important;
+  background:linear-gradient(120deg,#397fc1 0%,#559bd1 100%)!important;
+  border:1px solid rgba(48,104,159,.22)!important;
+  box-shadow:0 3px 10px rgba(57,127,193,.2),inset 0 1px 0 rgba(255,255,255,.28)!important;
+}
+.home-live-toast-action .exam-alert-action svg{color:#fff!important;stroke:#fff!important}
+@media(max-width:520px){
+  .home-live-dialog-layer{background:rgba(45,67,94,.08)!important}
+}
