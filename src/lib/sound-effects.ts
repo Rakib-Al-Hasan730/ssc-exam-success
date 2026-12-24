@@ -147,20 +147,18 @@ export function playLiveExamAnnouncement(): boolean {
       return false;
     }
 
-    // A soft, clear two-pair alert: warm first pair, slightly brighter second pair.
+    // Two clean, clearly separated premium notification beeps.
     const startAt = context.currentTime + 0.04;
     const master = context.createGain();
     master.gain.setValueAtTime(0.0001, startAt);
-    master.gain.linearRampToValueAtTime(0.58, startAt + 0.035);
-    master.gain.setValueAtTime(0.58, startAt + 1.08);
-    master.gain.exponentialRampToValueAtTime(0.0001, startAt + 1.30);
+    master.gain.linearRampToValueAtTime(0.52, startAt + 0.025);
+    master.gain.setValueAtTime(0.52, startAt + 0.62);
+    master.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.78);
     master.connect(context.destination);
 
     const beeps = [
-      { at: 0.00, duration: 0.19, hz: 784 },
-      { at: 0.29, duration: 0.19, hz: 784 },
-      { at: 0.76, duration: 0.20, hz: 988 },
-      { at: 1.06, duration: 0.17, hz: 988 },
+      { at: 0.00, duration: 0.22, hz: 784 },
+      { at: 0.36, duration: 0.22, hz: 988 },
     ];
     beeps.forEach(({ at, duration, hz }) => {
       const when = startAt + at;
