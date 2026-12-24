@@ -266,7 +266,6 @@ export function SiteHeader() {
           align-items: center;
           justify-content: center;
           transform: none !important;
-          animation: none !important;
         }
         .mobile-bottom-nav-item.is-live-attempt-active .mobile-bottom-nav-icon svg {
           display: block;
@@ -274,24 +273,27 @@ export function SiteHeader() {
           width: 20px !important;
           height: 20px !important;
           margin: 0 !important;
-          transform: none !important;
+          transform-origin: center;
           stroke: #fff !important;
           color: #fff !important;
-          stroke-width: 2.5px !important;
-          filter: drop-shadow(0 1px 2px rgba(70,0,12,.24));
+          stroke-width: 2.6px !important;
+          filter: drop-shadow(0 1px 2px rgba(70,0,12,.28));
+          animation: live-nav-radio-glow 2s ease-in-out infinite;
         }
         .mobile-bottom-nav-item.is-live-attempt-active .mobile-bottom-nav-icon::after {
           content: "";
           position: absolute;
-          top: 0;
-          left: calc(50% + 7px);
-          width: 6px;
-          height: 6px;
+          top: 50%;
+          right: 5px;
+          width: 9px;
+          height: 9px;
+          box-sizing: border-box;
           border: 1.5px solid #fff;
           border-radius: 50%;
-          background: #39e58c;
-          box-shadow: 0 0 0 1px rgba(10,90,52,.18), 0 0 5px rgba(57,229,140,.65);
-          animation: live-nav-status-blink 1.8s ease-in-out infinite;
+          background: #42f59b;
+          box-shadow: 0 0 0 1px rgba(10,90,52,.28), 0 0 8px 2px rgba(57,245,155,.82);
+          transform: translateY(-50%);
+          animation: live-nav-status-blink 1.35s ease-in-out infinite;
           pointer-events: none;
         }
         .mobile-bottom-nav-item.is-live-attempt-active > span:last-child {
@@ -310,13 +312,18 @@ export function SiteHeader() {
           50% { opacity: .22; transform: scale(1.008); }
         }
         @keyframes live-nav-status-blink {
-          0%, 100% { opacity: 1; transform: scale(1); }
-          50% { opacity: .28; transform: scale(.82); }
+          0%, 100% { opacity: 1; transform: translateY(-50%) scale(1); }
+          50% { opacity: .38; transform: translateY(-50%) scale(.78); }
+        }
+        @keyframes live-nav-radio-glow {
+          0%, 100% { transform: scale(1); filter: drop-shadow(0 1px 2px rgba(70,0,12,.28)); }
+          50% { transform: scale(1.12); filter: drop-shadow(0 0 5px rgba(255,255,255,.8)); }
         }
         @media (prefers-reduced-motion: reduce) {
           .mobile-bottom-nav-item.is-live-attempt-active,
           .mobile-bottom-nav-item.is-live-attempt-active::before,
-           .mobile-bottom-nav-item.is-live-attempt-active .mobile-bottom-nav-icon::after { animation: none !important; }
+            .mobile-bottom-nav-item.is-live-attempt-active .mobile-bottom-nav-icon svg,
+          .mobile-bottom-nav-item.is-live-attempt-active .mobile-bottom-nav-icon::after { animation: none !important; }
         }
       `}</style>
       <nav className="mobile-bottom-nav" aria-label={t("Primary navigation", "প্রধান নেভিগেশন")}>
