@@ -59,11 +59,6 @@ export function SiteHeader() {
   const { user, isAdmin } = useAuth();
   const [hasLiveSignal, setHasLiveSignal] = useState(false);
   useEffect(() => {
-    if (!user?.id) {
-      setHasLiveSignal(false);
-      return;
-    }
-
     let cancelled = false;
     const checkActiveAttempt = async () => {
       // Standard live exams and routine-based model tests use separate attempt tables.
@@ -71,7 +66,7 @@ export function SiteHeader() {
         supabase
           .from("live_exam_attempts")
           .select("id")
-          .eq("user_id", user.id)
+          .eq("user_id", user?.id ?? "")
           .is("submitted_at", null)
           .limit(1)
           .maybeSingle(),
