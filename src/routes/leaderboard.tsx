@@ -34,7 +34,7 @@ function RoutineLeaderboard({ eventId }: { eventId: string }) {
   if (!data?.length) return <p role="status" className="p-5 text-sm text-muted-foreground">এখনো কোনো প্রকাশিত ফলাফল নেই।</p>;
   return <div className="grid gap-2 p-3 sm:p-4">
     {data.map(entry => <article key={entry.rank + "-" + entry.student_name} className={"flex min-w-0 items-center gap-3 rounded-xl border p-3 " + (entry.is_me ? "border-primary/40 bg-primary/5" : "border-border bg-card")}>
-      <span className={"grid h-10 w-10 shrink-0 place-items-center rounded-full font-black " + (entry.rank === 1 ? "bg-amber-100 text-amber-800" : "bg-muted text-foreground")}>{entry.rank === 1 ? <Medal className="h-5 w-5"/> : "#" + number(entry.rank)}</span>
+      <span className={"grid h-10 w-10 shrink-0 place-items-center rounded-full font-black " + (entry.rank === 1 ? "bg-amber-100 text-amber-800" : "bg-muted text-foreground")}>{entry.rank === 1 ? "🥇" : entry.rank === 2 ? "🥈" : entry.rank === 3 ? "🥉" : "#" + number(entry.rank)}</span>
       <div className="min-w-0 flex-1"><p className="truncate text-sm font-extrabold">{entry.student_name}{entry.is_me && <span className="ml-2 rounded-full bg-primary px-2 py-0.5 text-[10px] text-primary-foreground">তুমি</span>}</p><p className="text-xs text-muted-foreground">{t("Rank", "মেধাস্থান")} #{number(entry.rank)}</p></div>
       <div className="text-right"><p className="text-lg font-black tabular-nums">{number(Number(entry.score))}</p><p className="text-[10px] text-muted-foreground">/ {number(Number(entry.total))}</p></div>
     </article>)}
@@ -48,7 +48,7 @@ function LeaderboardPage() {
   const { data: centralMerit = [], isLoading: meritLoading, error: meritError } = useQuery({
     queryKey: ["central-student-merit"],
     queryFn: async () => {
-      const { data, error } = await (supabase as any).rpc("get_central_student_merit", { _limit: 10000 });
+      const { data, error } = await db.rpc("get_central_student_merit", { _limit: 10000 });
       if (error) throw error;
       return (data ?? []) as { rank:number; student_name:string; average_percentage:number|string; graded_exams:number; is_me:boolean }[];
     },

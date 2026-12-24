@@ -5,6 +5,7 @@ import { useLang } from "@/lib/i18n";
 import { subjects } from "@/lib/data";
 import { meta } from "@/components/site-shell";
 import { useAuth } from "@/hooks/use-auth";
+import { ExamAlertHub } from "@/components/exam-alert-hub";
 
 export const Route = createFileRoute("/")({
   head: () => meta("Online SSC Exams", "Smart chapter-wise MCQ practice and creative question exams for SSC students in Bangladesh."),
@@ -39,7 +40,7 @@ function Home() {
     { icon: Trophy, number: "03", title: t("Track your progress", "নিজের অগ্রগতি দেখো"), desc: t("Review your results and discover where to improve next.", "ফলাফল বিশ্লেষণ করে কোথায় উন্নতি করতে হবে তা বুঝে নাও।"), tone: "amber" },
   ];
   return (
-    <div className="overflow-hidden">
+    <div className="home-page-root overflow-hidden">
       <section className="home-hero relative isolate overflow-hidden" lang={lang}>
         <div className="home-hero-decoration pointer-events-none absolute -right-40 -top-44 h-[34rem] w-[34rem] rounded-full border border-white/[.08]" />
         <div className="home-hero-decoration pointer-events-none absolute -right-20 -top-24 h-[26rem] w-[26rem] rounded-full border border-white/[.08]" />
@@ -84,6 +85,8 @@ function Home() {
       </section>
 
       
+      <ExamAlertHub />
+
       <section className="home-benefit-strip page-container" aria-label={t("Learning benefits", "শেখার সুবিধা")}>
         <div className="home-benefit-item"><span className="home-benefit-icon home-benefit-icon-green"><ShieldCheck className="h-4 w-4" /></span><span>{t("Student-focused learning", "শিক্ষার্থীদের জন্য তৈরি")}</span></div>
         <div className="home-benefit-item"><span className="home-benefit-icon home-benefit-icon-amber"><Zap className="h-4 w-4" /></span><span>{t("Instant exam feedback", "সাথে সাথে ফলাফল")}</span></div>
@@ -129,7 +132,7 @@ function Home() {
         </div>
       </section>
 
-      <section className="page-container py-16 sm:py-20">
+      <section className="home-how-stage page-container py-16 sm:py-20">
         <div className="mx-auto max-w-2xl text-center">
           <p className="eyebrow">{t("A SIMPLE WAY TO GET BETTER", "সহজ তিন ধাপে আরও ভালো প্রস্তুতি")}</p>
           <h2 className="mt-3 font-display text-2xl font-extrabold tracking-[-.04em] text-foreground sm:text-3xl">{t("How your preparation works", "যেভাবে এগোবে তোমার প্রস্তুতি")}</h2>

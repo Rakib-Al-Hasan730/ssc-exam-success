@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useLocation } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import {
@@ -11,9 +11,16 @@ import { subjectName } from "@/lib/data";
 import { useLang } from "@/lib/i18n";
 import { meta } from "@/components/site-shell";
 
+function ResultsRouteView() {
+  const { pathname } = useLocation();
+  // Keep the Results landing page at /results and render nested reports at /results/:category.
+  if (pathname !== "/results" && pathname !== "/results/") return <Outlet />;
+  return <RequireAuth><ResultsCenter /></RequireAuth>;
+}
+
 export const Route = createFileRoute("/results")({
   head: () => meta("Student Performance Center", "Your model test, practice and live exam results."),
-  component: () => <RequireAuth><ResultsCenter /></RequireAuth>,
+  component: ResultsRouteView,
 });
 
 type ExamKind = "all" | "model" | "practice" | "live";
@@ -136,7 +143,20 @@ function ResultsCenter() {
   });
   const subjectStats = [...subjectMap.entries()].map(([subject,value]) => ({ subject, average: Math.round(value.sum / value.count), count: value.count }))
     .sort((a,b) => b.average - a.average);
-  const trend = [...analysisRows].sort((a,b) => new Date(a.date).getTime() - new Date(b.date).getTime()).slice(-8);
+  const chronologicalRows = [...analysisRows].sort((a,b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+  const trend = chronologicalRows.slice(-8);
+  // Compare the latest three graded attempts with the three immediately before them.
+  // This is shown only when both groups exist, so the dashboard never invents a trend.
+  const recentGroup = chronologicalRows.slice(-3);
+  const previousGroup = chronologicalRows.slice(-6, -3);
+  const groupAverage = (group: ResultRow[]) => group.length === 3
+    ? group.reduce((sum,row) => sum + (row.score! / row.total) * 100, 0) / 3
+    : null;
+  const recentAverage = groupAverage(recentGroup);
+  const previousAverage = groupAverage(previousGroup);
+  const recentDelta = recentAverage === null || previousAverage === null
+    ? null
+    : Math.round((recentAverage - previousAverage) * 10) / 10;
   const weekCutoff = Date.now() - 7 * 86400000;
   const weekRows = analysisRows.filter(row => new Date(row.date).getTime() >= weekCutoff);
   const weekAverage = weekRows.length ? Math.round(weekRows.reduce((sum,row) => sum + (row.score! / row.total) * 100, 0) / weekRows.length) : null;
@@ -182,8 +202,8 @@ function ResultsCenter() {
 
   return (
     <div className="results-center-page min-h-[85vh] bg-[radial-gradient(ellipse_at_top_left,rgba(59,130,246,.10),transparent_38%),radial-gradient(ellipse_at_top_right,rgba(139,92,246,.08),transparent_34%),var(--surface-muted)] px-4 py-7 sm:py-10">
-      <div className="mx-auto max-w-6xl space-y-6">
-        <section className="performance-center-hero results-hero relative overflow-hidden rounded-[2rem] p-6 sm:p-8">
+      <div className="mx-auto max-w-6xl space-y-4 sm:space-y-5">
+        <section className="performance-center-hero results-hero relative overflow-hidden rounded-[1.6rem] p-4 sm:rounded-[1.8rem] sm:p-6">
           <div className="pointer-events-none absolute -right-12 -top-20 h-64 w-64 rounded-full border border-[#8298B8]/15"/><div className="pointer-events-none absolute -bottom-24 right-1/3 h-64 w-64 rounded-full bg-violet-300/25 blur-3xl"/>
           <div className="relative flex flex-wrap items-start justify-between gap-5">
             <div className="max-w-2xl">
@@ -203,6 +223,17 @@ function ResultsCenter() {
             { label:t("Exam records","মোট রেকর্ড"), value:inPeriod.length, icon:CalendarDays, color:"text-violet-600", bg:"bg-violet-500/10" },
           ].map(stat => <article key={stat.label} className="results-stat-card rounded-2xl p-4 sm:p-5"><div className="flex items-center justify-between gap-2"><span className="text-xs font-semibold text-muted-foreground">{stat.label}</span><span className={"grid h-9 w-9 place-items-center rounded-xl "+stat.bg+" "+stat.color}><stat.icon className="h-4 w-4"/></span></div><div className="mt-3 font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">{query.isLoading?"—":typeof stat.value === "string" ? stat.value : number(stat.value)}</div></article>)}
         </section>
+
+        <div className="flex flex-wrap items-end justify-between gap-2"><div><p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-violet-700">{t("YOUR REPORTS","তোমার রিপোর্টসমূহ")}</p><h2 className="mt-1 font-display text-lg font-extrabold text-foreground sm:text-xl">{t("Choose an analysis","বিশ্লেষণ বেছে নাও")}</h2></div><span className="rounded-full border border-violet-200 bg-violet-50 px-3 py-1.5 text-[10px] font-extrabold text-violet-800">{t("4 focused areas","৪টি বিভাগ")}</span></div>
+        <section className="results-category-grid grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {categories.map(item => <Link key={item.id} to="/results/$category" params={{ category: item.id }} className={"results-category-card results-category-"+item.id+" group relative isolate min-w-0 overflow-hidden rounded-[1.5rem] p-4 text-left transition duration-200 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/30 sm:p-5"}>
+            <span className="pointer-events-none absolute -right-8 -top-9 h-28 w-28 rounded-full border border-white/70 transition-transform duration-300 group-hover:scale-125"/>
+            <div className="relative flex items-center justify-between gap-3"><span className={"grid h-12 w-12 place-items-center rounded-2xl border border-white/80 shadow-sm "+item.iconBg+" "+item.ink}><item.icon className="h-5 w-5"/></span><span className="rounded-full border border-white/90 bg-white/75 px-3 py-1.5 text-xs font-extrabold tabular-nums text-slate-700">{number(item.count)} {t("records","টি রেকর্ড")}</span></div>
+            <h2 className="relative mt-4 font-display text-base font-extrabold text-slate-800">{item.title}</h2><p className="relative mt-1 min-h-10 text-xs leading-5 text-slate-600">{item.desc}</p>
+            <span className={"relative mt-4 inline-flex items-center gap-1.5 text-xs font-extrabold "+item.ink}>{t("Open detailed page","বিস্তারিত পেজ দেখো")}<ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1"/></span>
+          </Link>)}
+        </section>
+
 
         <section className="results-insight-grid grid gap-3 md:grid-cols-3">
           <article className="results-insight-card rounded-2xl p-4 sm:p-5">
@@ -225,15 +256,6 @@ function ResultsCenter() {
           </article>
         </section>
 
-        <section className="results-category-grid grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {categories.map(item => <Link key={item.id} to="/results/$category" params={{ category: item.id }} className={"results-category-card results-category-"+item.id+" group relative isolate min-w-0 overflow-hidden rounded-[1.5rem] p-4 text-left transition duration-200 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/30 sm:p-5"}>
-            <span className="pointer-events-none absolute -right-8 -top-9 h-28 w-28 rounded-full border border-white/70 transition-transform duration-300 group-hover:scale-125"/>
-            <div className="relative flex items-center justify-between gap-3"><span className={"grid h-12 w-12 place-items-center rounded-2xl border border-white/80 shadow-sm "+item.iconBg+" "+item.ink}><item.icon className="h-5 w-5"/></span><span className="rounded-full border border-white/90 bg-white/75 px-3 py-1.5 text-xs font-extrabold tabular-nums text-slate-700">{number(item.count)} {t("records","টি রেকর্ড")}</span></div>
-            <h2 className="relative mt-4 font-display text-base font-extrabold text-slate-800">{item.title}</h2><p className="relative mt-1 min-h-10 text-xs leading-5 text-slate-600">{item.desc}</p>
-            <span className={"relative mt-4 inline-flex items-center gap-1.5 text-xs font-extrabold "+item.ink}>{t("Open detailed page","বিস্তারিত পেজ দেখো")}<ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1"/></span>
-          </Link>)}
-        </section>
-
         <section className="results-week-grid grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <article className="rounded-2xl border border-border/70 bg-card p-4 shadow-sm"><p className="text-xs font-semibold text-muted-foreground">{t("This week","এই সপ্তাহে")}</p><p className="mt-2 text-2xl font-black text-foreground">{number(weekRows.length)} <span className="text-sm font-semibold text-muted-foreground">{t("graded exams","টি মূল্যায়িত পরীক্ষা")}</span></p><p className="mt-1 text-xs text-muted-foreground">{t("Last 7 days","গত ৭ দিন")}</p></article>
           <article className="rounded-2xl border border-emerald-200/70 bg-emerald-500/5 p-4 shadow-sm dark:border-emerald-900/50"><p className="text-xs font-semibold text-muted-foreground">{t("Weekly average","সাপ্তাহিক গড়")}</p><p className="mt-2 text-2xl font-black text-emerald-700 dark:text-emerald-300">{weekAverage === null ? "—" : number(weekAverage)+"%"}</p><p className="mt-1 text-xs text-muted-foreground">{t("Based on graded exams only","শুধু মূল্যায়িত পরীক্ষা থেকে")}</p></article>
@@ -243,7 +265,7 @@ function ResultsCenter() {
 
         <section className="results-analytics-grid grid gap-5 lg:grid-cols-[1.15fr_.85fr]">
           <article className="rounded-2xl border border-border/70 bg-card p-5 shadow-sm sm:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-display text-lg font-extrabold text-foreground">{t("Score progress","নম্বরের অগ্রগতি")}</h2><p className="mt-1 text-xs text-muted-foreground">{t("Your latest graded exams","সর্বশেষ মূল্যায়িত পরীক্ষাগুলো")}</p></div><TrendingUp className="h-5 w-5 text-teal-600"/></div>
+            <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-display text-lg font-extrabold text-foreground">{t("Score progress","নম্বরের অগ্রগতি")}</h2><p className="mt-1 text-xs text-muted-foreground">{t("Your latest graded exams","সর্বশেষ মূল্যায়িত পরীক্ষাগুলো")}</p></div><div className="flex flex-wrap items-center gap-2"><TrendingUp className="h-5 w-5 text-teal-600"/>{recentDelta !== null && <span className={"rounded-full border px-2.5 py-1 text-[10px] font-extrabold tabular-nums "+(recentDelta > 0 ? "border-emerald-200 bg-emerald-50 text-emerald-800" : recentDelta < 0 ? "border-rose-200 bg-rose-50 text-rose-800" : "border-slate-200 bg-slate-50 text-slate-700")}>{recentDelta > 0 ? "+" : ""}{number(recentDelta)} {t("pp vs previous 3","পয়েন্ট · আগের ৩টির তুলনায়")}</span>}</div></div>
             {trend.length >= 2 ? <svg viewBox="0 0 100 100" role="img" aria-label="Recent exam score trend" className="mt-4 h-44 w-full overflow-visible"><defs><linearGradient id="performance-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#3985D6" stopOpacity=".24"/><stop offset="100%" stopColor="#3985D6" stopOpacity="0"/></linearGradient></defs>{[16,54,92].map(y=><line key={y} x1="8" x2="92" y1={y} y2={y} stroke="currentColor" opacity=".12" strokeDasharray="1.5 2"/>)}<polygon points={"8,96 "+chartPoints+" 92,96"} fill="url(#performance-fill)"/><polyline points={chartPoints} fill="none" stroke="#3985D6" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/>{trend.map((row,index)=>{const x=trend.length<2?50:8+index/(trend.length-1)*84;const y=92-Math.max(0,Math.min(100,row.score!/row.total*100))*.76;return <circle key={row.id} cx={x} cy={y} r="1.8" fill="#fff" stroke="#3985D6" strokeWidth="1.2" vectorEffect="non-scaling-stroke"/>;})}</svg> : <div className="mt-5 rounded-xl bg-muted/50 p-7 text-center text-sm text-muted-foreground">{t("Complete at least two graded exams to see your progress graph.","অন্তত দুটি পরীক্ষা মূল্যায়িত হলে অগ্রগতির গ্রাফ দেখা যাবে।")}</div>}
           </article>
           <article className="rounded-2xl border border-border/70 bg-card p-5 shadow-sm sm:p-6">

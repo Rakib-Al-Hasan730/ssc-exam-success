@@ -23,6 +23,9 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as ModelTest2027RouteImport } from './routes/model-test-2027'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ResultRouteImport } from './routes/result'
+import { Route as ResultsRouteImport } from './routes/results'
+import { Route as ResultsCategoryRouteImport } from './routes/results.$category'
+import { Route as ModelTestResultAttemptIdRouteImport } from './routes/model-test-result.$attemptId'
 import { Route as SubjectsRouteImport } from './routes/subjects'
 import { Route as ApiAiEvaluateRouteImport } from './routes/api.ai-evaluate'
 import { Route as ExamCqRouteImport } from './routes/exam/cq'
@@ -102,6 +105,21 @@ const ResultRoute = ResultRouteImport.update({
   path: '/result',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResultsRoute = ResultsRouteImport.update({
+  id: '/results',
+  path: '/results',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResultsCategoryRoute = ResultsCategoryRouteImport.update({
+  id: '/$category',
+  path: '/$category',
+  getParentRoute: () => ResultsRoute,
+} as any)
+const ModelTestResultAttemptIdRoute = ModelTestResultAttemptIdRouteImport.update({
+  id: '/model-test-result/$attemptId',
+  path: '/model-test-result/$attemptId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SubjectsRoute = SubjectsRouteImport.update({
   id: '/subjects',
   path: '/subjects',
@@ -159,6 +177,9 @@ export interface FileRoutesByFullPath {
   '/model-test-2027': typeof ModelTest2027Route
   '/register': typeof RegisterRoute
   '/result': typeof ResultRoute
+  '/results': typeof ResultsRouteWithChildren
+  '/results/$category': typeof ResultsCategoryRoute
+  '/model-test-result/$attemptId': typeof ModelTestResultAttemptIdRoute
   '/subjects': typeof SubjectsRouteWithChildren
   '/api/ai-evaluate': typeof ApiAiEvaluateRoute
   '/exam/cq': typeof ExamCqRoute
@@ -183,6 +204,9 @@ export interface FileRoutesByTo {
   '/model-test-2027': typeof ModelTest2027Route
   '/register': typeof RegisterRoute
   '/result': typeof ResultRoute
+  '/results': typeof ResultsRouteWithChildren
+  '/results/$category': typeof ResultsCategoryRoute
+  '/model-test-result/$attemptId': typeof ModelTestResultAttemptIdRoute
   '/subjects': typeof SubjectsRouteWithChildren
   '/api/ai-evaluate': typeof ApiAiEvaluateRoute
   '/exam/cq': typeof ExamCqRoute
@@ -208,6 +232,9 @@ export interface FileRoutesById {
   '/model-test-2027': typeof ModelTest2027Route
   '/register': typeof RegisterRoute
   '/result': typeof ResultRoute
+  '/results': typeof ResultsRouteWithChildren
+  '/results/$category': typeof ResultsCategoryRoute
+  '/model-test-result/$attemptId': typeof ModelTestResultAttemptIdRoute
   '/subjects': typeof SubjectsRouteWithChildren
   '/api/ai-evaluate': typeof ApiAiEvaluateRoute
   '/exam/cq': typeof ExamCqRoute
@@ -234,6 +261,9 @@ export interface FileRouteTypes {
     | '/model-test-2027'
     | '/register'
     | '/result'
+    | '/results'
+    | '/results/$category'
+    | '/model-test-result/$attemptId'
     | '/subjects'
     | '/api/ai-evaluate'
     | '/exam/cq'
@@ -258,6 +288,9 @@ export interface FileRouteTypes {
     | '/model-test-2027'
     | '/register'
     | '/result'
+    | '/results'
+    | '/results/$category'
+    | '/model-test-result/$attemptId'
     | '/subjects'
     | '/api/ai-evaluate'
     | '/exam/cq'
@@ -282,6 +315,9 @@ export interface FileRouteTypes {
     | '/model-test-2027'
     | '/register'
     | '/result'
+    | '/results'
+    | '/results/$category'
+    | '/model-test-result/$attemptId'
     | '/subjects'
     | '/api/ai-evaluate'
     | '/exam/cq'
@@ -307,6 +343,8 @@ export interface RootRouteChildren {
   ModelTest2027Route: typeof ModelTest2027Route
   RegisterRoute: typeof RegisterRoute
   ResultRoute: typeof ResultRoute
+  ResultsRoute: typeof ResultsRouteWithChildren
+  ModelTestResultAttemptIdRoute: typeof ModelTestResultAttemptIdRoute
   SubjectsRoute: typeof SubjectsRouteWithChildren
   ApiAiEvaluateRoute: typeof ApiAiEvaluateRoute
   ExamCqRoute: typeof ExamCqRoute
@@ -415,6 +453,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResultRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/results': {
+      id: '/results'
+      path: '/results'
+      fullPath: '/results'
+      preLoaderRoute: typeof ResultsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/results/$category': {
+      id: '/results/$category'
+      path: '/$category'
+      fullPath: '/results/$category'
+      preLoaderRoute: typeof ResultsCategoryRouteImport
+      parentRoute: typeof ResultsRoute
+    }
+    '/model-test-result/$attemptId': {
+      id: '/model-test-result/$attemptId'
+      path: '/model-test-result/$attemptId'
+      fullPath: '/model-test-result/$attemptId'
+      preLoaderRoute: typeof ModelTestResultAttemptIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/subjects': {
       id: '/subjects'
       path: '/subjects'
@@ -474,6 +533,16 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface ResultsRouteChildren {
+  ResultsCategoryRoute: typeof ResultsCategoryRoute
+}
+
+const ResultsRouteChildren: ResultsRouteChildren = {
+  ResultsCategoryRoute: ResultsCategoryRoute,
+}
+
+const ResultsRouteWithChildren = ResultsRoute._addFileChildren(ResultsRouteChildren)
+
 interface SubjectsChaptersRouteChildren {
   SubjectsChaptersChapterIdRoute: typeof SubjectsChaptersChapterIdRoute
 }
@@ -512,6 +581,8 @@ const rootRouteChildren: RootRouteChildren = {
   ModelTest2027Route: ModelTest2027Route,
   RegisterRoute: RegisterRoute,
   ResultRoute: ResultRoute,
+  ResultsRoute: ResultsRouteWithChildren,
+  ModelTestResultAttemptIdRoute: ModelTestResultAttemptIdRoute,
   SubjectsRoute: SubjectsRouteWithChildren,
   ApiAiEvaluateRoute: ApiAiEvaluateRoute,
   ExamCqRoute: ExamCqRoute,

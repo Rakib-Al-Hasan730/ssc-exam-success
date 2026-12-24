@@ -7,6 +7,8 @@ import { useLang } from "@/lib/i18n";
 import { subjectName } from "@/lib/data";
 import { RequireAuth, useAuth } from "@/hooks/use-auth";
 import { btn, btnLight, card, meta } from "@/components/site-shell";
+import { useEffect, useRef } from "react";
+import { playUiSound } from "@/lib/sound-effects";
 
 export const Route = createFileRoute("/result")({
   validateSearch: (s: Record<string, unknown>) => ({ id: typeof s["id"] === "string" ? s["id"] : "", live: s["live"] === true, timed: s["timed"] === true }),
@@ -39,6 +41,15 @@ function Result() {
     },
   });
   const la = liveQuery.data;
+  const announcedResult = useRef("");
+  useEffect(() => {
+    const ready = live ? !!liveQuery.data : !!practiceQuery.data;
+    if (ready && id && announcedResult.current !== id) {
+      announcedResult.current = id;
+      const pctValue = live ? Number(liveQuery.data?.score ?? 0) / Math.max(1, Number(liveQuery.data?.total ?? 1)) * 100 : Number(practiceQuery.data?.correct ?? 0) / Math.max(1, Number(practiceQuery.data?.total ?? 1)) * 100;
+      playUiSound(pctValue >= 80 ? "celebrate" : "success");
+    }
+  }, [id, live, liveQuery.data, practiceQuery.data]);
   const leaderboardQuery = useQuery({
     queryKey: ["live-leaderboard", la?.exam_id],
     enabled: live && !!la?.exam_id,
@@ -72,7 +83,7 @@ function Result() {
             <div className="relative">
             <div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl border border-white/20 bg-white/10 shadow-lg backdrop-blur"><Trophy className="h-7 w-7"/></div>
             <p className="mt-4 text-[10px] font-extrabold uppercase tracking-[0.22em] text-blue-100">{live || timed ? "LIVE EXAM RESULT" : "PRACTICE RESULT"}</p>
-            <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{live || timed ? "পরীক্ষা সম্পন্ন!" : "Practice Complete!"}</h1>
+            <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">{live || timed ? "🎉 পরীক্ষা সম্পন্ন!" : "🎉 Practice Complete!"}</h1>
             <p className="mt-2 text-sm text-blue-100">{live || timed ? "তোমার পরীক্ষার ফলাফল প্রস্তুত।" : "চমৎকার! তোমার অনুশীলনের ফলাফল নিচে দেওয়া হলো।"}</p>
             </div>
           </div>

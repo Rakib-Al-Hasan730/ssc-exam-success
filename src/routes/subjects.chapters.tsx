@@ -23,6 +23,7 @@ function ChapterExplorer() {
   const pathname = useRouterState({ select: state => state.location.pathname });
   const { user } = useAuth();
   const [search, setSearch] = useState("");
+  const [chapterFilter, setChapterFilter] = useState<"all" | "unpracticed" | "revise" | "ontrack">("all");
 
   const subject = subjects.find(item => item.id === s);
   const SubjectIcon = subjectIcons[s] ?? BookOpen;
@@ -156,8 +157,15 @@ function ChapterExplorer() {
   });
   const filtered = useMemo(() => (data?.chapters ?? []).filter(ch => {
     const title = lang === "bn" ? (ch.title_bn || ch.title) : ch.title;
-    return `${title} ${ch.title} ${ch.title_bn || ""} ${ch.chapter_no}`.toLowerCase().includes(search.toLowerCase());
-  }), [data?.chapters, lang, search]);
+    const matchesSearch = `${title} ${ch.title} ${ch.title_bn || ""} ${ch.chapter_no}`.toLowerCase().includes(search.trim().toLowerCase());
+    const stat = data?.performance[ch.id];
+    const accuracy = stat && stat.attempted ? stat.correct / stat.attempted * 100 : 0;
+    const matchesFilter = chapterFilter === "all"
+      || (chapterFilter === "unpracticed" && (!stat || stat.attempted === 0))
+      || (chapterFilter === "revise" && !!stat && stat.attempted >= 5 && accuracy < 70)
+      || (chapterFilter === "ontrack" && !!stat && stat.attempted >= 5 && accuracy >= 70);
+    return matchesSearch && matchesFilter;
+  }), [data?.chapters, data?.performance, lang, search, chapterFilter]);
   const displayNumber = (value: number) => lang === "bn" ? value.toLocaleString("bn-BD") : String(value);
   if (pathname !== "/subjects/chapters") return <Outlet />;
   return (
@@ -181,7 +189,7 @@ function ChapterExplorer() {
           </div>
         </section>
 
-        {data && Object.keys(data.performance).length > 0 && <section className="rounded-3xl border border-indigo-100 bg-gradient-to-br from-white via-indigo-50/60 to-cyan-50/50 p-4 shadow-sm sm:p-6">
+        {data && Object.keys(data.performance).length > 0 && <section className="chapter-insight-card chapter-insight-performance rounded-3xl border border-indigo-100 bg-gradient-to-br from-white via-indigo-50/60 to-cyan-50/50 p-4 shadow-sm sm:p-6">
           <div className="flex items-start gap-3">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-indigo-100 text-indigo-700"><TrendingDown className="h-5 w-5"/></span>
             <div><h2 className="font-display text-lg font-extrabold text-primary">{t("Your chapter performance", "অধ্যায়ভিত্তিক অগ্রগতি")}</h2><p className="mt-1 text-xs leading-5 text-muted-foreground">{t("Based on your saved practice, submitted live-exam and routine Model Test answers. A chapter is flagged only after at least 5 answered questions.", "তোমার সংরক্ষিত অনুশীলন, জমা দেওয়া Live Exam ও Routine Model Test-এর উত্তরের ভিত্তিতে। অন্তত ৫টি উত্তর না থাকলে কোনো অধ্যায়কে দুর্বল বলা হবে না।")}</p></div>
@@ -202,7 +210,7 @@ function ChapterExplorer() {
             })}
           </div>
         </section>}
-        {data && Object.keys(data.topicPerformance).length > 0 && <section className="rounded-3xl border border-cyan-100 bg-gradient-to-br from-white via-cyan-50/50 to-indigo-50/40 p-4 shadow-sm sm:p-6">
+        {data && Object.keys(data.topicPerformance).length > 0 && <section className="chapter-insight-card chapter-insight-topics rounded-3xl border border-cyan-100 bg-gradient-to-br from-white via-cyan-50/50 to-indigo-50/40 p-4 shadow-sm sm:p-6">
           <div className="flex items-start gap-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-cyan-100 text-cyan-800"><Target className="h-5 w-5"/></span><div><h2 className="font-display text-lg font-extrabold text-primary">{t("Topic-wise performance", "টপিকভিত্তিক অগ্রগতি")}</h2><p className="mt-1 text-xs leading-5 text-muted-foreground">{t("Only topics explicitly assigned by an admin are shown. A topic is flagged after at least 5 answered questions; untagged questions are excluded.", "শুধু Admin-এর নির্ধারিত টপিক দেখানো হয়। অন্তত ৫টি উত্তর হলে টপিকের অবস্থা নির্ধারণ করা হয়; টপিকবিহীন প্রশ্ন বাদ থাকে।")}</p></div></div>
           <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{Object.entries(data.topicPerformance).sort((a,b)=>b[1].attempted-a[1].attempted).map(([topic,stat])=>{const accuracy=Math.round(stat.correct/stat.attempted*100);const enough=stat.attempted>=5;const status=!enough?t("Need more data","আরও তথ্য প্রয়োজন"):accuracy<50?t("Priority revision","অগ্রাধিকার দিয়ে পড়তে হবে"):accuracy<70?t("Needs revision","পুনরাবৃত্তি প্রয়োজন"):t("On track","ভালো অগ্রগতি");return <div key={topic} className="rounded-2xl border border-white bg-white/85 p-3.5"><div className="flex items-start justify-between gap-2"><p className="min-w-0 text-sm font-bold text-primary">{topic}</p>{enough&&accuracy<50?<AlertCircle className="h-4 w-4 shrink-0 text-rose-600"/>:null}</div><p className="mt-1 text-[11px] text-muted-foreground">{displayNumber(stat.attempted)} {t("answered","টি উত্তর")} · {displayNumber(accuracy)}% {t("accuracy","সঠিক")}</p><div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-indigo-500" style={{width:accuracy+"%"}}/></div><p className="mt-2 text-[11px] font-bold text-muted-foreground">{status}</p></div>})}</div>
         </section>}
@@ -211,18 +219,27 @@ function ChapterExplorer() {
             <div><p className="mb-1 text-[10px] font-extrabold tracking-[.18em] text-indigo-500">{t("YOUR LEARNING PATH", "তোমার পড়াশোনার পথ")}</p><h2 className="font-display text-xl font-extrabold tracking-tight text-primary sm:text-2xl">{t("All Chapters", "সকল অধ্যায়")}</h2><p className="mt-1 text-sm text-muted-foreground">{t("Select any chapter to choose Live Exam or Practice Exam.", "Live Exam অথবা Practice Exam বেছে নিতে একটি অধ্যায় নির্বাচন করো।")}</p></div>
             <div className="relative w-full sm:max-w-xs"><Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"/><input value={search} onChange={event => setSearch(event.target.value)} placeholder={t("Search chapter name or number...", "অধ্যায়ের নাম বা নম্বর খুঁজুন...")} aria-label={t("Search chapters", "অধ্যায় খুঁজুন")} className="form-control-premium w-full pl-10"/></div>
           </div>
+          <div className="chapter-filter-bar mb-4 flex flex-wrap gap-2" role="group" aria-label={t("Filter chapters", "অধ্যায় ফিল্টার")}>
+            {([
+              ["all", t("All chapters", "সব অধ্যায়")],
+              ["unpracticed", t("Not practiced", "অনুশীলন হয়নি")],
+              ["revise", t("Needs revision", "পুনরাবৃত্তি দরকার")],
+              ["ontrack", t("On track", "ভালো অগ্রগতি")],
+            ] as const).map(([value, label]) => <button key={value} type="button" aria-pressed={chapterFilter === value} onClick={() => setChapterFilter(value)} className={`chapter-filter-chip ${chapterFilter === value ? "is-active" : ""}`}>{label}</button>)}
+            {(search || chapterFilter !== "all") && <button type="button" onClick={() => { setSearch(""); setChapterFilter("all"); }} className="chapter-filter-reset">{t("Reset filters", "ফিল্টার মুছুন")}</button>}
+          </div>
 
           {isLoading ? <div role="status" aria-live="polite" aria-label={t("Loading chapters", "অধ্যায় লোড হচ্ছে")} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{[1,2,3,4,5,6].map(n => <div key={n} className="aspect-[3/4] h-auto animate-pulse rounded-2xl border border-white/60 bg-white/50 shadow-sm backdrop-blur-xl sm:aspect-auto sm:h-40"/>)}</div>
            : error ? <div role="alert" className={card + " border-destructive/30 text-sm text-destructive"}>{error.message}</div>
           : !data?.chapters.length ? <div role="status" className={card + " py-14 text-center"}><BookOpen className="mx-auto h-10 w-10 text-indigo-400"/><p className="mt-4 font-bold text-primary">{t("No chapters added yet.", "এখনো কোনো অধ্যায় যোগ করা হয়নি।")}</p><p className="mt-1 text-sm text-muted-foreground">{t("Chapters will appear here once they are added from the Admin Panel.", "Admin Panel থেকে অধ্যায় যোগ করলে এখানে দেখা যাবে।")}</p></div>
-          : !filtered.length ? <div role="status" className={card + " py-10 text-center text-sm text-muted-foreground"}>{t("No chapters match your search.", "তোমার খোঁজার সঙ্গে মিলে এমন অধ্যায় নেই।")}</div>
-          : <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
+          : !filtered.length ? <div role="status" className={card + " py-10 text-center text-sm text-muted-foreground"}>{t("No chapters match these filters.", "এই ফিল্টারে কোনো অধ্যায় পাওয়া যায়নি।")}<button type="button" onClick={() => { setSearch(""); setChapterFilter("all"); }} className="mx-auto mt-3 block rounded-xl px-4 py-2 font-bold text-primary">{t("Show all chapters", "সব অধ্যায় দেখাও")}</button></div>
+          : <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-2.5 lg:grid-cols-4">
               {filtered.map((ch, index) => <Link key={ch.id} to="/subjects/chapters/$chapterId" params={{ chapterId: ch.id }} search={{ s: ch.subject }} className={`chapter-library-card ${chapterTones[index % chapterTones.length]} group relative isolate flex min-h-[112px] w-full flex-col overflow-hidden rounded-[17px] border p-3 text-left shadow-lg backdrop-blur-2xl transition-all duration-300 hover:-translate-y-1 hover:scale-[1.015] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 sm:min-h-[116px] sm:rounded-[18px] sm:p-3.5`}>
-                <span className="pointer-events-none absolute -right-7 -top-9 z-0 h-28 w-28 rounded-full border border-white/60 bg-white/15 blur-[1px]"/>
                 <span className="chapter-card-header relative z-10 flex w-full items-center justify-between gap-2"><span className="inline-flex items-center gap-1.5 rounded-lg border border-white/25 bg-white/15 px-2.5 py-1 text-[10px] font-extrabold tracking-wide text-white shadow-sm backdrop-blur-xl"><BookOpen className="h-3.5 w-3.5"/>{t("CHAPTER", "অধ্যায়")} {displayNumber(ch.chapter_no)}</span><span className="grid h-7 w-7 place-items-center rounded-full border border-white/30 bg-white/15 text-white shadow-sm backdrop-blur-xl transition group-hover:translate-x-0.5 group-hover:bg-white/25"><ChevronRight className="h-4 w-4"/></span></span>
                 <h3 className="chapter-card-title relative z-10 m-0 min-w-0 break-words font-display text-lg font-black leading-snug tracking-[-.02em] text-white [overflow-wrap:anywhere] sm:text-xl">{lang === "bn" ? (ch.title_bn || ch.title) : ch.title}</h3>
                 {lang === "bn" && ch.title_bn && <span className="chapter-card-subtitle relative z-10 mt-0.5 block text-[11px] font-medium leading-snug text-white/80">{ch.title}</span>}
-                <span className="chapter-card-count relative z-10 mt-auto flex items-center gap-1.5 pt-1.5 text-[11px] font-semibold text-white/85"><Target className="h-3.5 w-3.5 text-indigo-500"/>{displayNumber(data.counts[ch.id] ?? 0)} {t("MCQ questions", "টি MCQ প্রশ্ন")}</span>
+                <span className="chapter-card-count relative z-10 mt-auto flex items-center gap-1.5 pt-2 text-[11px] font-semibold text-white/90"><Target className="h-3.5 w-3.5"/>{displayNumber(data.counts[ch.id] ?? 0)} {t("MCQ questions", "টি MCQ প্রশ্ন")}</span>
+                {(() => { const stat = data.performance[ch.id]; const accuracy = stat && stat.attempted ? Math.round(stat.correct / stat.attempted * 100) : null; return <span className={`chapter-card-progress relative z-10 mt-2 ${accuracy === null ? "is-new" : "is-practiced"}`}><span className="chapter-card-progress-label">{stat?.attempted ? `${displayNumber(stat.attempted)} ${t("answered", "টি উত্তর")}` : t("Not practiced yet", "এখনো অনুশীলন হয়নি")}</span><span className="chapter-card-progress-value">{accuracy === null ? t("Start now", "শুরু করো") : `${displayNumber(accuracy)}% ${t("accuracy", "সঠিক")}`}</span>{accuracy !== null && <span className="chapter-card-meter" aria-label={`${accuracy}% accuracy`}><span style={{ width: accuracy + "%" }}/></span>}</span>; })()}
               </Link>)}
             </div>}
         </section>
