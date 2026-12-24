@@ -229,9 +229,11 @@ export function SiteHeader() {
           position: relative;
           isolation: isolate;
           overflow: visible;
-          min-height: calc(100% + 3px);
-          padding-top: 5px;
-          padding-bottom: 5px;
+          min-width: 0 !important;
+          min-height: 46px !important;
+          height: 46px !important;
+          max-height: 46px !important;
+          padding: 2px 0 !important;
           color: #fff !important;
           background: linear-gradient(110deg, #a90019 0%, #dc102f 24%, #ff2948 50%, #e31332 76%, #a90019 100%) !important;
           background-size: 240% 100% !important;
