@@ -57,6 +57,7 @@ export function SiteHeader() {
     };
   }, []);
   const { user, isAdmin } = useAuth();
+  const [hasUnsubmittedLiveExam, setHasUnsubmittedLiveExam] = useState(false);
   useEffect(() => {
     if (!user?.id) {
       setHasUnsubmittedLiveExam(false);
@@ -65,21 +66,35 @@ export function SiteHeader() {
 
     let cancelled = false;
     const checkActiveAttempt = async () => {
-      const { data, error } = await supabase
-        .from("live_exam_attempts")
-        .select("id")
-        .eq("user_id", user.id)
-        .is("submitted_at", null)
-        .limit(1)
-        .maybeSingle();
+      // Standard live exams and routine-based model tests use separate attempt tables.
+      const [standardAttempt, routineAttempt] = await Promise.all([
+        supabase
+          .from("live_exam_attempts")
+          .select("id")
+          .eq("user_id", user.id)
+          .is("submitted_at", null)
+          .limit(1)
+          .maybeSingle(),
+        supabase
+          .from("routine_exam_attempts")
+          .select("id")
+          .eq("user_id", user.id)
+          .eq("status", "in_progress")
+          .is("submitted_at", null)
+          .limit(1)
+          .maybeSingle(),
+      ]);
 
-      if (!cancelled && !error) setHasUnsubmittedLiveExam(Boolean(data));
+      if (!cancelled) {
+        const hasAttempt = Boolean(standardAttempt.data || routineAttempt.data);
+        setHasUnsubmittedLiveExam(hasAttempt);
+      }
     };
 
     void checkActiveAttempt();
     const interval = window.setInterval(() => {
       if (document.visibilityState === "visible") void checkActiveAttempt();
-    }, 15000);
+    }, 5000);
     const handleFocus = () => void checkActiveAttempt();
     window.addEventListener("focus", handleFocus);
     return () => {
@@ -89,7 +104,6 @@ export function SiteHeader() {
     };
   }, [user?.id]);
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const [hasUnsubmittedLiveExam, setHasUnsubmittedLiveExam] = useState(false);
   useEffect(() => { setMobileMenuOpen(false); setDesktopMoreOpen(false); setMobileMenuQuery(""); }, [pathname]);
   useEffect(() => {
     if (!desktopMoreOpen) return;
