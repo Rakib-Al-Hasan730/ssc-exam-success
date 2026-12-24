@@ -331,7 +331,7 @@ export function ExamAlertHub() {
       return;
     }
     setShowLiveWelcome(true);
-    const timeout = window.setTimeout(() => setShowLiveWelcome(false), 3500);
+    const timeout = window.setTimeout(() => setShowLiveWelcome(false), 4500);
     return () => window.clearTimeout(timeout);
   }, [featuredLive?.id]);
   const announcedLiveId = useRef<string | null>(null);
@@ -361,13 +361,15 @@ export function ExamAlertHub() {
   }, [isLoading, featuredLive?.id]);
   if (!settings.enabled || (!settings.live_exam_alerts && !settings.routine_test_alerts)) return null;
   return <>
-    {showLiveWelcome && featuredLive && <div className="home-live-toast" role="status" aria-live="polite">
-      <span className="home-live-toast-icon"><Radio aria-hidden="true" /></span>
-      <span className="home-live-toast-copy">
-        <strong>{t("LIVE EXAM IS RUNNING", "লাইভ পরীক্ষা চলছে")}</strong>
-        <small>{featuredLive.title} · {t("Join now before time runs out", "সময় শেষ হওয়ার আগে অংশ নাও")}</small>
-      </span>
-      <span className="home-live-toast-action"><ExamAction exam={featuredLive} state="live" /></span>
+    {showLiveWelcome && featuredLive && <div className="home-live-dialog-layer">
+      <div className="home-live-toast" role="status" aria-live="polite">
+        <span className="home-live-toast-icon"><Radio aria-hidden="true" /></span>
+        <span className="home-live-toast-copy">
+          <strong>{t("LIVE EXAM IS RUNNING", "লাইভ পরীক্ষা চলছে")}</strong>
+          <small>{featuredLive.title} · {t("Join now before time runs out", "সময় শেষ হওয়ার আগে অংশ নাও")}</small>
+        </span>
+        <span className="home-live-toast-action"><ExamAction exam={featuredLive} state="live" /></span>
+      </div>
     </div>}
 
     <section className="exam-alert-hub page-container" aria-labelledby="exam-alert-heading">
