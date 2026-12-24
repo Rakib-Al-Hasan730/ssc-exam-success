@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Bell, CalendarClock, CheckCircle2, ChevronRight, Clock3, Sparkles } from "lucide-react";
+import { Bell, CalendarClock, CheckCircle2, ChevronRight, Clock3, Radio, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useAuth } from "@/hooks/use-auth";
@@ -277,7 +277,7 @@ function ExamAlertList({ exams, now, lang, compact = false, unreadIds = [], sett
         }}
         className={"exam-alert-card exam-alert-card-clickable state-" + visualState + (unreadIds.includes(exam.id) ? " is-unread" : "")}>
         {state === "live" && <div className="exam-alert-live-feature">
-          <span className="exam-alert-live-feature-badge"><i />🔴 LIVE NOW</span>
+          <span className="exam-alert-live-feature-badge"><Radio aria-hidden="true" />LIVE NOW</span>
           <span className="exam-alert-live-feature-copy"><strong>{t("LIVE EXAM", "লাইভ পরীক্ষা চলছে")}</strong></span>
         </div>}
         <div className="exam-alert-card-main">
