@@ -147,19 +147,19 @@ export function playLiveExamAnnouncement(): boolean {
       return false;
     }
 
-    // Two clean, clearly separated premium notification beeps.
+    // A gentle beep-beep pattern repeated across the full 4.5-second alert.
     const startAt = context.currentTime + 0.04;
     const master = context.createGain();
     master.gain.setValueAtTime(0.0001, startAt);
-    master.gain.linearRampToValueAtTime(0.52, startAt + 0.025);
-    master.gain.setValueAtTime(0.52, startAt + 0.62);
-    master.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.78);
+    master.gain.linearRampToValueAtTime(0.46, startAt + 0.04);
+    master.gain.setValueAtTime(0.46, startAt + 4.18);
+    master.gain.linearRampToValueAtTime(0.0001, startAt + 4.5);
     master.connect(context.destination);
 
-    const beeps = [
-      { at: 0.00, duration: 0.22, hz: 784 },
-      { at: 0.36, duration: 0.22, hz: 988 },
-    ];
+    const beeps = Array.from({ length: 4 }, (_, pair) => [
+      { at: pair * 1.25, duration: 0.22, hz: 784 },
+      { at: pair * 1.25 + 0.30, duration: 0.22, hz: 988 },
+    ]).flat();
     beeps.forEach(({ at, duration, hz }) => {
       const when = startAt + at;
       const osc = context.createOscillator();
@@ -171,11 +171,11 @@ export function playLiveExamAnnouncement(): boolean {
       overtone.type = "sine";
       overtone.frequency.setValueAtTime(hz * 2, when);
       gain.gain.setValueAtTime(0.0001, when);
-      gain.gain.linearRampToValueAtTime(0.18, when + 0.022);
-      gain.gain.setValueAtTime(0.18, when + duration * 0.7);
+      gain.gain.linearRampToValueAtTime(0.17, when + 0.022);
+      gain.gain.setValueAtTime(0.17, when + duration * 0.7);
       gain.gain.exponentialRampToValueAtTime(0.0001, when + duration);
       overtoneGain.gain.setValueAtTime(0.0001, when);
-      overtoneGain.gain.linearRampToValueAtTime(0.018, when + 0.025);
+      overtoneGain.gain.linearRampToValueAtTime(0.016, when + 0.025);
       overtoneGain.gain.exponentialRampToValueAtTime(0.0001, when + duration * 0.8);
       osc.connect(gain);
       gain.connect(master);
