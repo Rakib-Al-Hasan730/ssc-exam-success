@@ -91,6 +91,73 @@ export function playUiSound(kind: SoundKind) {
  * A mellow marimba/piano-like phrase with a soft resolving chord.
  * Used only for the homepage Live Exam alert.
  */
+/**
+ * Short cinematic page transition: a filtered airy sweep with a soft two-note finish.
+ * Synthesized locally; no external assets, network requests, or autoplay.
+ */
+export function playPageTransitionSound(enteringHome = false) {
+  if (typeof window === "undefined" || document.visibilityState === "hidden") return;
+  try {
+    const AudioContextClass = window.AudioContext;
+    if (!AudioContextClass) return;
+    audioContext ??= new AudioContextClass();
+    const context = audioContext;
+    if (context.state === "suspended") void context.resume().catch(() => undefined);
+    if (context.state !== "running") return;
+    const now = context.currentTime + 0.025;
+    const master = context.createGain();
+    master.gain.setValueAtTime(0.0001, now);
+    master.gain.exponentialRampToValueAtTime(enteringHome ? 0.19 : 0.13, now + 0.055);
+    master.gain.exponentialRampToValueAtTime(0.0001, now + (enteringHome ? 0.62 : 0.34));
+    master.connect(context.destination);
+
+    // Soft filtered noise creates the airy "swish" without a harsh synthetic beep.
+    const length = Math.floor(context.sampleRate * 0.28);
+    const buffer = context.createBuffer(1, length, context.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / length);
+    const noise = context.createBufferSource();
+    const filter = context.createBiquadFilter();
+    const noiseGain = context.createGain();
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(700, now);
+    filter.frequency.exponentialRampToValueAtTime(2400, now + 0.16);
+    filter.frequency.exponentialRampToValueAtTime(850, now + 0.28);
+    noiseGain.gain.setValueAtTime(0.0001, now);
+    noiseGain.gain.linearRampToValueAtTime(0.10, now + 0.10);
+    noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.29);
+    noise.buffer = buffer;
+    noise.connect(filter);
+    filter.connect(noiseGain);
+    noiseGain.connect(master);
+    noise.start(now);
+    noise.stop(now + 0.30);
+
+    const notes = enteringHome
+      ? [{ hz: 523.25, at: 0.20, level: 0.18 }, { hz: 659.25, at: 0.31, level: 0.15 }, { hz: 783.99, at: 0.43, level: 0.12 }]
+      : [{ hz: 587.33, at: 0.19, level: 0.12 }, { hz: 783.99, at: 0.25, level: 0.09 }];
+    notes.forEach(({ hz, at, level }) => {
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(hz, now + at);
+      gain.gain.setValueAtTime(0.0001, now + at);
+      gain.gain.exponentialRampToValueAtTime(level, now + at + 0.018);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + at + (enteringHome ? 0.27 : 0.15));
+      oscillator.connect(gain);
+      gain.connect(master);
+      oscillator.start(now + at);
+      oscillator.stop(now + at + (enteringHome ? 0.29 : 0.17));
+    });
+  } catch {
+    // Sound is optional and must never interrupt navigation.
+  }
+}
+
+/**
+ * Clear, premium Live Exam alert: a short rising two-pulse signal with a warm finish.
+ * Designed to be noticeable without sounding like a phone alarm or harsh buzzer.
+ */
 export function playLiveExamAnnouncement(): boolean {
   if (typeof window === "undefined" || document.visibilityState === "hidden") return false;
   try {
@@ -103,82 +170,46 @@ export function playLiveExamAnnouncement(): boolean {
       return false;
     }
 
-    const startAt = context.currentTime + 0.045;
+    const startAt = context.currentTime + 0.04;
     const master = context.createGain();
     master.gain.setValueAtTime(0.0001, startAt);
-    master.gain.exponentialRampToValueAtTime(0.42, startAt + 0.16);
-    master.gain.setValueAtTime(0.42, startAt + 3.05);
-    master.gain.exponentialRampToValueAtTime(0.0001, startAt + 4.65);
+    master.gain.exponentialRampToValueAtTime(0.52, startAt + 0.035);
+    master.gain.setValueAtTime(0.52, startAt + 1.25);
+    master.gain.exponentialRampToValueAtTime(0.0001, startAt + 2.05);
     master.connect(context.destination);
 
-    // Rounded, mid-range mallet notes: deliberately avoid piercing high beeps.
-    const phrase = [
-      { at: 0.08, hz: 392.00, level: 0.22, decay: 0.82 },
-      { at: 0.52, hz: 493.88, level: 0.20, decay: 0.88 },
-      { at: 0.98, hz: 587.33, level: 0.19, decay: 0.96 },
-      { at: 1.52, hz: 659.25, level: 0.18, decay: 1.08 },
-      { at: 2.12, hz: 587.33, level: 0.16, decay: 1.10 },
+    const pulses = [
+      { at: 0.00, hz: 587.33, length: 0.34, level: 0.28 },
+      { at: 0.43, hz: 739.99, length: 0.38, level: 0.30 },
+      { at: 0.94, hz: 880.00, length: 0.48, level: 0.25 },
+      { at: 1.48, hz: 783.99, length: 0.42, level: 0.18 },
     ];
-
-    const playMalletNote = (frequency: number, at: number, level: number, decay: number) => {
+    pulses.forEach(({ at, hz, length, level }) => {
       const when = startAt + at;
-      // Fundamental gives a soft wooden/mallet body.
-      const fundamental = context.createOscillator();
-      const fundamentalGain = context.createGain();
-      fundamental.type = "sine";
-      fundamental.frequency.setValueAtTime(frequency, when);
-      fundamentalGain.gain.setValueAtTime(0.0001, when);
-      fundamentalGain.gain.exponentialRampToValueAtTime(level, when + 0.014);
-      fundamentalGain.gain.exponentialRampToValueAtTime(0.0001, when + decay);
-      fundamental.connect(fundamentalGain);
-      fundamentalGain.connect(master);
-      fundamental.start(when);
-      fundamental.stop(when + decay + 0.025);
-
-      // A quiet second partial adds a natural chime shimmer without a squeaky edge.
-      const partial = context.createOscillator();
-      const partialGain = context.createGain();
-      partial.type = "sine";
-      partial.frequency.setValueAtTime(frequency * 2, when);
-      partialGain.gain.setValueAtTime(0.0001, when);
-      partialGain.gain.exponentialRampToValueAtTime(level * 0.075, when + 0.01);
-      partialGain.gain.exponentialRampToValueAtTime(0.0001, when + decay * 0.42);
-      partial.connect(partialGain);
-      partialGain.connect(master);
-      partial.start(when);
-      partial.stop(when + decay * 0.45);
-    };
-
-    phrase.forEach(note => playMalletNote(note.hz, note.at, note.level, note.decay));
-
-    // Soft major chord at the end, like a gentle musical sign-off.
-    [
-      { hz: 392.00, level: 0.105, delay: 2.78 },
-      { hz: 493.88, level: 0.095, delay: 2.82 },
-      { hz: 587.33, level: 0.085, delay: 2.86 },
-      { hz: 783.99, level: 0.055, delay: 2.92 },
-    ].forEach(note => playMalletNote(note.hz, note.delay, note.level, 1.55));
-
-    // A quiet lower harmonic bed gives the ending warmth and body.
-    [196.00, 246.94, 293.66].forEach((frequency, index) => {
-      const when = startAt + 2.72;
-      const pad = context.createOscillator();
-      const padGain = context.createGain();
-      const lowPass = context.createBiquadFilter();
-      pad.type = "sine";
-      pad.frequency.setValueAtTime(frequency, when);
-      lowPass.type = "lowpass";
-      lowPass.frequency.setValueAtTime(680, when);
-      padGain.gain.setValueAtTime(0.0001, when);
-      padGain.gain.exponentialRampToValueAtTime(0.018 - index * 0.003, when + 0.35);
-      padGain.gain.exponentialRampToValueAtTime(0.0001, startAt + 4.55 + index * 0.04);
-      pad.connect(lowPass);
-      lowPass.connect(padGain);
-      padGain.connect(master);
-      pad.start(when);
-      pad.stop(startAt + 4.62 + index * 0.04);
+      const tone = context.createOscillator();
+      const toneGain = context.createGain();
+      const overtone = context.createOscillator();
+      const overtoneGain = context.createGain();
+      tone.type = "triangle";
+      tone.frequency.setValueAtTime(hz * 0.96, when);
+      tone.frequency.exponentialRampToValueAtTime(hz, when + 0.10);
+      toneGain.gain.setValueAtTime(0.0001, when);
+      toneGain.gain.exponentialRampToValueAtTime(level, when + 0.025);
+      toneGain.gain.exponentialRampToValueAtTime(0.0001, when + length);
+      overtone.type = "sine";
+      overtone.frequency.setValueAtTime(hz * 2.01, when);
+      overtoneGain.gain.setValueAtTime(0.0001, when);
+      overtoneGain.gain.exponentialRampToValueAtTime(level * 0.10, when + 0.02);
+      overtoneGain.gain.exponentialRampToValueAtTime(0.0001, when + length * 0.62);
+      tone.connect(toneGain);
+      toneGain.connect(master);
+      overtone.connect(overtoneGain);
+      overtoneGain.connect(master);
+      tone.start(when);
+      tone.stop(when + length + 0.02);
+      overtone.start(when);
+      overtone.stop(when + length * 0.66);
     });
-
     return true;
   } catch {
     return false;
