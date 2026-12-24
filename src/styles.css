@@ -17452,3 +17452,41 @@ body {
   .exam-alert-live-feature-badge svg,
   .exam-alert-live-feature-badge:after{animation:none!important}
 }
+
+
+/* MOBILE ACCOUNT SHEET — keep account actions above the fixed bottom navigation. */
+@media (max-width: 767px) {
+  .mobile-account-backdrop {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 1000 !important;
+    display: flex !important;
+    align-items: flex-end !important;
+    padding: 16px 0 0 !important;
+    isolation: isolate;
+  }
+  .mobile-account-sheet {
+    position: relative !important;
+    z-index: 1001 !important;
+    width: 100% !important;
+    max-height: min(82dvh, 640px) !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    -webkit-overflow-scrolling: touch;
+    padding: 12px 20px calc(28px + env(safe-area-inset-bottom)) !important;
+    scroll-padding-bottom: 28px;
+  }
+  .mobile-account-sheet .mobile-sheet-logout {
+    position: relative !important;
+    z-index: 1 !important;
+    display: flex !important;
+    width: 100% !important;
+    min-height: 52px !important;
+    margin-top: 4px !important;
+    margin-bottom: 4px !important;
+    align-items: center !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+}
