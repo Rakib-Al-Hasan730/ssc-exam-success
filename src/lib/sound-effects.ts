@@ -147,20 +147,20 @@ export function playLiveExamAnnouncement(): boolean {
       return false;
     }
 
-    // Two pairs of clean, rounded broadcast beeps — distinct but not shrill.
+    // A soft, clear two-pair alert: warm first pair, slightly brighter second pair.
     const startAt = context.currentTime + 0.04;
     const master = context.createGain();
     master.gain.setValueAtTime(0.0001, startAt);
-    master.gain.linearRampToValueAtTime(0.72, startAt + 0.025);
-    master.gain.setValueAtTime(0.72, startAt + 1.02);
-    master.gain.exponentialRampToValueAtTime(0.0001, startAt + 1.18);
+    master.gain.linearRampToValueAtTime(0.58, startAt + 0.035);
+    master.gain.setValueAtTime(0.58, startAt + 1.08);
+    master.gain.exponentialRampToValueAtTime(0.0001, startAt + 1.30);
     master.connect(context.destination);
 
     const beeps = [
-      { at: 0.00, duration: 0.20, hz: 880 },
-      { at: 0.30, duration: 0.20, hz: 880 },
-      { at: 0.70, duration: 0.20, hz: 988 },
-      { at: 1.00, duration: 0.16, hz: 988 },
+      { at: 0.00, duration: 0.19, hz: 784 },
+      { at: 0.29, duration: 0.19, hz: 784 },
+      { at: 0.76, duration: 0.20, hz: 988 },
+      { at: 1.06, duration: 0.17, hz: 988 },
     ];
     beeps.forEach(({ at, duration, hz }) => {
       const when = startAt + at;
@@ -173,12 +173,12 @@ export function playLiveExamAnnouncement(): boolean {
       overtone.type = "sine";
       overtone.frequency.setValueAtTime(hz * 2, when);
       gain.gain.setValueAtTime(0.0001, when);
-      gain.gain.linearRampToValueAtTime(0.22, when + 0.018);
-      gain.gain.setValueAtTime(0.22, when + duration * 0.72);
+      gain.gain.linearRampToValueAtTime(0.18, when + 0.022);
+      gain.gain.setValueAtTime(0.18, when + duration * 0.7);
       gain.gain.exponentialRampToValueAtTime(0.0001, when + duration);
       overtoneGain.gain.setValueAtTime(0.0001, when);
-      overtoneGain.gain.linearRampToValueAtTime(0.025, when + 0.02);
-      overtoneGain.gain.exponentialRampToValueAtTime(0.0001, when + duration * 0.82);
+      overtoneGain.gain.linearRampToValueAtTime(0.018, when + 0.025);
+      overtoneGain.gain.exponentialRampToValueAtTime(0.0001, when + duration * 0.8);
       osc.connect(gain);
       gain.connect(master);
       overtone.connect(overtoneGain);
@@ -186,7 +186,7 @@ export function playLiveExamAnnouncement(): boolean {
       osc.start(when);
       osc.stop(when + duration + 0.01);
       overtone.start(when);
-      overtone.stop(when + duration * 0.84);
+      overtone.stop(when + duration * 0.82);
     });
     return true;
   } catch {
