@@ -178,72 +178,47 @@ export function playLiveExamAnnouncement(): boolean {
     const startAt = context.currentTime + 0.045;
     const master = context.createGain();
     master.gain.setValueAtTime(0.0001, startAt);
-    master.gain.exponentialRampToValueAtTime(0.62, startAt + 0.18);
-    master.gain.setValueAtTime(0.62, startAt + 2.72);
-    master.gain.exponentialRampToValueAtTime(0.0001, startAt + 3.25);
+    master.gain.linearRampToValueAtTime(0.58, startAt + 0.22);
+    master.gain.setValueAtTime(0.58, startAt + 2.55);
+    master.gain.exponentialRampToValueAtTime(0.0001, startAt + 3.05);
     master.connect(context.destination);
 
-    // Rounded, resonant "ooo" broadcast calls — no short peep/beep notes.
-    const calls = [
-      { at: 0.00, duration: 0.82, from: 390, peak: 520, to: 455 },
-      { at: 1.02, duration: 0.82, from: 455, peak: 590, to: 500 },
-      { at: 2.04, duration: 0.82, from: 420, peak: 560, to: 470 },
-    ];
-    calls.forEach(({ at, duration, from, peak, to }) => {
-      const when = startAt + at;
-      const voice = context.createOscillator();
-      const harmonic = context.createOscillator();
-      const voiceGain = context.createGain();
-      const harmonicGain = context.createGain();
-      const formant = context.createBiquadFilter();
-      voice.type = "triangle";
-      voice.frequency.setValueAtTime(from, when);
-      voice.frequency.exponentialRampToValueAtTime(peak, when + duration * 0.56);
-      voice.frequency.exponentialRampToValueAtTime(to, when + duration);
-      harmonic.type = "sine";
-      harmonic.frequency.setValueAtTime(from * 2, when);
-      harmonic.frequency.exponentialRampToValueAtTime(peak * 2, when + duration * 0.56);
-      harmonic.frequency.exponentialRampToValueAtTime(to * 2, when + duration);
-      formant.type = "lowpass";
-      formant.frequency.setValueAtTime(1250, when);
-      formant.Q.setValueAtTime(0.8, when);
-      voiceGain.gain.setValueAtTime(0.0001, when);
-      voiceGain.gain.linearRampToValueAtTime(0.20, when + 0.13);
-      voiceGain.gain.setValueAtTime(0.20, when + duration * 0.72);
-      voiceGain.gain.exponentialRampToValueAtTime(0.0001, when + duration);
-      harmonicGain.gain.setValueAtTime(0.0001, when);
-      harmonicGain.gain.linearRampToValueAtTime(0.035, when + 0.16);
-      harmonicGain.gain.exponentialRampToValueAtTime(0.0001, when + duration * 0.88);
-      voice.connect(formant);
-      formant.connect(voiceGain);
-      voiceGain.connect(master);
-      harmonic.connect(harmonicGain);
-      harmonicGain.connect(master);
-      voice.start(when);
-      voice.stop(when + duration + 0.02);
-      harmonic.start(when);
-      harmonic.stop(when + duration + 0.02);
-    });
+    // One smooth broadcast-style "ooo" swell; no alternating peep/pu pulses.
+    const voice = context.createOscillator();
+    const voiceGain = context.createGain();
+    const formant = context.createBiquadFilter();
+    voice.type = "triangle";
+    voice.frequency.setValueAtTime(410, startAt);
+    voice.frequency.exponentialRampToValueAtTime(535, startAt + 1.05);
+    voice.frequency.exponentialRampToValueAtTime(465, startAt + 2.95);
+    formant.type = "lowpass";
+    formant.frequency.setValueAtTime(1150, startAt);
+    formant.frequency.linearRampToValueAtTime(1450, startAt + 1.1);
+    formant.Q.setValueAtTime(0.75, startAt);
+    voiceGain.gain.setValueAtTime(0.0001, startAt);
+    voiceGain.gain.linearRampToValueAtTime(0.23, startAt + 0.24);
+    voiceGain.gain.setValueAtTime(0.23, startAt + 2.55);
+    voiceGain.gain.exponentialRampToValueAtTime(0.0001, startAt + 3.02);
+    voice.connect(formant);
+    formant.connect(voiceGain);
+    voiceGain.connect(master);
+    voice.start(startAt);
+    voice.stop(startAt + 3.04);
 
-    // Gentle airy swell gives the alert a fuller announcement-style finish.
-    const air = context.createOscillator();
-    const airGain = context.createGain();
-    const airFilter = context.createBiquadFilter();
-    air.type = "sine";
-    air.frequency.setValueAtTime(175, startAt);
-    air.frequency.exponentialRampToValueAtTime(235, startAt + 1.55);
-    air.frequency.exponentialRampToValueAtTime(185, startAt + 3.05);
-    airFilter.type = "lowpass";
-    airFilter.frequency.setValueAtTime(520, startAt);
-    airGain.gain.setValueAtTime(0.0001, startAt);
-    airGain.gain.linearRampToValueAtTime(0.045, startAt + 0.28);
-    airGain.gain.setValueAtTime(0.045, startAt + 2.65);
-    airGain.gain.exponentialRampToValueAtTime(0.0001, startAt + 3.18);
-    air.connect(airFilter);
-    airFilter.connect(airGain);
-    airGain.connect(master);
-    air.start(startAt);
-    air.stop(startAt + 3.2);
+    const harmonic = context.createOscillator();
+    const harmonicGain = context.createGain();
+    harmonic.type = "sine";
+    harmonic.frequency.setValueAtTime(820, startAt);
+    harmonic.frequency.exponentialRampToValueAtTime(1070, startAt + 1.05);
+    harmonic.frequency.exponentialRampToValueAtTime(930, startAt + 2.95);
+    harmonicGain.gain.setValueAtTime(0.0001, startAt);
+    harmonicGain.gain.linearRampToValueAtTime(0.045, startAt + 0.32);
+    harmonicGain.gain.setValueAtTime(0.045, startAt + 2.48);
+    harmonicGain.gain.exponentialRampToValueAtTime(0.0001, startAt + 3.0);
+    harmonic.connect(harmonicGain);
+    harmonicGain.connect(master);
+    harmonic.start(startAt);
+    harmonic.stop(startAt + 3.03);
 
     return true;
   } catch {
