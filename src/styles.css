@@ -17490,3 +17490,12 @@ body {
     opacity: 1 !important;
   }
 }
+
+
+/* Lift the mobile account panel clear of the fixed bottom navigation. */
+@media (max-width: 767px) {
+  .mobile-account-sheet {
+    margin-bottom: calc(64px + env(safe-area-inset-bottom)) !important;
+    max-height: min(78dvh, 600px) !important;
+  }
+}
