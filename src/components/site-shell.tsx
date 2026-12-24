@@ -235,67 +235,88 @@ export function SiteHeader() {
           max-height: 40px !important;
           padding: 1px 0 !important;
           color: #fff !important;
-          background: linear-gradient(110deg, #a90019 0%, #dc102f 28%, #ff2948 52%, #dc102f 76%, #a90019 100%) !important;
-          background-size: 220% 100% !important;
-          border: 1px solid rgba(255,255,255,.88) !important;
-          border-radius: 9px !important;
+          background: linear-gradient(115deg, #970018 0%, #c90025 24%, #ed1738 50%, #c90025 76%, #970018 100%) !important;
+          background-size: 200% 100% !important;
+          border: 1px solid rgba(255,255,255,.92) !important;
+          border-radius: 10px !important;
           opacity: 1 !important;
-          box-shadow: 0 0 0 1px rgba(220,16,47,.28), 0 3px 11px rgba(220,16,47,.38);
-          animation: live-nav-red-flow 2.8s ease-in-out infinite;
+          box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 2px 7px rgba(151,0,24,.25), 0 0 0 1px rgba(201,0,37,.12);
+          animation: live-nav-red-flow 3.4s ease-in-out infinite;
+          transform: none !important;
         }
         .mobile-bottom-nav-item.is-live-attempt-active::before {
           content: "";
           position: absolute;
-          inset: -1px;
+          inset: -2px;
           z-index: -1;
-          border-radius: 10px;
-          background: #dc102f;
-          opacity: .18;
-          box-shadow: 0 0 9px 2px rgba(220,16,47,.42);
-          animation: live-nav-red-pulse 2.2s ease-in-out infinite;
+          border-radius: 12px;
+          background: #c90025;
+          opacity: .14;
+          box-shadow: 0 0 8px 1px rgba(201,0,37,.3);
+          animation: live-nav-red-pulse 2.8s ease-in-out infinite;
+          pointer-events: none;
         }
         .mobile-bottom-nav-item.is-live-attempt-active .mobile-bottom-nav-icon {
+          position: relative;
           width: 100%;
+          height: 22px;
+          line-height: 0;
           color: #fff !important;
           display: flex;
           align-items: center;
           justify-content: center;
-          animation: live-nav-logo-heartbeat 1.8s ease-in-out infinite;
-          transform-origin: center;
+          transform: none !important;
+          animation: none !important;
         }
         .mobile-bottom-nav-item.is-live-attempt-active .mobile-bottom-nav-icon svg {
-          width: 22px !important;
-          height: 22px !important;
+          display: block;
+          flex: 0 0 auto;
+          width: 20px !important;
+          height: 20px !important;
+          margin: 0 !important;
+          transform: none !important;
           stroke: #fff !important;
           color: #fff !important;
-          stroke-width: 2.7px !important;
-          filter: drop-shadow(0 1px 2px rgba(110,35,45,.2));
+          stroke-width: 2.5px !important;
+          filter: drop-shadow(0 1px 2px rgba(70,0,12,.24));
+        }
+        .mobile-bottom-nav-item.is-live-attempt-active .mobile-bottom-nav-icon::after {
+          content: "";
+          position: absolute;
+          top: 0;
+          left: calc(50% + 7px);
+          width: 6px;
+          height: 6px;
+          border: 1.5px solid #fff;
+          border-radius: 50%;
+          background: #39e58c;
+          box-shadow: 0 0 0 1px rgba(10,90,52,.18), 0 0 5px rgba(57,229,140,.65);
+          animation: live-nav-status-blink 1.8s ease-in-out infinite;
+          pointer-events: none;
         }
         .mobile-bottom-nav-item.is-live-attempt-active > span:last-child {
           color: #fff !important;
-          font-weight: 850;
-          letter-spacing: .01em;
-          text-shadow: 0 1px 2px rgba(90,35,42,.28);
+          font-weight: 800;
+          letter-spacing: .015em;
+          line-height: 1.05;
+          text-shadow: 0 1px 2px rgba(70,0,12,.32);
         }
         @keyframes live-nav-red-flow {
-          0%, 100% { background-position: 0% 50%; filter: brightness(1) saturate(1); }
-          50% { background-position: 100% 50%; filter: brightness(1.07) saturate(1.04); }
+          0%, 100% { background-position: 0% 50%; filter: brightness(1); }
+          50% { background-position: 100% 50%; filter: brightness(1.055); }
         }
         @keyframes live-nav-red-pulse {
-          0%, 100% { opacity: .12; transform: scale(.995); }
-          50% { opacity: .28; transform: scale(1.015); }
+          0%, 100% { opacity: .10; transform: scale(.995); }
+          50% { opacity: .22; transform: scale(1.008); }
         }
-        @keyframes live-nav-logo-heartbeat {
-          0%, 100% { transform: scale(1); }
-          14% { transform: scale(1.12); }
-          28% { transform: scale(1); }
-          42% { transform: scale(1.07); }
-          56% { transform: scale(1); }
+        @keyframes live-nav-status-blink {
+          0%, 100% { opacity: 1; transform: scale(1); }
+          50% { opacity: .28; transform: scale(.82); }
         }
         @media (prefers-reduced-motion: reduce) {
           .mobile-bottom-nav-item.is-live-attempt-active,
           .mobile-bottom-nav-item.is-live-attempt-active::before,
-          .mobile-bottom-nav-item.is-live-attempt-active .mobile-bottom-nav-icon { animation: none !important; }
+           .mobile-bottom-nav-item.is-live-attempt-active .mobile-bottom-nav-icon::after { animation: none !important; }
         }
       `}</style>
       <nav className="mobile-bottom-nav" aria-label={t("Primary navigation", "প্রধান নেভিগেশন")}>
