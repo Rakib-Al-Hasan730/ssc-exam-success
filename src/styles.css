@@ -17350,3 +17350,22 @@ body {
 @media(max-width:767px){
   .live-exam-page .exam-live-status.is-ended{min-height:25px!important;padding:5px 9px!important;font-size:9px!important}
 }
+
+
+/* Consistent red LIVE NOW pill with a clear white radio mark. */
+.live-exam-page .exam-live-status.is-live{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:5px!important;
+  color:#fff!important;
+  background:linear-gradient(115deg,#a80f2d 0%,#dc2548 55%,#f0445d 100%)!important;
+  border:1px solid #a80f2d!important;
+  box-shadow:0 5px 13px rgba(190,24,55,.3),inset 0 1px 0 rgba(255,255,255,.2)!important;
+  text-shadow:0 1px 1px rgba(80,0,15,.18);
+}
+.live-exam-page .exam-live-status.is-live::before{display:none!important}
+.live-exam-page .exam-live-status.is-live .live-status-radio{
+  width:13px!important;height:13px!important;flex:0 0 13px!important;
+  color:#fff!important;stroke:#fff!important;stroke-width:2.7!important;
+}
