@@ -17248,3 +17248,61 @@ body {
 .exam-alert-live-feature-badge{flex:0 0 73%;margin-inline:auto}
 .exam-alert-live-feature-copy{display:none}
 @media(max-width:520px){.exam-alert-live-feature-badge{flex-basis:73%}}
+
+
+/* Active student live-exam indicator in the compact mobile bottom navigation. */
+.mobile-bottom-nav-item.is-live-attempt-active{
+  position:relative;
+  isolation:isolate;
+  color:#b91c1c!important;
+  border-radius:12px;
+  background:linear-gradient(145deg,rgba(254,226,226,.78),rgba(255,241,242,.42));
+  box-shadow:inset 0 0 0 1px rgba(239,68,68,.16),0 3px 12px rgba(220,38,38,.08);
+  animation:bottom-live-bob 2.4s ease-in-out infinite,bottom-live-tint 2.1s ease-in-out infinite;
+}
+.mobile-bottom-nav-item.is-live-attempt-active .mobile-bottom-nav-icon{
+  position:relative;
+  color:#dc2626!important;
+  filter:drop-shadow(0 2px 5px rgba(220,38,38,.2));
+  animation:bottom-live-icon-pulse 1.8s ease-in-out infinite;
+}
+.mobile-bottom-nav-item.is-live-attempt-active .mobile-bottom-nav-icon::after{
+  content:"";
+  position:absolute;
+  width:6px;height:6px;
+  top:-2px;right:-4px;
+  border-radius:50%;
+  background:#ef4444;
+  border:1px solid rgba(255,255,255,.95);
+  box-shadow:0 0 0 2px rgba(239,68,68,.12);
+  animation:bottom-live-dot 1.35s ease-out infinite;
+}
+.mobile-bottom-nav-item.is-live-attempt-active > span:last-child{
+  color:#b91c1c!important;
+  font-weight:900;
+}
+@keyframes bottom-live-bob{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-2px)}
+}
+@keyframes bottom-live-tint{
+  0%,100%{background-color:rgba(254,226,226,.42);box-shadow:inset 0 0 0 1px rgba(239,68,68,.12),0 2px 8px rgba(220,38,38,.05)}
+  50%{background-color:rgba(254,202,202,.72);box-shadow:inset 0 0 0 1px rgba(239,68,68,.26),0 4px 14px rgba(220,38,38,.13)}
+}
+@keyframes bottom-live-icon-pulse{
+  0%,100%{opacity:.78;transform:scale(1)}
+  50%{opacity:1;transform:scale(1.09)}
+}
+@keyframes bottom-live-dot{
+  0%{box-shadow:0 0 0 0 rgba(239,68,68,.35)}
+  75%,100%{box-shadow:0 0 0 6px rgba(239,68,68,0)}
+}
+@media(prefers-reduced-motion:reduce){
+  .mobile-bottom-nav-item.is-live-attempt-active,
+  .mobile-bottom-nav-item.is-live-attempt-active .mobile-bottom-nav-icon,
+  .mobile-bottom-nav-item.is-live-attempt-active .mobile-bottom-nav-icon::after{animation:none!important}
+}
+@media(max-width:359px){
+  .mobile-bottom-nav-item.is-live-attempt-active{border-radius:10px}
+  .mobile-bottom-nav-item.is-live-attempt-active .mobile-bottom-nav-icon::after{width:5px;height:5px}
+}
