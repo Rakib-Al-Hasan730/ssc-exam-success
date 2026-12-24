@@ -158,6 +158,11 @@ export function playPageTransitionSound(enteringHome = false) {
  * Clear, premium Live Exam alert: a short rising two-pulse signal with a warm finish.
  * Designed to be noticeable without sounding like a phone alarm or harsh buzzer.
  */
+/**
+ * Broadcast-style Live Exam alert. A firm, recognizable two-tone signal,
+ * with a short air/noise edge and a clear pause between calls. Not a musical chime.
+ * Synthesized locally; no external files or network requests.
+ */
 export function playLiveExamAnnouncement(): boolean {
   if (typeof window === "undefined" || document.visibilityState === "hidden") return false;
   try {
@@ -170,46 +175,57 @@ export function playLiveExamAnnouncement(): boolean {
       return false;
     }
 
-    const startAt = context.currentTime + 0.04;
+    const startAt = context.currentTime + 0.045;
     const master = context.createGain();
     master.gain.setValueAtTime(0.0001, startAt);
-    master.gain.exponentialRampToValueAtTime(0.52, startAt + 0.035);
-    master.gain.setValueAtTime(0.52, startAt + 1.25);
-    master.gain.exponentialRampToValueAtTime(0.0001, startAt + 2.05);
+    master.gain.exponentialRampToValueAtTime(0.78, startAt + 0.025);
+    master.gain.setValueAtTime(0.78, startAt + 2.65);
+    master.gain.exponentialRampToValueAtTime(0.0001, startAt + 3.05);
     master.connect(context.destination);
 
-    const pulses = [
-      { at: 0.00, hz: 587.33, length: 0.34, level: 0.28 },
-      { at: 0.43, hz: 739.99, length: 0.38, level: 0.30 },
-      { at: 0.94, hz: 880.00, length: 0.48, level: 0.25 },
-      { at: 1.48, hz: 783.99, length: 0.42, level: 0.18 },
+    // Two alternating, sustained alert calls with a distinct pause.
+    const calls = [
+      { at: 0.00, duration: 0.48, from: 740, to: 988 },
+      { at: 0.68, duration: 0.48, from: 988, to: 740 },
+      { at: 1.42, duration: 0.48, from: 740, to: 988 },
+      { at: 2.10, duration: 0.38, from: 988, to: 880 },
     ];
-    pulses.forEach(({ at, hz, length, level }) => {
+    calls.forEach(({ at, duration, from, to }) => {
       const when = startAt + at;
-      const tone = context.createOscillator();
-      const toneGain = context.createGain();
-      const overtone = context.createOscillator();
-      const overtoneGain = context.createGain();
-      tone.type = "triangle";
-      tone.frequency.setValueAtTime(hz * 0.96, when);
-      tone.frequency.exponentialRampToValueAtTime(hz, when + 0.10);
-      toneGain.gain.setValueAtTime(0.0001, when);
-      toneGain.gain.exponentialRampToValueAtTime(level, when + 0.025);
-      toneGain.gain.exponentialRampToValueAtTime(0.0001, when + length);
-      overtone.type = "sine";
-      overtone.frequency.setValueAtTime(hz * 2.01, when);
-      overtoneGain.gain.setValueAtTime(0.0001, when);
-      overtoneGain.gain.exponentialRampToValueAtTime(level * 0.10, when + 0.02);
-      overtoneGain.gain.exponentialRampToValueAtTime(0.0001, when + length * 0.62);
-      tone.connect(toneGain);
-      toneGain.connect(master);
-      overtone.connect(overtoneGain);
-      overtoneGain.connect(master);
-      tone.start(when);
-      tone.stop(when + length + 0.02);
-      overtone.start(when);
-      overtone.stop(when + length * 0.66);
+      const osc = context.createOscillator();
+      const gain = context.createGain();
+      const filter = context.createBiquadFilter();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(from, when);
+      osc.frequency.exponentialRampToValueAtTime(to, when + duration * 0.82);
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(1850, when);
+      filter.Q.setValueAtTime(0.65, when);
+      gain.gain.setValueAtTime(0.0001, when);
+      gain.gain.linearRampToValueAtTime(0.19, when + 0.035);
+      gain.gain.setValueAtTime(0.19, when + duration * 0.68);
+      gain.gain.exponentialRampToValueAtTime(0.0001, when + duration);
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(master);
+      osc.start(when);
+      osc.stop(when + duration + 0.015);
     });
+
+    // A subtle low-mid body makes the signal carry on phone speakers.
+    const body = context.createOscillator();
+    const bodyGain = context.createGain();
+    body.type = "sine";
+    body.frequency.setValueAtTime(370, startAt);
+    bodyGain.gain.setValueAtTime(0.0001, startAt);
+    bodyGain.gain.linearRampToValueAtTime(0.065, startAt + 0.05);
+    bodyGain.gain.setValueAtTime(0.065, startAt + 2.45);
+    bodyGain.gain.exponentialRampToValueAtTime(0.0001, startAt + 2.9);
+    body.connect(bodyGain);
+    bodyGain.connect(master);
+    body.start(startAt);
+    body.stop(startAt + 2.92);
+
     return true;
   } catch {
     return false;
