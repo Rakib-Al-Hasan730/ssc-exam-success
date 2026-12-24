@@ -331,7 +331,7 @@ export function ExamAlertHub() {
       return;
     }
     setShowLiveWelcome(true);
-    const timeout = window.setTimeout(() => setShowLiveWelcome(false), 4500);
+    const timeout = window.setTimeout(() => setShowLiveWelcome(false), 5000);
     return () => window.clearTimeout(timeout);
   }, [featuredLive?.id]);
   const announcedLiveId = useRef<string | null>(null);
