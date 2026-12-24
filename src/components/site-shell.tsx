@@ -57,17 +57,17 @@ export function SiteHeader() {
     };
   }, []);
   const { user, isAdmin } = useAuth();
-  const [hasUnsubmittedLiveExam, setHasUnsubmittedLiveExam] = useState(false);
+  const [hasLiveSignal, setHasLiveSignal] = useState(false);
   useEffect(() => {
     if (!user?.id) {
-      setHasUnsubmittedLiveExam(false);
+      setHasLiveSignal(false);
       return;
     }
 
     let cancelled = false;
     const checkActiveAttempt = async () => {
       // Standard live exams and routine-based model tests use separate attempt tables.
-      const [standardAttempt, routineAttempt] = await Promise.all([
+      const [standardAttempt, routineAttempt, publishedExams] = await Promise.all([
         supabase
           .from("live_exam_attempts")
           .select("id")
@@ -83,11 +83,20 @@ export function SiteHeader() {
           .is("submitted_at", null)
           .limit(1)
           .maybeSingle(),
+        supabase
+          .from("live_exams")
+          .select("id,starts_at,ends_at")
+          .eq("status", "published")
+          .gte("ends_at", new Date().toISOString())
+          .limit(100),
       ]);
 
       if (!cancelled) {
-        const hasAttempt = Boolean(standardAttempt.data || routineAttempt.data);
-        setHasUnsubmittedLiveExam(hasAttempt);
+        const now = Date.now();
+        const hasOpenExam = (publishedExams.data ?? []).some((exam) =>
+          new Date(exam.starts_at).getTime() <= now && new Date(exam.ends_at).getTime() >= now
+        );
+        setHasLiveSignal(Boolean(standardAttempt.data || routineAttempt.data || hasOpenExam));
       }
     };
 
@@ -219,15 +228,71 @@ export function SiteHeader() {
       </nav>
     </>}
     {accountOpen && <div className="mobile-account-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) { setAccountOpen(false); accountOpenerRef.current?.focus(); } }}><section ref={sheetRef} className="mobile-account-sheet" role="dialog" aria-modal="true" aria-label={t("Account menu", "অ্যাকাউন্ট মেনু")}><div className="mobile-sheet-handle" /><div className="mobile-account-identity"><span className="site-avatar">{initial}</span><div><h2>{(user?.email?.endsWith("@phone.ssc-exam-success.com") ? accountLabel(user.email) : user?.email?.split("@")[0]) || t("Welcome", "স্বাগতম")}</h2><p>{accountLabel(user?.email) || t("Your SSC study space", "তোমার এসএসসি প্রস্তুতির জায়গা")}</p></div></div>{user ? <><Link to="/dashboard" onClick={() => setAccountOpen(false)}><UserRound />{t("My account", "আমার অ্যাকাউন্ট")}</Link>{isAdmin && <Link to="/admin" onClick={() => setAccountOpen(false)}><ShieldCheck />{t("Admin panel", "অ্যাডমিন প্যানেল")}</Link>}<button type="button" onClick={() => setLang(lang === "en" ? "bn" : "en")}><Languages />{t("Language", "ভাষা")}<span>{lang === "en" ? "EN | বাং" : "বাং | EN"}</span></button><button type="button" className="mobile-sheet-logout" onClick={logout}><LogOut />{t("Logout", "লগআউট")}</button></> : <><Link to="/login" onClick={() => setAccountOpen(false)}><LogIn />{t("Login", "লগইন")}</Link><Link to="/register" onClick={() => setAccountOpen(false)}><UserRound />{t("Create account", "অ্যাকাউন্ট তৈরি")}</Link><button type="button" onClick={() => setLang(lang === "en" ? "bn" : "en")}><Languages />{t("Language", "ভাষা")}<span>{lang === "en" ? "EN | বাং" : "বাং | EN"}</span></button></>}</section></div>}
-    {!hideMobileTabs && <nav className="mobile-bottom-nav" aria-label={t("Primary navigation", "প্রধান নেভিগেশন")}>
+    {!hideMobileTabs && <>
+      <style>{`
+        .mobile-bottom-nav-item.is-live-attempt-active {
+          position: relative;
+          isolation: isolate;
+          color: #fff !important;
+          background: linear-gradient(145deg, #ef4444 0%, #dc2626 52%, #b91c1c 100%);
+          border: 1px solid rgba(255,255,255,.34);
+          border-radius: 14px;
+          box-shadow: 0 0 0 1px rgba(220,38,38,.16), 0 5px 16px rgba(220,38,38,.28);
+          animation: live-nav-heartbeat 1.55s ease-in-out infinite;
+        }
+        .mobile-bottom-nav-item.is-live-attempt-active::before {
+          content: "";
+          position: absolute;
+          inset: -3px;
+          z-index: -1;
+          border-radius: 16px;
+          background: rgba(239,68,68,.36);
+          animation: live-nav-halo 1.55s ease-out infinite;
+        }
+        .mobile-bottom-nav-item.is-live-attempt-active .mobile-bottom-nav-icon {
+          color: #fff !important;
+          animation: live-nav-icon-beat 1.55s ease-in-out infinite;
+        }
+        .mobile-bottom-nav-item.is-live-attempt-active > span:last-child {
+          color: #fff !important;
+          font-weight: 900;
+          letter-spacing: .01em;
+        }
+        @keyframes live-nav-heartbeat {
+          0%, 100% { opacity: 1; transform: translateY(0) scale(1); box-shadow: 0 0 0 1px rgba(220,38,38,.16), 0 5px 16px rgba(220,38,38,.28); }
+          12% { opacity: .88; transform: translateY(-1px) scale(1.035); box-shadow: 0 0 0 3px rgba(239,68,68,.16), 0 7px 22px rgba(220,38,38,.42); }
+          24% { opacity: 1; transform: translateY(0) scale(1); }
+          38% { opacity: .82; transform: translateY(0) scale(.985); }
+          52% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes live-nav-halo {
+          0%, 100% { opacity: .18; transform: scale(.96); }
+          35% { opacity: .58; transform: scale(1.06); }
+          70% { opacity: .12; transform: scale(1.12); }
+        }
+        @keyframes live-nav-icon-beat {
+          0%, 100% { transform: scale(1); }
+          14% { transform: scale(1.16); }
+          28% { transform: scale(1); }
+          42% { transform: scale(1.1); }
+          56% { transform: scale(1); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .mobile-bottom-nav-item.is-live-attempt-active,
+          .mobile-bottom-nav-item.is-live-attempt-active::before,
+          .mobile-bottom-nav-item.is-live-attempt-active .mobile-bottom-nav-icon { animation: none !important; }
+        }
+      `}</style>
+      <nav className="mobile-bottom-nav" aria-label={t("Primary navigation", "প্রধান নেভিগেশন")}>
       <Link to="/" aria-current={pathname === "/" ? "page" : undefined} className={`mobile-bottom-nav-item ${pathname === "/" ? "is-active" : ""}`}><span className="mobile-bottom-nav-icon"><Home size={18}/></span><span>{t("Home", "হোম")}</span></Link>
       <Link to="/model-test-2027" aria-current={isModelTestActive ? "page" : undefined} className={`mobile-bottom-nav-item ${isModelTestActive ? "is-active" : ""}`}><span className="mobile-bottom-nav-icon"><CalendarDays size={18}/></span><span>{t("Routine", "রুটিন")}</span></Link>
       <Link to="/subjects" search={{ s: undefined }} aria-current={isSubjectsActive ? "page" : undefined} className={`mobile-bottom-nav-item ${isSubjectsActive ? "is-active" : ""}`}><span className="mobile-bottom-nav-icon"><Library size={18}/></span><span>{t("Subjects", "বিষয়")}</span></Link>
       <Link to="/exams" aria-current={isExamsActive ? "page" : undefined} className={`mobile-bottom-nav-item ${isExamsActive ? "is-active" : ""}`}><span className="mobile-bottom-nav-icon"><ClipboardList size={18}/></span><span>{t("Practice", "চর্চা")}</span></Link>
-      <Link to="/live-exams" aria-current={isLiveActive ? "page" : undefined} aria-label={hasUnsubmittedLiveExam ? t("Live exam in progress", "লাইভ পরীক্ষা চলছে") : t("Live exams", "লাইভ পরীক্ষা")} className={`mobile-bottom-nav-item ${isLiveActive ? "is-active" : ""} ${hasUnsubmittedLiveExam ? "is-live-attempt-active" : ""}`}><span className="mobile-bottom-nav-icon"><Radio size={18}/></span><span>{t("Live", "লাইভ")}</span></Link>
+      <Link to="/live-exams" aria-current={isLiveActive ? "page" : undefined} aria-label={hasLiveSignal ? t("Live exam is active", "লাইভ পরীক্ষা চলছে") : t("Live exams", "লাইভ পরীক্ষা")} aria-live={hasLiveSignal ? "polite" : undefined} className={`mobile-bottom-nav-item ${isLiveActive ? "is-active" : ""} ${hasLiveSignal ? "is-live-attempt-active" : ""}`}><span className="mobile-bottom-nav-icon"><Radio size={18}/></span><span>{t("Live", "লাইভ")}</span></Link>
       <Link to="/results" aria-current={isProgressActive ? "page" : undefined} className={`mobile-bottom-nav-item ${isProgressActive ? "is-active" : ""}`}><span className="mobile-bottom-nav-icon"><BarChart3 size={18}/></span><span>{t("Results", "ফলাফল")}</span></Link>
       <button type="button" className={`mobile-bottom-nav-item mobile-bottom-nav-more ${mobileMenuOpen ? "is-active" : ""}`} aria-expanded={mobileMenuOpen} aria-controls="mobile-overflow-menu" onClick={() => setMobileMenuOpen(value => !value)}><span className="mobile-bottom-nav-icon"><Menu size={18}/></span><span>{t("More", "আরও")}</span></button>
-    </nav>}
+      </nav>
+    </>}
     {showBackToTop && <button type="button" className="site-back-to-top" onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })} aria-label={t("Back to top", "উপরে ফিরে যাও")}><ArrowUp className="h-4 w-4" /><span>{t("Top", "উপরে")}</span></button>}
   </>);
 }
