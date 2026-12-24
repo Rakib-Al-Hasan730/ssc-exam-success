@@ -17369,3 +17369,86 @@ body {
   width:13px!important;height:13px!important;flex:0 0 13px!important;
   color:#fff!important;stroke:#fff!important;stroke-width:2.7!important;
 }
+
+
+/* Homepage live badge: compact mobile-first pill with a crisp radio mark. */
+.exam-alert-live-feature{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  width:100%!important;
+  gap:9px!important;
+  margin:0 0 9px!important;
+}
+.exam-alert-live-feature-badge{
+  display:inline-flex!important;
+  align-self:flex-start!important;
+  align-items:center!important;
+  justify-content:center!important;
+  flex:0 0 auto!important;
+  width:auto!important;
+  min-width:126px!important;
+  max-width:max-content!important;
+  min-height:38px!important;
+  padding:0 14px!important;
+  gap:7px!important;
+  border-radius:11px!important;
+  font-size:12px!important;
+  line-height:1!important;
+  letter-spacing:.075em!important;
+  font-weight:950!important;
+  color:#fff!important;
+  background:linear-gradient(112deg,#9f1239 0%,#dc2348 52%,#f0445e 100%)!important;
+  border:1px solid rgba(255,255,255,.3)!important;
+  box-shadow:0 5px 14px -5px rgba(190,24,55,.55),inset 0 1px 0 rgba(255,255,255,.24)!important;
+  animation:home-live-pill-pulse 2.4s ease-in-out infinite!important;
+}
+.exam-alert-live-feature-badge svg{
+  display:block!important;
+  width:15px!important;
+  height:15px!important;
+  flex:0 0 15px!important;
+  color:#fff!important;
+  stroke:#fff!important;
+  stroke-width:2.5!important;
+  animation:home-live-radio-pulse 1.65s ease-in-out infinite!important;
+}
+.exam-alert-live-feature-badge:after{
+  content:""!important;
+  position:absolute!important;
+  inset:-35% auto -35% -48%!important;
+  width:30%!important;
+  transform:skewX(-22deg)!important;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent)!important;
+  animation:home-live-pill-sheen 4.2s ease-in-out infinite!important;
+  pointer-events:none!important;
+}
+@keyframes home-live-pill-pulse{
+  0%,100%{filter:saturate(1);box-shadow:0 5px 14px -5px rgba(190,24,55,.48),inset 0 1px 0 rgba(255,255,255,.22)}
+  50%{filter:saturate(1.16) brightness(1.045);box-shadow:0 7px 18px -5px rgba(220,38,70,.65),inset 0 1px 0 rgba(255,255,255,.3)}
+}
+@keyframes home-live-radio-pulse{0%,100%{opacity:.82;transform:scale(1)}50%{opacity:1;transform:scale(1.12)}}
+@keyframes home-live-pill-sheen{0%,58%{left:-48%;opacity:0}66%{opacity:1}88%,100%{left:130%;opacity:0}}
+@media(max-width:520px){
+  .exam-alert-live-feature{gap:7px!important;margin-bottom:7px!important}
+  .exam-alert-live-feature-badge{
+    min-width:112px!important;
+    min-height:34px!important;
+    padding:0 11px!important;
+    gap:6px!important;
+    border-radius:9px!important;
+    font-size:10px!important;
+    letter-spacing:.065em!important;
+  }
+  .exam-alert-live-feature-badge svg{width:13px!important;height:13px!important;flex-basis:13px!important}
+}
+@media(max-width:359px){
+  .exam-alert-live-feature-badge{min-width:104px!important;min-height:32px!important;padding:0 9px!important;font-size:9px!important}
+  .exam-alert-live-feature-badge svg{width:12px!important;height:12px!important;flex-basis:12px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .exam-alert-live-feature-badge,
+  .exam-alert-live-feature-badge svg,
+  .exam-alert-live-feature-badge:after{animation:none!important}
+}
