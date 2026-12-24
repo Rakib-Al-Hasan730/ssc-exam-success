@@ -178,6 +178,7 @@ function McqPaper({ subject, chapterId, paper, onDone }: { subject: string; chap
   const [left, setLeft] = useState(live ? paper.duration_minutes * 60 : 0);
   const [busy, setBusy] = useState(false);
   const sent = useRef(false);
+  const timerReminderRef = useRef<number | null>(null);
   const answerRef = useRef(answers);
   answerRef.current = answers;
   const q = questions[current] ?? questions[0];
@@ -298,8 +299,12 @@ function McqPaper({ subject, chapterId, paper, onDone }: { subject: string; chap
   }, [live, paper, serverOffset]);
 
   useEffect(() => {
-    if (live && left > 60 && left % 60 === 0) playUiSound("tick");
-    if (live && left === 60) playUiSound("warning");
+    if (live && [600, 300, 60, 30, 10].includes(left) && timerReminderRef.current !== left) {
+      timerReminderRef.current = left;
+      const label = left >= 60 ? (left / 60) + " মিনিট" : left + " সেকেন্ড";
+      toast.warning("পরীক্ষার সময় বাকি " + label + "। উত্তরগুলো দেখে নাও।", { duration: 4500 });
+      playUiSound("warning");
+    }
     if (live && left === 0 && !sent.current) void submit(true);
   }, [live, left, submit]);
 
