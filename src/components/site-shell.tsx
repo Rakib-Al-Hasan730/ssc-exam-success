@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ArrowUp, BookOpen, BarChart3, CalendarDays, ChevronDown, ClipboardList, Home, LayoutDashboard, LogIn, LogOut, Library, ShieldCheck, Sparkles, UserRound, Languages, Radio, Trophy, Menu, X, Search } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { ExamAlertBell } from "@/components/exam-alert-hub";
+import { playPageTransitionSound } from "@/lib/sound-effects";
 
 export function SiteHeader() {
   const { t, lang, setLang } = useLang();
@@ -108,6 +109,13 @@ export function SiteHeader() {
     };
   }, [user?.id]);
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const previousPathnameRef = useRef<string | null>(null);
+  useEffect(() => {
+    const previousPathname = previousPathnameRef.current;
+    previousPathnameRef.current = pathname;
+    if (previousPathname === null || previousPathname === pathname) return;
+    playPageTransitionSound(pathname === "/");
+  }, [pathname]);
   useEffect(() => { setMobileMenuOpen(false); setDesktopMoreOpen(false); setMobileMenuQuery(""); }, [pathname]);
   useEffect(() => {
     if (!desktopMoreOpen) return;
