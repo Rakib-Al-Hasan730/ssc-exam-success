@@ -324,6 +324,16 @@ export function ExamAlertHub() {
   const nextScheduled = data.filter(exam => getExamState(exam, now, settings) === "upcoming");
   const visible = todays.length ? todays.slice(0, 3) : nextScheduled.slice(0, 2);
   const featuredLive = active[0];
+  const [showLiveWelcome, setShowLiveWelcome] = useState(false);
+  useEffect(() => {
+    if (!featuredLive) {
+      setShowLiveWelcome(false);
+      return;
+    }
+    setShowLiveWelcome(true);
+    const timeout = window.setTimeout(() => setShowLiveWelcome(false), 2000);
+    return () => window.clearTimeout(timeout);
+  }, [featuredLive?.id]);
   const announcedLiveId = useRef<string | null>(null);
   useEffect(() => {
     if (isLoading || !featuredLive || announcedLiveId.current === featuredLive.id) return;
@@ -351,6 +361,14 @@ export function ExamAlertHub() {
   }, [isLoading, featuredLive?.id]);
   if (!settings.enabled || (!settings.live_exam_alerts && !settings.routine_test_alerts)) return null;
   return <>
+    {showLiveWelcome && featuredLive && <div className="home-live-toast" role="status" aria-live="polite">
+      <span className="home-live-toast-icon"><Radio aria-hidden="true" /></span>
+      <span className="home-live-toast-copy">
+        <strong>{t("LIVE EXAM IS RUNNING", "লাইভ পরীক্ষা চলছে")}</strong>
+        <small>{featuredLive.title} · {t("Join now before time runs out", "সময় শেষ হওয়ার আগে অংশ নাও")}</small>
+      </span>
+      <span className="home-live-toast-action"><ExamAction exam={featuredLive} state="live" /></span>
+    </div>}
 
     <section className="exam-alert-hub page-container" aria-labelledby="exam-alert-heading">
     <div className="exam-alert-hub-shell">
