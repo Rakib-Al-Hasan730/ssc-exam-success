@@ -284,7 +284,8 @@ export function SiteHeader() {
           content: "";
           position: absolute;
           top: 50%;
-          right: 5px;
+          left: calc(50% + 13px);
+          right: auto;
           width: 9px;
           height: 9px;
           box-sizing: border-box;
