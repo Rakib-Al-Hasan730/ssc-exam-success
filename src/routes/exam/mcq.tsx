@@ -96,6 +96,7 @@ function TimedChapterExam({ subject, chapterId, paper, onDone }: { subject: stri
   const [busy, setBusy] = useState(false);
   const answerRef = useRef(answers);
   const sent = useRef(false);
+  const timerReminderRef = useRef<number | null>(null);
   answerRef.current = answers;
   const submit = useCallback(async (automatic = false) => {
     if (sent.current) return;
@@ -124,8 +125,12 @@ function TimedChapterExam({ subject, chapterId, paper, onDone }: { subject: stri
     return () => window.clearInterval(timer);
   }, []);
   useEffect(() => {
-    if (remaining > 60 && remaining < duration && remaining % 60 === 0) playUiSound("tick");
-    if (remaining === 300 || remaining === 60 || remaining === 10 || remaining === 5) playUiSound("warning");
+    if ([600, 300, 60, 30, 10].includes(remaining) && timerReminderRef.current !== remaining) {
+      timerReminderRef.current = remaining;
+      const label = remaining >= 60 ? (remaining / 60) + " মিনিট" : remaining + " সেকেন্ড";
+      toast.warning("পরীক্ষার সময় বাকি " + label + "। উত্তরগুলো দেখে নাও।", { duration: 4500 });
+      playUiSound("warning");
+    }
     if (remaining === 0 && !sent.current) void submit(true);
   }, [remaining, submit]);
   const formatTime = (seconds: number) => `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
