@@ -17816,3 +17816,41 @@ body {
 @media(max-width:520px){
   .home-live-dialog-layer{background:rgba(45,67,94,.08)!important}
 }
+
+
+/* Strong crimson Live Exam alert — clearly separated from page content */
+.home-live-dialog-layer{
+  background:rgba(28,12,18,.30)!important;
+  backdrop-filter:blur(2px)!important;
+  -webkit-backdrop-filter:blur(2px)!important;
+}
+.home-live-toast{
+  color:#fff!important;
+  background:linear-gradient(112deg,#850019 0%,#bd002b 48%,#ed2348 100%)!important;
+  border:1px solid rgba(255,255,255,.42)!important;
+  border-top:2px solid #ff879d!important;
+  border-left:4px solid #ffccd5!important;
+  box-shadow:0 16px 42px rgba(74,0,18,.42),0 4px 14px rgba(120,0,28,.28),inset 0 1px 0 rgba(255,255,255,.22)!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+.home-live-toast::after{
+  background:linear-gradient(90deg,#fff 0%,#ffb3c2 52%,#fff 100%)!important;
+  opacity:.9!important;
+}
+.home-live-toast-icon{
+  color:#a90028!important;
+  background:linear-gradient(145deg,#fff 0%,#ffe7ed 100%)!important;
+  border:1px solid rgba(255,255,255,.95)!important;
+  box-shadow:0 4px 12px rgba(60,0,12,.22),inset 0 1px 0 #fff!important;
+}
+.home-live-toast-icon svg{color:#b0002a!important;stroke:#b0002a!important}
+.home-live-toast-copy strong{color:#fff!important;text-shadow:0 1px 2px rgba(60,0,12,.22)!important}
+.home-live-toast-copy small{color:rgba(255,255,255,.94)!important}
+.home-live-toast-action .exam-alert-action{
+  color:#a00025!important;
+  background:linear-gradient(180deg,#fff 0%,#ffe8ee 100%)!important;
+  border:1px solid rgba(255,255,255,.9)!important;
+  box-shadow:0 3px 10px rgba(55,0,12,.24),inset 0 1px 0 #fff!important;
+}
+.home-live-toast-action .exam-alert-action svg{color:#a00025!important;stroke:#a00025!important}
