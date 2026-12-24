@@ -235,12 +235,12 @@ export function SiteHeader() {
           max-height: 40px !important;
           padding: 1px 0 !important;
           color: #fff !important;
-          background: linear-gradient(110deg, #bd5361 0%, #d66b78 28%, #e48690 52%, #d66b78 76%, #bd5361 100%) !important;
+          background: linear-gradient(110deg, #a90019 0%, #dc102f 28%, #ff2948 52%, #dc102f 76%, #a90019 100%) !important;
           background-size: 220% 100% !important;
           border: 1px solid rgba(255,255,255,.88) !important;
           border-radius: 9px !important;
           opacity: 1 !important;
-          box-shadow: 0 0 0 1px rgba(189,83,97,.18), 0 2px 8px rgba(189,83,97,.22);
+          box-shadow: 0 0 0 1px rgba(220,16,47,.28), 0 3px 11px rgba(220,16,47,.38);
           animation: live-nav-red-flow 2.8s ease-in-out infinite;
         }
         .mobile-bottom-nav-item.is-live-attempt-active::before {
@@ -249,9 +249,9 @@ export function SiteHeader() {
           inset: -1px;
           z-index: -1;
           border-radius: 10px;
-          background: #d66b78;
+          background: #dc102f;
           opacity: .18;
-          box-shadow: 0 0 7px 1px rgba(214,107,120,.25);
+          box-shadow: 0 0 9px 2px rgba(220,16,47,.42);
           animation: live-nav-red-pulse 2.2s ease-in-out infinite;
         }
         .mobile-bottom-nav-item.is-live-attempt-active .mobile-bottom-nav-icon {
